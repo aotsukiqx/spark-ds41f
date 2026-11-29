@@ -1,0 +1,53 @@
+{
+  "notes": "spark-eb1a site arm on upstream main (f5f3be34d): candidate-77's stack (vLLM 0001..0872 on local-inference-lab/vllm 19f2c20e, TileLang 0.1.16, NCCL 2.30.7 with its series, CUTLASS and CuTe DSL 4.7.1, TileKernels 2.0.0, sparknet 0.6.0 with one local patch). 0872 and the sparknet patch are the two site patches production 1128 carries: the one-shot collective eligibility cap (SPARK_DS41F_ONESHOT_MAX_BYTES) and the captured-against-eager collective ordering fix. Served with the site's node-local 1017 weights, its fabric settings (NCCL_BUFFSIZE 2 MiB, full-width one-shot collectives) and its sizing: 16 sequences with graphs to 96 rows, context 716,800, KV 10.5 GiB, 4 KiB kernel.",
+  "extends": {
+    "config": "experiments/2026-10-26-spark-ds41f-candidate/candidate-77/tp4-switched.json"
+  },
+  "set": {
+    "host": {
+      "kernel": {
+        "release": "7.0.0-1019-nvidia",
+        "page_size": 4096,
+        "memory_saver_required": false
+      }
+    },
+    "model": "v41-flash-1017-local",
+    "models": {
+      "v41-flash-1017-local": {
+        "hub": "{home}/nvmodels",
+        "snapshot": "DeepSeek-V4.1-Flash-1017",
+        "notes": "Node-local weights at {home}/nvmodels/DeepSeek-V4.1-Flash-1017 on every node, mounted read-only at /hub; HF_HUB_OFFLINE=1, so a start downloads nothing."
+      }
+    },
+    "deployment": {
+      "path": "{home}/nvmodels/spark-ds41f"
+    },
+    "container": {
+      "image": "spark-ds41f:onmain-c77-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "",
+        "local.spark-ds41f.nccl.tree": "",
+        "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+        "local.spark-ds41f.tile_kernels.tree": "",
+        "local.spark-ds41f.sparknet.tree": ""
+      }
+    },
+    "upstreams_config": "experiments/2026-11-29-site-on-main/upstreams.lock.json",
+    "environment": {
+      "NCCL_BUFFSIZE": "2097152",
+      "SPARKNET_ROCE_COLLECTIVE_BLOCKS": "0",
+      "SPARK_DS41F_ONESHOT_MAX_BYTES": "4194304"
+    }
+  },
+  "serve_options": {
+    "--max-num-seqs": "16",
+    "--max-model-len": "716800",
+    "--kv-cache-memory-bytes": "11274289152",
+    "--max-cudagraph-capture-size": "96",
+    "--compilation-config": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96]}",
+    "--long-prefill-token-threshold": "16288"
+  },
+  "unset": [
+    "glp"
+  ]
+}

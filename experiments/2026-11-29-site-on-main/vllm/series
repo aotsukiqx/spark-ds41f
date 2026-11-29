@@ -1,0 +1,5 @@
+# Applied after the pinned local-inference-lab/vllm revision.
+# Upstream main's candidate-77 series (0001..0871: the 1126 release series, TileLang 0.1.16), then the site's
+# one-shot eligibility cap that production 1128 carries as its 0710.
+include ../../2026-10-26-spark-ds41f-candidate/candidate-77/vllm/series
+0872-Collectives-env-cap-on-one-shot-collective-eligibility.patch
