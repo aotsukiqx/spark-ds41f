@@ -163,7 +163,7 @@ before tuning anything on this basis.
 ## Next release
 
 <!-- BEGIN GENERATED: next-release-status -->
-Production is **spark-ds41f-1129** (`manifests/baselines/2026-11-29-spark-ds41f-1129.json`, image `spark-ds41f:1129`), promoted 2026-11-29 on `tp4-ring` ([release record](experiments/2026-10-26-spark-ds41f-candidate/README.md), [suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/)). `tp3-triangle`'s current qualified reference is **spark-ds41f-1126** ([suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/)); qualifying `spark-ds41f-1129`'s image on the triangle at its 6,144-token prefill budget is queued once the three-node triangle is cabled (#668).
+Production is **spark-ds41f-1129** (`manifests/baselines/2026-11-29-spark-ds41f-1129.json`, image `spark-ds41f:1129`), promoted 2026-11-29 on `tp4-switched-eb1a` ([suite reference](manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched/)) ([release record](experiments/2026-11-29-site-on-main/README.md)); every other shape keeps its upstream reference (`tp4-ring`: **spark-ds41f-1126**, `tp3-triangle`: **spark-ds41f-1126**) and is not qualified on this image.
 <!-- END GENERATED: next-release-status -->
 
 Open after `1120`:

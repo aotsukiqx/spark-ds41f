@@ -693,6 +693,7 @@ def collect_manifest_data() -> dict[str, Any]:
         "promoted_baseline": promoted_stem,
         "promoted_short": _short_release_name(promoted_stem),
         "promoted_date": _baseline_date(promoted_stem),
+        "release_record": ((promoted_manifest.get("evidence") or {}).get("experiments") or [None])[0],
         "default_shape": cluster["default_shape"],
         "container_name": cluster["container"]["name"],
         "image_tag": cluster["container"]["image"],
@@ -1011,6 +1012,19 @@ def render_todo_next_release_status(data: dict[str, Any]) -> str:
             f"`tp3-triangle` ([suite reference]({tp3['benchmark_reference']}/)), "
             f"`tp3-triangle-4k`, `tp2-direct`, `tp1`, and `tp2-switched`..`tp8-switched` "
             f"([release record](experiments/2026-10-26-spark-ds41f-candidate/README.md))."
+        )
+    if tp4["qualified_release"] != data["promoted_short"]:
+        # A release qualified on other shapes than upstream's (a site's fork): name those.
+        here = [s for s in data["shapes"] if s["qualified_release"] == data["promoted_short"]]
+        named = " and ".join(f"`{s['name']}` ([suite reference]({s['benchmark_reference']}/))" for s in here)
+        record = data.get("release_record")
+        return (
+            f"Production is **{data['promoted_short']}** (`manifests/baselines/{data['promoted_baseline']}.json`, "
+            f"image `{data['image_tag']}`), promoted {data['promoted_date']} on {named}"
+            + (f" ([release record]({record.rstrip('/')}/README.md))" if record else "")
+            + "; every other shape keeps its upstream reference "
+            f"(`tp4-ring`: **{tp4['qualified_release']}**, `tp3-triangle`: **{tp3['qualified_release']}**) "
+            "and is not qualified on this image."
         )
     return (
         f"Production is **{data['promoted_short']}** (`manifests/baselines/{data['promoted_baseline']}.json`, "
