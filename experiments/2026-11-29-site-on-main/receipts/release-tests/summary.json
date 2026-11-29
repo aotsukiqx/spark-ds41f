@@ -1,0 +1,13 @@
+{
+ "reports": 18,
+ "totals": {
+  "passed": 12082,
+  "failed": 0,
+  "error": 0,
+  "skipped": 356
+ },
+ "files_with_results_jsonl": 144,
+ "files_not_ok": {},
+ "failed_or_error_tests": [],
+ "verdict": "pass"
+}
