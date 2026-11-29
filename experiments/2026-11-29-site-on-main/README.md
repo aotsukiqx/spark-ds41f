@@ -158,15 +158,15 @@ completed the model step, the grid, `c16`, `c8`, `poisson` and the three stall s
 then stopped at 131K repeat 1: `HALT: spark-141e: GPU at 79 C is within 5 C of its
 thermal slowdown limit`. The run had `--cool-below 0`, which turns off the wait before
 each step and prefill sample, so prefill began right after the stall steps on a hot
-node. 524K is out of reach on this site today either way: without fan control,
-spark-141e reached 78-82 C on a single 524K prefill in
-`experiments/2026-11-29-prefix-retention` too. Suite v4 therefore stops its prefill
+node. 524K is out of reach on this site: spark-141e reached 78-82 C on a single
+524K prefill in `experiments/2026-11-29-prefix-retention` too, and its fan curve is
+the firmware's (NVIDIA locks it). Suite v4 therefore stops its prefill
 ladder at 262K. A probe on this boot (`bench --suites prefill --prefill-sizes
 131072,262144 --prefill-repeats 3 --cool-below 60`), every sample from below 60 C,
 passed: 131K 10,048 ± 0.6% tok/s and 262K 9,972 ± 0.2% tok/s, spark-141e's GPU at
 most 74 C (14 C from its limit). Every later
 run waits for each node's hottest zone to fall below 60 C before each step and
-prefill sample (passively: the fan-control service is not installed here), and the
+prefill sample (passively: the fan curve is the firmware's here), and the
 release suite ran again on this same boot; its single-stream and sampled suites are
 from before the halt and unchanged.
 
@@ -257,5 +257,6 @@ GiB` swap growth, the hottest GPU 80 C on `spark-141e`, no thermal slowdown, war
 boot `+98 s`.
 
 Open after this release: quality evals on the `1129` numerics; the release suite's
-prefill ladder stops at 262K until `spark-141e` has fan control; the two local
-patches (vLLM `0872`, sparknet `0001`) are contribution candidates for upstream.
+prefill ladder stops at 262K (`spark-141e` runs hot and its fan curve is the
+firmware's); the two local patches (vLLM `0872`, sparknet `0001`) are contribution
+candidates for upstream.

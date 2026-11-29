@@ -20,10 +20,11 @@ once, with `release-eb1a` on two candidate boots: decode grid `-6.80%` (`better`
 +3.24%` (`better`), prefill `32K..262K +12.26%..+26.50%` and prefill under decode `+14.0%..+16.1%` (`better`),
 `11 better`, `1 same`, `0 worse`; `single-stream c1 +5.99%` (`better`); sampled `c16 +3.26%`, `c8 +3.27%`, `c1
 +7.94%` (`better`). Lowest `MemAvailable` `18.59 GiB` on the head, `0.0 GiB` swap growth, warm boot `+98 s`.
-The release suite's prefill ladder stops at `262K`: `spark-141e`, without fan control, takes the bench's thermal
-guard to within 5 C of its GPU's slowdown limit on a 524K prefill. Rollback is `site/spark-eb1a` at `4f974ab48`
-with `spark-ds41f:1128`. The paragraphs below describe the upstream repository's releases; every other shape
-keeps their references.
+The release suite's prefill ladder stops at `262K`: `spark-141e` takes the bench's thermal
+guard to within 5 C of its GPU's slowdown limit on a 524K prefill, and its fan curve is the
+firmware's. Rollback is `site/spark-eb1a` at `4f974ab48` with `spark-ds41f:1128`. The
+paragraphs below describe the upstream repository's releases; every other shape keeps their
+references.
 
 In the upstream repository, production is **spark-ds41f-1126** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1126](../releases/spark-ds41f-1126/)), serving DeepSeek-V4.1-Flash-1017 across

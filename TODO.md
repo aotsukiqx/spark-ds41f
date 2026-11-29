@@ -28,10 +28,11 @@ this fork's checkout. Every list below is the upstream owner's. Open on this sit
 - **Every other switched shape** keeps upstream's `spark-ds41f-1120` reference and
   is not qualified on this image.
 - **Long prefill points are not measurable.** `release-eb1a`'s prefill ladder stops
-  at 262K: spark-141e, the node without fan control, takes the bench's thermal guard
-  to within 5 C of its GPU's slowdown limit on a 524K prefill (78-82 C). Install
-  `dgx-fan-control` on the four nodes (the doctor's recommendation), then extend the
-  ladder to 524K and 700K and record the suite again.
+  at 262K: spark-141e takes the bench's thermal guard to within 5 C of its GPU's
+  slowdown limit on a 524K prefill (78-82 C). The fan curve is the firmware's (NVIDIA
+  locks it; the site's owner, 2026-11-30), so fan control is not a lever here: the
+  doctor's `install fan-control` recommendation stays unanswered, and overheating is
+  handled when it happens.
 - **DFly2** stays retired here for the reason recorded under candidate `75`: the
   drafter's sequential `lm_head` sweeps are bandwidth-bound on GB10.
 
