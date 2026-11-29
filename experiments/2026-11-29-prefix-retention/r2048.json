@@ -1,0 +1,9 @@
+{
+  "extends": {
+    "config": "experiments/2026-11-12-site-spark-eb1a/profile.json"
+  },
+  "serve_options": {
+    "--prefix-cache-retention-interval": "2048"
+  },
+  "notes": "spark-eb1a site profile with --prefix-cache-retention-interval 2048 instead of 8192 (experiments/2026-11-29-prefix-retention). Image, weights, sizing and every other serving argument unchanged."
+}
