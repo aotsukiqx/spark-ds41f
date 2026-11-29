@@ -1,7 +1,7 @@
 {
  "name": "release-eb1a",
- "version": 3,
- "description": "Release measurement for the spark-eb1a site (16 sequences, context 716,800): the steps of `release`, with the real-text prefill topping out at 700K, the longest prompt its context admits. About 55 minutes a build. Its grid needs the dev-mode collective RPC.",
+ "version": 4,
+ "description": "Release measurement for the spark-eb1a site (16 sequences, context 716,800): the steps of `release`, with the real-text prefill stopping at 262K, because the site's hot node (spark-141e, no fan control) takes the bench's thermal guard to within 5 C of its slowdown limit on a 524K prefill. About 50 minutes a build. Its grid needs the dev-mode collective RPC.",
  "steps": [
   {
    "id": "model",
@@ -134,9 +134,7 @@
     "sizes": [
      32768,
      131072,
-     262144,
-     524288,
-     700000
+     262144
     ],
     "repeats": 3
    }

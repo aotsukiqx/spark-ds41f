@@ -121,6 +121,55 @@ point (the bench's thermal guard on spark-141e stops it, see
 `experiments/2026-11-29-prefix-retention`); greedy text parity against 1128 on
 the same prompts; an agent replay.
 
+## Release qualification (2026-11-29; the window opened 08:06 UTC)
+
+The site's owner asked for promotion the same day, as `spark-ds41f-1129`, in one
+window: the release tests, the determinism gate and the release, single-stream
+and sampled suites on this arm (`cand`, a third boot), then on the site's
+`1128` started from this branch (`ref-1128`), then on the arm again
+(`cand-again`), then the switch. The suites are the site's copies of upstream's
+(`config/suites/release-eb1a.json`: upstream's `release` steps with the prefill
+ladder topping out at 700K, the longest prompt a 716,800 context admits; the
+companions unchanged). Scripts, logs and raw runs are in `~/rt1129` on the
+head; `receipts/` keeps the tables and the per-boot logs.
+
+**Release tests** (the in-image gate, `receipts/release-tests/`): `12,082
+passed, 356 skipped, 0 failed` over `174` files, 09:08 to 09:19 UTC.
+
+**Determinism gate.** Temperature-0 outputs are identical between the gate's two
+runs (with and without logprobs; 192 tokens over 6 scenarios, `0` token and `0`
+logprob diffs), with hashes `18d61961` / `d6568649` (logprobs) and `0a2dacdd` /
+`12fd8257` (text). These are upstream's golden hashes for its `1120` and `1126`
+releases. They are not the site's `1128` hashes (`8e46794a` / `11ec073c`,
+`8b549cc4` / `12fd8257`): the output changes by construction, because the stack
+carries upstream #1030, which rounds routed MoE activations to BF16 before MXFP8
+quantization, and the site's `1128` never took it. By `docs/release-benchmark.md`
+that fails the gate against the previous release and calls for correctness
+evidence of its own, and none was measured here: this site has run no LongBench,
+RULER, EvalPlus or tool-eval-bench. The site's owner accepted upstream's
+evidence for the same outputs, and the promotion on that basis. The closed-loop
+decode comparisons below are therefore between two builds whose generated text
+differs; the grid, the prefill points and the model step's teacher-forced
+statistics do not depend on it.
+
+**The release suite halted once on the bench's thermal guard, and its prefill ladder
+was shortened.** The first run on this boot (`cand-v3-halted`, kept on the head)
+completed the model step, the grid, `c16`, `c8`, `poisson` and the three stall steps,
+then stopped at 131K repeat 1: `HALT: spark-141e: GPU at 79 C is within 5 C of its
+thermal slowdown limit`. The run had `--cool-below 0`, which turns off the wait before
+each step and prefill sample, so prefill began right after the stall steps on a hot
+node. 524K is out of reach on this site today either way: without fan control,
+spark-141e reached 78-82 C on a single 524K prefill in
+`experiments/2026-11-29-prefix-retention` too. Suite v4 therefore stops its prefill
+ladder at 262K. A probe on this boot (`bench --suites prefill --prefill-sizes
+131072,262144 --prefill-repeats 3 --cool-below 60`), every sample from below 60 C,
+passed: 131K 10,048 ± 0.6% tok/s and 262K 9,972 ± 0.2% tok/s, spark-141e's GPU at
+most 74 C (14 C from its limit). Every later
+run waits for each node's hottest zone to fall below 60 C before each step and
+prefill sample (passively: the fan-control service is not installed here), and the
+release suite ran again on this same boot; its single-stream and sampled suites are
+from before the halt and unchanged.
+
 ## Conclusion
 
 **Qualified on this site, both boots: faster on 7 of the 10 decode points and
