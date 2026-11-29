@@ -1,0 +1,60 @@
+#35 1410.4   Stored in directory: /tmp/pip-ephem-wheel-cache-9xc83osj/wheels/7f/9b/f5/3ef9c3ecbee6f29374f5b5f2294aceb1b02150a763a58c882e
+#35 1410.4 Successfully built tile_kernels
+#35 1410.4 
+#35 1410.4 [notice] A new release of pip is available: 26.2.1 -> 26.3
+#35 1410.4 [notice] To update, run: python3 -m pip install --upgrade pip
+#35 1410.5 + ls /opt/tilelang/tilelang-0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7-cp39-abi3-linux_aarch64.whl /opt/tilelang/tile_kernels-2.0.0-py3-none-any.whl
+#35 1410.5 /opt/tilelang/tile_kernels-2.0.0-py3-none-any.whl
+#35 1410.5 /opt/tilelang/tilelang-0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7-cp39-abi3-linux_aarch64.whl
+#35 DONE 1410.5s
+
+#51 [runtime-tilelang 1/2] RUN --mount=type=bind,from=tilelang-builder,source=/opt/tilelang,target=/tmp/tilelang-wheels     python3 -m pip install --no-cache-dir --no-deps --force-reinstall       /tmp
+#51 0.880 Processing /tmp/tilelang-wheels/tilelang-0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7-cp39-abi3-linux_aarch64.whl
+#51 0.914 Processing /tmp/tilelang-wheels/tile_kernels-2.0.0-py3-none-any.whl
+#51 0.921 Installing collected packages: tilelang, tile-kernels
+#51 0.921   Attempting uninstall: tilelang
+#51 0.923     Found existing installation: tilelang 0.1.12
+#51 1.028     Uninstalling tilelang-0.1.12:
+#51 1.963       Successfully uninstalled tilelang-0.1.12
+#51 3.449 
+#51 3.455 Successfully installed tile-kernels-2.0.0 tilelang-0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7
+#51 3.455 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended
+#51 3.456 
+#51 3.456 [notice] A new release of pip is available: 26.2.1 -> 26.3
+#51 3.456 [notice] To update, run: python3 -m pip install --upgrade pip
+#51 DONE 3.6s
+
+#52 [runtime-tilelang 2/2] RUN --mount=type=bind,from=tilelang-builder,source=/opt/tilelang,target=/tmp/tilelang-wheels     TILELANG_VERSION=0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 TI
+#52 0.458 TileLang build checks passed
+#52 DONE 0.5s
+
+#53 [runtime-tilelang-sparknet 1/2] RUN --mount=type=bind,from=sparknet-builder,source=/opt/sparknet,target=/tmp/sparknet-wheels     python3 -m pip install --no-cache-dir --no-deps /tmp/sparknet-wheel
+#53 1.066 Processing /tmp/sparknet-wheels/dgx_spark_networking-0.6.0-py3-none-any.whl
+#53 1.074 Installing collected packages: dgx-spark-networking
+#53 1.147 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended
+#53 1.147 Successfully installed dgx-spark-networking-0.6.0
+#53 1.147 
+#53 1.147 [notice] A new release of pip is available: 26.2.1 -> 26.3
+#53 1.147 [notice] To update, run: python3 -m pip install --upgrade pip
+#53 DONE 1.2s
+
+#54 [runtime-tilelang-sparknet 2/2] RUN SPARKNET_VERSION=0.6.0 python3 - <<'PY'
+#54 1.038 sparknet proxy ABI 10
+#54 1.038 sparknet build checks passed
+#54 DONE 1.2s
+
+#55 exporting to image
+#55 exporting layers
+#55 exporting layers 4.6s done
+#55 writing image sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 done
+#55 naming to docker.io/library/spark-ds41f:onmain-c77-1 done
+#55 DONE 4.6s
+built spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 in 1441s; lowest MemAvailable 80.6 GiB
+device NVIDIA GB10 (12, 1)
+DS4.1 SM12x class: vllm.models.deepseek_v4_1.nvidia.vl_model
+GPU import smoke passed
+TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7
+TileLang import smoke passed
+sparknet proxy ABI 10
+sparknet import smoke passed
+B12X is not installed; the 70 DS4.1 modules import without it

@@ -1,0 +1,4 @@
+spark-eb1a MemAvailable=21.1 GiB gpu=2197 MHz, 49
+spark-141e MemAvailable=22.5 GiB gpu=2197 MHz, 50
+spark-a89f MemAvailable=22.5 GiB gpu=2210 MHz, 51
+spark-2fe7 MemAvailable=22.5 GiB gpu=2190 MHz, 50

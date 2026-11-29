@@ -1,0 +1,21 @@
+preparing .work/build/vllm-19f2c20ed4d6-66334301
+fatal: unable to access 'https://github.com/tile-ai/tilelang.git/': gnutls_handshake() failed: The TLS connection was non-properly terminated.
+vllm: reusing .work/build/vllm-19f2c20ed4d6-66334301/src/vllm
+nccl: reusing .work/build/vllm-19f2c20ed4d6-66334301/src/nccl
+Traceback (most recent call last):
+  File "/home/colin/nvmodels/spark-ds41f/bin/spark", line 12, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/colin/nvmodels/spark-ds41f/spark_ds41f/cli.py", line 389, in main
+    return int(arguments.func(arguments) or 0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/colin/nvmodels/spark-ds41f/spark_ds41f/build.py", line 1395, in command_build_prepare
+    prepare_project(directory, name, inputs[name])
+  File "/home/colin/nvmodels/spark-ds41f/spark_ds41f/build.py", line 1076, in prepare_project
+    checked(
+  File "/home/colin/nvmodels/spark-ds41f/spark_ds41f/build.py", line 91, in checked
+    subprocess.run(command, cwd=cwd, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', 'fetch', '--quiet', '--filter=blob:none', '--no-tags', 'upstream', '640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1']' returned non-zero exit status 128.
+rc=0

@@ -69,10 +69,74 @@ The tool-call and reasoning patches in the series (0823, 0824, 0829, 0842,
 determinism gate compares plain text only; tool calls are judged by the tool
 gate.
 
-## Runs
+## Runs (2026-11-29; the window ran 06:07:55 to 07:51:39 UTC)
 
-Not run.
+Build on the head, from `14de86c4f` (this arm after `build prepare --lock`;
+`runs/build/`). Prepare took 06:08 to 06:17 UTC: the first three attempts
+stopped at a GitHub TLS failure on the TileLang fetch, the fourth completed.
+`spark-ds41f:onmain-c77-1` is `sha256:e77f2d146d5c`, 27.2 GB, built in 1,441 s
+with a lowest MemAvailable of 80.6 GiB; the GPU, TileLang
+(0.1.16+snapshot.571c406f) and sparknet (proxy ABI 10) import smokes passed, and
+the image reached the three workers in 7 min. Labels: vLLM tree `e7ee039308cc`,
+sparknet `984254146ae2` (production 1128's own sparknet tree), TileLang
+`16c9ce75cead`.
+
+| Measure | 1127 reference (`1126-sparknet-060-cap`) | Boot 1 (cold JIT) | Boot 2 |
+| --- | ---: | ---: | ---: |
+| API ready | | +1,166.7 s | +95.0 s |
+| Quality LRU | 5/5 | 5/5 | 5/5 |
+| `prose-c1` (tok/s) | 72.7 | 82.4 ± 2.9% (+13.3%, faster) | 82.8 ± 3.9% (+13.9%, faster) |
+| `prose-c2` | 132.9 | 147.8 ± 0.8% (+11.2%, faster) | 147.5 ± 1.8% (+11.0%, faster) |
+| `prose-c4` | 221.3 | 275.4 ± 1.2% (+24.4%, faster) | 274.2 ± 1.6% (+23.9%, faster) |
+| `prose-c8` | 407.1 | 397.2 ± 19.8% (-2.4%, same) | 396.4 ± 20.0% (-2.6%, same) |
+| `prose-c16` | 630.3 | 677.0 ± 11.2% (+7.4%, same) | 689.9 ± 13.6% (+9.4%, same) |
+| `code-c1` | 94.2 | 103.0 ± 0.9% (+9.3%, faster) | 102.8 ± 1.7% (+9.1%, faster) |
+| `code-c2` | 149.9 | 158.7 ± 16.3% (+5.9%, same) | 164.4 ± 19.5% (+9.7%, same) |
+| `code-c4` | 262.0 | 313.1 ± 0.9% (+19.5%, faster) | 319.4 ± 4.1% (+21.9%, faster) |
+| `code-c8` | 476.4 | 500.6 ± 16.9% (+5.1%, same) | 494.3 ± 21.8% (+3.8%, same) |
+| `code-c16` | 624.4 | 841.0 ± 1.2% (+34.7%, faster) | 843.9 ± 0.3% (+35.1%, faster) |
+| Prefill 131K (tok/s) | 8,461.1 | 9,921.6 ± 3.2% (+17.3%, faster) | 9,975.1 ± 0.4% (+17.9%, faster) |
+| Step ms, `prose-c1` / `code-c16` | 27.48 / 63.65 | 26.09 / 46.95 | 26.13 / 46.86 |
+| Text determinism (`--wide`, 192 tokens), two runs | | identical, 0 token and 0 logprob diffs | identical, 0 token and 0 logprob diffs |
+| Tool gate, stock, 0.0 and 0.3 | | strict 20/20 at both, 0 derailments | strict 20/20 at both, 0 derailments |
+| `doctor --live` against the arm | | configuration OK, 7 site warnings | configuration OK, 7 site warnings |
+| Lowest MemAvailable, head / workers | 20.35 / 22.24-22.45 GiB | 18.78 / 20.35-20.37 GiB | 19.02 / 20.60-20.64 GiB |
+| GPU max, hottest node | 76 C | 74 C | 73 C |
+
+- The reference is the site's recorded run of the stack 1128 was promoted
+  from (`experiments/2026-11-26-sparknet-060-cap`), measured by the earlier
+  built-in bench; the candidate was measured by Sonar's matrix. Both reports
+  are schema 1 with the same cases, concurrencies, prefill size, sample bounds
+  and precision.
+- The determinism outputs are also identical between the two boots (text,
+  logprobs), not only within each.
+- Boot 1's first bench stopped before measuring: main's bench checks Sonar out
+  on first use and that GitHub fetch failed. It was rerun once the checkout
+  was in place (`runs/boot1/bench.txt`).
+- Production came back from the site profile at +136.4 s: `doctor --live`
+  reports the seven site warnings, `/health` 200, image `spark-ds41f:1128`.
+
+Not run: Sonar's release, single-stream and sampled suites; the 524K prefill
+point (the bench's thermal guard on spark-141e stops it, see
+`experiments/2026-11-29-prefix-retention`); greedy text parity against 1128 on
+the same prompts; an agent replay.
 
 ## Conclusion
 
-Pending.
+**Qualified on this site, both boots: faster on 7 of the 10 decode points and
+on prefill, `same` on the other 3.** Against the site's own recorded run:
+`prose-c1 +13.3%` and `+13.9%`, `code-c1 +9.3%` and `+9.1%`, `c4 +19.5%` to
++24.4%, `code-c16 +34.7%` and `+35.1%`, 131K prefill `+17.3%` and `+17.9%`.
+The three `same` points carry ±11-22% intervals that cannot resolve a few
+percent; `prose-c8` reads 2.4-2.6% below the reference on both boots and is the
+point to watch. Correctness gates passed on both boots (LRU 5/5, text
+determinism identical within and across boots, tool gate 20/20 at two
+temperatures). Memory headroom is 1.5-1.9 GiB below 1128's on every node; the
+hottest GPU ran 2-3 C cooler. The #1326 result (candidate-73 below its 1120
+reference on another switched site) does not reproduce here with a same-site
+control.
+
+Not promoted. Promotion is the owner's decision and, by this repository's
+rules, one commit that also moves the configuration, the documentation and a
+new baseline; before it, the release suites, the 524K point and greedy parity
+against 1128 should be measured on this image.
