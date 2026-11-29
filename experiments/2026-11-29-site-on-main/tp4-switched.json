@@ -25,11 +25,11 @@
     "container": {
       "image": "spark-ds41f:onmain-c77-1",
       "expected_labels": {
-        "local.spark-ds41f.vllm.tree": "",
-        "local.spark-ds41f.nccl.tree": "",
+        "local.spark-ds41f.vllm.tree": "e7ee039308cc725fc422670ad0692491e2e379b1",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
         "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
-        "local.spark-ds41f.tile_kernels.tree": "",
-        "local.spark-ds41f.sparknet.tree": ""
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
       }
     },
     "upstreams_config": "experiments/2026-11-29-site-on-main/upstreams.lock.json",
