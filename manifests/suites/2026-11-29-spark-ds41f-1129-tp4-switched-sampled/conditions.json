@@ -1,0 +1,79 @@
+{
+ "cooling": [],
+ "fan_curve": [
+  {
+   "node": "spark-eb1a",
+   "service": "absent",
+   "started": false
+  },
+  {
+   "node": "spark-141e",
+   "service": "absent",
+   "started": false
+  },
+  {
+   "node": "spark-a89f",
+   "service": "absent",
+   "started": false
+  },
+  {
+   "node": "spark-2fe7",
+   "service": "absent",
+   "started": false
+  }
+ ],
+ "fan_stop_failures": [],
+ "thermal": {
+  "spark-eb1a": {
+   "max_gpu_c": 67.0,
+   "min_headroom_c": 26.0,
+   "max_system_c": 86.1,
+   "max_power_w": 26.7,
+   "thermal_slowdown_ms": 0.0,
+   "power_cap_ms": 0.0
+  },
+  "spark-141e": {
+   "max_gpu_c": 71.0,
+   "min_headroom_c": 20.0,
+   "max_system_c": 87.9,
+   "max_power_w": 26.87,
+   "thermal_slowdown_ms": 0.0,
+   "power_cap_ms": 0.0
+  },
+  "spark-a89f": {
+   "max_gpu_c": 70.0,
+   "min_headroom_c": 24.0,
+   "max_system_c": 86.3,
+   "max_power_w": 27.37,
+   "thermal_slowdown_ms": 0.0,
+   "power_cap_ms": 0.0
+  },
+  "spark-2fe7": {
+   "max_gpu_c": 68.0,
+   "min_headroom_c": 24.0,
+   "max_system_c": 86.8,
+   "max_power_w": 26.84,
+   "thermal_slowdown_ms": 0.0,
+   "power_cap_ms": 0.0
+  }
+ },
+ "memory": {
+  "spark-eb1a": {
+   "min_available_gib": 20.55,
+   "swap_growth_gib": 0.0
+  },
+  "spark-141e": {
+   "min_available_gib": 22.09,
+   "swap_growth_gib": 0.0
+  },
+  "spark-a89f": {
+   "min_available_gib": 22.14,
+   "swap_growth_gib": 0.0
+  },
+  "spark-2fe7": {
+   "min_available_gib": 22.17,
+   "swap_growth_gib": 0.0
+  }
+ },
+ "halted": null
+}

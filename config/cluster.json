@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "promoted_baseline": "2026-11-26-spark-ds41f-1126",
+  "promoted_baseline": "2026-11-29-spark-ds41f-1129",
   "model": "v41-flash-1017",
   "models": {
     "v41-flash": {
@@ -12,6 +12,11 @@
       "hub": "{home}/.cache/huggingface/hub",
       "snapshot": "models--deepseek-ai--DeepSeek-V4.1-Flash-1017/snapshots/1bae0e1088993b9b82de08f59de5be5a34e42170",
       "notes": "DeepSeek-V4.1-Flash-1017, revision 1bae0e10 (2026-10-17): new weights; config, tokenizer and tensor layout unchanged. Its blobs link on into the hub's shared store, so the hub is mounted."
+    },
+    "v41-flash-1017-local": {
+      "hub": "{home}/nvmodels",
+      "snapshot": "DeepSeek-V4.1-Flash-1017",
+      "notes": "Node-local weights at {home}/nvmodels/DeepSeek-V4.1-Flash-1017 on every node, mounted read-only at /hub; HF_HUB_OFFLINE=1, so a start downloads nothing."
     }
   },
   "generation_defaults": {
@@ -33,13 +38,13 @@
   },
   "container": {
     "name": "spark-ds41f",
-    "image": "spark-ds41f:1126",
+    "image": "spark-ds41f:1129",
     "expected_labels": {
-      "local.spark-ds41f.vllm.tree": "f3783b0ec61851ba481f6a3a316d0a76d0e171d8",
+      "local.spark-ds41f.vllm.tree": "e7ee039308cc725fc422670ad0692491e2e379b1",
       "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
-      "local.spark-ds41f.tilelang.tree": "741806c7357102130a149cdcae2a5f22678eab67",
+      "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
       "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
-      "local.spark-ds41f.sparknet.tree": "1739407706277142da7a12c95fca3c503c8cb11c"
+      "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
     },
     "docker_run_args": [
       "--network=host",
@@ -296,6 +301,34 @@
         "SPARKNET_ROCE_ALLGATHER_MAX_BYTES": "4194304"
       },
       "benchmark_reference": "manifests/benchmarks/2026-11-20-spark-ds41f-1120-switched.json"
+    },
+    "tp4-switched-eb1a": {
+      "notes": "The spark-eb1a site: four nodes through the switch on the 4 KiB-page kernel without Memory Saver, node-local 1017 weights, 16 streams, 716,800 context, a 10.5 GiB KV pool, 2 MiB NCCL buffers, and full-width one-shot collectives behind the one-shot eligibility cap; it serves from this site's checkout and without GLP steering.",
+      "extends": "tp4-switched",
+      "model": "v41-flash-1017-local",
+      "deployment": {
+        "path": "{home}/nvmodels/spark-ds41f"
+      },
+      "glp": false,
+      "engram_on_disk": true,
+      "host": {
+        "kernel": {
+          "release": "7.0.0-1019-nvidia",
+          "page_size": 4096,
+          "memory_saver_required": false
+        }
+      },
+      "sizing": {
+        "max_model_len": 716800,
+        "max_num_seqs": 16,
+        "kv_cache_memory_bytes": 11274289152
+      },
+      "environment": {
+        "NCCL_BUFFSIZE": "2097152",
+        "SPARKNET_ROCE_COLLECTIVE_BLOCKS": "0",
+        "SPARK_DS41F_ONESHOT_MAX_BYTES": "4194304"
+      },
+      "benchmark_reference": "manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched"
     },
     "tp5-switched": {
       "notes": "Five nodes cabled through a switch (two ConnectX-7 paths per port); 32 streams, 32K batched tokens, 24.00 GiB KV pool, disk Engram, and uneven TP shard padding.",

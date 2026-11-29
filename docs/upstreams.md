@@ -158,6 +158,35 @@ locks:
 - Historical locks (`spark-ds41f-1025` and earlier, which still list `b12x`) continue to
   build the `b12x-source` context and `local.spark-ds41f.b12x.*` labels for reproducibility.
 
+## The spark-eb1a site release (`spark-ds41f-1129`)
+
+This deployment is a fork that serves one site. Its production release is upstream
+`main`'s candidate-77 stack with two local patches, not an upstream release:
+
+- vLLM: `experiments/2026-11-29-site-on-main/vllm/series` is upstream's candidate-77
+  series (the `spark-ds41f-1126` release series, 0001..0869, with TileLang 0.1.16's
+  0870 and 0871) plus one local patch, `0872`, the one-shot collective eligibility cap
+  (`SPARK_DS41F_ONESHOT_MAX_BYTES`). Base `19f2c20e` on `integration/karmic-kraken-beta`,
+  745 patches, patch head `b9240334`, tree `e7ee0393`.
+- sparknet: `v0.6.0` (`b01f350d`) plus
+  `experiments/2026-11-29-site-on-main/sparknet/series`, one local patch that makes an
+  eager collective wait for a graph replay launched on another stream (tree
+  `98425414`). It is a contribution-back candidate for
+  `christopherowen/dgx-spark-networking`.
+- TileLang `640fdcae` (0.1.16, candidate-77's series, tree `16c9ce75`), NCCL
+  `v2.30.7-1` with upstream's series, CUTLASS and CuTe DSL `4.7.1`, and TileKernels
+  `2.0.0`, as in upstream's candidate-77.
+
+The site serves the shape `tp4-switched-eb1a`, which adds to `tp4-switched` what the
+site needs: node-local 1017 weights, the 4 KiB-page kernel without Memory Saver, 16
+streams at a 716,800 context with a 10.5 GiB KV pool, 2 MiB NCCL buffers, and
+full-width one-shot collectives behind the cap. GLP steering is not served here. The
+other shapes keep their upstream references and are not qualified on this image.
+`deployment.repository` and `branch` still name the upstream repository, so
+`cluster sync` does not reach this fork's commits: relay them by bundle and detach
+every node at the commit. The record is
+[`experiments/2026-11-29-site-on-main`](../experiments/2026-11-29-site-on-main/README.md).
+
 ## Contributing back
 
 One conceptual local patch should become one upstream branch and pull request.

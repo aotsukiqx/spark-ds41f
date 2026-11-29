@@ -1,0 +1,207 @@
+{
+ "schema": "sonar-suite/1",
+ "suite": {
+  "name": "sampled",
+  "version": 1,
+  "description": "Sampled traffic, as the recipe serves it: closed loops at sixteen, eight and one stream over the default prompts at temperature 1 and top-p 1 (DeepSeek's 1017 defaults, the recipe's override-generation-config) with a fixed per-request seed, thinking off, 60 s warm-up and 300 s measured each. The other suites decode greedily, so draft acceptance under sampling (and anything that changes it, such as probabilistic drafting) is measured only here.",
+  "steps": [
+   {
+    "id": "c16",
+    "command": "run",
+    "args": {
+     "mode": "closed",
+     "concurrency": 16,
+     "warmup": 60,
+     "duration": 300,
+     "extra_body": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 0,
+      "chat_template_kwargs": {
+       "thinking": false
+      }
+     }
+    }
+   },
+   {
+    "id": "c8",
+    "command": "run",
+    "args": {
+     "mode": "closed",
+     "concurrency": 8,
+     "warmup": 60,
+     "duration": 300,
+     "extra_body": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 0,
+      "chat_template_kwargs": {
+       "thinking": false
+      }
+     }
+    }
+   },
+   {
+    "id": "c1",
+    "command": "run",
+    "args": {
+     "mode": "closed",
+     "concurrency": 1,
+     "warmup": 60,
+     "duration": 300,
+     "extra_body": {
+      "temperature": 1.0,
+      "top_p": 1.0,
+      "seed": 0,
+      "chat_template_kwargs": {
+       "thinking": false
+      }
+     }
+    }
+   }
+  ]
+ },
+ "suite_sha256": "ab647d3850241f3f49fb40fe9ba0408871dc705aea75e46cc1e99be82162a1cc",
+ "label": "ref-1128",
+ "corpus": null,
+ "started_utc": "2026-11-29T12:15:48+00:00",
+ "steps": [
+  {
+   "id": "c16",
+   "command": "run",
+   "output": "c16.json",
+   "exit": 0,
+   "seconds": 370.1
+  },
+  {
+   "id": "c8",
+   "command": "run",
+   "output": "c8.json",
+   "exit": 0,
+   "seconds": 366.4
+  },
+  {
+   "id": "c1",
+   "command": "run",
+   "output": "c1.json",
+   "exit": 0,
+   "seconds": 360.8
+  }
+ ],
+ "metadata": {
+  "identity": {
+   "cluster_config": "experiments/2026-11-12-site-spark-eb1a/profile-dev.json",
+   "cluster_config_sha256": "94a7107c2ea73651c07b81d28be1476505e76f20f127d6c10280a04ae0a27e58",
+   "nodes_config": "config/nodes-switched.local.json",
+   "topology": {
+    "schema_version": 1,
+    "ssh_user": "colin",
+    "nodes": [
+     {
+      "name": "spark-eb1a",
+      "rank": 0,
+      "management_ip": "192.168.2.23",
+      "head": true,
+      "roce_gid_index": 3,
+      "management_interface": "enp1s0f1np1",
+      "roce_hcas": [
+       "rocep1s0f1",
+       "roceP2p1s0f1"
+      ],
+      "roce_subnets": {
+       "rocep1s0f1": "192.168.8.0/24",
+       "roceP2p1s0f1": "192.168.9.0/24"
+      }
+     },
+     {
+      "name": "spark-141e",
+      "rank": 3,
+      "management_ip": "192.168.2.20",
+      "head": false,
+      "roce_gid_index": 3,
+      "management_interface": "enp1s0f1np1",
+      "roce_hcas": [
+       "rocep1s0f1",
+       "roceP2p1s0f1"
+      ],
+      "roce_subnets": {
+       "rocep1s0f1": "192.168.8.0/24",
+       "roceP2p1s0f1": "192.168.9.0/24"
+      },
+      "transfer_host": "192.168.8.20"
+     },
+     {
+      "name": "spark-a89f",
+      "rank": 1,
+      "management_ip": "192.168.2.21",
+      "head": false,
+      "roce_gid_index": 3,
+      "management_interface": "enp1s0f1np1",
+      "roce_hcas": [
+       "rocep1s0f1",
+       "roceP2p1s0f1"
+      ],
+      "roce_subnets": {
+       "rocep1s0f1": "192.168.8.0/24",
+       "roceP2p1s0f1": "192.168.9.0/24"
+      },
+      "transfer_host": "192.168.8.21"
+     },
+     {
+      "name": "spark-2fe7",
+      "rank": 2,
+      "management_ip": "192.168.2.22",
+      "head": false,
+      "roce_gid_index": 3,
+      "management_interface": "enp1s0f1np1",
+      "roce_hcas": [
+       "rocep1s0f1",
+       "roceP2p1s0f1"
+      ],
+      "roce_subnets": {
+       "rocep1s0f1": "192.168.8.0/24",
+       "roceP2p1s0f1": "192.168.9.0/24"
+      },
+      "transfer_host": "192.168.8.22"
+     }
+    ]
+   },
+   "transport": "oneshot-switched",
+   "kernel_backend": "tilelang",
+   "promoted_baseline": "2026-11-27-spark-ds41f-1128",
+   "image": "spark-ds41f:1128",
+   "client_commit": "4f974ab483d20a9402a46035b73c9e5ea2fe3624",
+   "client_dirty": false,
+   "client_host": "spark-eb1a",
+   "client_stream_policy": "current",
+   "nodes": {
+    "spark-eb1a": {
+     "image_id": "sha256:f73087f82877831d86377300fc7e3405ab16fe0175d01562a9dfc4a44cddbba3",
+     "role": "api-head-rank-0"
+    },
+    "spark-141e": {
+     "image_id": "sha256:f73087f82877831d86377300fc7e3405ab16fe0175d01562a9dfc4a44cddbba3",
+     "role": "headless-rank-3"
+    },
+    "spark-a89f": {
+     "image_id": "sha256:f73087f82877831d86377300fc7e3405ab16fe0175d01562a9dfc4a44cddbba3",
+     "role": "headless-rank-1"
+    },
+    "spark-2fe7": {
+     "image_id": "sha256:f73087f82877831d86377300fc7e3405ab16fe0175d01562a9dfc4a44cddbba3",
+     "role": "headless-rank-2"
+    }
+   },
+   "live_problems": [],
+   "live_warnings": [],
+   "sonar": {
+    "revision": "d430736ed3af6821bf131b711add441b155a8d68",
+    "pinned": true,
+    "dirty": false
+   },
+   "glp": null,
+   "notes": "Production spark-ds41f:1128 booted from the site's dev-mode profile for the 1129 release comparison; its suites were run by main's Sonar client from the site/on-main checkout because the site branch's bench predates Sonar."
+  }
+ },
+ "finished_utc": "2026-11-29T12:36:59+00:00"
+}

@@ -22,9 +22,11 @@ gets (vLLM's ``--override-generation-config``). An arm may set either. ``glp``, 
 serves a GLP-steered variant of the model beside it: its ``served_model_name`` and the
 ``file`` of a Hugging Face ``repo`` at a pinned ``revision`` (with its ``sha256``), rendered
 as the second served name, vLLM's steering variables and a read-only mount of the file
-from the node's hub cache. The site names the shape it is cabled as in
-``config/site.json``; a site that names none gets the recipe's ``default_shape``,
-and ``--shape`` overrides either for planning.
+from the node's hub cache. A shape may also serve another entry of ``models`` (``model``), merge
+its own ``deployment`` over the recipe's (where its checkout lives), and leave the steering out
+with ``glp: false``: a site serving from its own store and its own fork. The site names the
+shape it is cabled as in ``config/site.json``; a site that names none gets the recipe's
+``default_shape``, and ``--shape`` overrides either for planning.
 
 ``resolve`` returns the same concrete cluster configuration a per-shape file
 used to be, so everything downstream reads one form. Derived values are not
@@ -62,9 +64,11 @@ GLP_KEYS = ("served_model_name", "repo", "revision", "file", "sha256")
 SIZING_KEYS = ("max_model_len", "max_num_seqs", "max_num_batched_tokens", "kv_cache_memory_bytes",
                "prefix_cache_retention_interval")
 # Keys a shape may set beside its sizing; anything else belongs to every shape.
+# ``model`` names an entry of ``models`` (a site serving the checkpoint from its own store),
+# ``deployment`` merges over the recipe's, and ``glp: false`` leaves a shape without steering.
 SHAPE_KEYS = {"extends", "nodes", "pipeline_parallel_size", "nodes_config", "fabric", "sizing",
               "cudagraph_mode", "speculative", "environment", "host", "engram_on_disk",
-              "benchmark_reference", "notes"}
+              "benchmark_reference", "notes", "model", "deployment", "glp"}
 SWITCHED_STRIP_RING_KEYS = (
     "NCCL_SWITCHLESS_BIDIRECTIONAL", "NCCL_MIN_TRAFFIC_PER_CHANNEL",
     "NCCL_THREAD_THRESHOLDS", "NCCL_ALGO", "NCCL_MIN_NCHANNELS",
@@ -618,14 +622,23 @@ def resolve(recipe: dict, name: str) -> dict:
         cluster["nodes_config"] = shape["nodes_config"]
     if "benchmark_reference" in shape:
         cluster["benchmark_reference"] = shape["benchmark_reference"]
+    if "model" in shape:
+        cluster["model"] = shape["model"]
+    if "deployment" in shape:
+        cluster["deployment"] = _merge(recipe.get("deployment", {}), shape["deployment"])
     if "models" in recipe:
         _with_model_mounts(cluster)
     if "drafters" in recipe and recipe.get("drafter"):
         _with_drafter(cluster)
     if "generation_defaults" in recipe:
         _with_generation_defaults(cluster)
-    if "glp" in recipe:
+    steer = shape.get("glp", True)
+    if not isinstance(steer, bool):
+        raise SystemExit(f"shape {name}: glp is true or false")
+    if steer and "glp" in recipe:
         _with_glp(cluster)
+    else:
+        cluster.pop("glp", None)
     return cluster
 
 

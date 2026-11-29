@@ -19,6 +19,20 @@ from spark_ds41f import config as spark_config  # noqa: E402
 from spark_ds41f import doctor as spark_doctor  # noqa: E402
 
 
+def _series_patches(series: Path) -> list[str]:
+    """The patch file names a series lists, its ``include`` lines followed."""
+    names: list[str] = []
+    for line in series.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("include "):
+            names += _series_patches((series.parent / line.split(None, 1)[1]).resolve())
+        else:
+            names.append(line)
+    return names
+
+
 class DFly2RecipeAndDoctorTest(unittest.TestCase):
     def test_dfly2_tp4_arm_reuses_shared_hub_mount_and_preserves_tilelang_backend(self):
         base = recipe.resolve(spark_config.read_json("releases/spark-ds41f-1126/cluster.json"), "tp4-ring")
@@ -171,9 +185,14 @@ class DFly2RecipeAndDoctorTest(unittest.TestCase):
         self.assertTrue(release_tests.STACK.search("tests/models/deepseek_v4_1/test_dfly2.py"))
         self.assertTrue(release_tests.STACK.search("tests/v1/spec_decode/test_dfly2_speculator.py"))
         cfg = release_tests.load_config(ROOT / "config/release-tests.json")
+        # The DFly2 tests gate a release whose vLLM series adds them; a series without the
+        # DFly2 patch has no such file to run.
+        lock = json.loads((ROOT / "upstreams.lock.json").read_text())
+        series = ROOT / lock["sources"]["vllm"]["patch_series"]
+        patches = " ".join(_series_patches(series)).lower()
         self.assertEqual(
             release_tests.classify("tests/models/deepseek_v4_1/test_dfly2.py", cfg),
-            ["gate"],
+            ["gate"] if "dfly2" in patches else [],
         )
 
 

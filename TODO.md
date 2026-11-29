@@ -6,6 +6,35 @@ describe what runs. Every figure here was measured on this stack; each idea
 enters as an ordinary experiment under `experiments/` and is promoted only by the
 owner.
 
+## The spark-eb1a site (this fork)
+
+Production here is `spark-ds41f-1129` on `tp4-switched-eb1a`
+([record](experiments/2026-11-29-site-on-main/README.md)): upstream `main`'s
+candidate-77 stack with two local patches, served from node-local weights and
+this fork's checkout. Every list below is the upstream owner's. Open on this site:
+
+- **Quality evals on the `1129` numerics.** The release carries upstream #1030
+  (routed MoE activations rounded to BF16 before MXFP8 quantization), so its
+  temperature-0 outputs differ from the site's `1128` by construction and are
+  bit-identical to upstream's `1120` and `1126` (`18d61961` / `d6568649` with
+  logprobs, `0a2dacdd` / `12fd8257` as text). Release tests, the release suites and
+  the tool gate passed on them here; LongBench v2, RULER, EvalPlus and
+  tool-eval-bench have not been run on this site. Run them once before another
+  release that changes numerics.
+- **The two local patches** (vLLM `0872`, the one-shot collective eligibility
+  cap; sparknet `0001`, captured-against-eager collective ordering) are
+  contribution candidates for upstream. The sparknet one has a draft pull
+  request beside the checkout (`contrib-drafts/sparknet-order-eager-collectives/`).
+- **Every other switched shape** keeps upstream's `spark-ds41f-1120` reference and
+  is not qualified on this image.
+- **Long prefill points are not measurable.** `release-eb1a`'s prefill ladder stops
+  at 262K: spark-141e, the node without fan control, takes the bench's thermal guard
+  to within 5 C of its GPU's slowdown limit on a 524K prefill (78-82 C). Install
+  `dgx-fan-control` on the four nodes (the doctor's recommendation), then extend the
+  ladder to 524K and 700K and record the suite again.
+- **DFly2** stays retired here for the reason recorded under candidate `75`: the
+  drafter's sequential `lm_head` sweeps are bandwidth-bound on GB10.
+
 ## Recent candidate decisions
 
 - **Candidate `75` / `75-r2` (retired 2026-11-27, unpromoted; future candidates branch from `spark-ds41f-1126`)**
@@ -134,7 +163,7 @@ before tuning anything on this basis.
 ## Next release
 
 <!-- BEGIN GENERATED: next-release-status -->
-Production is **spark-ds41f-1126** (`manifests/baselines/2026-11-26-spark-ds41f-1126.json`, image `spark-ds41f:1126`), promoted 2026-11-26 across all 16 shapes: `tp4-ring` ([suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/)), `tp3-triangle` ([suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/)), `tp3-triangle-4k`, `tp2-direct`, `tp1`, and `tp2-switched`..`tp8-switched` ([release record](experiments/2026-10-26-spark-ds41f-candidate/README.md)).
+Production is **spark-ds41f-1129** (`manifests/baselines/2026-11-29-spark-ds41f-1129.json`, image `spark-ds41f:1129`), promoted 2026-11-29 on `tp4-ring` ([release record](experiments/2026-10-26-spark-ds41f-candidate/README.md), [suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/)). `tp3-triangle`'s current qualified reference is **spark-ds41f-1126** ([suite reference](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/)); qualifying `spark-ds41f-1129`'s image on the triangle at its 6,144-token prefill budget is queued once the three-node triangle is cabled (#668).
 <!-- END GENERATED: next-release-status -->
 
 Open after `1120`:
@@ -298,7 +327,7 @@ After the two profiler fixes, prioritize the [eight-session replay](#mixed-prefi
 ## Current reference
 
 <!-- BEGIN GENERATED: current-reference -->
-Active baseline manifest: [`manifests/baselines/2026-11-26-spark-ds41f-1126.json`](manifests/baselines/2026-11-26-spark-ds41f-1126.json) (`spark-ds41f-1126`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
+Active baseline manifest: [`manifests/baselines/2026-11-29-spark-ds41f-1129.json`](manifests/baselines/2026-11-29-spark-ds41f-1129.json) (`spark-ds41f-1129`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
 
 | Measure | `tp4-ring` (`spark-ds41f-1126`, 1M, 32 seqs, 16K batch) | `tp3-triangle` (`spark-ds41f-1126`, 1M, 16 seqs, 6K batch) |
 | --- | ---: | ---: |

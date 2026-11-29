@@ -1,0 +1,9 @@
+stop rc=1 12:37:42Z
+spark-eb1a 3138bc7e5 dirty=0
+spark-141e 3138bc7e5 dirty=0
+spark-a89f 3138bc7e5 dirty=0
+spark-2fe7 3138bc7e5 dirty=0
+start rc=0 12:39:37Z
+API ready at +98.6s
+cluster ready; memory guards are active on all nodes (+99.0s)
+rc=done

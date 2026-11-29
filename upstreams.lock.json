@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-11-26",
-  "generated_from_baseline": "2026-11-26-spark-ds41f-1126",
+  "captured_at": "2026-11-29T00:00:00Z",
+  "generated_from_baseline": "2026-11-29-spark-ds41f-1129",
   "sources": {
     "vllm": {
       "kind": "git",
@@ -11,15 +11,14 @@
       "revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
       "revision_url": "https://github.com/local-inference-lab/vllm/commit/19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
       "role": "serving source: Local Inference Lab's DS4.1 integration branch, used unchanged; canonical vllm-project/vllm main is parked",
-      "patch_series": "experiments/2026-10-26-spark-ds41f-candidate/candidate-74/vllm/series",
+      "patch_series": "experiments/2026-11-29-site-on-main/vllm/series",
       "canonical_base": {
         "upstream": "https://github.com/vllm-project/vllm.git",
         "revision": "0f8fa53acf43a9a6a7a1f7e6b196950c78cd6d7a"
       },
-      "patch_count": 742,
-      "patch_head": "d8784b841c360f523ec20e44bf8fb0898f36d3e4",
-      "expected_tree": "f3783b0ec61851ba481f6a3a316d0a76d0e171d8",
-      "patchset_sha256": "d30df6e271003551188d722b86704cf205b900c2bd5acfc3c466a720d334b218"
+      "patch_count": 745,
+      "patch_head": "b924033457205b47813d4dfa396b08b97db3ef12",
+      "expected_tree": "e7ee039308cc725fc422670ad0692491e2e379b1"
     },
     "vllm_base_image": {
       "kind": "oci",
@@ -88,13 +87,17 @@
       "kind": "git",
       "upstream": "https://github.com/tile-ai/tilelang.git",
       "contribution_remote": "https://github.com/christopherowen/tilelang.git",
-      "tracking_ref": "refs/heads/main",
-      "revision": "2123e412ce2217b324c50c4ec967213906456ac5",
-      "revision_url": "https://github.com/tile-ai/tilelang/commit/2123e412ce2217b324c50c4ec967213906456ac5",
-      "version": "0.1.15+snapshot.35f15411cf3af0fc06a1cb0097215b1372a40464",
+      "tracking_ref": "refs/tags/v0.1.16",
+      "revision": "640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1",
+      "revision_url": "https://github.com/tile-ai/tilelang/commit/640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1",
+      "version": "0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7",
       "submodules": true,
-      "role": "TileLang compiler refresh (2123e412ce22) with local SM120/SM121 features and correctness fixes (#875, #879-#883, C45 0001..0012), and the kernel cache keyed by the CUDA device compiler (0014)",
-      "patch_series": "experiments/2026-10-26-spark-ds41f-candidate/candidate-55/tilelang/series"
+      "role": "TileLang v0.1.16 (640fdcae3cd9) with 12 local SM120/SM121/prepare/IKET/sync patches (0001..0012; old 0014 accepted upstream as #4511) and 0013 snapshot VERSION namespace",
+      "patch_series": "experiments/2026-10-26-spark-ds41f-candidate/candidate-77/tilelang/series",
+      "patch_count": 13,
+      "expected_tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+      "patch_head": "2ed9f9cf5f90be8513aa9350310d103a51f74a8a",
+      "patchset_sha256": "b67c7c40e0252f349e425c96f93bf092ff1eaf2656deab6eb82176decc52a15a"
     },
     "tile_kernels": {
       "kind": "git",
@@ -116,8 +119,7 @@
       "revision_url": "https://github.com/christopherowen/dgx-spark-networking/commit/b01f350d061a6434c2186df73fa568ab4a9e4aa0",
       "version": "0.6.0",
       "role": "sparknet 0.6.0: one-shot RoCE collectives (proxy core pinning, single-kernel multi-stage pipelining, PDL chaining, API 2) and credit-flow-controlled one-shot RoCE PP P2P (ABI 1); zero local patches",
-      "tree": "1739407706277142da7a12c95fca3c503c8cb11c",
-      "subject": "release: bump sparknet to 0.6.0 (proxy pinning, multi-stage collectives, PDL chaining, one-shot PP P2P)"
+      "patch_series": "experiments/2026-11-29-site-on-main/sparknet/series"
     }
   },
   "references": {
@@ -420,6 +422,6 @@
       "role": "NVIDIA's CuTe DSL MegaMoE (also in FlashInfer moe_ep, NVFP4/MXFP8 expert-parallel MoE with communication fused) and TRT-LLM sparse attention; design reference only"
     }
   },
-  "source_manifest": "manifests/sources/2026-11-26-spark-ds41f-1126-source.json",
-  "updated_at": "2026-11-23"
+  "source_manifest": "manifests/sources/2026-11-29-spark-ds41f-1129-source.json",
+  "updated_at": "2026-11-29T00:00:00Z"
 }

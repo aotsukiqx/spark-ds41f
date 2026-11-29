@@ -1,0 +1,412 @@
+verdicts: ref-1128 -> cand, against the run's own repeat (cand -> cand-again)
+metric                                 change    ±95%   repeat   floor  margin  verdict
+grid: decode geometric mean (20)       -6.80%   0.11%   -0.29%   0.37%   0.39%  better (both candidate boots; recorded A/A floor)
+c16: decode tok/s, paired              +3.96%   1.01%   -0.07%   0.37%   1.07%  better (both candidate boots; window tok/s +4.21% ±1.16%)
+c16: output tok/s                      +4.21%   1.16%   -0.06%       -   1.22%  better
+c8: decode tok/s, paired               +3.24%   1.05%   -0.02%   0.34%   1.10%  better (both candidate boots; window tok/s +3.30% ±1.42%)
+c8: output tok/s                       +3.30%   1.42%   +0.14%       -   1.55%  better
+poisson: output tok/s                  -0.02%  18.22%   +0.04%       -  18.27%  same
+stall-3: prefill 131,072 tok/s under decode  +16.09%   1.95%   -0.20%       -   2.15%  better
+stall-11: prefill 131,072 tok/s under decode  +13.99%   2.38%   +0.34%       -   2.72%  better
+stall-15: prefill 131,072 tok/s under decode  +14.37%   1.43%   +0.14%       -   1.57%  better
+prefill: prefill 32,768 tok/s         +12.26%   0.76%   +0.09%       -   0.85%  better
+prefill: prefill 131,072 tok/s        +18.66%   0.43%   +0.33%       -   0.77%  better
+prefill: prefill 262,144 tok/s        +26.50%   0.20%   +0.29%       -   0.49%  better
+floors (tp4-switched, release-eb1a): grid default 0.43%; c16 default 0.43%; c8 default 0.39%; the recorded defaults
+paired rows: margin = ±95% (over requests) and floor in quadrature, where floor is the boot term of the boots averaged, each boot bounded by the recorded A/A bound or its repeat when larger (the grid's geometric mean likewise when it has a recorded floor); other rows: ±95% + |repeat|
+
+rows a step (window means; survival = accepted at k a draft, coverage = verified at k a draft)
+step     arm                       tokens requests   rows  yield  wasted  by position (survival/coverage)
+c16      cand                      35.552    14.57  47.45  0.749   11.89  0:0.715/1.000 1:0.385/0.646 2:0.191/0.342 3:0.096/0.172 4:0.054/0.096 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.715/0.715 1:0.538/0.596 2:0.496/0.558 3:0.502/0.555 4:0.564/0.561]
+c16      ref-1128                  34.420    14.42  44.89  0.767   10.47  0:0.719/1.000 1:0.363/0.594 2:0.168/0.287 3:0.088/0.148 4:0.050/0.083 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.719/0.719 1:0.505/0.610 2:0.464/0.587 3:0.520/0.592 4:0.566/0.599 5:0.001/0.333 6:1.000/0.333 7:1.000/0.333 8:1.000/0.333 9:1.000/0.333 10:1.000/0.333 11:1.000/0.333 12:1.000/0.333 13:1.000/0.333 14:1.000/0.333 15:1.000/0.333]
+c16      cand-again                35.501    14.57  47.37  0.750   11.86  0:0.714/1.000 1:0.382/0.641 2:0.190/0.342 3:0.097/0.174 4:0.053/0.094 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.714/0.714 1:0.535/0.596 2:0.497/0.555 3:0.509/0.555 4:0.552/0.567]
+c8       cand                      17.907     7.44  24.82  0.722    6.91  0:0.696/1.000 1:0.378/0.681 2:0.188/0.368 3:0.093/0.188 4:0.052/0.099 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.696/0.696 1:0.543/0.555 2:0.499/0.512 3:0.495/0.496 4:0.552/0.523]
+c8       ref-1128                  18.135     7.62  25.97  0.698    7.84  0:0.680/1.000 1:0.371/0.718 2:0.181/0.385 3:0.094/0.197 4:0.053/0.107 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.680/0.680 1:0.546/0.517 2:0.487/0.469 3:0.520/0.478 4:0.568/0.498 5:0.001/0.500 6:1.000/0.500 7:1.000/0.500 8:1.000/0.500 9:1.000/0.500 10:1.000/0.500 11:1.000/0.500 12:1.000/0.500 13:1.000/0.500 14:1.000/0.500 15:1.000/0.500]
+c8       cand-again                17.915     7.44  24.79  0.723    6.88  0:0.696/1.000 1:0.379/0.683 2:0.188/0.367 3:0.094/0.184 4:0.052/0.099 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.696/0.696 1:0.545/0.556 2:0.495/0.511 3:0.499/0.510 4:0.551/0.519]
+poisson  cand                      13.063     5.41  18.25  0.716    5.19  0:0.693/1.000 1:0.380/0.695 2:0.192/0.384 3:0.096/0.194 4:0.053/0.101 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.693/0.693 1:0.549/0.547 2:0.506/0.502 3:0.501/0.496 4:0.552/0.527]
+poisson  ref-1128                  14.127     5.92  20.14  0.701    6.01  0:0.687/1.000 1:0.371/0.712 2:0.181/0.388 3:0.094/0.197 4:0.051/0.102 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.687/0.687 1:0.540/0.520 2:0.490/0.468 3:0.519/0.477 4:0.545/0.504 5:0.002/1.000 6:0.500/0.500 7:1.000/0.500 8:1.000/0.500 9:1.000/0.500 10:1.000/0.500 11:1.000/0.500 12:1.000/0.500 13:1.000/0.500 14:1.000/0.500 15:1.000/0.500]
+poisson  cand-again                13.053     5.40  18.20  0.717    5.15  0:0.694/1.000 1:0.383/0.696 2:0.192/0.383 3:0.096/0.191 4:0.052/0.100 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.694/0.694 1:0.552/0.550 2:0.502/0.502 3:0.499/0.502 4:0.543/0.523]
+
+######## ref-1128 -> cand
+suite release-eb1a (4dd968266ceb): ref-1128 -> cand
+
+== model
+model behaviour: ref-1128 -> cand
+  warning: the runs scored different corpora: only sequences with equal tokens compare (score the candidate with --corpus <base run>)
+  greedy responses identical: 0/256; the others diverge at token p10/p50/p90 5/25/50
+  acceptance_length           2.318 ->    2.362  +1.89%
+  verified_per_draft          2.049 ->    2.207  +7.74%
+  accepted_per_verified       0.644 ->    0.617  -4.09%
+  acceptance by draft position: 0: 0.711->0.699, 1: 0.593->0.571, 2: 0.555->0.529, 3: 0.572->0.523, 4: 0.571->0.516
+  teacher-forced: no comparable sequences (256 skipped)
+
+== grid
+metric                         ref-1128         cand   change    ±95%  verdict
+decode 1x2 rows @4K              15.059       13.551  -10.02%   0.70%  better
+decode 4x8 rows @4K              16.763       15.493   -7.58%   0.34%  better
+decode 8x16 rows @4K             19.334       17.487   -9.55%   0.52%  better
+decode 16x32 rows @4K            24.140       23.686   -1.88%   0.68%  better
+decode 1x3 rows @4K              15.396       13.918   -9.60%   1.07%  better
+decode 4x12 rows @4K             17.590       16.377   -6.90%   0.75%  better
+decode 8x24 rows @4K             21.942       20.082   -8.47%   0.57%  better
+decode 16x48 rows @4K            28.628       28.079   -1.92%   0.63%  better
+decode 1x6 rows @4K              15.942       14.948   -6.23%   1.34%  better
+decode 2x12 rows @4K             16.734       16.458   -1.65%   1.28%  better
+decode 4x24 rows @4K             21.905       19.591  -10.56%   0.53%  better
+decode 8x48 rows @4K             28.536       26.759   -6.23%   0.51%  better
+decode 12x72 rows @4K            37.205       36.058   -3.08%   0.42%  better
+decode 16x96 rows @4K            40.947       40.866   -0.20%   0.46%  same
+decode 1x3 rows @64K             15.501       13.789  -11.05%   0.91%  better
+decode 8x24 rows @64K            21.868       20.053   -8.30%   0.47%  better
+decode 16x48 rows @64K           28.494       27.965   -1.86%   0.48%  better
+decode 1x3 rows @256K            15.428       13.769  -10.75%   0.85%  better
+decode 8x24 rows @256K           21.916       20.049   -8.52%   0.48%  better
+decode 1x3 rows @692K            15.308       14.141   -7.62%   1.25%  better
+decode geometric mean (20)                             -6.66%   0.11%  better
+intervals hold for all 20 shapes at once (95%, Bonferroni); slow outliers (median + 5 MAD) dropped first: 268
+
+== c16
+metric                     ref-1128         cand   change    ±95%  verdict
+output tok/s                253.487      264.163   +4.21%   1.16%  better
+decode tok/s, paired         15.954       16.517   +3.99%   1.01%  better
+engine steps/s                7.370        7.433   +0.86%   2.24%  same
+output tokens/step           34.420       35.552   +3.29%   2.81%  better
+accepted/draft                1.387        1.440   +3.78%   5.66%  same
+TTFT p50 s                    0.430        0.424   -1.52%          same (no interval)
+TTFT p99 s                    0.505        0.490   -2.99%          same (no interval)
+TTFT, paired                  0.430        0.424   -0.90%   1.00%  better
+TPOT p50 ms                  62.323       59.712   -4.19%          better (no interval)
+TPOT p99 ms                  84.936       78.747   -7.29%          better (no interval)
+per-user tok/s p50           16.046       16.747   +4.37%          better (no interval)
+paired: 296 requests in both windows, each the same prompt on both builds; 13 streamed in as many chunks on both
+speculative log-tps: total +4.18% (1+tau +2.20%, steps/s +0.86%, reqs/step +1.07%; rows/step +5.70%, row yield -2.28%)
+
+== c8
+metric                     ref-1128         cand   change    ±95%  verdict
+output tok/s                200.660      207.287   +3.30%   1.42%  better
+decode tok/s, paired         25.301       26.007   +3.13%   1.03%  better
+engine steps/s               11.070       11.583   +4.64%   2.11%  better
+output tokens/step           18.135       17.907   -1.26%   2.98%  same
+accepted/draft                1.379        1.407   +1.97%   5.94%  same
+TTFT p50 s                    0.308        0.288   -6.51%          better (no interval)
+TTFT p99 s                    0.364        0.334   -8.13%          better (no interval)
+TTFT, paired                  0.308        0.289   -5.62%   1.49%  better
+TPOT p50 ms                  39.298       38.107   -3.03%          better (no interval)
+TPOT p99 ms                  54.240       50.478   -6.94%          better (no interval)
+per-user tok/s p50           25.422       26.229   +3.17%          better (no interval)
+paired: 232 requests in both windows, each the same prompt on both builds; 13 streamed in as many chunks on both
+speculative log-tps: total +3.32% (1+tau +1.14%, steps/s +4.64%, reqs/step -2.37%; rows/step -4.45%, row yield +3.34%)
+
+== poisson
+metric                     ref-1128         cand   change    ±95%  verdict
+output tok/s                180.393      180.357   -0.02%  18.22%  same
+decode tok/s, paired         29.031       31.317   +7.65%   1.73%  better
+engine steps/s               14.630       16.100  +10.05%  26.88%  same
+output tokens/step           14.127       13.063   -7.53%  53.21%  same
+accepted/draft                1.385        1.415   +2.19%   7.58%  same
+TTFT p50 s                    0.282        0.256   -9.26%          better (no interval)
+TTFT p99 s                    6.584        6.090   -7.50%          better (no interval)
+TTFT, paired                  0.283        0.256   -9.31%   2.17%  better
+TPOT p50 ms                  34.062       31.576   -7.30%          better (no interval)
+TPOT p99 ms                  74.504       74.034   -0.63%          same (no interval)
+per-user tok/s p50           29.325       31.501   +7.42%          better (no interval)
+goodput req/s                 0.647        0.653   +1.03%          same (no interval)
+paired: 212 requests in both windows, each the same prompt on both builds; 10 streamed in as many chunks on both
+speculative log-tps: total +1.76% (1+tau +1.27%, steps/s +10.05%, reqs/step -8.69%; rows/step -9.40%, row yield +2.06%)
+
+== stall-3
+metric                                                        ref-1128         cand   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.216        1.827  -17.55%   4.76%  better
+decode step p99 during 131,072 prefill (s)                       2.216        1.827  -17.54%   4.76%  better
+decode step mean during 131,072 prefill (s)                      0.616        0.577   -6.27%  10.25%  same
+decode before 131,072 prefill's first chunk (s)                  0.391        0.064  -83.65% 110.48%  same
+decode step p90 during 131,072 prefill (s)                       2.085        1.782  -14.54%   1.57%  better
+share of decode steps a chunk held during 131,072 prefill        0.470        0.609  +29.54%  33.28%  same
+prefill 131,072 tok/s under decode                            6465.962     7506.127  +16.09%   1.95%  better
+short request TTFT p50 during 131,072 prefill (s)                1.355        1.435   +5.85%   8.28%  same
+short request TTFT max during 131,072 prefill (s)                2.231        2.207   -1.06%  12.45%  same
+
+== stall-11
+metric                                                        ref-1128         cand   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.330        1.977  -15.16%   4.81%  better
+decode step p99 during 131,072 prefill (s)                       2.261        1.837  -18.73%   1.14%  better
+decode step mean during 131,072 prefill (s)                      0.677        0.626   -7.56%   3.34%  better
+decode before 131,072 prefill's first chunk (s)                  0.525        0.155  -70.56%  33.38%  better
+decode step p90 during 131,072 prefill (s)                       2.144        1.832  -14.54%   4.08%  better
+share of decode steps a chunk held during 131,072 prefill        0.449        0.465   +3.49%   2.63%  worse
+prefill 131,072 tok/s under decode                            6059.416     6907.203  +13.99%   2.38%  better
+short request TTFT p50 during 131,072 prefill (s)                1.459        1.318   -9.68%  76.71%  same
+short request TTFT max during 131,072 prefill (s)                2.562        2.310   -9.85%  12.60%  same
+
+== stall-15
+metric                                                        ref-1128         cand   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.357        1.968  -16.48%   7.36%  better
+decode step p99 during 131,072 prefill (s)                       2.285        1.833  -19.78%   3.30%  better
+decode step mean during 131,072 prefill (s)                      0.762        0.688   -9.69%   3.84%  better
+decode before 131,072 prefill's first chunk (s)                  0.490        0.161  -67.24%  22.98%  better
+decode step p90 during 131,072 prefill (s)                       2.182        1.821  -16.53%   0.84%  better
+share of decode steps a chunk held during 131,072 prefill        0.356        0.358   +0.44%   4.65%  same
+prefill 131,072 tok/s under decode                            6536.776     7475.843  +14.37%   1.43%  better
+
+== prefill
+metric                     ref-1128         cand   change    ±95%  verdict
+prefill 32,768 tok/s       8244.093     9255.107  +12.26%   0.76%  better
+prefill 131,072 tok/s      8172.348     9697.293  +18.66%   0.43%  better
+prefill 262,144 tok/s      7643.587     9669.423  +26.50%   0.20%  better
+
+######## ref-1128 -> cand-again
+suite release-eb1a (4dd968266ceb): ref-1128 -> cand-again
+
+== model
+model behaviour: ref-1128 -> cand-again
+  warning: the runs scored different corpora: only sequences with equal tokens compare (score the candidate with --corpus <base run>)
+  greedy responses identical: 0/256; the others diverge at token p10/p50/p90 5/25/50
+  acceptance_length           2.318 ->    2.355  +1.60%
+  verified_per_draft          2.049 ->    2.196  +7.21%
+  accepted_per_verified       0.644 ->    0.617  -4.10%
+  acceptance by draft position: 0: 0.711->0.698, 1: 0.593->0.567, 2: 0.555->0.535, 3: 0.572->0.533, 4: 0.571->0.516
+  teacher-forced: no comparable sequences (256 skipped)
+
+== grid
+metric                         ref-1128   cand-again   change    ±95%  verdict
+decode 1x2 rows @4K              15.059       13.570   -9.89%   0.70%  better
+decode 4x8 rows @4K              16.763       15.457   -7.79%   0.33%  better
+decode 8x16 rows @4K             19.334       17.399  -10.01%   0.50%  better
+decode 16x32 rows @4K            24.140       23.626   -2.13%   0.69%  better
+decode 1x3 rows @4K              15.396       13.807  -10.32%   0.97%  better
+decode 4x12 rows @4K             17.590       16.226   -7.76%   0.61%  better
+decode 8x24 rows @4K             21.942       20.019   -8.76%   0.54%  better
+decode 16x48 rows @4K            28.628       27.957   -2.34%   0.59%  better
+decode 1x6 rows @4K              15.942       14.897   -6.55%   1.21%  better
+decode 2x12 rows @4K             16.734       16.327   -2.43%   1.14%  better
+decode 4x24 rows @4K             21.905       19.523  -10.87%   0.49%  better
+decode 8x48 rows @4K             28.536       26.677   -6.51%   0.49%  better
+decode 12x72 rows @4K            37.205       36.016   -3.20%   0.46%  better
+decode 16x96 rows @4K            40.947       40.867   -0.20%   0.51%  same
+decode 1x3 rows @64K             15.501       13.848  -10.67%   0.92%  better
+decode 8x24 rows @64K            21.868       20.044   -8.34%   0.47%  better
+decode 16x48 rows @64K           28.494       27.948   -1.92%   0.58%  better
+decode 1x3 rows @256K            15.428       13.785  -10.65%   0.82%  better
+decode 8x24 rows @256K           21.916       20.020   -8.65%   0.48%  better
+decode 1x3 rows @692K            15.308       14.014   -8.45%   1.00%  better
+decode geometric mean (20)                             -6.93%   0.10%  better
+intervals hold for all 20 shapes at once (95%, Bonferroni); slow outliers (median + 5 MAD) dropped first: 296
+
+== c16
+metric                     ref-1128   cand-again   change    ±95%  verdict
+output tok/s                253.487      264.007   +4.15%   1.12%  better
+decode tok/s, paired         15.954       16.424   +3.94%   0.87%  better
+engine steps/s                7.370        7.440   +0.95%   2.26%  same
+output tokens/step           34.420       35.501   +3.14%   2.87%  better
+accepted/draft                1.387        1.436   +3.53%   5.85%  same
+TTFT p50 s                    0.430        0.421   -2.14%          same (no interval)
+TTFT p99 s                    0.505        0.479   -5.03%          better (no interval)
+TTFT, paired                  0.430        0.422   -1.63%   0.84%  better
+TPOT p50 ms                  62.323       60.130   -3.52%          better (no interval)
+TPOT p99 ms                  84.936       78.930   -7.07%          better (no interval)
+per-user tok/s p50           16.046       16.631   +3.65%          better (no interval)
+paired: 296 requests in both windows, each the same prompt on both builds; 12 streamed in as many chunks on both
+speculative log-tps: total +4.12% (1+tau +2.05%, steps/s +0.95%, reqs/step +1.06%; rows/step +5.52%, row yield -2.25%)
+
+== c8
+metric                     ref-1128   cand-again   change    ±95%  verdict
+output tok/s                200.660      207.570   +3.44%   1.33%  better
+decode tok/s, paired         25.301       26.050   +3.35%   1.05%  better
+engine steps/s               11.070       11.593   +4.73%   2.10%  better
+output tokens/step           18.135       17.915   -1.21%   2.88%  same
+accepted/draft                1.379        1.409   +2.11%   5.78%  same
+TTFT p50 s                    0.308        0.287   -6.80%          better (no interval)
+TTFT p99 s                    0.364        0.337   -7.34%          better (no interval)
+TTFT, paired                  0.308        0.288   -6.59%   0.80%  better
+TPOT p50 ms                  39.298       38.050   -3.17%          better (no interval)
+TPOT p99 ms                  54.240       49.950   -7.91%          better (no interval)
+per-user tok/s p50           25.422       26.269   +3.33%          better (no interval)
+paired: 232 requests in both windows, each the same prompt on both builds; 5 streamed in as many chunks on both
+speculative log-tps: total +3.46% (1+tau +1.22%, steps/s +4.73%, reqs/step -2.41%; rows/step -4.54%, row yield +3.48%)
+
+== poisson
+metric                     ref-1128   cand-again   change    ±95%  verdict
+output tok/s                180.393      180.433   +0.02%  18.23%  same
+decode tok/s, paired         29.031       31.535   +8.67%   2.41%  better
+engine steps/s               14.630       16.093  +10.00%  26.75%  same
+output tokens/step           14.127       13.053   -7.60%  53.21%  same
+accepted/draft                1.385        1.417   +2.35%   7.78%  same
+TTFT p50 s                    0.282        0.258   -8.45%          better (no interval)
+TTFT p99 s                    6.584        5.984   -9.11%          better (no interval)
+TTFT, paired                  0.283        0.259  -10.89%   1.83%  better
+TPOT p50 ms                  34.062       31.571   -7.31%          better (no interval)
+TPOT p99 ms                  74.504       73.768   -0.99%          same (no interval)
+per-user tok/s p50           29.325       31.456   +7.27%          better (no interval)
+goodput req/s                 0.647        0.653   +1.03%          same (no interval)
+paired: 212 requests in both windows, each the same prompt on both builds; 13 streamed in as many chunks on both
+speculative log-tps: total +1.64% (1+tau +1.37%, steps/s +10.00%, reqs/step -8.84%; rows/step -9.62%, row yield +2.24%)
+
+== stall-3
+metric                                                        ref-1128   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.216        1.813  -18.19%   2.55%  better
+decode step p99 during 131,072 prefill (s)                       2.216        1.813  -18.19%   2.55%  better
+decode step mean during 131,072 prefill (s)                      0.616        0.572   -7.14%  10.17%  same
+decode before 131,072 prefill's first chunk (s)                  0.391        0.085  -78.25% 104.32%  same
+decode step p90 during 131,072 prefill (s)                       2.085        1.784  -14.43%   1.37%  better
+share of decode steps a chunk held during 131,072 prefill        0.470        0.591  +25.71%  51.32%  same
+prefill 131,072 tok/s under decode                            6465.962     7491.309  +15.86%   2.16%  better
+short request TTFT p50 during 131,072 prefill (s)                1.355        1.362   +0.45%  16.39%  same
+short request TTFT max during 131,072 prefill (s)                2.231        2.118   -5.03%  12.34%  same
+
+== stall-11
+metric                                                        ref-1128   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.330        2.032  -12.78%   6.87%  better
+decode step p99 during 131,072 prefill (s)                       2.261        1.875  -17.04%   6.39%  better
+decode step mean during 131,072 prefill (s)                      0.677        0.633   -6.54%   2.11%  better
+decode before 131,072 prefill's first chunk (s)                  0.525        0.122  -76.70%  29.88%  better
+decode step p90 during 131,072 prefill (s)                       2.144        1.826  -14.83%   4.06%  better
+share of decode steps a chunk held during 131,072 prefill        0.449        0.470   +4.64%   2.88%  worse
+prefill 131,072 tok/s under decode                            6059.416     6930.576  +14.38%   2.43%  better
+short request TTFT p50 during 131,072 prefill (s)                1.459        1.311  -10.16%  76.26%  same
+short request TTFT max during 131,072 prefill (s)                2.562        2.263  -11.68%   8.84%  better
+
+== stall-15
+metric                                                        ref-1128   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     2.357        1.979  -16.01%   7.83%  better
+decode step p99 during 131,072 prefill (s)                       2.285        1.833  -19.77%   3.22%  better
+decode step mean during 131,072 prefill (s)                      0.762        0.689   -9.55%   4.09%  better
+decode before 131,072 prefill's first chunk (s)                  0.490        0.125  -74.58%  21.76%  better
+decode step p90 during 131,072 prefill (s)                       2.182        1.822  -16.51%   0.98%  better
+share of decode steps a chunk held during 131,072 prefill        0.356        0.358   +0.61%   4.71%  same
+prefill 131,072 tok/s under decode                            6536.776     7486.081  +14.52%   1.47%  better
+
+== prefill
+metric                     ref-1128   cand-again   change    ±95%  verdict
+prefill 32,768 tok/s       8244.093     9263.095  +12.36%   0.76%  better
+prefill 131,072 tok/s      8172.348     9729.316  +19.05%   0.44%  better
+prefill 262,144 tok/s      7643.587     9697.653  +26.87%   0.08%  better
+
+######## cand -> cand-again
+suite release-eb1a (4dd968266ceb): cand -> cand-again
+
+== model
+model behaviour: cand -> cand-again
+  greedy responses identical: 256/256
+  acceptance_length           2.362 ->    2.355  -0.29%
+  verified_per_draft          2.207 ->    2.196  -0.49%
+  accepted_per_verified       0.617 ->    0.617  -0.01%
+  acceptance by draft position: 0: 0.699->0.698, 1: 0.571->0.567, 2: 0.529->0.535, 3: 0.523->0.533, 4: 0.516->0.516, 5: 0.000->0.000, 6: 0.000->0.000, 7: 0.000->0.000, 8: 0.000->0.000, 9: 0.000->0.000, 10: 0.000->0.000, 11: 0.000->0.000, 12: 0.000->0.000, 13: 0.000->0.000
+  teacher-forced over 65536 positions in 256 sequences
+    identical distributions 100.00%, top-1 agreement 100.000%
+    KL mean 0.000e+00 (±0.0e+00 over sequences), p99 0.000e+00, max 0.000e+00 nats
+    given-token log-probability change mean +0.00e+00, mean |change| 0.00e+00, max 0.00e+00
+    perplexity 1.31265 -> 1.31265 (+0.000%)
+
+== grid
+metric                             cand   cand-again   change    ±95%  verdict
+decode 1x2 rows @4K              13.551       13.570   +0.14%   0.22%  same
+decode 4x8 rows @4K              15.493       15.457   -0.23%   0.19%  better
+decode 8x16 rows @4K             17.487       17.399   -0.50%   0.20%  better
+decode 16x32 rows @4K            23.686       23.626   -0.25%   0.71%  same
+decode 1x3 rows @4K              13.918       13.807   -0.80%   0.70%  better
+decode 4x12 rows @4K             16.377       16.226   -0.92%   0.74%  better
+decode 8x24 rows @4K             20.082       20.019   -0.31%   0.23%  better
+decode 16x48 rows @4K            28.079       27.957   -0.44%   0.60%  same
+decode 1x6 rows @4K              14.948       14.897   -0.34%   1.31%  same
+decode 2x12 rows @4K             16.458       16.327   -0.79%   1.33%  same
+decode 4x24 rows @4K             19.591       19.523   -0.35%   0.25%  better
+decode 8x48 rows @4K             26.759       26.677   -0.30%   0.30%  better
+decode 12x72 rows @4K            36.058       36.016   -0.12%   0.46%  same
+decode 16x96 rows @4K            40.866       40.867   +0.00%   0.48%  same
+decode 1x3 rows @64K             13.789       13.848   +0.42%   0.54%  same
+decode 8x24 rows @64K            20.053       20.044   -0.05%   0.14%  same
+decode 16x48 rows @64K           27.965       27.948   -0.06%   0.61%  same
+decode 1x3 rows @256K            13.769       13.785   +0.12%   0.30%  same
+decode 8x24 rows @256K           20.049       20.020   -0.14%   0.10%  better
+decode 1x3 rows @692K            14.141       14.014   -0.90%   1.31%  same
+decode geometric mean (20)                             -0.29%   0.09%  better
+intervals hold for all 20 shapes at once (95%, Bonferroni); slow outliers (median + 5 MAD) dropped first: 496
+
+== c16
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                264.163      264.007   -0.06%   0.53%  same
+decode tok/s, paired         16.668       16.503   -0.07%   0.25%  same
+engine steps/s                7.433        7.440   +0.09%   2.02%  same
+output tokens/step           35.552       35.501   -0.14%   2.16%  same
+accepted/draft                1.440        1.436   -0.24%   4.64%  same
+TTFT p50 s                    0.424        0.421   -0.63%          same (no interval)
+TTFT p99 s                    0.490        0.479   -2.10%          same (no interval)
+TTFT, paired                  0.424        0.421   -0.02%   0.68%  same
+TPOT p50 ms                  59.712       60.130   +0.70%          same (no interval)
+TPOT p99 ms                  78.747       78.930   +0.23%          same (no interval)
+per-user tok/s p50           16.747       16.631   -0.70%          same (no interval)
+paired: 311 requests in both windows, each the same prompt on both builds; 65 streamed in as many chunks on both
+speculative log-tps: total -0.05% (1+tau -0.14%, steps/s +0.09%, reqs/step -0.00%; rows/step -0.17%, row yield +0.03%)
+
+== c8
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                207.287      207.570   +0.14%   1.27%  same
+decode tok/s, paired         26.183       26.143   -0.02%   0.58%  same
+engine steps/s               11.583       11.593   +0.09%   2.17%  same
+output tokens/step           17.907       17.915   +0.05%   3.08%  same
+accepted/draft                1.407        1.409   +0.13%   5.96%  same
+TTFT p50 s                    0.288        0.287   -0.31%          same (no interval)
+TTFT p99 s                    0.334        0.337   +0.86%          same (no interval)
+TTFT, paired                  0.288        0.288   -0.51%   0.83%  same
+TPOT p50 ms                  38.107       38.050   -0.15%          same (no interval)
+TPOT p99 ms                  50.478       49.950   -1.05%          same (no interval)
+per-user tok/s p50           26.229       26.269   +0.15%          same (no interval)
+paired: 242 requests in both windows, each the same prompt on both builds; 45 streamed in as many chunks on both
+speculative log-tps: total +0.13% (1+tau +0.08%, steps/s +0.09%, reqs/step -0.03%; rows/step -0.09%, row yield +0.14%)
+
+== poisson
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                180.357      180.433   +0.04%  18.66%  same
+decode tok/s, paired         31.317       31.535   +0.40%   0.58%  better
+engine steps/s               16.100       16.093   -0.04%  25.53%  same
+output tokens/step           13.063       13.053   -0.07%  58.47%  same
+accepted/draft                1.415        1.417   +0.16%   7.41%  same
+TTFT p50 s                    0.256        0.258   +0.89%          same (no interval)
+TTFT p99 s                    6.090        5.984   -1.74%          same (no interval)
+TTFT, paired                  0.256        0.259   -1.84%   2.39%  same
+TPOT p50 ms                  31.576       31.571   -0.01%          same (no interval)
+TPOT p99 ms                  74.034       73.768   -0.36%          same (no interval)
+per-user tok/s p50           31.501       31.456   -0.14%          same (no interval)
+goodput req/s                 0.653        0.653   +0.00%          same (no interval)
+paired: 212 requests in both windows, each the same prompt on both builds; 38 streamed in as many chunks on both
+speculative log-tps: total -0.11% (1+tau +0.09%, steps/s -0.04%, reqs/step -0.17%; rows/step -0.25%, row yield +0.18%)
+
+== stall-3
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.827        1.813   -0.79%   4.87%  same
+decode step p99 during 131,072 prefill (s)                       1.827        1.813   -0.79%   4.87%  same
+decode step mean during 131,072 prefill (s)                      0.577        0.572   -0.93%   9.35%  same
+decode before 131,072 prefill's first chunk (s)                  0.064        0.085  +33.04% 259.54%  same
+decode step p90 during 131,072 prefill (s)                       1.782        1.784   +0.13%   0.94%  same
+share of decode steps a chunk held during 131,072 prefill        0.609        0.591   -2.96%  33.80%  same
+prefill 131,072 tok/s under decode                            7506.127     7491.309   -0.20%   1.24%  same
+short request TTFT p50 during 131,072 prefill (s)                1.435        1.362   -5.10%  15.37%  same
+short request TTFT max during 131,072 prefill (s)                2.207        2.118   -4.01%  11.82%  same
+
+== stall-11
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.977        2.032   +2.80%   8.97%  same
+decode step p99 during 131,072 prefill (s)                       1.837        1.875   +2.08%   8.10%  same
+decode step mean during 131,072 prefill (s)                      0.626        0.633   +1.11%   3.69%  same
+decode before 131,072 prefill's first chunk (s)                  0.155        0.122  -20.85%  70.74%  same
+decode step p90 during 131,072 prefill (s)                       1.832        1.826   -0.34%   0.37%  same
+share of decode steps a chunk held during 131,072 prefill        0.465        0.470   +1.11%   2.58%  same
+prefill 131,072 tok/s under decode                            6907.203     6930.576   +0.34%   2.33%  same
+short request TTFT p50 during 131,072 prefill (s)                1.318        1.311   -0.54%  37.22%  same
+short request TTFT max during 131,072 prefill (s)                2.310        2.263   -2.03%  12.04%  same
+
+== stall-15
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.968        1.979   +0.57%   2.46%  same
+decode step p99 during 131,072 prefill (s)                       1.833        1.833   +0.01%   0.79%  same
+decode step mean during 131,072 prefill (s)                      0.688        0.689   +0.16%   3.12%  same
+decode before 131,072 prefill's first chunk (s)                  0.161        0.125  -22.41%  45.59%  same
+decode step p90 during 131,072 prefill (s)                       1.821        1.822   +0.03%   0.91%  same
+share of decode steps a chunk held during 131,072 prefill        0.358        0.358   +0.16%   3.60%  same
+prefill 131,072 tok/s under decode                            7475.843     7486.081   +0.14%   1.33%  same
+
+== prefill
+metric                         cand   cand-again   change    ±95%  verdict
+prefill 32,768 tok/s       9255.107     9263.095   +0.09%   0.59%  same
+prefill 131,072 tok/s      9697.293     9729.316   +0.33%   0.38%  same
+prefill 262,144 tok/s      9669.423     9697.653   +0.29%   0.17%  better

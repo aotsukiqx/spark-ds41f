@@ -443,6 +443,7 @@ class RecipeTest(unittest.TestCase):
             "tp3-triangle-4k": True,
             "tp4-ring": True,
             "tp4-switched": True,
+            "tp4-switched-eb1a": True,
             "tp5-switched": True,
             "tp6-switched": False,
             "tp7-switched": False,
@@ -490,6 +491,7 @@ class RecipeTest(unittest.TestCase):
             "tp6-switched": ("32", "192", tp4_ladder, "24384", "FULL_AND_PIECEWISE"),
             "tp7-switched": ("32", "192", tp4_ladder, "32576", "FULL_AND_PIECEWISE"),
             "tp8-switched": ("32", "192", tp4_ladder, "32576", "FULL_AND_PIECEWISE"),
+            "tp4-switched-eb1a": ("16", "96", triangle_16, "16288", "FULL_AND_PIECEWISE"),
             "tp3-triangle": ("16", "96", triangle_16, "6048", "FULL_AND_PIECEWISE"),
             "tp3-switched": ("16", "96", triangle_16, "6048", "FULL_AND_PIECEWISE"),
             "tp3-triangle-4k": ("8", "48", triangle, "4048", "FULL_AND_PIECEWISE"),
@@ -594,6 +596,7 @@ class RecipeTest(unittest.TestCase):
         expected = {"tp4-ring": ("16384", "16192"), "tp4-switched": ("16384", "16192"),
                     "tp5-switched": ("32768", "32576"), "tp6-switched": ("24576", "24384"),
                     "tp7-switched": ("32768", "32576"), "tp8-switched": ("32768", "32576"),
+                    "tp4-switched-eb1a": ("16384", "16288"),
                     "tp3-triangle": ("6144", "6048"), "tp3-switched": ("6144", "6048"),
                     "tp3-triangle-4k": ("4096", "4048"),
                     "tp2-direct": ("8192", "8168"), "tp2-switched": ("8192", "8168"),
@@ -652,6 +655,37 @@ class RecipeTest(unittest.TestCase):
             recipe.resolve(repeated, "tp4-ring")
         with self.assertRaises(SystemExit):
             recipe.resolve(self.recipe, "tp5-star")
+
+    def test_a_shape_names_its_own_model_and_checkout_and_may_leave_out_steering(self):
+        """A site's shape serves an entry of ``models`` from its own checkout path and may
+        leave out the recipe's steering; the shape it extends keeps all three."""
+        candidate = load(GLPTest.CANDIDATE)
+        candidate["shapes"] = dict(candidate["shapes"], site={
+            "extends": "tp4-ring", "model": "v41-flash", "glp": False,
+            "deployment": {"path": "{home}/sites/a"}})
+        site = recipe.resolve(candidate, "site")
+        steered = recipe.resolve(candidate, "tp4-ring")
+        unsteered = dict(candidate)
+        unsteered.pop("glp")
+        ring = recipe.resolve(unsteered, "tp4-ring")
+        self.assertEqual(site["deployment"], dict(ring["deployment"], path="{home}/sites/a"))
+        original = candidate["models"]["v41-flash"]
+        self.assertEqual(site["container"]["mounts"][:2],
+                         [[original["snapshot"], "/models", "ro"], [original["blobs"], "/blobs", "ro"]])
+        self.assertEqual(site["container"]["mounts"][2:], ring["container"]["mounts"][1:])
+        self.assertEqual(site["serve_args"], ["/models", *ring["serve_args"][1:]])
+        self.assertEqual(site["environment"], ring["environment"])
+        self.assertEqual(site["host"], ring["host"])
+        self.assertNotIn("glp", site)
+        self.assertEqual(steered["deployment"]["path"], "{home}/projects/spark-ds41f")
+        self.assertEqual(steered["model"], "v41-flash-1017")
+        self.assertIn("WEIGHTLESS_STEER_PATH", steered["environment"])
+        for change, message in (({"model": "nonexistent"}, "unknown model"),
+                                ({"glp": "none"}, "glp is true or false")):
+            bad = dict(candidate)
+            bad["shapes"] = dict(candidate["shapes"], site=dict(candidate["shapes"]["site"], **change))
+            with self.assertRaisesRegex(SystemExit, message):
+                recipe.resolve(bad, "site")
 
     def test_no_other_cluster_files(self):
         """One recipe: no per-shape copies beside it."""

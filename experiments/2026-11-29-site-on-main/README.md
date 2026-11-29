@@ -170,7 +170,55 @@ prefill sample (passively: the fan-control service is not installed here), and t
 release suite ran again on this same boot; its single-stream and sampled suites are
 from before the halt and unchanged.
 
-## Conclusion
+**Suites.** Three arms: this image on boot 1 (`cand`; its release suite is the run
+after the halt) and boot 2 (`cand-again`), and the site's `1128` started from this
+branch (`ref-1128`: the site profile's dev variant at the site commit `4f974ab48`,
+measured once, because the site has no recorded Sonar runs of it). Every step exited
+`0` on every arm (`receipts/suites/rc/`). The tables are in `receipts/suites/tables/`
+and, for boot 1, in the release's `manifests/suites/` directories.
+
+| Measure | `1128` | 1129, boot 1 | 1129, boot 2 | Boot 1 against `1128` (±95%, repeat) |
+| --- | ---: | ---: | ---: | --- |
+| Release `c16`: decode tok/s, paired; output tok/s | 15.95; 253.5 | 16.52; 264.2 | 16.42; 264.0 | `+3.96%` ±1.01% (−0.07%), `better`; output `+4.21%` ±1.16%, `better` |
+| Release `c8`: paired; output | 25.30; 200.7 | 26.01; 207.3 | 26.05; 207.6 | `+3.24%` ±1.05% (−0.02%), `better`; output `+3.30%` ±1.42%, `better` |
+| `poisson`: output tok/s | 180.4 | 180.4 | 180.4 | `−0.02%` ±18.22%, `same` |
+| Prefill 131K under 3 / 11 / 15 decode streams (tok/s) | 6,466 / 6,059 / 6,537 | 7,506 / 6,907 / 7,476 | 7,491 / 6,931 / 7,486 | `+16.09%` / `+13.99%` / `+14.37%`, all `better` |
+| Worst decode wait during that prefill, 3 / 11 / 15 streams (s) | 2.22 / 2.33 / 2.36 | 1.83 / 1.98 / 1.97 | 1.81 / 2.03 / 1.98 | `−17.6%` / `−15.2%` / `−16.5%` |
+| Prefill 32K / 131K / 262K (tok/s) | 8,244 / 8,172 / 7,644 | 9,255 / 9,697 / 9,669 | 9,263 / 9,729 / 9,698 | `+12.26%` / `+18.66%` / `+26.50%`, all `better` |
+| Engine decode grid, geometric mean of 20 shapes | | `−6.66%` | `−6.93%` | `−6.80%` ±0.11% (−0.29%), `better` |
+| `single-stream` `c1`: paired; output tok/s | 81.9; 81.3 | 88.8; 87.1 | 87.1; 85.8 | `+5.99%` ±2.03% (−0.69%), `better`; output `+7.04%` ±4.64%, `better` |
+| `sampled` `c16`: paired; output | 15.60; 249.8 | 16.07; 259.2 | 16.19; 259.3 | `+3.26%` ±1.26%, `better`; output `+3.76%` ±1.04%, `better` |
+| `sampled` `c8`: paired; output | 24.69; 197.5 | 25.84; 204.0 | 25.66; 203.2 | `+3.27%` ±1.65%, `better`; output `+3.29%` ±1.38%, `better` |
+| `sampled` `c1`: paired; output | 79.69; 79.4 | 87.54; 86.1 | 88.22; 86.0 | `+7.94%` ±1.20%, `better`; output `+8.41%` ±3.57%, `better` |
+| Model step: acceptance length; rank-1 fraction; perplexity | 2.318; 1.0; 1.3079 | 2.362; 1.0; 1.3126 | 2.356; 1.0; 1.3126 | greedy responses identical to `1128`'s: `0` of 256 (they diverge at token 5 / 25 / 50) |
+| Distinct prompts, `c16` / `c8` / `c4` (tok/s) | not run | 263.9 / 202.5 / 157.7 | 265.1 / 202.5 / 156.5 | |
+| Determinism gate, two runs per boot | `8e46794a` (its record) | identical, upstream's four hashes | identical, the same four | |
+| Lowest MemAvailable, head / workers (GiB), release suite | not recorded | 18.59 / 20.37–20.43 | 18.88 / 20.44–20.47 | `0.0 GiB` swap growth |
+| Hottest GPU, release suite | | 80 C (`spark-141e`, 10 C from its limit) | 77 C | no thermal slowdown |
+| Warm boot to API ready | +134 s | +98 s | +99 s | |
+
+- The release suite's 12 verdict rows: `11 better`, `1 same`, `0 worse`; boot 2
+  against `1128` reads the same way. Two detail rows read `worse` on both boots: in
+  the 11-stream stall the share of decode steps a prefill chunk held is `+3.49%
+  ±2.63%` and `+4.64% ±2.88%`, while the worst wait in that prefill fell 13–15% and
+  the prefill itself ran 14% faster.
+- The closed-loop rows compare two builds whose generated text differs (`0` of 256
+  greedy responses identical). On the same prompts the candidate accepts 2–4% more
+  tokens per draft at `c16` and `c8` (`same` within ±6%), so some of the decode gain
+  is acceptance; engine steps per second are `+0.86% ±2.24%` at `c16` and `+4.64%
+  ±2.11%` at `c8`. The grid, the prefill points and the prefill-under-decode rows do
+  not depend on the text.
+- The model step scores each build's own generations. With the outputs changed, its
+  teacher-forced comparison has no common sequences (`256 skipped`), and the two
+  perplexities are over different texts.
+- The `1128` boot ran the suites through the raw `sonar suite` client (the bench
+  refuses a server that is not its `--cluster-config`), so it has no `conditions.json`
+  and ran no determinism gate or distinct-prompt streams.
+- The candidate's two boots agree within their floors (`cand` against `cand-again`:
+  grid `−0.29%`, `c16 −0.07%`, `c8 −0.02%`, sampled `c1 +0.06%`; `single-stream c1
+  −0.69% ±0.94%` is the one repeat larger than its floor, `0.60%`).
+
+## Conclusion of the first window (superseded by the release below)
 
 **Qualified on this site, both boots: faster on 7 of the 10 decode points and
 on prefill, `same` on the other 3.** Against the site's own recorded run:
@@ -189,3 +237,25 @@ Not promoted. Promotion is the owner's decision and, by this repository's
 rules, one commit that also moves the configuration, the documentation and a
 new baseline; before it, the release suites, the 524K point and greedy parity
 against 1128 should be measured on this image.
+
+## Release conclusion
+
+**Promoted as `spark-ds41f-1129` on 2026-11-29**
+([baseline](../../manifests/baselines/2026-11-29-spark-ds41f-1129.json),
+[frozen recipe](../../releases/spark-ds41f-1129/cluster.json)) on the shape
+`tp4-switched-eb1a`. Against the site's `1128` on this site, the release suite's 12
+verdict rows are `11 better`, `1 same`, `0 worse` on boot 1, and the same on boot 2:
+engine decode grid `−6.80% ±0.11%`, paired `c16 +3.96% ±1.01%`, `c8 +3.24% ±1.05%`,
+prefill `32K / 131K / 262K` `+12.26% / +18.66% / +26.50%`, prefill under decode
+`+14.0%..+16.1%`; `single-stream c1 +5.99% ±2.03%`; sampled `c16 +3.26% ±1.26%`,
+`c8 +3.27% ±1.65%`, `c1 +7.94% ±1.20%`. Release tests `12,082 passed, 0 failed`;
+temperature-0 outputs identical within and across both boots and bit-identical to
+upstream's `1120` and `1126`, different from the site's `1128` by upstream #1030,
+which the site's owner accepted on upstream's evidence; no quality eval was run here.
+Lowest `MemAvailable` `18.59 GiB` on the head (`1128`'s record: `20.35 GiB`), `0.0
+GiB` swap growth, the hottest GPU 80 C on `spark-141e`, no thermal slowdown, warm
+boot `+98 s`.
+
+Open after this release: quality evals on the `1129` numerics; the release suite's
+prefill ladder stops at 262K until `spark-141e` has fan control; the two local
+patches (vLLM `0872`, sparknet `0001`) are contribution candidates for upstream.
