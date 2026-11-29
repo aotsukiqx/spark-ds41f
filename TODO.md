@@ -35,6 +35,34 @@ this fork's checkout. Every list below is the upstream owner's. Open on this sit
   handled when it happens.
 - **DFly2** stays retired here for the reason recorded under candidate `75`: the
   drafter's sequential `lm_head` sweeps are bandwidth-bound on GB10.
+- **Host settings applied 2026-11-30** on all four nodes without a restart: NVMe
+  APST timeouts 2 s / 60 s (`/etc/modprobe.d/nvme-apst.conf`, the running kernel's
+  initramfs regenerated) and `vm.watermark_boost_factor=0`
+  (`/etc/sysctl.d/90-watermark-boost.conf`). The `1129` baseline was captured before
+  them, so its `hosts.sysctl` line records the old value.
+
+### Site backlog (each needs a window; the site's owner starts it)
+
+1. **Prefill yields to decode.** Step the per-step prefill chunk cap down to
+   2,048–4,096 tokens while decode streams are running (16,384 when none), and let
+   queued short delta prefills in at the next sub-chunk boundary. A vLLM scheduler
+   patch and an image, judged by the release suite's `stall-3/11/15` rows against the
+   solo prefill points. Today a 131K prefill holds sibling decodes 1.8–2.0 s per
+   16,384-token chunk.
+2. **Draft depth by load.** Fewer DSpark drafts at 8–16 streams or by a request's
+   recent acceptance, or draft rows ranked across the batch by expected accepted
+   tokens per millisecond of step. `c16` accepts 1.44 tokens per draft of 5. Outputs
+   stay exact; `c8`, `c16` and `single-stream c1` must not regress.
+3. **LSA** (`VLLM_DS41_LSA=1`, in the image, off). Needs its own long-context quality
+   evaluation first; another site read 1M prefill 8,722 against 6,342 tok/s with it
+   on, on the 1107 stack.
+4. **Sampled-path vocabulary head.** Emit per-tile top-k and log-sum-exp from the
+   head epilogue so sampled decode stops scanning full FP32 logits; profile first.
+5. **Follow-up-turn TTFT and 256-token boundary sealing for forks.** Measure before
+   changing anything.
+6. **Capacity.** KV pool 10.5 → 16.5 GiB and `max_num_seqs` 16 → 32 only if live
+   traffic shows queueing or KV pressure (so far: running peak 12, KV 7–12%, no
+   preemptions).
 
 ## Recent candidate decisions
 
