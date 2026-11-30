@@ -1,0 +1,11 @@
+{
+  "notes": "Step attribution V3: the site's dev arm (experiments/2026-11-29-site-on-main/tp4-switched-dev.json) with opt-in latent sparse attention on. One variable: the environment entry VLLM_DS41_LSA=1 (set.environment at the top level, where the renderer keeps it). Every argument, mount, other environment entry and the image (spark-ds41f:onmain-c77-1, the 1129 digest) is the dev arm's. First boot with it on since 1120.",
+  "extends": {
+    "config": "experiments/2026-11-29-site-on-main/tp4-switched-dev.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_DS41_LSA": "1"
+    }
+  }
+}

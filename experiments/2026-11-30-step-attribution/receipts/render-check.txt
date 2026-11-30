@@ -1,0 +1,28 @@
+Render check: bin/spark --cluster-config <arm> render spark-eb1a, one token-level comparison per arm against the dev arm it extends.
+Command: bin/spark --cluster-config <arm> render spark-eb1a > receipts/renders/<arm>.spark-eb1a.txt (exit 0 on each)
+
+tp4-switched-dev: arm experiments/2026-11-29-site-on-main/tp4-switched-dev.json
+  render sha256 8daf8def7018db1b9b5c6a6c4b049355c2f41786175d826b7f17086a5bf0ab9f  tokens 271
+v1-nospec: arm experiments/2026-11-30-step-attribution/v1-nospec.json
+  render sha256 24dfdcc64c941048eff4733cfc7e25b0b509d4b3842172662bd7e5dced57fb3f  tokens 269
+v2-draft1: arm experiments/2026-11-30-step-attribution/v2-draft1.json
+  render sha256 5a1045b82c99a7b9f11f64bdf0399f5afa27d0315ad72a5b7489e7e8ce592d80  tokens 271
+v3-lsa: arm experiments/2026-11-30-step-attribution/v3-lsa.json
+  render sha256 256dae21ba8f7e73e5c4f3644fb97949bcf671a5a68ff83b995b01071ed378c9  tokens 273
+
+v1-nospec against tp4-switched-dev:
+  docker prefix (image, mounts, environment): identical
+  serve arguments: differ
+  dev arm's serve arguments minus --speculative-config and its value equal the arm's: True
+  removed: --speculative-config {"method":"dspark","num_speculative_tokens":5,"draft_tensor_parallel_size":4,"attention_backend":"TILELANG","draft_sample_method":"greedy","rejection_sample_method":"block","enable_adaptive_verification":true,"adaptive_verification_row_cost":0.035}
+
+v2-draft1 against tp4-switched-dev:
+  docker prefix (image, mounts, environment): identical
+  serve arguments: differ
+  changed tokens: [('{"method":"dspark","num_speculative_tokens":5,"draft_tensor_parallel_size":4,"attention_backend":"TILELANG","draft_sample_method":"greedy","rejection_sample_method":"block","enable_adaptive_verification":true,"adaptive_verification_row_cost":0.035}', '{"method":"dspark","num_speculative_tokens":1,"draft_tensor_parallel_size":4,"attention_backend":"TILELANG","draft_sample_method":"greedy","rejection_sample_method":"block","enable_adaptive_verification":true,"adaptive_verification_row_cost":0.035}')]
+
+v3-lsa against tp4-switched-dev:
+  docker prefix (image, mounts, environment): differs
+  serve arguments: identical
+  environment entries only in the arm: ['VLLM_DS41_LSA=1'] ; only in the dev arm: []
+
