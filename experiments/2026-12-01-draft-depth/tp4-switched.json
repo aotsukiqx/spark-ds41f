@@ -1,0 +1,16 @@
+{
+  "notes": "spark-eb1a site arm: the sched-yield arm (1129's stack with vLLM 0873) with vLLM 0874, the confidence head declaring its calibrate kernel at the configured draft depth: vLLM 0001..0874 on local-inference-lab/vllm 19f2c20e, sparknet 0.6.0 with 0001 (tree 984254146ae2), the candidate-77 TileLang tree and the release NCCL and TileKernels trees. The image is needed only to promote; the window screens the patch by bind-mounting screen/confidence.py over the 1129 image (d2.json, d3.json). Served as production 1129 is: node-local 1017 weights, 16 sequences with graphs to 96 rows, context 716,800, KV 10.5 GiB, NCCL_BUFFSIZE 2 MiB, one-shot collectives behind the 4 MiB cap, --prefill-yield short --prefill-yield-limit-s 10.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:draft-depth-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "7d0905184e734991b6ae0ad232c6297042f85456"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-01-draft-depth/upstreams.lock.json"
+  }
+}
