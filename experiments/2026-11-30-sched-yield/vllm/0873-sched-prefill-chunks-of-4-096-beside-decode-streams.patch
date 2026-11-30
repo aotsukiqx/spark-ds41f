@@ -1,0 +1,646 @@
+From 5f4ec875a1ddf528cee91b276adc73859f4724a7 Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Mon, 30 Nov 2026 20:30:41 +0800
+Subject: [PATCH] sched: prefill chunks of 4,096 beside decode streams
+
+With --prefill-yield short and runnable decode peers, step the prefill chunk
+threshold down onto the 4,096 tier at every context below 512K (2,048 from
+512K), not only from 256K: 0751's gate left the p50 and p90 prompts of a
+long-conversation site on full 16,288-token chunks, each holding its decode
+peers 1.8-2.0 s. A solo prefill keeps full chunks at every context.
+
+Under the tier a chunk is a paced share of a full one, so two more changes,
+both active only while decode peers pace a chunk:
+
+- A waiting prompt is short when its new tokens fit one full chunk, wherever
+  it falls on the grid (_prefill_fits_one_chunk). 0751 had made the test the
+  next aligned chunk, now a share: a follow-up turn whose uncached delta
+  missed the share's remainder was not short, and waited behind the running
+  prefill to the end of that prefill.
+- A short admitted under the tier keeps the step until its prefill ends
+  (Scheduler._short_inflight_prefills): the running pass gives each step's
+  share to the older prefill first, which held the admitted short back. The
+  long prefill's yield limit, a held first token and the decode interleave
+  still apply to it.
+
+Without decode peers both tests stay the aligned one, so solo chunks, the
+admission of shorts and the interleave are unchanged.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354
+with the spark-ds41f-1129 series (0751 and 0837 included).
+
+Rationale: production 1129 on spark-eb1a (2026-11-30, 3,068 requests,
+read-only): a prefill runs 65% of the busy time, uncached prompt tokens are
+3.3x the output tokens, and a turn's uncached delta is p50 700-1,700 and p90
+3,500-7,200 tokens, so the 256K gate never steps in; the release suite's
+stall rows read 1.83-1.98 s of worst decode wait per 16,384-token chunk.
+
+Quality: scheduling only; no kernel, numerics or sampling change. A solo
+request's chunks and outputs are unchanged. Beside decode peers a prompt's
+chunk boundaries follow the 4,096 grid below 512K, as they already did from
+256K.
+
+Tests: pytest tests/v1/core/test_aligned_prefill_chunks.py
+tests/v1/core/test_prefill_yield.py on CPU (28 passed): the tier at every
+context below 512K and 2,048 from it, full chunks solo or with the option
+off, a short delta at the next sub-chunk boundary and in an interleaved
+decode step, a delta within one full chunk keeping the step until its prefill
+ends, a follow-up turn on a cached prefix beside decode peers, and the
+unchanged rule without decode peers. On this scheduler without the patch the
+eight tests of the new contract fail and the other twenty pass.
+
+Upstream status: local deployment policy; not submitted.
+---
+ tests/v1/core/test_aligned_prefill_chunks.py |  79 ++++---
+ tests/v1/core/test_prefill_yield.py          | 232 +++++++++++++++++++
+ vllm/v1/core/sched/scheduler.py              | 104 +++++++--
+ 3 files changed, 367 insertions(+), 48 deletions(-)
+
+diff --git a/tests/v1/core/test_aligned_prefill_chunks.py b/tests/v1/core/test_aligned_prefill_chunks.py
+index 830e89a84..259e78011 100644
+--- a/tests/v1/core/test_aligned_prefill_chunks.py
++++ b/tests/v1/core/test_aligned_prefill_chunks.py
+@@ -119,27 +119,38 @@ def test_off_the_third_request_takes_what_is_left(monkeypatch, tmp_path):
+     assert scheduled[requests[2].request_id] == 224
+ 
+ 
+-def test_deep_context_chunk_grid_zero_extra_chunks_below_256k():
+-    # For all contexts < 256K (0..262143), including the 128K (131072) grid and
+-    # stall-* suites, chunks remain at full threshold even when decodes are active.
+-    for threshold, expected_128k_chunks in ((6096, 22), (16288, 9)):
+-        computed = 0
+-        chunks = 0
+-        while computed < 131072:
+-            step = _chunk(
+-                threshold,
+-                computed,
+-                131072 - computed,
+-                num_runnable_decodes=15,
+-                prefill_yield=True,
+-            )
+-            assert step == min(threshold, 131072 - computed)
+-            computed += step
+-            chunks += 1
+-        assert chunks == expected_128k_chunks
++def test_decode_peers_pace_chunks_onto_the_4096_grid_at_every_context_below_512k():
++    # With decodes active and prefill_yield="short", every context below 512K
++    # takes the 4,096-token tier on the 2,048 grid, 0 included: the 131,072
++    # tokens of the stall-* suites are 32 paced chunks beside decodes, and the
++    # 22 (TP3) or 9 (TP4) full chunks of a solo prefill.
++    for threshold, solo_chunks in ((6096, 22), (16288, 9)):
++        for decodes, expected_chunks in ((15, 32), (0, solo_chunks)):
++            computed = 0
++            chunks = 0
++            while computed < 131072:
++                step = _chunk(
++                    threshold,
++                    computed,
++                    131072 - computed,
++                    num_runnable_decodes=decodes,
++                    prefill_yield=True,
++                )
++                if decodes:
++                    assert step == 4096 - computed % 4096
++                else:
++                    assert step == min(threshold, 131072 - computed)
++                computed += step
++                chunks += 1
++            assert chunks == expected_chunks
++    # A threshold at or below the grid is already a paced chunk: unchanged.
++    for computed in (0, 1000, 131072, 262144, 524288):
++        assert _chunk(1024, computed, 90000, num_runnable_decodes=7) == (
++            1024 - computed % 1024
++        )
+ 
+ 
+-def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active():
++def test_decode_peers_step_down_to_2048_at_512k():
+     # Solo prefill (num_runnable_decodes == 0) or prefill_yield="off": full threshold
+     # at all contexts up to 1M.
+     for context in (0, 131072, 262144, 524288, 900000):
+@@ -159,8 +170,9 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
+                 == threshold - context % threshold
+             )
+ 
+-    # 256K <= context < 512K with active decodes: 4,096-token tier on 2,048 grid.
+-    for context in (262144, 327680, 520192):
++    # Every context below 512K with active decodes: the 4,096-token tier on the
++    # 2,048 grid.
++    for context in (0, 131072, 262144, 327680, 520192):
+         for threshold in (6096, 16288):
+             assert (
+                 _chunk(threshold, context, 32768, num_runnable_decodes=7)
+@@ -175,14 +187,20 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
+                 == 2048 - context % 2048
+             )
+ 
+-    # Crossing 256K from 44 full TP3 chunks (44 * 6096 = 268224) snaps onto
+-    # the 4,096 / 2,048 grid in one transition chunk (2112 tokens -> 270336),
+-    # then takes exact 4,096 chunks up to 524288 and 2,048 chunks thereafter.
++    # A prompt that ran 44 full TP3 chunks solo (44 * 6096 = 268224) before
++    # decodes arrived snaps onto the 4,096 grid in one transition chunk (2112
++    # tokens -> 270336), then takes exact 4,096 chunks up to 524288 and 2,048
++    # chunks thereafter; 512K needs no transition chunk, every 4,096 boundary
++    # being a 2,048 one.
+     c = 44 * 6096
+     transition = _chunk(6096, c, 900000 - c, num_runnable_decodes=7)
+     assert transition == 2112
+     assert (c + transition) % 4096 == 0
+-    assert _chunk(6096, c + transition, 900000 - (c + transition), num_runnable_decodes=7) == 4096
++    last_4096 = 524288 - 4096
++    assert (
++        _chunk(6096, last_4096, 900000 - last_4096, num_runnable_decodes=7) == 4096
++    )
++    assert _chunk(6096, 524288, 900000 - 524288, num_runnable_decodes=7) == 2048
+ 
+ 
+ def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
+@@ -217,17 +235,20 @@ def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
+     assert out0.num_scheduled_tokens == {"dec": 32}
+     dec.append_output_token_ids(0)
+ 
+-    # Admit a deep-context request and advance it to 262,144 computed tokens.
++    # Admit a deep-context request: beside a decode stream its chunks are paced
++    # from the first one. Two of them (stall estimates 0.98 s and 1.01 s) then
++    # interleave two decode steps.
+     (deep,) = utils.create_requests(
+         num_requests=1, num_tokens=270336, req_ids=["deep"]
+     )
+     deep.max_tokens = 10
+     scheduler.add_request(deep)
+-    # Schedule first chunk to move deep into running, then set computed to 262144
+     out1 = scheduler.schedule()
+-    assert out1.num_scheduled_tokens["deep"] == 6096
++    assert out1.num_scheduled_tokens == {"dec": 1, "deep": 4096}
++    dec.append_output_token_ids(0)
++    out2 = scheduler.schedule()
++    assert out2.num_scheduled_tokens == {"dec": 1, "deep": 4096}
+     dec.append_output_token_ids(0)
+-    # Advance through the 2 interleaved decode steps after the 6,096 chunk
+     for _ in range(2):
+         out_i = scheduler.schedule()
+         assert out_i.num_scheduled_tokens == {"dec": 1}
+diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
+index b9d014539..366233c87 100644
+--- a/tests/v1/core/test_prefill_yield.py
++++ b/tests/v1/core/test_prefill_yield.py
+@@ -7,6 +7,8 @@ import functools
+ import json
+ 
+ import pytest
++from vllm.v1.core.sched import scheduler as scheduler_module
++from vllm.v1.request import RequestStatus
+ 
+ _OPT_CONFIG = {
+     "architectures": ["OPTForCausalLM"],
+@@ -302,3 +304,233 @@ def test_interleave_does_not_pause_when_no_decodes_are_runnable(
+         {"long": THRESHOLD},
+         {"long": 3000 - 2 * THRESHOLD},
+     ]
++
++
++# Decode-paced chunks: a full chunk above the 2,048 grid, which runnable
++# decodes step down onto the 4,096 tier.
++PACED_BUDGET = 6144
++PACED_THRESHOLD = 6096
++TIER = 4096
++
++
++def _paced_scheduler(monkeypatch, tmp_path, prefill_yield="short", caching=False):
++    utils = pytest.importorskip("tests.v1.core.utils")
++    monkeypatch.setattr(
++        utils,
++        "SchedulerConfig",
++        functools.partial(
++            utils.SchedulerConfig,
++            align_prefill_chunks=True,
++            prefill_yield=prefill_yield,
++            prefill_yield_limit_s=10.0,
++        ),
++    )
++    (tmp_path / "config.json").write_text(
++        json.dumps(dict(_OPT_CONFIG, max_position_embeddings=32768))
++    )
++    return utils, utils.create_scheduler(
++        model=str(tmp_path),
++        max_num_seqs=SEQS,
++        max_num_batched_tokens=PACED_BUDGET,
++        long_prefill_token_threshold=PACED_THRESHOLD,
++        max_model_len=32768,
++        enable_prefix_caching=caching,
++        skip_tokenizer_init=True,
++        device="cpu",
++    )
++
++
++def _frozen_clock(monkeypatch):
++    """No wall time between steps, so the stall accounting uses its estimates."""
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: 100.0)
++
++
++def _no_interleave(monkeypatch):
++    """Keep the decode interleave out of a test about admission."""
++    monkeypatch.setattr(
++        scheduler_module.Scheduler, "_PREFILL_DECODE_STALL_THRESHOLD_S", 1e9
++    )
++
++
++def _tokens(utils, req_id, token_ids, max_tokens=50):
++    """A request with explicit prompt tokens, so turns can share a prefix."""
++    from vllm.sampling_params import SamplingParams
++    from vllm.utils.hashing import sha256
++    from vllm.v1.core.kv_cache_utils import get_request_block_hasher, init_none_hash
++    from vllm.v1.request import Request
++
++    init_none_hash(sha256)
++    params = SamplingParams(max_tokens=max_tokens, ignore_eos=True)
++    params.update_from_generation_config({}, utils.EOS_TOKEN_ID)
++    return Request(
++        request_id=req_id,
++        prompt_token_ids=token_ids,
++        sampling_params=params,
++        pooling_params=None,
++        block_hasher=get_request_block_hasher(16, sha256),
++    )
++
++
++def _decode_stream(utils, scheduler):
++    dec = _request(utils, "dec", 20)
++    dec.max_tokens = 100
++    scheduler.add_request(dec)
++    assert _step_and_advance_decodes(scheduler) == {"dec": 20}
++
++
++def _long_prompt(utils):
++    long_req = _request(utils, "long", 20000)
++    long_req.max_tokens = 10
++    return long_req
++
++
++def test_decode_peers_pace_a_long_prompt_from_its_first_chunk(monkeypatch, tmp_path):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path)
++    _frozen_clock(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    # 4,096-token chunks from the first one, each with the decode stream. Two
++    # of them (stall estimates 0.98 s and 1.01 s) then interleave two pure
++    # decode steps, as one full chunk's estimate did.
++    steps = [_step_and_advance_decodes(scheduler) for _ in range(5)]
++    assert steps == [
++        {"dec": 1, "long": TIER},
++        {"dec": 1, "long": TIER},
++        {"dec": 1},
++        {"dec": 1},
++        {"dec": 1, "long": TIER},
++    ]
++
++
++def test_without_decode_peers_the_same_prompt_keeps_full_chunks(monkeypatch, tmp_path):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path)
++    scheduler.add_request(_long_prompt(utils))
++    assert _steps(scheduler, 4) == [
++        {"long": PACED_THRESHOLD},
++        {"long": PACED_THRESHOLD},
++        {"long": PACED_THRESHOLD},
++        {"long": 20000 - 3 * PACED_THRESHOLD},
++    ]
++
++
++def test_a_disabled_option_keeps_full_chunks_beside_decode_peers(monkeypatch, tmp_path):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, prefill_yield="off")
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": PACED_THRESHOLD}
++
++
++def test_a_short_delta_takes_the_next_sub_chunk_boundary(monkeypatch, tmp_path):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path)
++    _no_interleave(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": TIER}
++
++    delta = _request(utils, "delta", 700)
++    scheduler.add_request(delta)
++    # The delta goes in the step after the first 4,096-token chunk, where the
++    # 6,096-token chunk would have run 2,000 more tokens first; the long
++    # prompt then resumes on its own grid.
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 700}
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 1, "long": TIER}
++
++
++def test_a_delta_within_one_full_chunk_keeps_the_step_until_its_prefill_ends(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path)
++    _no_interleave(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": TIER}
++
++    # 5,000 new tokens fit one full 6,096 chunk but not one 4,096 share. The
++    # long prompt yields to the delta's first share ...
++    delta = _request(utils, "delta", 5000)
++    scheduler.add_request(delta)
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": TIER}
++    # ... and keeps yielding to its second, instead of taking the next step's
++    # whole share and holding the delta to the end of its own prefill.
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 5000 - TIER}
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 1, "long": TIER}
++
++
++def test_the_interleaved_decode_step_admits_a_short_delta_under_paced_chunks(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path)
++    _frozen_clock(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": TIER}
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": TIER}
++
++    delta = _request(utils, "delta", 700)
++    scheduler.add_request(delta)
++    # The next step is one of the interleaved pure decode steps: it admits the
++    # delta, and the long prompt resumes after the second.
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 700}
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 1}
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "delta": 1, "long": TIER}
++
++
++def test_a_follow_up_turn_on_a_cached_prefix_goes_first_beside_decode_peers(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, caching=True)
++    _no_interleave(monkeypatch)
++    scheduler.add_request(_tokens(utils, "dec", [1] * 20, max_tokens=100))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 20}
++    scheduler.add_request(_tokens(utils, "turn1", [2] * TIER))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "turn1": TIER}
++    scheduler.add_request(_tokens(utils, "long", [3] * 20000, max_tokens=10))
++    assert _step_and_advance_decodes(scheduler) == {
++        "dec": 1,
++        "turn1": 1,
++        "long": TIER,
++    }
++
++    # The next turn keeps its 4,096 cached tokens and adds 5,000: one full
++    # chunk of new tokens in two paced shares. It goes at the next boundary
++    # and keeps the step until its prefill ends.
++    scheduler.add_request(_tokens(utils, "turn2", [2] * TIER + [4] * 5000))
++    assert _step_and_advance_decodes(scheduler) == {
++        "dec": 1,
++        "turn1": 1,
++        "turn2": TIER,
++    }
++    assert _step_and_advance_decodes(scheduler) == {
++        "dec": 1,
++        "turn1": 1,
++        "turn2": 5000 - TIER,
++    }
++    assert _step_and_advance_decodes(scheduler) == {
++        "dec": 1,
++        "turn1": 1,
++        "turn2": 1,
++        "long": TIER,
++    }
++
++
++def test_without_decode_peers_a_turn_straddling_the_full_grid_still_waits(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, caching=True)
++    turn1 = _tokens(utils, "turn1", [2] * TIER)
++    scheduler.add_request(turn1)
++    assert _steps(scheduler, 1) == [{"turn1": TIER}]
++    # The first turn leaves; its blocks stay cached for the next one.
++    scheduler.finish_requests(turn1.request_id, RequestStatus.FINISHED_STOPPED)
++    scheduler.add_request(_tokens(utils, "long", [3] * 20000, max_tokens=10))
++    assert _steps(scheduler, 1) == [{"long": PACED_THRESHOLD}]
++
++    # 4,096 cached tokens leave 2,000 of the 6,096 grid: the turn needs two
++    # full-grid chunks, so it is not short, and waits for the long prompt.
++    scheduler.add_request(_tokens(utils, "turn2", [2] * TIER + [4] * 5000))
++    steps = _steps(scheduler, 3)
++    assert steps[:2] == [{"long": PACED_THRESHOLD}] * 2
++    assert steps[2] == {
++        "long": 20000 - 3 * PACED_THRESHOLD,
++        "turn2": PACED_THRESHOLD - TIER,
++    }
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index 6e5c5f57b..4781be76e 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -167,9 +167,9 @@ class Scheduler(SchedulerInterface):
+     reasoning_start_token_ids: tuple[int, ...] = ()
+     natural_reasoning_end_token_ids: tuple[int, ...] = ()
+     thinking_loop_break: bool = False
+-    # Deep-context prefill step budgeting and elapsed-stall decode interleave
+-    # when prefill_yield == "short" and decode peers are runnable.
+-    _DEEP_CONTEXT_THRESHOLD_TOKENS: int = 262144
++    # Prefill pacing when prefill_yield == "short" and decode peers are runnable:
++    # the chunk tier by context on the 2,048-token grid, then the pure decode
++    # steps interleaved once the accumulated prefill stall reaches the threshold.
+     _ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS: int = 524288
+     _DEEP_CONTEXT_CHUNK_GRID: int = 2048
+     _DEEP_CONTEXT_CHUNK_TIER: int = 4096
+@@ -544,6 +544,9 @@ class Scheduler(SchedulerInterface):
+         self._last_prefill_step_at: float | None = None
+         self._last_prefill_step_est_s: float = 0.0
+         self._last_prefill_output_id: int | None = None
++        # Short prompts admitted under decode-paced chunks whose prefill is still
++        # running: the long chunks keep yielding to them until it ends.
++        self._short_inflight_prefills: set[str] = set()
+ 
+         self.has_mamba_layers = kv_cache_config.has_mamba_layers
+         self.needs_kv_cache_zeroing = kv_cache_config.needs_kv_cache_zeroing
+@@ -1029,13 +1032,13 @@ class Scheduler(SchedulerInterface):
+     ) -> int:
+         """Return the prefill chunk threshold at ``num_computed_tokens``.
+ 
+-        When no decode requests are runnable, returns
+-        ``long_prefill_token_threshold`` unchanged. Below 256K context
+-        (``num_computed_tokens < 262144``) it is also unchanged, so moderate
+-        contexts incur zero extra chunk splits. At deep contexts
+-        (``>= 256K``) with runnable decodes and ``prefill_yield == \"short\"``,
+-        steps down onto the 2,048-token grid (``4,096`` at ``256K..512K``,
+-        ``2,048`` at ``>= 512K``) to bound single-step attention stall.
++        When no decode requests are runnable, or ``prefill_yield`` is off,
++        returns ``long_prefill_token_threshold`` unchanged, so a solo prefill
++        takes full chunks at every context. With runnable decodes and
++        ``prefill_yield == "short"`` it steps down onto the 2,048-token grid at
++        every context (``4,096`` below 512K, ``2,048`` at ``>= 512K``): a chunk
++        then holds its decode peers for a share of a full chunk at every depth,
++        not only at deep context.
+         """
+         threshold = self.scheduler_config.long_prefill_token_threshold
+         if (
+@@ -1044,8 +1047,6 @@ class Scheduler(SchedulerInterface):
+             or num_runnable_decodes <= 0
+         ):
+             return threshold
+-        if num_computed_tokens < Scheduler._DEEP_CONTEXT_THRESHOLD_TOKENS:
+-            return threshold
+         if num_computed_tokens >= Scheduler._ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS:
+             return min(threshold, Scheduler._ULTRA_DEEP_CONTEXT_CHUNK_TIER)
+         return min(threshold, Scheduler._DEEP_CONTEXT_CHUNK_TIER)
+@@ -1112,6 +1113,42 @@ class Scheduler(SchedulerInterface):
+             )
+         return remaining <= threshold
+ 
++    def _decode_paced_prefill(
++        self, num_computed_tokens: int, num_runnable_decodes: int
++    ) -> bool:
++        """Whether decode peers pace a chunk at ``num_computed_tokens``: the
++        context-aware tier is below ``long_prefill_token_threshold``."""
++        return self._context_aware_chunk_threshold(
++            num_computed_tokens, num_runnable_decodes
++        ) < self.scheduler_config.long_prefill_token_threshold
++
++    def _prefill_fits_one_chunk(
++        self,
++        num_computed_tokens: int,
++        num_tokens: int,
++        num_runnable_decodes: int = 0,
++    ) -> bool:
++        """Whether a waiting prompt prefills within one chunk, so prefill yield
++        gives it the long chunks' next step.
++
++        Under full chunks (or without a threshold) that is the next aligned
++        chunk, as ``_prefill_finishes_in_chunk`` decides. Under decode-paced
++        chunks the tier divides a full chunk into shares, so a prompt whose new
++        tokens fit one *full* chunk is short wherever it falls on the grid;
++        the long chunks keep yielding until its prefill ends
++        (``_short_inflight_prefills``).
++        """
++        threshold = self.scheduler_config.long_prefill_token_threshold
++        if (
++            threshold > 0
++            and num_tokens - num_computed_tokens <= threshold
++            and self._decode_paced_prefill(num_computed_tokens, num_runnable_decodes)
++        ):
++            return True
++        return self._prefill_finishes_in_chunk(
++            num_computed_tokens, num_tokens, num_runnable_decodes
++        )
++
+     def _prefill_yield_expired(self, request_id: str, now: float) -> bool:
+         since = self._yielding_since.get(request_id)
+         return since is not None and now - since >= self.prefill_yield_limit_s
+@@ -1120,8 +1157,9 @@ class Scheduler(SchedulerInterface):
+         self, now: float, scan: int = 16, num_runnable_decodes: int = 0
+     ) -> bool:
+         """Whether one of the first ``scan`` waiting requests can be admitted and
+-        prefills within one chunk (after its prefix-cache hit). A long prefill
+-        that outwaited its yield limit counts as well: it goes first."""
++        prefills within one chunk (after its prefix-cache hit), as
++        ``_prefill_fits_one_chunk`` decides. A long prefill that outwaited its
++        yield limit counts as well: it goes first."""
+         lookup = (
+             self.connector is None
+             and self.kv_cache_manager.boundary_checkpoints is None
+@@ -1137,7 +1175,7 @@ class Scheduler(SchedulerInterface):
+                 computed = request.num_computed_tokens
+                 if computed == 0 and lookup:
+                     computed = self.kv_cache_manager.get_computed_blocks(request)[1]
+-                if self._prefill_finishes_in_chunk(
++                if self._prefill_fits_one_chunk(
+                     computed, request.num_tokens, num_runnable_decodes
+                 ):
+                     return True
+@@ -1298,7 +1336,8 @@ class Scheduler(SchedulerInterface):
+         )
+         # Prefill yield: a long prompt's chunk waits while a held first token is
+         # due, while accumulated prefill stall triggers a K=2 decode interleave,
+-        # or while a waiting prompt can prefill whole in this step.
++        # while a waiting prompt can prefill within one chunk, or while a short
++        # prompt admitted that way under decode-paced chunks still prefills.
+         yield_now = time.monotonic() if self.prefill_yield else 0.0
+         if self.prefill_yield and self._last_prefill_step_at is not None:
+             wall_dt = max(0.0, yield_now - self._last_prefill_step_at)
+@@ -1357,8 +1396,16 @@ class Scheduler(SchedulerInterface):
+             )
+         )
+         interleave_admit_short = interleave_decode_due and short_waiting
++        short_inflight = self.prefill_yield and any(
++            request.is_prefill_chunk
++            and request.request_id in self._short_inflight_prefills
++            for request in self.running
++        )
+         yield_long = self.prefill_yield and (
+-            first_decode_due or interleave_decode_due or short_waiting
++            first_decode_due
++            or interleave_decode_due
++            or short_waiting
++            or short_inflight
+         )
+         deferred_long: list[Request] = []
+         admitted_short = False
+@@ -1588,7 +1635,13 @@ class Scheduler(SchedulerInterface):
+                     and (
+                         interleave_decode_due
+                         or (
+-                            not self._prefill_finishes_in_chunk(
++                            # A short prompt's own share-chunks take the step
++                            # its admission won, unless a held first token is due.
++                            not (
++                                request.request_id in self._short_inflight_prefills
++                                and not first_decode_due
++                            )
++                            and not self._prefill_finishes_in_chunk(
+                                 request.num_computed_tokens,
+                                 request.num_tokens,
+                                 num_runnable_decodes,
+@@ -2193,7 +2246,7 @@ class Scheduler(SchedulerInterface):
+                 if (
+                     yield_long
+                     and not load_kv_async
+-                    and not self._prefill_finishes_in_chunk(
++                    and not self._prefill_fits_one_chunk(
+                         num_computed_tokens,
+                         request.num_tokens,
+                         num_runnable_decodes,
+@@ -2568,6 +2621,16 @@ class Scheduler(SchedulerInterface):
+                 # Only track requests that will still be prefilling after this chunk.
+                 if num_computed_tokens + num_new_tokens < request.num_tokens:
+                     self._inflight_prefills.add(request)
++                    if (
++                        self._decode_paced_prefill(
++                            num_computed_tokens, num_runnable_decodes
++                        )
++                        and request.num_tokens - num_computed_tokens
++                        <= self.scheduler_config.long_prefill_token_threshold
++                    ):
++                        # A short prompt under decode-paced chunks: the long
++                        # chunks keep yielding until its prefill ends.
++                        self._short_inflight_prefills.add(request_id)
+                 # Encoder-related.
+                 if encoder_inputs_to_schedule:
+                     scheduled_encoder_inputs[request_id] = encoder_inputs_to_schedule
+@@ -3092,6 +3155,7 @@ class Scheduler(SchedulerInterface):
+         self._free_request_blocks(request)
+         self.encoder_cache_manager.free(request)
+         self._inflight_prefills.discard(request)
++        self._short_inflight_prefills.discard(request.request_id)
+         self._first_decode_due.discard(request.request_id)
+         request.status = RequestStatus.PREEMPTED
+         request.num_computed_tokens = 0
+@@ -3180,6 +3244,7 @@ class Scheduler(SchedulerInterface):
+             # Drop from the in-flight-prefill set once it's no longer prefilling.
+             if not request.is_prefill_chunk:
+                 self._inflight_prefills.discard(request)
++                self._short_inflight_prefills.discard(req_id)
+ 
+         if self.prefill_yield:
+             if has_continuing_prefill_chunk and has_scheduled_decode:
+@@ -4604,6 +4669,7 @@ class Scheduler(SchedulerInterface):
+         assert request.is_finished()
+ 
+         self._inflight_prefills.discard(request)
++        self._short_inflight_prefills.discard(request.request_id)
+         self.prefill_interleave_controller.forget(request.request_id)
+         self._first_decode_due.discard(request.request_id)
+         self._yielding_since.pop(request.request_id, None)
+-- 
+2.51.2
+
