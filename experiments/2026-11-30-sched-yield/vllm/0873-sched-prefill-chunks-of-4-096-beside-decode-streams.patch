@@ -1,13 +1,34 @@
-From 5f4ec875a1ddf528cee91b276adc73859f4724a7 Mon Sep 17 00:00:00 2001
+From 3da7dce024257ac6eb8318f2c53e25e29b1c32c4 Mon Sep 17 00:00:00 2001
 From: aotsukiqx <y.aotsuki@gmail.com>
-Date: Mon, 30 Nov 2026 20:30:41 +0800
-Subject: [PATCH] sched: prefill chunks of 4,096 beside decode streams
+Date: Tue, 1 Dec 2026 00:45:45 +0800
+Subject: [PATCH] sched: prefill chunks of 4,096 beside decode streams, tier
+ from the environment
 
 With --prefill-yield short and runnable decode peers, step the prefill chunk
 threshold down onto the 4,096 tier at every context below 512K (2,048 from
 512K), not only from 256K: 0751's gate left the p50 and p90 prompts of a
 long-conversation site on full 16,288-token chunks, each holding its decode
 peers 1.8-2.0 s. A solo prefill keeps full chunks at every context.
+
+SPARK_DS41F_PREFILL_CHUNK_TIER replaces the 4,096 tier at start-up: a
+positive multiple of the 2,048-token grid no larger than
+long_prefill_token_threshold (2,048, 4,096, 6,144, 8,192, 10,240, 12,288 and
+14,336 on the site's 16,288). The Scheduler reads it once, in __init__
+(Scheduler._resolve_decode_paced_chunk_tier), logs the tier in effect on
+one line, and warns once, naming the value, when it falls back to 4,096.
+Unset or empty is 4,096: the schedule is the one without the variable, step
+for step. The 2,048 tier from 512K and a solo prefill's full chunks do not
+take it.
+
+Why a variable: screened by bind mount on production 1129 (2026-11-30,
+experiments/2026-11-30-sched-yield-screen on site/on-main), the 4,096 tier
+brings the worst decode wait beside a 131K prefill from 1.81-2.03 s to
+0.70-0.82 s (-58 to -62 %, two boots against both of the record's) at the
+price of the long prefill itself: 131K beside 3 / 11 / 15 decode streams at
+-30.5 / -36.9 / -40.8 % (4,361-5,220 against 6,907-7,506 tok/s), and
+spark-141e at 84.9 C after the stall steps. The owner chooses between 4,096
+and 8,192 in the promotion window, so the tier is a launch parameter of the
+arm (its top-level set.environment), not a second patch.
 
 Under the tier a chunk is a paced share of a full one, so two more changes,
 both active only while decode peers pace a chunk:
@@ -37,30 +58,54 @@ stall rows read 1.83-1.98 s of worst decode wait per 16,384-token chunk.
 
 Quality: scheduling only; no kernel, numerics or sampling change. A solo
 request's chunks and outputs are unchanged. Beside decode peers a prompt's
-chunk boundaries follow the 4,096 grid below 512K, as they already did from
-256K.
+chunk boundaries follow the tier's grid below 512K, as they already did from
+256K. The variable is read once per Scheduler; an invalid value is a warning
+and the default, never an error at boot.
 
 Tests: pytest tests/v1/core/test_aligned_prefill_chunks.py
-tests/v1/core/test_prefill_yield.py on CPU (28 passed): the tier at every
+tests/v1/core/test_prefill_yield.py on CPU (38 passed): the tier at every
 context below 512K and 2,048 from it, full chunks solo or with the option
 off, a short delta at the next sub-chunk boundary and in an interleaved
 decode step, a delta within one full chunk keeping the step until its prefill
 ends, a follow-up turn on a cached prefix beside decode peers, and the
-unchanged rule without decode peers. On this scheduler without the patch the
-eight tests of the new contract fail and the other twenty pass.
+unchanged rule without decode peers; the variable at 8,192 and 6,144 (chunks
+on the 2,048 grid, a cached prefix keeping the grid absolute), unset, empty
+and 4,096 reading the default, 0, 5,000, "abc" and a value over the
+threshold falling back to 4,096 with one warning each, the start-up line,
+and the 2,048 tier from 512K and a solo prompt unchanged under it. On this
+scheduler without the variable the eight tests of the new contract fail and
+the other thirty pass; the previous 28 tests pass unchanged on this one, and
+with the variable unset its chunk and finish predicates agree with the
+previous scheduler's on 43,904 threshold, context, decode-count and option
+combinations.
 
 Upstream status: local deployment policy; not submitted.
 ---
- tests/v1/core/test_aligned_prefill_chunks.py |  79 ++++---
- tests/v1/core/test_prefill_yield.py          | 232 +++++++++++++++++++
- vllm/v1/core/sched/scheduler.py              | 104 +++++++--
- 3 files changed, 367 insertions(+), 48 deletions(-)
+ tests/v1/core/test_aligned_prefill_chunks.py | 128 +++++--
+ tests/v1/core/test_prefill_yield.py          | 376 +++++++++++++++++++
+ vllm/v1/core/sched/scheduler.py              | 169 ++++++++-
+ 3 files changed, 624 insertions(+), 49 deletions(-)
 
 diff --git a/tests/v1/core/test_aligned_prefill_chunks.py b/tests/v1/core/test_aligned_prefill_chunks.py
-index 830e89a84..259e78011 100644
+index 830e89a84..c4bf896b9 100644
 --- a/tests/v1/core/test_aligned_prefill_chunks.py
 +++ b/tests/v1/core/test_aligned_prefill_chunks.py
-@@ -119,27 +119,38 @@ def test_off_the_third_request_takes_what_is_left(monkeypatch, tmp_path):
+@@ -18,10 +18,14 @@ def _chunk(
+     *,
+     num_runnable_decodes=0,
+     prefill_yield=True,
++    tier=4096,
+ ):
++    # ``tier`` is the Scheduler's _decode_paced_chunk_tier, which
++    # SPARK_DS41F_PREFILL_CHUNK_TIER sets at start-up (4,096 unset).
+     owner = SimpleNamespace(
+         scheduler_config=SimpleNamespace(long_prefill_token_threshold=threshold),
+         prefill_yield=prefill_yield,
++        _decode_paced_chunk_tier=tier,
+     )
+     return scheduler_module.Scheduler._aligned_prefill_chunk(
+         owner, computed, remaining, num_runnable_decodes
+@@ -119,27 +123,38 @@ def test_off_the_third_request_takes_what_is_left(monkeypatch, tmp_path):
      assert scheduled[requests[2].request_id] == 224
  
  
@@ -118,7 +163,7 @@ index 830e89a84..259e78011 100644
      # Solo prefill (num_runnable_decodes == 0) or prefill_yield="off": full threshold
      # at all contexts up to 1M.
      for context in (0, 131072, 262144, 524288, 900000):
-@@ -159,8 +170,9 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
+@@ -159,8 +174,9 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
                  == threshold - context % threshold
              )
  
@@ -130,7 +175,7 @@ index 830e89a84..259e78011 100644
          for threshold in (6096, 16288):
              assert (
                  _chunk(threshold, context, 32768, num_runnable_decodes=7)
-@@ -175,14 +187,20 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
+@@ -175,14 +191,20 @@ def test_deep_context_chunk_grid_steps_down_at_256k_and_512k_when_decodes_active
                  == 2048 - context % 2048
              )
  
@@ -155,7 +200,7 @@ index 830e89a84..259e78011 100644
  
  
  def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
-@@ -217,17 +235,20 @@ def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
+@@ -217,17 +239,20 @@ def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
      assert out0.num_scheduled_tokens == {"dec": 32}
      dec.append_output_token_ids(0)
  
@@ -180,20 +225,74 @@ index 830e89a84..259e78011 100644
      for _ in range(2):
          out_i = scheduler.schedule()
          assert out_i.num_scheduled_tokens == {"dec": 1}
+@@ -247,3 +272,48 @@ def test_deep_context_mixed_step_caps_total_prefill_tokens_to_active_tier(
+     scheduler.add_request(extra_req)
+     out_deep = scheduler.schedule()
+     assert out_deep.num_scheduled_tokens == {"dec": 1, "deep": 4096}
++
++
++def test_an_environment_tier_replaces_the_4096_tier_below_512k():
++    # SPARK_DS41F_PREFILL_CHUNK_TIER replaces the 4,096 tier below 512K with a
++    # multiple of the 2,048 grid: every chunk ends on that grid, so a prompt
++    # that ran under one tier continues under another without a transition.
++    for tier in (2048, 6144, 8192, 12288):
++        for context in (0, 1000, 131072, 262144, 520192):
++            step = _chunk(16288, context, 90000, num_runnable_decodes=7, tier=tier)
++            assert step == tier - context % tier
++            assert (context + step) % 2048 == 0
++    # 8,192 is two of the default's chunks in one.
++    assert _chunk(16288, 131072, 90000, num_runnable_decodes=7, tier=8192) == 8192
++    # 6,144 is three grid cells: a 131,072 context sits 2,048 into one.
++    assert _chunk(16288, 131072, 90000, num_runnable_decodes=7, tier=6144) == 4096
++
++    # From 512K the tier is 2,048 whatever the variable says. 8,192 divides
++    # 512K, so the chunk before it ends there; 6,144 does not, so its chunk
++    # from 85 * 6,144 runs through 512K to the next grid cell.
++    assert (
++        _chunk(16288, 524288 - 8192, 90000, num_runnable_decodes=7, tier=8192) == 8192
++    )
++    assert _chunk(16288, 85 * 6144, 90000, num_runnable_decodes=7, tier=6144) == 6144
++    for tier in (6144, 8192):
++        for context in (524288, 528384, 655360, 901120):
++            assert (
++                _chunk(16288, context, 90000, num_runnable_decodes=7, tier=tier)
++                == 2048 - context % 2048
++            )
++
++    # Without decode peers, or with the option off, the variable changes
++    # nothing: the threshold's full chunks at every context.
++    for context in (0, 131072, 520192):
++        assert _chunk(16288, context, 90000, tier=8192) == 16288 - context % 16288
++        assert (
++            _chunk(
++                16288,
++                context,
++                90000,
++                num_runnable_decodes=7,
++                prefill_yield=False,
++                tier=8192,
++            )
++            == 16288 - context % 16288
++        )
 diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
-index b9d014539..366233c87 100644
+index b9d014539..f8b92d86d 100644
 --- a/tests/v1/core/test_prefill_yield.py
 +++ b/tests/v1/core/test_prefill_yield.py
-@@ -7,6 +7,8 @@ import functools
+@@ -5,9 +5,13 @@ held first tokens, and keeps its chunk boundaries."""
+ 
+ import functools
  import json
++import logging
  
  import pytest
+ 
 +from vllm.v1.core.sched import scheduler as scheduler_module
 +from vllm.v1.request import RequestStatus
- 
++
  _OPT_CONFIG = {
      "architectures": ["OPTForCausalLM"],
-@@ -302,3 +304,233 @@ def test_interleave_does_not_pause_when_no_decodes_are_runnable(
+     "model_type": "opt",
+@@ -302,3 +306,375 @@ def test_interleave_does_not_pause_when_no_decodes_are_runnable(
          {"long": THRESHOLD},
          {"long": 3000 - 2 * THRESHOLD},
      ]
@@ -204,10 +303,24 @@ index b9d014539..366233c87 100644
 +PACED_BUDGET = 6144
 +PACED_THRESHOLD = 6096
 +TIER = 4096
++TIER_ENV = "SPARK_DS41F_PREFILL_CHUNK_TIER"
 +
 +
-+def _paced_scheduler(monkeypatch, tmp_path, prefill_yield="short", caching=False):
++def _paced_scheduler(
++    monkeypatch,
++    tmp_path,
++    prefill_yield="short",
++    caching=False,
++    budget=PACED_BUDGET,
++    threshold=PACED_THRESHOLD,
++    tier=None,
++):
++    """``tier`` is SPARK_DS41F_PREFILL_CHUNK_TIER's value; ``None`` unsets it,
++    so no test reads the environment it was started in."""
 +    utils = pytest.importorskip("tests.v1.core.utils")
++    monkeypatch.delenv(TIER_ENV, raising=False)
++    if tier is not None:
++        monkeypatch.setenv(TIER_ENV, tier)
 +    monkeypatch.setattr(
 +        utils,
 +        "SchedulerConfig",
@@ -224,8 +337,8 @@ index b9d014539..366233c87 100644
 +    return utils, utils.create_scheduler(
 +        model=str(tmp_path),
 +        max_num_seqs=SEQS,
-+        max_num_batched_tokens=PACED_BUDGET,
-+        long_prefill_token_threshold=PACED_THRESHOLD,
++        max_num_batched_tokens=budget,
++        long_prefill_token_threshold=threshold,
 +        max_model_len=32768,
 +        enable_prefix_caching=caching,
 +        skip_tokenizer_init=True,
@@ -427,11 +540,139 @@ index b9d014539..366233c87 100644
 +        "long": 20000 - 3 * PACED_THRESHOLD,
 +        "turn2": PACED_THRESHOLD - TIER,
 +    }
++
++
++# The site's chunking, 16,288-token chunks in a 16,384-token budget, with the
++# tier beside decode streams set at start-up by SPARK_DS41F_PREFILL_CHUNK_TIER.
++SITE = {"budget": 16384, "threshold": 16288}
++
++
++def _decode_paced_chunks(scheduler, count):
++    """The next ``count`` steps' long-prompt chunks beside the decode stream."""
++    return [_step_and_advance_decodes(scheduler)["long"] for _ in range(count)]
++
++
++def test_the_decode_paced_tier_is_4096_unless_the_environment_sets_it(
++    monkeypatch, tmp_path
++):
++    # Unset, empty and 4,096 itself read the same: the default tier.
++    for tier in (None, "", "4096"):
++        utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, tier=tier, **SITE)
++        _no_interleave(monkeypatch)
++        _decode_stream(utils, scheduler)
++        scheduler.add_request(_long_prompt(utils))
++        assert _decode_paced_chunks(scheduler, 2) == [TIER, TIER]
++
++
++def test_an_environment_tier_of_8192_paces_the_long_prompt_at_8192(
++    monkeypatch, tmp_path, caplog
++):
++    with caplog.at_level(logging.INFO):
++        utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, tier="8192", **SITE)
++    # One line at start-up names the tier in effect, for the window's log.
++    startup = [
++        record.getMessage()
++        for record in caplog.records
++        if record.levelno == logging.INFO and "tier below 512K" in record.getMessage()
++    ]
++    assert len(startup) == 1
++    assert "8192-token tier" in startup[0] and f"{TIER_ENV}=8192" in startup[0]
++
++    _no_interleave(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _decode_paced_chunks(scheduler, 3) == [8192, 8192, 20000 - 2 * 8192]
++
++
++def test_an_environment_tier_of_6144_keeps_every_boundary_on_the_2048_grid(
++    monkeypatch, tmp_path
++):
++    tier = 6144
++    utils, scheduler = _paced_scheduler(
++        monkeypatch, tmp_path, caching=True, tier=str(tier), **SITE
++    )
++    _no_interleave(monkeypatch)
++    # A first turn leaves 4,096 tokens cached; the long prompt then starts
++    # 4,096 into a 6,144 chunk, so its first is 2,048 tokens and ends at 6,144.
++    scheduler.add_request(_tokens(utils, "turn1", [2] * TIER))
++    assert _steps(scheduler, 1) == [{"turn1": TIER}]
++    scheduler.finish_requests("turn1", RequestStatus.FINISHED_STOPPED)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(
++        _tokens(utils, "long", [2] * TIER + [3] * 20000, max_tokens=10)
++    )
++    assert _decode_paced_chunks(scheduler, 4) == [
++        tier - TIER,
++        tier,
++        tier,
++        20000 - (tier - TIER) - 2 * tier,
++    ]
++
++
++@pytest.mark.parametrize("tier", ["0", "5000", "abc", "8192"])
++def test_an_invalid_environment_tier_is_4096_with_a_warning(
++    monkeypatch, tmp_path, caplog, tier
++):
++    # 8,192 is over this scheduler's 6,096-token threshold.
++    with caplog.at_level(logging.WARNING):
++        utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, tier=tier)
++    warnings = [
++        record.getMessage()
++        for record in caplog.records
++        if record.levelno == logging.WARNING
++    ]
++    assert len(warnings) == 1
++    assert f"{TIER_ENV}={tier} is not" in warnings[0]
++    assert f"keep the {TIER}-token tier" in warnings[0]
++
++    _no_interleave(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": TIER}
++
++
++def test_an_environment_tier_leaves_a_solo_prompt_and_a_disabled_option_alone(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _paced_scheduler(monkeypatch, tmp_path, tier="8192", **SITE)
++    scheduler.add_request(_long_prompt(utils))
++    assert _steps(scheduler, 2) == [
++        {"long": SITE["threshold"]},
++        {"long": 20000 - SITE["threshold"]},
++    ]
++
++    utils, scheduler = _paced_scheduler(
++        monkeypatch, tmp_path, prefill_yield="off", tier="8192", **SITE
++    )
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": SITE["threshold"]}
++
++
++def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
++    monkeypatch, caplog
++):
++    resolve = scheduler_module.Scheduler._resolve_decode_paced_chunk_tier
++    monkeypatch.delenv(TIER_ENV, raising=False)
++    assert resolve(16288) == (TIER, "unset")
++    for raw in ("", " "):
++        monkeypatch.setenv(TIER_ENV, raw)
++        assert resolve(16288) == (TIER, "unset")
++    for value in (2048, 4096, 6144, 8192, 10240, 12288, 14336):
++        monkeypatch.setenv(TIER_ENV, str(value))
++        assert resolve(16288) == (value, str(value))
++    # Above the threshold, or off the grid (16,288 is the threshold, not a
++    # multiple of 2,048): the default, each with its warning.
++    with caplog.at_level(logging.WARNING):
++        for value in (16384, 16288, -4096, "4096.0"):
++            monkeypatch.setenv(TIER_ENV, str(value))
++            assert resolve(16288) == (TIER, str(value))
++    assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
 diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
-index 6e5c5f57b..4781be76e 100644
+index 6e5c5f57b..85ba732fb 100644
 --- a/vllm/v1/core/sched/scheduler.py
 +++ b/vllm/v1/core/sched/scheduler.py
-@@ -167,9 +167,9 @@ class Scheduler(SchedulerInterface):
+@@ -167,9 +167,12 @@ class Scheduler(SchedulerInterface):
      reasoning_start_token_ids: tuple[int, ...] = ()
      natural_reasoning_end_token_ids: tuple[int, ...] = ()
      thinking_loop_break: bool = False
@@ -441,10 +682,38 @@ index 6e5c5f57b..4781be76e 100644
 +    # Prefill pacing when prefill_yield == "short" and decode peers are runnable:
 +    # the chunk tier by context on the 2,048-token grid, then the pure decode
 +    # steps interleaved once the accumulated prefill stall reaches the threshold.
++    # Below 512K the tier is _DEEP_CONTEXT_CHUNK_TIER unless
++    # SPARK_DS41F_PREFILL_CHUNK_TIER names another at start-up
++    # (_resolve_decode_paced_chunk_tier); from 512K it is the ultra-deep tier.
      _ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS: int = 524288
      _DEEP_CONTEXT_CHUNK_GRID: int = 2048
      _DEEP_CONTEXT_CHUNK_TIER: int = 4096
-@@ -544,6 +544,9 @@ class Scheduler(SchedulerInterface):
+@@ -531,6 +534,24 @@ class Scheduler(SchedulerInterface):
+         # rejection, to the first decode step of a prompt that just prefilled.
+         self.prefill_yield = self.scheduler_config.prefill_yield == "short"
+         self.prefill_yield_limit_s = self.scheduler_config.prefill_yield_limit_s
++        # The prefill chunk tier beside decode peers below 512K, fixed here once
++        # from SPARK_DS41F_PREFILL_CHUNK_TIER; no step reads the environment.
++        self._decode_paced_chunk_tier, tier_source = (
++            self._resolve_decode_paced_chunk_tier(
++                self.scheduler_config.long_prefill_token_threshold
++            )
++        )
++        logger.info(
++            "prefill chunks beside decode streams: %d-token tier below 512K on "
++            "the %d-token grid, %d from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=%s, "
++            "long_prefill_token_threshold=%d, prefill_yield=%s)",
++            self._decode_paced_chunk_tier,
++            Scheduler._DEEP_CONTEXT_CHUNK_GRID,
++            Scheduler._ULTRA_DEEP_CONTEXT_CHUNK_TIER,
++            tier_source,
++            self.scheduler_config.long_prefill_token_threshold,
++            "short" if self.prefill_yield else "off",
++        )
+         # Requests whose last prefill chunk is scheduled and whose first decode
+         # step is not: that step releases their held first token.
+         self._first_decode_due: set[str] = set()
+@@ -544,6 +565,9 @@ class Scheduler(SchedulerInterface):
          self._last_prefill_step_at: float | None = None
          self._last_prefill_step_est_s: float = 0.0
          self._last_prefill_output_id: int | None = None
@@ -454,7 +723,49 @@ index 6e5c5f57b..4781be76e 100644
  
          self.has_mamba_layers = kv_cache_config.has_mamba_layers
          self.needs_kv_cache_zeroing = kv_cache_config.needs_kv_cache_zeroing
-@@ -1029,13 +1032,13 @@ class Scheduler(SchedulerInterface):
+@@ -1024,18 +1048,57 @@ class Scheduler(SchedulerInterface):
+                 f"{self.max_num_scheduled_tokens}-token step budget"
+             )
+ 
++    @staticmethod
++    def _resolve_decode_paced_chunk_tier(threshold: int) -> tuple[int, str]:
++        """The prefill chunk tier beside decode streams below 512K, and the
++        value ``SPARK_DS41F_PREFILL_CHUNK_TIER`` held; read once at start-up.
++
++        A tier is a multiple of the 2,048-token grid, positive and no larger
++        than ``long_prefill_token_threshold`` when it is set. Unset or empty,
++        the tier is ``_DEEP_CONTEXT_CHUNK_TIER`` and the value ``"unset"``.
++        Any other value leaves that default too, with a warning that names
++        it. The 2,048 tier from 512K and a solo prefill's full chunks do not
++        take the variable.
++        """
++        default = Scheduler._DEEP_CONTEXT_CHUNK_TIER
++        raw = os.environ.get("SPARK_DS41F_PREFILL_CHUNK_TIER")
++        if raw is None or not raw.strip():
++            return default, "unset"
++        try:
++            tier = int(raw)
++        except ValueError:
++            tier = 0
++        if (
++            tier > 0
++            and tier % Scheduler._DEEP_CONTEXT_CHUNK_GRID == 0
++            and (threshold <= 0 or tier <= threshold)
++        ):
++            return tier, raw
++        logger.warning(
++            "SPARK_DS41F_PREFILL_CHUNK_TIER=%s is not a multiple of %d no "
++            "larger than long_prefill_token_threshold (%d): prefill chunks "
++            "beside decode streams keep the %d-token tier",
++            raw,
++            Scheduler._DEEP_CONTEXT_CHUNK_GRID,
++            threshold,
++            default,
++        )
++        return default, raw
++
+     def _context_aware_chunk_threshold(
+         self, num_computed_tokens: int, num_runnable_decodes: int = 0
      ) -> int:
          """Return the prefill chunk threshold at ``num_computed_tokens``.
  
@@ -471,11 +782,13 @@ index 6e5c5f57b..4781be76e 100644
 +        ``prefill_yield == "short"`` it steps down onto the 2,048-token grid at
 +        every context (``4,096`` below 512K, ``2,048`` at ``>= 512K``): a chunk
 +        then holds its decode peers for a share of a full chunk at every depth,
-+        not only at deep context.
++        not only at deep context. Below 512K the tier is
++        ``_decode_paced_chunk_tier``: ``4,096`` unless
++        ``SPARK_DS41F_PREFILL_CHUNK_TIER`` set another at start-up.
          """
          threshold = self.scheduler_config.long_prefill_token_threshold
          if (
-@@ -1044,8 +1047,6 @@ class Scheduler(SchedulerInterface):
+@@ -1044,11 +1107,12 @@ class Scheduler(SchedulerInterface):
              or num_runnable_decodes <= 0
          ):
              return threshold
@@ -483,8 +796,15 @@ index 6e5c5f57b..4781be76e 100644
 -            return threshold
          if num_computed_tokens >= Scheduler._ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS:
              return min(threshold, Scheduler._ULTRA_DEEP_CONTEXT_CHUNK_TIER)
-         return min(threshold, Scheduler._DEEP_CONTEXT_CHUNK_TIER)
-@@ -1112,6 +1113,42 @@ class Scheduler(SchedulerInterface):
+-        return min(threshold, Scheduler._DEEP_CONTEXT_CHUNK_TIER)
++        tier = getattr(
++            self, "_decode_paced_chunk_tier", Scheduler._DEEP_CONTEXT_CHUNK_TIER
++        )
++        return min(threshold, tier)
+ 
+     def _estimate_prefill_step_s(
+         self, prefill_tokens: int, num_computed_tokens: int
+@@ -1112,6 +1176,42 @@ class Scheduler(SchedulerInterface):
              )
          return remaining <= threshold
  
@@ -527,7 +847,7 @@ index 6e5c5f57b..4781be76e 100644
      def _prefill_yield_expired(self, request_id: str, now: float) -> bool:
          since = self._yielding_since.get(request_id)
          return since is not None and now - since >= self.prefill_yield_limit_s
-@@ -1120,8 +1157,9 @@ class Scheduler(SchedulerInterface):
+@@ -1120,8 +1220,9 @@ class Scheduler(SchedulerInterface):
          self, now: float, scan: int = 16, num_runnable_decodes: int = 0
      ) -> bool:
          """Whether one of the first ``scan`` waiting requests can be admitted and
@@ -539,7 +859,7 @@ index 6e5c5f57b..4781be76e 100644
          lookup = (
              self.connector is None
              and self.kv_cache_manager.boundary_checkpoints is None
-@@ -1137,7 +1175,7 @@ class Scheduler(SchedulerInterface):
+@@ -1137,7 +1238,7 @@ class Scheduler(SchedulerInterface):
                  computed = request.num_computed_tokens
                  if computed == 0 and lookup:
                      computed = self.kv_cache_manager.get_computed_blocks(request)[1]
@@ -548,7 +868,7 @@ index 6e5c5f57b..4781be76e 100644
                      computed, request.num_tokens, num_runnable_decodes
                  ):
                      return True
-@@ -1298,7 +1336,8 @@ class Scheduler(SchedulerInterface):
+@@ -1298,7 +1399,8 @@ class Scheduler(SchedulerInterface):
          )
          # Prefill yield: a long prompt's chunk waits while a held first token is
          # due, while accumulated prefill stall triggers a K=2 decode interleave,
@@ -558,7 +878,7 @@ index 6e5c5f57b..4781be76e 100644
          yield_now = time.monotonic() if self.prefill_yield else 0.0
          if self.prefill_yield and self._last_prefill_step_at is not None:
              wall_dt = max(0.0, yield_now - self._last_prefill_step_at)
-@@ -1357,8 +1396,16 @@ class Scheduler(SchedulerInterface):
+@@ -1357,8 +1459,16 @@ class Scheduler(SchedulerInterface):
              )
          )
          interleave_admit_short = interleave_decode_due and short_waiting
@@ -576,7 +896,7 @@ index 6e5c5f57b..4781be76e 100644
          )
          deferred_long: list[Request] = []
          admitted_short = False
-@@ -1588,7 +1635,13 @@ class Scheduler(SchedulerInterface):
+@@ -1588,7 +1698,13 @@ class Scheduler(SchedulerInterface):
                      and (
                          interleave_decode_due
                          or (
@@ -591,7 +911,7 @@ index 6e5c5f57b..4781be76e 100644
                                  request.num_computed_tokens,
                                  request.num_tokens,
                                  num_runnable_decodes,
-@@ -2193,7 +2246,7 @@ class Scheduler(SchedulerInterface):
+@@ -2193,7 +2309,7 @@ class Scheduler(SchedulerInterface):
                  if (
                      yield_long
                      and not load_kv_async
@@ -600,7 +920,7 @@ index 6e5c5f57b..4781be76e 100644
                          num_computed_tokens,
                          request.num_tokens,
                          num_runnable_decodes,
-@@ -2568,6 +2621,16 @@ class Scheduler(SchedulerInterface):
+@@ -2568,6 +2684,16 @@ class Scheduler(SchedulerInterface):
                  # Only track requests that will still be prefilling after this chunk.
                  if num_computed_tokens + num_new_tokens < request.num_tokens:
                      self._inflight_prefills.add(request)
@@ -617,7 +937,7 @@ index 6e5c5f57b..4781be76e 100644
                  # Encoder-related.
                  if encoder_inputs_to_schedule:
                      scheduled_encoder_inputs[request_id] = encoder_inputs_to_schedule
-@@ -3092,6 +3155,7 @@ class Scheduler(SchedulerInterface):
+@@ -3092,6 +3218,7 @@ class Scheduler(SchedulerInterface):
          self._free_request_blocks(request)
          self.encoder_cache_manager.free(request)
          self._inflight_prefills.discard(request)
@@ -625,7 +945,7 @@ index 6e5c5f57b..4781be76e 100644
          self._first_decode_due.discard(request.request_id)
          request.status = RequestStatus.PREEMPTED
          request.num_computed_tokens = 0
-@@ -3180,6 +3244,7 @@ class Scheduler(SchedulerInterface):
+@@ -3180,6 +3307,7 @@ class Scheduler(SchedulerInterface):
              # Drop from the in-flight-prefill set once it's no longer prefilling.
              if not request.is_prefill_chunk:
                  self._inflight_prefills.discard(request)
@@ -633,7 +953,7 @@ index 6e5c5f57b..4781be76e 100644
  
          if self.prefill_yield:
              if has_continuing_prefill_chunk and has_scheduled_decode:
-@@ -4604,6 +4669,7 @@ class Scheduler(SchedulerInterface):
+@@ -4604,6 +4732,7 @@ class Scheduler(SchedulerInterface):
          assert request.is_finished()
  
          self._inflight_prefills.discard(request)

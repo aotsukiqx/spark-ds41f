@@ -1,17 +1,18 @@
 # Prefill yields to decode: vLLM 0873 on the spark-eb1a site's 1129 stack
 
-## For the window: the four facts the screening needs
+## For the window: the five facts the screening needs
 
-- **The patch's commit**: vLLM `5f4ec875a1ddf528cee91b276adc73859f4724a7`
+- **The patch's commit**: vLLM `3da7dce024257ac6eb8318f2c53e25e29b1c32c4`
   (`git format-patch` of it is
   [vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch](vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch),
-  sha256 `c4d6acbf146759eeef05466224e0284a3a83675a97acddacc4b4ca23965370a6`),
-  applied after 0872 by the series as patch head `96d5b3b93f14e7078375d804642beabe112ad5ba`.
+  sha256 `348206094a7a3037c5ef57f5f512574b561a125083c4e3548e4d78cca24d84cc`),
+  applied after 0872 by the series as patch head
+  `35b1ad3d02b250b01743bb1d59621278f3a0a44f`.
 - **The overlay copy**: [screen/scheduler.py](screen/scheduler.py), the whole
   patched `vllm/v1/core/sched/scheduler.py`, sha256
-  `5a185b1a647ef7717fdd7d0634a23d150e466353e1992f3e08038c302cd0e448`
-  (the file's blob in that commit is `4781be76ef15`).
-- **The vLLM tree it is from**: `ffdd36ee35150aa6dd696090145eca69f0045bc7`,
+  `19602f6af11d4b6fe305d4ed10d5fd8aae2f97197527acb615672ca13f57d8a6`
+  (the file's blob in that commit is `85ba732fbb16`).
+- **The vLLM tree it is from**: `b9cad3fe7a7dd6e5e7d8c4ffae2783d64c9ddafa`,
   production 1129's tree `e7ee039308cc` (0001..0872) plus 0873;
   `bin/spark build prepare --lock --only vllm` on this arm prepared that tree
   and `cmp` finds its `scheduler.py` identical to the overlay copy.
@@ -22,6 +23,15 @@
   `/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py`.
   `bin/spark --cluster-config experiments/2026-11-30-sched-yield/screen-1129.json render <node>`
   differs from the image arm's command only in the image and that mount.
+- **The tier**: `SPARK_DS41F_PREFILL_CHUNK_TIER`, read once when the
+  Scheduler starts; unset, it is 4,096, the schedule screened on 2026-11-30
+  step for step. A launch-parameter arm sets it at the top level,
+  `"set": {"environment": {"SPARK_DS41F_PREFILL_CHUNK_TIER": "8192"}}`
+  ([screen-1129-8192.json](screen-1129-8192.json)): its render differs from
+  [screen-1129.json](screen-1129.json)'s by `--env
+  SPARK_DS41F_PREFILL_CHUNK_TIER=8192` alone. The engine core logs one line
+  a rank at start-up, `prefill chunks beside decode streams: 8192-token tier
+  below 512K ...`, which is how the window checks that it took.
 
 ## Base and single variable
 
@@ -30,9 +40,10 @@
   local-inference-lab/vllm `19f2c20e`, patch head `b9240334`, tree `e7ee0393`.
 - **Candidate**: the same stack with vLLM `0873`
   ([the patch](vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch)):
-  746 patches, patch head `96d5b3b93f14`, tree `ffdd36ee3515`, served from
+  746 patches, patch head `35b1ad3d02b2`, tree `b9cad3fe7a7d`, served from
   [tp4-switched.json](tp4-switched.json) as `spark-ds41f:sched-yield-1`, or
-  screened without an image from [screen-1129.json](screen-1129.json).
+  screened without an image from [screen-1129.json](screen-1129.json), at
+  4,096, or [screen-1129-8192.json](screen-1129-8192.json), at 8,192.
 - **Intended variable**: the scheduler's prefill chunk threshold beside decode
   streams. Base, series up to 0872, lock, recipe, sizing, environment and serve
   options are production's.
@@ -45,6 +56,21 @@ down beside runnable decodes only from 256K computed tokens (4,096 at
 `long_prefill_token_threshold`, 16,288. `0873` removes the 256K gate: with
 `--prefill-yield short` and a runnable decode, a chunk is 4,096 at every
 context below 512K. A solo prefill, or the option off, keeps full chunks.
+
+The tier below 512K is a launch parameter since the screening of 2026-11-30
+(`experiments/2026-11-30-sched-yield-screen` on `site/on-main`): at 4,096 the
+worst decode wait beside a 131K prefill fell from 1.81-2.03 s to 0.70-0.82 s
+and the long prefill itself from 6,907-7,506 to 4,361-5,220 tok/s (-30 to -41
+%), so the owner chooses between 4,096 and 8,192 in the promotion window.
+`SPARK_DS41F_PREFILL_CHUNK_TIER` replaces 4,096 with a positive multiple of
+the 2,048 grid no larger than `long_prefill_token_threshold` (2,048, 4,096,
+6,144, 8,192, 10,240, 12,288, 14,336 on the site's 16,288).
+`Scheduler.__init__` resolves it once (`_resolve_decode_paced_chunk_tier`);
+no step reads the environment. Unset or empty is 4,096, and any other value
+is 4,096 too, with one warning that names it. The 2,048 tier from 512K and a
+solo prefill's full chunks do not take it. With the variable unset, the chunk
+and finish predicates of this scheduler and of the screened one agree on
+43,904 threshold, context, decode-count and option combinations.
 
 Removing the gate needs two more changes, both active only when decode peers
 pace a chunk:
@@ -78,19 +104,28 @@ baseline), with prefill under 3/11/15 decode streams at 7,506 / 6,907 / 7,476
 tok/s. At 4,096 a chunk step is about a quarter of a full one, and short turns
 enter at 4,096-token boundaries instead of 16,288-token ones.
 
-## Tests (2026-11-30, not built or served)
+## Tests (2026-12-01, not built or served)
 
 `python -m pytest tests/v1/core/test_aligned_prefill_chunks.py
-tests/v1/core/test_prefill_yield.py` on the 0873 tree, CPU only (macOS,
-Python 3.12, torch 2.7.0 with the dtype names the tree names at import
-shimmed, no GPU and no Triton): **28 passed**. The three tests that pin
-unchanged behavior (full chunks without decode peers, with the option off, and
-a turn straddling the full grid without decode peers) pass on 1129's
-scheduler too; the eight tests of the new contract fail on it and pass on
-0873. `tests/v1/core/test_scheduler.py` and nine neighbouring files were
-attempted in the same environment (499 passed, 291 failed on "Failed to infer
-device type" and model inspection, the device-less environment, none in the
-two files above); the in-image release tests remain their gate.
+tests/v1/core/test_prefill_yield.py` on the 0873 tree (patch head
+`35b1ad3d02b2`), CPU only (macOS, Python 3.12, torch 2.7.0 with the dtype
+names the tree names at import shimmed, no GPU and no Triton): **38 passed**.
+The three tests that pin unchanged behavior (full chunks without decode
+peers, with the option off, and a turn straddling the full grid without decode
+peers) pass on 1129's scheduler too; the eight tests of the new contract fail
+on it and pass on 0873. Ten pin the tier variable: the tier is 4,096 unset,
+empty and set to 4,096; 8,192 paces a long prompt at 8,192, and 6,144 keeps
+every boundary on the 2,048 grid (a cached prefix keeping the grid absolute);
+0, 5,000, `abc` and a value over the threshold fall back to 4,096 with one
+warning each; every grid multiple up to the threshold is taken; the start-up
+line names the tier; and the 2,048 tier from 512K, a solo prompt and a
+disabled option are unchanged under it. On the scheduler without the variable
+those eight fail and the other thirty pass, the default and the untouched
+paths included; the previous 28 tests pass unchanged on this one.
+`tests/v1/core/test_scheduler.py` and nine neighbouring files were attempted
+in the same environment on 2026-11-30 (499 passed, 291 failed on "Failed to
+infer device type" and model inspection, the device-less environment, none in
+the two files above); the in-image release tests remain their gate.
 
 ## Window: screen it without an image
 
@@ -121,37 +156,56 @@ to every node and `doctor` and `cluster start` agree on the mount.
 3. `bin/spark --cluster-config experiments/2026-11-30-sched-yield/screen-1129.json
    cluster start --apply`, then check the mount took:
    `docker exec spark-ds41f python3 -c "import inspect, vllm.v1.core.sched.scheduler
-   as s; print(s.__file__, '_short_inflight_prefills' in inspect.getsource(s.Scheduler))"`.
+   as s; print(s.__file__, '_short_inflight_prefills' in inspect.getsource(s.Scheduler))"`,
+   and the tier: `docker logs spark-ds41f 2>&1 | grep 'prefill chunks beside decode
+   streams'` prints one line a rank, `4096-token tier` on this arm.
    `bin/spark --cluster-config <the same> doctor --live`.
 4. `bin/spark --cluster-config <the same> bench --suite release-eb1a --compare
    manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched --cool-below 60`,
    then `--suite release-eb1a-context --compare <the 1129 run of it>`.
-5. Stop, detach every node at the site's commit, restore `config/cluster.json`,
+5. The 8,192 tier: steps 3 and 4 with
+   `experiments/2026-11-30-sched-yield/screen-1129-8192.json` (the same mount,
+   one more `--env`), the log line reading `8192-token tier`.
+6. Stop, detach every node at the site's commit, restore `config/cluster.json`,
    `doctor --live`, close the window.
 
 Read: `stall-3/11/15` (worst decode wait, prefill tok/s under decode streams,
 decode steps a chunk holds), `prefill` 32K/131K/262K, `c8`, `c16`, `poisson`,
 and in the context suite `c8-context-131k`.
 
-**Expected.** Worst decode wait in the stall rows from 1.83-1.98 s to about
-0.5 s (one 4,096-token chunk step). The long prefill is slower under decode:
-the stall accounting runs on the step estimate under `--async-scheduling`, and
-a 4,096-token chunk estimates 0.98 s at 0 context and more from 5K, so the two
-decode-only steps follow every chunk instead of every full one: 4,096 tokens
-per about 0.77 s against 16,384 per 2.1 s, roughly 25% less prefill under
-decode streams. The share of decode steps a chunk holds in the 11-stream stall
-rises. Solo prefill, `c1` and the engine grid do not change.
+**Expected.** The screening of 2026-11-30
+(`experiments/2026-11-30-sched-yield-screen` on `site/on-main`, two boots of
+this overlay against both of the record's) is the 4,096 tier's result: worst
+decode wait in the stall rows 1.81-2.03 s -> 0.70-0.82 s, decode step p90
+1.78-1.85 -> 0.60-0.65 s, solo prefill, `c8` and `c16` unchanged, the long
+prefill beside 3 / 11 / 15 decode streams -30.5 / -36.9 / -40.8 % (17-19 s
+becomes 25-30 s), and under a stream of short turns the long prompt's first
+token 6-19 s later while the short turns beside it wait half as long (at most
+2.06 -> 0.97 s). At 8,192 a chunk step is about twice the 4,096 one's, so the
+worst decode wait and the long prefill's own speed should each land between
+the record's and the 4,096 boots', and the stall steps should heat spark-141e
+less (84.9 C at 4,096). Solo prefill, `c1` and the engine grid do not change
+at either tier.
 
-**Risks.** Heat: the stall steps run four times the chunk steps, so keep
-`--cool-below 60` and watch spark-141e. Long-prompt TTFT under a stream of
-short turns: every short re-arms the long prefill's 10 s yield limit; read
-`poisson`'s TTFT. If the prefill loss dominates the decode gain, the next
-lever is the interleave cadence (count prefill tokens instead of estimated
-seconds, or raise `_PREFILL_DECODE_STALL_THRESHOLD_S`), one change at a time.
-If the solo `prefill` rows move, the mount is not the only difference.
+**Risks.** Heat: the stall steps run four times the chunk steps at 4,096, so
+keep `--cool-below 60` and watch spark-141e. Long-prompt TTFT under a stream
+of short turns: every short re-arms the long prefill's 10 s yield limit; read
+`poisson`'s TTFT (the screening's probe found no chunk waiting near the limit
+at the suite's rate). If the prefill loss dominates the decode gain at both
+tiers, the next lever is the interleave cadence (count prefill tokens instead
+of estimated seconds, or raise `_PREFILL_DECODE_STALL_THRESHOLD_S`), one
+change at a time. If the solo `prefill` rows move, the mount is not the only
+difference; if the start-up line is missing, the image's scheduler ran.
 
 ## Runs
 
-None yet: not built, not served. The image arm follows the same gates as
-`experiments/2026-11-29-site-on-main` once the screening passes: release tests
-in the image, the determinism gate, `release-eb1a` on two boots.
+Screened by bind mount on 2026-11-30 (two boots of `release-eb1a` v4's c16, c8,
+stall-3, stall-11, stall-15 and prefill steps against the 11-29 record; the
+receipts are `experiments/2026-11-30-sched-yield-screen` on `site/on-main`):
+the numbers under **Expected** above, at 4,096. That run used the overlay of
+patch head `96d5b3b93f14` (sha256 `5a185b1a647e`), whose schedule with the
+variable unset is this one's.
+
+The image arm follows the same gates as `experiments/2026-11-29-site-on-main`
+once the owner picks the tier: release tests in the image, the determinism
+gate, `release-eb1a` on two boots.
