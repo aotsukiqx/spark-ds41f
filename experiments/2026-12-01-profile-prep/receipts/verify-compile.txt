@@ -1,0 +1,32 @@
+# Offline verification of experiments/2026-12-01-profile-prep/scripts (Mac, 2026-11-30T16:57:18Z, python3 3.14.7, bash 5.3.0(1)-release)
+
+## python3 -m py_compile
+ok  experiments/2026-12-01-profile-prep/scripts/analyze_trace.py
+ok  experiments/2026-12-01-profile-prep/scripts/render_check.py
+ok  experiments/2026-12-01-profile-prep/scripts/rounds.py
+ok  experiments/2026-12-01-profile-prep/scripts/rounds_offline_test.py
+ok  experiments/2026-12-01-profile-prep/scripts/sample_trace.py
+
+## bash -n
+ok  experiments/2026-12-01-profile-prep/scripts/boot.sh
+ok  experiments/2026-12-01-profile-prep/scripts/hold.sh
+ok  experiments/2026-12-01-profile-prep/scripts/relay.sh
+ok  experiments/2026-12-01-profile-prep/scripts/relay_all.sh
+ok  experiments/2026-12-01-profile-prep/scripts/restore.sh
+ok  experiments/2026-12-01-profile-prep/scripts/rounds.sh
+
+## sh -n (boot.sh runs under sh on the head)
+ok  experiments/2026-12-01-profile-prep/scripts/boot.sh (dash-compatible syntax)
+
+## --help exits 0
+ok  analyze_trace.py --help rc=0
+ok  sample_trace.py --help rc=0
+ok  render_check.py --help rc=0
+ok  rounds.py --help rc=0
+    rounds_offline_test.py takes no options (rc 0)
+
+## rounds.sh --help (through the wrapper, with a fake checkout)
+ok  rounds.sh --help rc=0 (cwd $HOME/nvmodels/spark-ds41f, exec python3 .../rounds.py)
+    arm experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json
+    traces cache/profiles/step-attr on every node (~/nvmodels/spark-ds41f/cache/profiles/step-attr on the host)
+    nodes [('spark-eb1a', None), ('spark-141e', '192.168.2.20'), ('spark-a89f', '192.168.2.21'), ('spark-2fe7', '192.168.2.22')]

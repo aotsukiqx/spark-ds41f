@@ -1,0 +1,9 @@
+{
+  "notes": "Profiled arm for the 2026-12-01 step-attribution profile: the site's dev arm (experiments/2026-11-29-site-on-main/tp4-switched-dev.json) with the torch profiler configured. One variable: --profiler-config is added (add_serve_options appends a flag the base does not pass; the doctor treats it as a diagnostic argument and compares everything else against the qualified profile). Every other argument, mount, environment entry and the image (spark-ds41f:onmain-c77-1, the 1129 digest) is the dev arm's. torch_profiler_with_stack is false: with it true the profiler's own buffers took the memory guard down on 2026-11-13. Traces land under the checkout's cache mount on every node (~/nvmodels/spark-ds41f/cache/profiles/step-attr/).",
+  "extends": {
+    "config": "experiments/2026-11-29-site-on-main/tp4-switched-dev.json"
+  },
+  "add_serve_options": {
+    "--profiler-config": "{\"profiler\":\"torch\",\"torch_profiler_dir\":\"/cache/profiles/step-attr\",\"torch_profiler_with_stack\":false,\"ignore_frontend\":true,\"torch_profiler_record_shapes\":true,\"torch_profiler_use_gzip\":true}"
+  }
+}
