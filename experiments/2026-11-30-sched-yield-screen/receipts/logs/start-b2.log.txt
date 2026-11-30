@@ -1,0 +1,27 @@
+profile: experiments/2026-11-30-sched-yield/screen-1129.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1129
+shape:   new engine
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 420887ed159233ee84bbfaff0b42f34b931958c26978153309300db79bc98cc9 (+1.3s)
+spark-2fe7: launched b24b5f0c8fa42e34a38c47fbb2dbbf8454d4dc633d79ce3ac5eaf1106a18881a (+1.4s)
+spark-141e: launched b4e283b56daff247851f43884380f00a86e8657b8bfc588373a3d68ce2c44bb7 (+1.4s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 210cc0f7015e2017de7c2dbd96f0948764a1948883e007e06b61c4dc47bba0a9 (+2.2s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +79.5s
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+79.8s)

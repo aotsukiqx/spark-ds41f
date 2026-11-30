@@ -1,0 +1,2 @@
+suite-b2 start 14:37:59Z
+suite-b2 rc=0 15:10:47Z

@@ -1,0 +1,3 @@
+cool start 15:11:25Z rate 0.35 tokens 128
+cool after 1 s: spark-eb1a=55 spark-141e=59 spark-a89f=57 spark-2fe7=56
+probe rate 0.35 tokens 128 start 15:11:26Z

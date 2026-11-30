@@ -1,0 +1,5 @@
+docker ps 2026-11-30T15:24:41Z
+spark-eb1a dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-141e dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-a89f dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-2fe7 dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json

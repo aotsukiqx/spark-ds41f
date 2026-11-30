@@ -1,0 +1,18 @@
+
+rows a step (window means; survival = accepted at k a draft, coverage = verified at k a draft)
+step     arm                       tokens requests   rows  yield  wasted  by position (survival/coverage)
+
+######## production-stall11 -> arm-stall11
+suite sched-yield-proof-stall11 (0947a4be9e6d): base-stall11 -> proof-stall11
+
+== stall-11
+metric                                                    base-stall11 proof-stall1   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.936        0.967  -50.05%  31.20%  better
+decode step p99 during 131,072 prefill (s)                       1.858        0.733  -60.55%   6.21%  better
+decode step mean during 131,072 prefill (s)                      0.621        0.308  -50.40%   9.12%  better
+decode before 131,072 prefill's first chunk (s)                  0.124        0.107  -13.54% 196.58%  same
+decode step p90 during 131,072 prefill (s)                       1.843        0.646  -64.92%   0.78%  better
+share of decode steps a chunk held during 131,072 prefill        0.467        0.384  -17.72%   7.75%  better
+prefill 131,072 tok/s under decode                            6817.889     4295.990  -36.99%   5.08%  worse
+short request TTFT p50 during 131,072 prefill (s)                1.253        0.873  -30.28%  39.38%  same
+short request TTFT max during 131,072 prefill (s)                2.196        0.971  -55.79%  10.35%  better

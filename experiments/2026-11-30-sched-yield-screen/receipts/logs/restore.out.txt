@@ -1,0 +1,14 @@
+nodes back to dcebc4d5bcc8004636b488cc7339afe180eaf484 2026-11-30T15:23:02Z
+spark-eb1a dcebc4d5b dirty=0
+spark-141e dcebc4d5b dirty=0
+spark-a89f dcebc4d5b dirty=0
+spark-2fe7 dcebc4d5b dirty=0
+doctor rc=0
+health 2026-11-30T15:24:41Z
+/health 200
+/v1/models 200
+docker ps 2026-11-30T15:24:41Z
+spark-eb1a dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-141e dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-a89f dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json
+spark-2fe7 dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json

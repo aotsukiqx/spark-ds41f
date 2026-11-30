@@ -59,6 +59,15 @@ between items 2–5 below.
    patch and an image, judged by the release suite's `stall-3/11/15` rows against the
    solo prefill points. Today a 131K prefill holds sibling decodes 1.8–2.0 s per
    16,384-token chunk.
+   *Screened 2026-11-30:* vLLM `0873` (chunks of 4,096 beside decode streams under
+   `--prefill-yield short`), bind-mounted on the 1129 image, two boots against the
+   11-29 record: `stall-3/11/15` worst decode wait 1.81–2.03 s → 0.70–0.82 s (−58 to
+   −62 %), a short turn's TTFT beside that prefill 1.3–2.3 s → 0.6–0.94 s, solo
+   prefill and `c8` unchanged. The cost is the long prefill itself under decode:
+   −30 / −37 / −41 % (131K from 17–19 s to 25–30 s beside 3–15 streams), and a long
+   prompt's TTFT under a 0.7 req/s stream of short turns 18–39 s → 28–50 s. Ready
+   for the image arm's gates
+   ([`experiments/2026-11-30-sched-yield-screen`](experiments/2026-11-30-sched-yield-screen/README.md)).
 2. **Draft depth by load.** Fewer DSpark drafts at 8–16 streams or by a request's
    recent acceptance, or draft rows ranked across the batch by expected accepted
    tokens per millisecond of step. `c16` accepts 1.44 tokens per draft of 5. Outputs

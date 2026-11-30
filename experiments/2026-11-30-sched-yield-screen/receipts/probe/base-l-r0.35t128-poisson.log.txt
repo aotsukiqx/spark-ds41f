@@ -1,0 +1,13 @@
+sonar: poisson warm-up 10 s, then 120 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar poisson", "label": "base-l-r0.35t128-poisson", "mode": "poisson", "concurrency": null, "rate": 0.35, "tps_mean": 49.06666666666667, "ci95_pct": 49.94136231085464, "windows": 10, "steps_per_s": 8.25000274170916, "tokens_per_step": 9.705453912922842, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.21432645403547212, "tpot_p50_ms": 25.495720133973713, "failed": 0, "foreign_requests": 3, "output": "/home/colin/rt1130b/probe/base-l-r0.35t128-poisson.json"}
+sonar: 3 foreign requests finished during the run: the server was not serving this run alone

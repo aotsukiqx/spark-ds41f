@@ -1,0 +1,27 @@
+mount check 2026-11-30T13:54:28Z
+== docker exec sha256sum (the one allowed):
+5a185b1a647ef7717fdd7d0634a23d150e466353e1992f3e08038c302cd0e448  /opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py
+== binds per node:
+-- spark-eb1a
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-sched-yield/screen/scheduler.py:/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py:ro
+/home/colin/nvmodels:/hub:ro
+; spark-ds41f:1129 experiments/2026-11-30-sched-yield/screen-1129.json
+-- spark-141e
+/home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-sched-yield/screen/scheduler.py:/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py:ro
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:1129 experiments/2026-11-30-sched-yield/screen-1129.json
+-- spark-a89f
+/home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-sched-yield/screen/scheduler.py:/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py:ro
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:1129 experiments/2026-11-30-sched-yield/screen-1129.json
+-- spark-2fe7
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-sched-yield/screen/scheduler.py:/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py:ro
+; spark-ds41f:1129 experiments/2026-11-30-sched-yield/screen-1129.json
+== health:
+200
+{"object":"list","data":[{"id":"deepseek-v4.1-flash","object":"model","created":1796046869,"owned_by":"vllm","root":"/hub/DeepSeek-V4.1-Flash-1017","parent":null,"max_model_len":716800,"permission":[{
