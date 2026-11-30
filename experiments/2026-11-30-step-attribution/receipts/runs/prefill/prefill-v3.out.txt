@@ -1,0 +1,156 @@
+WARN: spark-eb1a: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-eb1a: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-eb1a: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia driver version differs from 580.178.04
+WARN: spark-eb1a: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-eb1a: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-eb1a: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-eb1a: candidate is missing from GRUB
+WARN: spark-eb1a: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-eb1a: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-eb1a: memory-saver module has no readable Secure Boot signer
+WARN: spark-eb1a: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-eb1a: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-eb1a: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-eb1a: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-eb1a: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-141e: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-141e: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-141e: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia driver version differs from 580.178.04
+WARN: spark-141e: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-141e: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-141e: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-141e: candidate is missing from GRUB
+WARN: spark-141e: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-141e: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-141e: memory-saver module has no readable Secure Boot signer
+WARN: spark-141e: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-141e: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-141e: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-141e: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-141e: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-a89f: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-a89f: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-a89f: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia driver version differs from 580.178.04
+WARN: spark-a89f: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-a89f: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-a89f: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-a89f: candidate is missing from GRUB
+WARN: spark-a89f: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-a89f: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-a89f: memory-saver module has no readable Secure Boot signer
+WARN: spark-a89f: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-a89f: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-a89f: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-a89f: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-a89f: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-2fe7: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-2fe7: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-2fe7: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia driver version differs from 580.178.04
+WARN: spark-2fe7: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-2fe7: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-2fe7: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-2fe7: candidate is missing from GRUB
+WARN: spark-2fe7: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-2fe7: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-2fe7: memory-saver module has no readable Secure Boot signer
+WARN: spark-2fe7: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-2fe7: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-2fe7: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-2fe7: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-2fe7: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: Kernel corrections (not executed):
+  spark-eb1a: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-eb1a: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-eb1a: sudo update-grub
+  spark-eb1a: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-eb1a: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-141e: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-141e: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-141e: sudo update-grub
+  spark-141e: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-141e: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-a89f: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-a89f: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-a89f: sudo update-grub
+  spark-a89f: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-a89f: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-2fe7: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-2fe7: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-2fe7: sudo update-grub
+  spark-2fe7: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-2fe7: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+benchmarking http://192.168.2.23:8000 (experiments/2026-11-30-step-attribution/v3-lsa.json); writing /home/colin/rt1130a/runs/prefill/bench.json
+cooling: spark-141e 61.8 C, spark-a89f 60.8 C, spark-2fe7 61.6 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 54.8 C, spark-141e 59.8 C, spark-a89f 56.8 C, spark-2fe7 56.8 C after 75.2 s
+fan curve: spark-eb1a not installed, spark-141e not installed, spark-a89f not installed, spark-2fe7 not installed
+WARN: spark-eb1a: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-141e: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-a89f: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-2fe7: dgx-fan-control.service is not installed (see doctor --live)
+prefill:
+  prefill 131072: 9984 tok/s
+cooling: spark-eb1a 69.1 C, spark-141e 75.6 C, spark-a89f 69.4 C, spark-2fe7 70.5 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.0 C, spark-141e 59.8 C, spark-a89f 57.0 C, spark-2fe7 56.8 C after 35.1 s
+  prefill 131072: 9976 tok/s
+cooling: spark-eb1a 69.1 C, spark-141e 74.5 C, spark-a89f 69.5 C, spark-2fe7 70.5 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.3 C after 30.1 s
+  prefill 131072: 9984 tok/s
+prefill (tok/s):
+  131072 tokens         9981.3 ± 0.1% n=3  
+spark-eb1a: min MemAvailable 18.88 GiB, swap growth 0.0 GiB
+spark-141e: min MemAvailable 20.59 GiB, swap growth 0.0 GiB
+spark-a89f: min MemAvailable 20.59 GiB, swap growth 0.0 GiB
+spark-2fe7: min MemAvailable 20.58 GiB, swap growth 0.0 GiB
+spark-eb1a: GPU max 65.0 C (27.0 C below its limit at the closest), board max 78.5 C, power max 46.66 W, thermal slowdown 0.0 ms
+spark-141e: GPU max 70.0 C (18.0 C below its limit at the closest), board max 80.8 C, power max 46.63 W, thermal slowdown 0.0 ms
+spark-a89f: GPU max 66.0 C (24.0 C below its limit at the closest), board max 75.8 C, power max 47.2 W, thermal slowdown 0.0 ms
+spark-2fe7: GPU max 68.0 C (23.0 C below its limit at the closest), board max 78.4 C, power max 47.21 W, thermal slowdown 0.0 ms
+report: /home/colin/rt1130a/runs/prefill/bench.json

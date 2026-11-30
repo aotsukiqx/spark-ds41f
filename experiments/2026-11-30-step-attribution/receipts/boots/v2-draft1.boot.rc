@@ -1,0 +1,16 @@
+spark-eb1a 27e6bf5c7 dirty=0
+spark-141e 27e6bf5c7 dirty=0
+spark-a89f 27e6bf5c7 dirty=0
+spark-2fe7 27e6bf5c7 dirty=0
+running-before-stop=0.0
+stop rc=0 12:45:22Z
+start rc=1 12:48:15Z
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1, started from experiments/2026-11-30-step-attribution/v1-nospec.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   unchanged
+ERROR: spark-eb1a: spark-ds41f stopped before readiness (false exit=1 oom=false)
+models=200 12:48:15Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-11-30-step-attribution/v1-nospec.json started=2026-11-30T12:47:16.352650773Z
+cmd_spec=
+env_LSA=0  env_DEV=VLLM_SERVER_DEV_MODE=1
+rc=done

@@ -1,0 +1,884 @@
+node: spark-2fe7
+container: spark-ds41f
+inspect_returncode: 0
+
+[docker inspect]
+[
+    {
+        "Id": "dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f",
+        "Created": "2026-11-30T12:45:39.874447438Z",
+        "Path": "vllm",
+        "Args": [
+            "serve",
+            "/hub/DeepSeek-V4.1-Flash-1017",
+            "--served-model-name",
+            "deepseek-v4.1-flash",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+            "--tokenizer-mode",
+            "deepseek_v41",
+            "--dtype",
+            "bfloat16",
+            "--tensor-parallel-size",
+            "4",
+            "--load-format",
+            "direct",
+            "--block-size",
+            "256",
+            "--enable-prefix-caching",
+            "--enable-prompt-tokens-details",
+            "--enable-per-request-metrics",
+            "--enable-chunked-prefill",
+            "--max-model-len",
+            "716800",
+            "--max-num-seqs",
+            "16",
+            "--max-parallel-prefills",
+            "1",
+            "--gpu-memory-utilization",
+            "0.82",
+            "--max-num-batched-tokens",
+            "16384",
+            "--kv-cache-memory-bytes",
+            "11274289152",
+            "--max-cudagraph-capture-size",
+            "96",
+            "--generation-config",
+            "vllm",
+            "--override-generation-config",
+            "{\"temperature\":1.0,\"top_p\":1.0}",
+            "--engram-config",
+            "{\"table_memory\":\"disk\",\"disk_resident_scales\":false,\"projection_tp\":true}",
+            "--attention-backend",
+            "TILELANG",
+            "--linear-backend",
+            "tilelang",
+            "--moe-backend",
+            "tilelang",
+            "--speculative-config",
+            "{\"method\":\"dspark\",\"num_speculative_tokens\":1,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}",
+            "--jit-monitor-mode",
+            "off",
+            "--compilation-config",
+            "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96]}",
+            "--prefix-cache-retention-interval",
+            "8192",
+            "--long-prefill-token-threshold",
+            "16288",
+            "--async-scheduling",
+            "--reasoning-parser",
+            "deepseek_v41",
+            "--tool-call-parser",
+            "deepseek_v41",
+            "--enable-auto-tool-choice",
+            "--distributed-executor-backend",
+            "mp",
+            "--nnodes",
+            "4",
+            "--no-scheduler-reserve-full-isl",
+            "--no-enable-flashinfer-autotune",
+            "--limit-mm-per-prompt",
+            "{\"image\":67}",
+            "--mm-processor-cache-gb",
+            "0",
+            "--prefill-yield",
+            "short",
+            "--prefill-yield-limit-s",
+            "10",
+            "--renderer-num-workers",
+            "8",
+            "--node-rank",
+            "2",
+            "--master-addr",
+            "192.168.2.23",
+            "--master-port",
+            "9999",
+            "--headless"
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 2010490,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-30T12:45:39.983925185Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+        },
+        "Image": "sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75",
+        "ResolvConfPath": "/var/lib/docker/containers/dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f/resolv.conf",
+        "HostnamePath": "/var/lib/docker/containers/dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f/hostname",
+        "HostsPath": "/var/lib/docker/containers/dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f/hosts",
+        "LogPath": "/var/lib/docker/containers/dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f/dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f-json.log",
+        "Name": "/spark-ds41f",
+        "RestartCount": 0,
+        "Driver": "overlay2",
+        "Platform": "linux",
+        "MountLabel": "",
+        "ProcessLabel": "",
+        "AppArmorProfile": "docker-default",
+        "ExecIDs": null,
+        "HostConfig": {
+            "Binds": [
+                "/home/colin/nvmodels:/hub:ro",
+                "/home/colin/nvmodels/spark-ds41f/cache:/cache:rw"
+            ],
+            "ContainerIDFile": "",
+            "LogConfig": {
+                "Type": "json-file",
+                "Config": {}
+            },
+            "NetworkMode": "host",
+            "PortBindings": {},
+            "RestartPolicy": {
+                "Name": "no",
+                "MaximumRetryCount": 0
+            },
+            "AutoRemove": false,
+            "VolumeDriver": "",
+            "VolumesFrom": null,
+            "ConsoleSize": [
+                0,
+                0
+            ],
+            "CapAdd": [
+                "CAP_IPC_LOCK"
+            ],
+            "CapDrop": null,
+            "CgroupnsMode": "private",
+            "Dns": null,
+            "DnsOptions": [],
+            "DnsSearch": [],
+            "ExtraHosts": null,
+            "GroupAdd": null,
+            "IpcMode": "host",
+            "Cgroup": "",
+            "Links": null,
+            "OomScoreAdj": 0,
+            "PidMode": "",
+            "Privileged": false,
+            "PublishAllPorts": false,
+            "ReadonlyRootfs": false,
+            "SecurityOpt": [
+                "seccomp=unconfined",
+                "label=disable"
+            ],
+            "UTSMode": "",
+            "UsernsMode": "",
+            "ShmSize": 17179869184,
+            "Runtime": "runc",
+            "Isolation": "",
+            "CpuShares": 0,
+            "Memory": 120259084288,
+            "NanoCpus": 0,
+            "CgroupParent": "",
+            "BlkioWeight": 0,
+            "BlkioWeightDevice": [],
+            "BlkioDeviceReadBps": [],
+            "BlkioDeviceWriteBps": [],
+            "BlkioDeviceReadIOps": [],
+            "BlkioDeviceWriteIOps": [],
+            "CpuPeriod": 0,
+            "CpuQuota": 0,
+            "CpuRealtimePeriod": 0,
+            "CpuRealtimeRuntime": 0,
+            "CpusetCpus": "5-9,15-19",
+            "CpusetMems": "",
+            "Devices": [
+                {
+                    "PathOnHost": "/dev/infiniband",
+                    "PathInContainer": "/dev/infiniband",
+                    "CgroupPermissions": "rwm"
+                }
+            ],
+            "DeviceCgroupRules": null,
+            "DeviceRequests": [
+                {
+                    "Driver": "",
+                    "Count": -1,
+                    "DeviceIDs": null,
+                    "Capabilities": [
+                        [
+                            "gpu"
+                        ]
+                    ],
+                    "Options": {}
+                }
+            ],
+            "MemoryReservation": 0,
+            "MemorySwap": 120259084288,
+            "MemorySwappiness": null,
+            "OomKillDisable": null,
+            "PidsLimit": null,
+            "Ulimits": [
+                {
+                    "Name": "core",
+                    "Hard": 0,
+                    "Soft": 0
+                },
+                {
+                    "Name": "memlock",
+                    "Hard": -1,
+                    "Soft": -1
+                },
+                {
+                    "Name": "stack",
+                    "Hard": 67108864,
+                    "Soft": 67108864
+                }
+            ],
+            "CpuCount": 0,
+            "CpuPercent": 0,
+            "IOMaximumIOps": 0,
+            "IOMaximumBandwidth": 0,
+            "MaskedPaths": [
+                "/proc/acpi",
+                "/proc/asound",
+                "/proc/interrupts",
+                "/proc/kcore",
+                "/proc/keys",
+                "/proc/latency_stats",
+                "/proc/sched_debug",
+                "/proc/scsi",
+                "/proc/timer_list",
+                "/proc/timer_stats",
+                "/sys/devices/virtual/powercap",
+                "/sys/firmware"
+            ],
+            "ReadonlyPaths": [
+                "/proc/bus",
+                "/proc/fs",
+                "/proc/irq",
+                "/proc/sys",
+                "/proc/sysrq-trigger"
+            ]
+        },
+        "GraphDriver": {
+            "Data": {
+                "ID": "dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f",
+                "LowerDir": "/var/lib/docker/overlay2/86c4ef2b84c0358037aedcfd05e6d8ed2419ffb1f1acf82d97782345b527989f-init/diff:/var/lib/docker/overlay2/19b0fff0b9be67abb9426ab094c1af5310c4d553cf8aefd7eac26965c467f542/diff:/var/lib/docker/overlay2/cec3600eecd46d36d2ea736713a90ab757a71ce23025579b1737c24fd28cf412/diff:/var/lib/docker/overlay2/fc255c79d1e04026a49feff21038e086c5f784ff1f5f031c4d136536500d89d7/diff:/var/lib/docker/overlay2/8a468d8ca85b1764ba18f567b057d0833a79df5ce470d490bd90ca75615e33e8/diff:/var/lib/docker/overlay2/81df0bc8e772cfe920b6a23ea39081559cc548a893113376598a953faa8e5f27/diff:/var/lib/docker/overlay2/76a67b8dbb9918a8492a6a0591e6356be3c58e58943e9bd669b33b296eab1e27/diff:/var/lib/docker/overlay2/032979e218a712638fe398c4d36eddaa1d1bf43a011599129d155013374cbf4d/diff:/var/lib/docker/overlay2/1febd49364bf206b52b51e2b1e44a5ec97f024b8a358eddde947e3165b356091/diff:/var/lib/docker/overlay2/4c1ed44d50b405db2f579a7a390d88e9850b129e52466ce8471ed7b3802eaec0/diff:/var/lib/docker/overlay2/cc28cdd2c874b4adea814c8f3948346d06c9115e01ec098685d11504f5284111/diff:/var/lib/docker/overlay2/10268e80578e71db23e73d011111586eae7418d5750fec2a57fe2fa44dd1473e/diff:/var/lib/docker/overlay2/11ed6ed249d8f1146fb49afabbe1b40c5703f696b7633f746636da81da4a6a21/diff:/var/lib/docker/overlay2/1ffbdf5009a3c5fd2eb8385a8067efc02c814ef2b98a88ebe70361390bbd446b/diff:/var/lib/docker/overlay2/27c27d769971207bdffea1e1b18bcbdbaf217f38487897db0ccab969308a1a77/diff:/var/lib/docker/overlay2/0bab720d56764f49bf2b5a16775635f3099537c1a0b331047a94c6f139ccfad6/diff:/var/lib/docker/overlay2/d01b6ed17611fd5d783f5d4a1a451bc7e3aa3026f09dc6b66f41247f2a3627de/diff:/var/lib/docker/overlay2/c54bddf652bc44e2ceeae2e365d064a02e25eda948c49acdf46b22cb8f7a4b28/diff:/var/lib/docker/overlay2/d54bc3cfb7f2d3f7a7884e2d84b4dd5c4c43ab9fbf4a9c2918aa579bb28785dc/diff:/var/lib/docker/overlay2/a9df1b416cb305faef232fe245ebc845c4dce5a87cbfcd5ac4a970716afbd488/diff:/var/lib/docker/overlay2/0778c80ce4743fc29c963ec972e20b91dc663544b852a161ccb99d9357205a78/diff:/var/lib/docker/overlay2/8251617bda8ae294f3f0c87a3349878484903009c14475c2df23d99d9261e0ad/diff:/var/lib/docker/overlay2/ef6da9e99b1d5c66611f6011661f3e35f32f2fca656358be4af25391180390ab/diff:/var/lib/docker/overlay2/29dbe27ae6f6dfd717b15af6146cdec0529f49d636c2331b8d251129fecbf111/diff:/var/lib/docker/overlay2/d1d085e2d01e1a58ef5d7cead217d261bcfd443a9c9164af5aae5922c0675b23/diff:/var/lib/docker/overlay2/603800d4a5431baccdf0543ed46f87ca378e3e5dce822c38a0c27febc4a8291b/diff:/var/lib/docker/overlay2/a50d18222194dc4b34aee8344006b0e27085c8c28d8866b7256cf8f99802e9a8/diff:/var/lib/docker/overlay2/1bed14b601139f5bd58d3654003525ce757b362fd7fcc0765306dbf9c3e5a484/diff:/var/lib/docker/overlay2/7a369f038efa5ce743264fe26767877582c8a439f0cd0f756592220027179a37/diff:/var/lib/docker/overlay2/12e43fa628453294d79fd983bf2c9f76fc8d16be546cc16d752016f50325b04d/diff:/var/lib/docker/overlay2/b76691163aac35ec0095af2c40c30490440f3a4fd1e3da6dae0cd0110da0bdf5/diff:/var/lib/docker/overlay2/3204aaeaa961676e647e508fb76a1b85e59a4d8da574497f5bf5dc7a3b1abd7a/diff:/var/lib/docker/overlay2/889949ca1e6e3f3958da67ce5a16a7820f81ff40d47e4998be23a910791dd3e0/diff:/var/lib/docker/overlay2/a64dc872664c4a2efef5015daa6a85f719202f96de37c99f95e4236c51aebe5e/diff:/var/lib/docker/overlay2/6ee9b97caddb878642c1adaf7261ee703da3a31166f5d26e699f45eecaad6d05/diff:/var/lib/docker/overlay2/b69c983725882765d8c4e481d97c62723786f12fa71d3085cf8d834bdfbc1912/diff:/var/lib/docker/overlay2/6c52d46ada16ddecb8fc951732bfdbe2da0226d58b445af2fff3c6f089e0fb71/diff:/var/lib/docker/overlay2/e53fcd91fb777cbf4b3662499735ed9ce07835f0c5880222b660ac419f6a88ca/diff:/var/lib/docker/overlay2/d4bef878ed4e573db8eedafa1e21e30e9d2675748e3d3714dce5454676ffde2d/diff:/var/lib/docker/overlay2/f9da740c847ff41f1916f42911a0f28cf6fe0765e760b11e0a253d5e87902f1b/diff:/var/lib/docker/overlay2/a7ba5d83c94ba3d304f949d72264d8c89af5086fe992ce3a49f528245d80eae3/diff:/var/lib/docker/overlay2/29f96b4f1378958b275061f3186a496b1b147f7e41778da882f616cc0cf4432a/diff:/var/lib/docker/overlay2/454daff1ebd21079df09e8b90d5acc36995adec906797eea863756a7994e9dcb/diff:/var/lib/docker/overlay2/00f163e896c871d039797ceccd54e8b042550f8c93b02bdd028e54e0683751ef/diff:/var/lib/docker/overlay2/961262aa58e9547d3e0ddc41c19c6882d892275aad6df342a4465270d074f812/diff:/var/lib/docker/overlay2/f0ec225af6ff6086a7cddfdb1d80976dbb5c4cf52bf53e902cc4737a71a221f4/diff:/var/lib/docker/overlay2/30c07df80a86a24e91ce09b056262ff950e673fc3cfbbd51f7c755657db65f58/diff:/var/lib/docker/overlay2/c2419b9eb5a25147701c1b0f9d1652c6cef67b0c45e186a57b4e74b4bcd06932/diff:/var/lib/docker/overlay2/61e5cc7eeffddad32e14bf2d57cdc8921c2929fafdfa18300bae0f2f82f2e7a5/diff:/var/lib/docker/overlay2/60471f51331681f4e90a521f2504d6fd440874f9904b2526e827721c513f3a18/diff:/var/lib/docker/overlay2/8959fbb5675fd12b869adfbaaae7b99e29ac826fd4970582daa9b6d4c5dd4db3/diff:/var/lib/docker/overlay2/eec791cd2c5d14ac2078b6aa9a726c6ba94aecb553e1895042f72a42124bf087/diff:/var/lib/docker/overlay2/471a7f1ca5a2d7fb704beb2a00c20f7d5f2188a599af6b6b9732620cb4bb3efe/diff:/var/lib/docker/overlay2/a4664e4fccfd773e60091abd0896e5cee3cc1d0702927d80fd62b84e4a5aaf58/diff:/var/lib/docker/overlay2/1889ca6e32b5a811051714f88afb12ba4c2be22a926bfef6a668ba4beed8d190/diff:/var/lib/docker/overlay2/f228345f0f5975f839a65c792d1dc551c3cc3ad911913b062d25fd99fd16cb10/diff:/var/lib/docker/overlay2/2b24ade27584bf71d95c91f47ca18e8febdec5ffbce710ecc0226ad132e4e779/diff",
+                "MergedDir": "/var/lib/docker/overlay2/86c4ef2b84c0358037aedcfd05e6d8ed2419ffb1f1acf82d97782345b527989f/merged",
+                "UpperDir": "/var/lib/docker/overlay2/86c4ef2b84c0358037aedcfd05e6d8ed2419ffb1f1acf82d97782345b527989f/diff",
+                "WorkDir": "/var/lib/docker/overlay2/86c4ef2b84c0358037aedcfd05e6d8ed2419ffb1f1acf82d97782345b527989f/work"
+            },
+            "Name": "overlay2"
+        },
+        "Mounts": [
+            {
+                "Type": "bind",
+                "Source": "/home/colin/nvmodels",
+                "Destination": "/hub",
+                "Mode": "ro",
+                "RW": false,
+                "Propagation": "rprivate"
+            },
+            {
+                "Type": "bind",
+                "Source": "/home/colin/nvmodels/spark-ds41f/cache",
+                "Destination": "/cache",
+                "Mode": "rw",
+                "RW": true,
+                "Propagation": "rprivate"
+            }
+        ],
+        "Config": {
+            "Hostname": "spark-2fe7",
+            "Domainname": "",
+            "User": "root",
+            "AttachStdin": false,
+            "AttachStdout": false,
+            "AttachStderr": false,
+            "Tty": false,
+            "OpenStdin": false,
+            "StdinOnce": false,
+            "Env": [
+                "SPARKNET_ROCE_TIMEOUT_MS=10000",
+                "TILELANG_CACHE_DIR=/cache/spark-ds41f/jit/tilelang",
+                "VLLM_L2_PREFETCH_KERNELS=tilelang",
+                "VLLM_PLUGINS=",
+                "CUDA_DEVICE_MAX_CONNECTIONS=32",
+                "NCCL_CROSS_NIC=1",
+                "NCCL_DEBUG_SUBSYS=INIT",
+                "NCCL_SOCKET_IFNAME==enp1s0f1np1",
+                "SPARKNET_ROCE_GID_INDEX=3",
+                "SPARK_DS41F_ONESHOT_MAX_BYTES=4194304",
+                "VLLM_DS41_L2_PREFETCH_NEXT_MB=12",
+                "VLLM_ENGINE_READY_TIMEOUT_S=3600",
+                "GLOO_SOCKET_IFNAME=enp1s0f1np1",
+                "NCCL_IB_HCA==rocep1s0f1,roceP2p1s0f1",
+                "NCCL_LL128_BUFFSIZE=262144",
+                "NCCL_NVLS_ENABLE=0",
+                "VLLM_MAX_IMAGE_PIXELS=16777216",
+                "XDG_CACHE_HOME=/cache/spark-ds41f/jit",
+                "NCCL_IB_ROCE_VERSION_NUM=2",
+                "VLLM_CACHE_DIR=/cache/spark-ds41f/jit/vllm",
+                "NCCL_IB_ADDR_FAMILY=AF_INET",
+                "NCCL_IB_GID_INDEX=3",
+                "NCCL_NET=IB",
+                "OMP_NUM_THREADS=8",
+                "PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.6",
+                "SPARKNET_ROCE_TOPOLOGY=direct",
+                "CUDA_CACHE_PATH=/cache/spark-ds41f/jit/nv-compute",
+                "NCCL_IB_DISABLE=0",
+                "SPARKNET_ROCE_TRAFFIC_CLASS=106",
+                "MAX_JOBS=2",
+                "NCCL_IB_TC=106",
+                "NCCL_IGNORE_CPU_AFFINITY=1",
+                "NCCL_SHM_DISABLE=1",
+                "SPARKNET_ROCE_ALLGATHER_MAX_BYTES=4194304",
+                "SPARK_DS41F_DSPARK_MAIN_PROJ_TP=1",
+                "VLLM_CACHE_ROOT=/cache/spark-ds41f/jit/vllm",
+                "VLLM_NO_USAGE_STATS=1",
+                "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0",
+                "SPARK_DS41F_DSPARK_VOCAB_PARALLEL=1",
+                "TORCH_NCCL_ASYNC_ERROR_HANDLING=1",
+                "VLLM_DISABLE_PYNCCL=0",
+                "MALLOC_ARENA_MAX=2",
+                "MALLOC_MMAP_THRESHOLD_=1048576",
+                "NCCL_BUFFSIZE=2097152",
+                "NCCL_CUMEM_ENABLE=0",
+                "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES=2097152",
+                "SPARK_DEPLOYMENT_TRANSPORT=oneshot-switched",
+                "TP_SOCKET_IFNAME=enp1s0f1np1",
+                "VLLM_ALLOW_LONG_MAX_MODEL_LEN=1",
+                "CUDA_CACHE_MAXSIZE=4294967296",
+                "NCCL_DEBUG=WARN",
+                "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=2097152",
+                "SPARKNET_ROCE_PROXY_CPU=big",
+                "TRANSFORMERS_OFFLINE=1",
+                "VLLM_DS41_L2_PREFETCH_WO_MB=15",
+                "NCCL_MAX_NCHANNELS=8",
+                "SPARKNET_ROCE_HCA=rocep1s0f1,roceP2p1s0f1",
+                "TRITON_CACHE_DIR=/cache/spark-ds41f/jit/triton",
+                "VLLM_HOST_IP=192.168.2.22",
+                "DO_NOT_TRACK=1",
+                "SAFETENSORS_FAST_GPU=1",
+                "VLLM_USE_BREAKABLE_CUDAGRAPH=0",
+                "VLLM_USE_V2_MODEL_RUNNER=1",
+                "NCCL_NET_PLUGIN=none",
+                "VLLM_DS41_L2_PREFETCH_WO_BANDS=17-32=10",
+                "VLLM_DS41_PACKED_BF16_LM_HEAD=1",
+                "VLLM_ENABLE_PCIE_ALLREDUCE=0",
+                "VLLM_L2_PREFETCH_GRID=2",
+                "VLLM_LATE_ADMISSION_LAYER=30",
+                "VLLM_SERVER_DEV_MODE=1",
+                "HF_HOME=/cache/huggingface",
+                "HF_HUB_OFFLINE=1",
+                "NCCL_PROTO=^LL128",
+                "VLLM_DS41_HEAD_DTYPE=float32",
+                "VLLM_DS41_L2_PREFETCH_FFN_MB=12",
+                "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=900",
+                "NCCL_IB_MERGE_NICS=1",
+                "NCCL_IB_SUBNET_AWARE_ROUTING=1",
+                "NCCL_P2P_DISABLE=1",
+                "SPARKNET_ROCE_COLLECTIVE_BLOCKS=0",
+                "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2",
+                "PATH=/usr/local/cuda-13.5/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "NVARCH=sbsa",
+                "NVIDIA_REQUIRE_CUDA=cuda>=13.0 brand=unknown,driver>=535,driver<536 brand=grid,driver>=535,driver<536 brand=tesla,driver>=535,driver<536 brand=nvidia,driver>=535,driver<536 brand=quadro,driver>=535,driver<536 brand=quadrortx,driver>=535,driver<536 brand=nvidiartx,driver>=535,driver<536 brand=vapps,driver>=535,driver<536 brand=vpc,driver>=535,driver<536 brand=vcs,driver>=535,driver<536 brand=vws,driver>=535,driver<536 brand=cloudgaming,driver>=535,driver<536 brand=unknown,driver>=550,driver<551 brand=grid,driver>=550,driver<551 brand=tesla,driver>=550,driver<551 brand=nvidia,driver>=550,driver<551 brand=quadro,driver>=550,driver<551 brand=quadrortx,driver>=550,driver<551 brand=nvidiartx,driver>=550,driver<551 brand=vapps,driver>=550,driver<551 brand=vpc,driver>=550,driver<551 brand=vcs,driver>=550,driver<551 brand=vws,driver>=550,driver<551 brand=cloudgaming,driver>=550,driver<551 brand=unknown,driver>=565,driver<566 brand=grid,driver>=565,driver<566 brand=tesla,driver>=565,driver<566 brand=nvidia,driver>=565,driver<566 brand=quadro,driver>=565,driver<566 brand=quadrortx,driver>=565,driver<566 brand=nvidiartx,driver>=565,driver<566 brand=vapps,driver>=565,driver<566 brand=vpc,driver>=565,driver<566 brand=vcs,driver>=565,driver<566 brand=vws,driver>=565,driver<566 brand=cloudgaming,driver>=565,driver<566 brand=unknown,driver>=570,driver<571 brand=grid,driver>=570,driver<571 brand=tesla,driver>=570,driver<571 brand=nvidia,driver>=570,driver<571 brand=quadro,driver>=570,driver<571 brand=quadrortx,driver>=570,driver<571 brand=nvidiartx,driver>=570,driver<571 brand=vapps,driver>=570,driver<571 brand=vpc,driver>=570,driver<571 brand=vcs,driver>=570,driver<571 brand=vws,driver>=570,driver<571 brand=cloudgaming,driver>=570,driver<571 brand=unknown,driver>=575,driver<576 brand=grid,driver>=575,driver<576 brand=tesla,driver>=575,driver<576 brand=nvidia,driver>=575,driver<576 brand=quadro,driver>=575,driver<576 brand=quadrortx,driver>=575,driver<576 brand=nvidiartx,driver>=575,driver<576 brand=vapps,driver>=575,driver<576 brand=vpc,driver>=575,driver<576 brand=vcs,driver>=575,driver<576 brand=vws,driver>=575,driver<576 brand=cloudgaming,driver>=575,driver<576",
+                "NV_CUDA_CUDART_VERSION=13.5.37-1",
+                "CUDA_VERSION=13.5.0",
+                "LD_LIBRARY_PATH=/usr/local/cuda-13.5/targets/sbsa-linux/lib:/usr/local/cuda/targets/sbsa-linux/lib:/usr/local/cuda/lib64",
+                "NVIDIA_VISIBLE_DEVICES=all",
+                "NVIDIA_DRIVER_CAPABILITIES=compute,utility",
+                "DEBIAN_FRONTEND=noninteractive",
+                "CUDA_HOME=/usr/local/cuda",
+                "UV_HTTP_TIMEOUT=500",
+                "UV_INDEX_STRATEGY=unsafe-best-match",
+                "UV_LINK_MODE=copy",
+                "UV_PYTHON_INSTALL_DIR=/opt/uv/python",
+                "UV_CACHE_DIR=/opt/uv/cache",
+                "UV_OVERRIDE=/etc/uv-overrides.txt",
+                "VLLM_ENABLE_CUDA_COMPATIBILITY=0",
+                "TORCH_CUDA_ARCH_LIST=8.0 8.7 8.9 9.0 10.0 11.0 12.0",
+                "VLLM_USAGE_SOURCE=production-docker-image",
+                "VLLM_BUILD_COMMIT=af1c01499b289be555c475669ba50a88e96d846e",
+                "VLLM_BUILD_PIPELINE=019d130e-464e-4ff7-b84b-492992c0c06b",
+                "VLLM_BUILD_URL=https://buildkite.com/vllm/release-v2/builds/6692",
+                "VLLM_IMAGE_TAG=vllm/vllm-openai:nightly-af1c01499b289be555c475669ba50a88e96d846e",
+                "NV_CUDA_LIB_VERSION=13.5.0-1",
+                "NV_LIBCUBLAS_VERSION=13.10.0.20-1",
+                "PYTHONPATH=/opt/spark-ds41f/candidate/vllm",
+                "VLLM_NATIVE_CACHE_DIR=/opt/spark-ds41f/native",
+                "SPARKNET_ROCE_CACHE_DIR=/opt/sparknet/roce"
+            ],
+            "Cmd": [
+                "/hub/DeepSeek-V4.1-Flash-1017",
+                "--served-model-name",
+                "deepseek-v4.1-flash",
+                "--host",
+                "0.0.0.0",
+                "--port",
+                "8000",
+                "--tokenizer-mode",
+                "deepseek_v41",
+                "--dtype",
+                "bfloat16",
+                "--tensor-parallel-size",
+                "4",
+                "--load-format",
+                "direct",
+                "--block-size",
+                "256",
+                "--enable-prefix-caching",
+                "--enable-prompt-tokens-details",
+                "--enable-per-request-metrics",
+                "--enable-chunked-prefill",
+                "--max-model-len",
+                "716800",
+                "--max-num-seqs",
+                "16",
+                "--max-parallel-prefills",
+                "1",
+                "--gpu-memory-utilization",
+                "0.82",
+                "--max-num-batched-tokens",
+                "16384",
+                "--kv-cache-memory-bytes",
+                "11274289152",
+                "--max-cudagraph-capture-size",
+                "96",
+                "--generation-config",
+                "vllm",
+                "--override-generation-config",
+                "{\"temperature\":1.0,\"top_p\":1.0}",
+                "--engram-config",
+                "{\"table_memory\":\"disk\",\"disk_resident_scales\":false,\"projection_tp\":true}",
+                "--attention-backend",
+                "TILELANG",
+                "--linear-backend",
+                "tilelang",
+                "--moe-backend",
+                "tilelang",
+                "--speculative-config",
+                "{\"method\":\"dspark\",\"num_speculative_tokens\":1,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}",
+                "--jit-monitor-mode",
+                "off",
+                "--compilation-config",
+                "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96]}",
+                "--prefix-cache-retention-interval",
+                "8192",
+                "--long-prefill-token-threshold",
+                "16288",
+                "--async-scheduling",
+                "--reasoning-parser",
+                "deepseek_v41",
+                "--tool-call-parser",
+                "deepseek_v41",
+                "--enable-auto-tool-choice",
+                "--distributed-executor-backend",
+                "mp",
+                "--nnodes",
+                "4",
+                "--no-scheduler-reserve-full-isl",
+                "--no-enable-flashinfer-autotune",
+                "--limit-mm-per-prompt",
+                "{\"image\":67}",
+                "--mm-processor-cache-gb",
+                "0",
+                "--prefill-yield",
+                "short",
+                "--prefill-yield-limit-s",
+                "10",
+                "--renderer-num-workers",
+                "8",
+                "--node-rank",
+                "2",
+                "--master-addr",
+                "192.168.2.23",
+                "--master-port",
+                "9999",
+                "--headless"
+            ],
+            "Image": "spark-ds41f:onmain-c77-1",
+            "Volumes": null,
+            "WorkingDir": "/vllm-workspace",
+            "Entrypoint": [
+                "vllm",
+                "serve"
+            ],
+            "Labels": {
+                "ai.vllm.build.commit": "af1c01499b289be555c475669ba50a88e96d846e",
+                "ai.vllm.build.pipeline": "019d130e-464e-4ff7-b84b-492992c0c06b",
+                "ai.vllm.build.url": "https://buildkite.com/vllm/release-v2/builds/6692",
+                "ai.vllm.image.tag": "vllm/vllm-openai:nightly-af1c01499b289be555c475669ba50a88e96d846e",
+                "local.spark-ds41f.cuda.version": "13.5.37",
+                "local.spark-ds41f.nccl.patch-head": "eeacf1c6343f0499e4e7ab20ec7eecfb6f62eda6",
+                "local.spark-ds41f.nccl.ref": "refs/tags/v2.30.7-1",
+                "local.spark-ds41f.nccl.revision": "73cf112295c33aee2b895f329f592f2a9b4b0f97",
+                "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+                "local.spark-ds41f.nccl.upstream": "https://github.com/NVIDIA/nccl",
+                "local.spark-ds41f.sparknet.patch-head": "f684d710ef9947e0518637496d029da2609197b1",
+                "local.spark-ds41f.sparknet.ref": "refs/tags/v0.6.0",
+                "local.spark-ds41f.sparknet.revision": "b01f350d061a6434c2186df73fa568ab4a9e4aa0",
+                "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7",
+                "local.spark-ds41f.sparknet.upstream": "https://github.com/christopherowen/dgx-spark-networking",
+                "local.spark-ds41f.tile_kernels.patch-head": "edfa64d018bc64006fcb07c95c32fa196363c0ae",
+                "local.spark-ds41f.tile_kernels.ref": "main",
+                "local.spark-ds41f.tile_kernels.revision": "66258df6175d2f630ffecb04c5ab66bff8a2ae6a",
+                "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+                "local.spark-ds41f.tile_kernels.upstream": "https://github.com/deepseek-ai/TileKernels",
+                "local.spark-ds41f.tilelang.patch-head": "2ed9f9cf5f90be8513aa9350310d103a51f74a8a",
+                "local.spark-ds41f.tilelang.ref": "refs/tags/v0.1.16",
+                "local.spark-ds41f.tilelang.revision": "640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1",
+                "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+                "local.spark-ds41f.tilelang.upstream": "https://github.com/tile-ai/tilelang",
+                "local.spark-ds41f.vllm.patch-head": "b924033457205b47813d4dfa396b08b97db3ef12",
+                "local.spark-ds41f.vllm.ref": "integration/karmic-kraken-beta",
+                "local.spark-ds41f.vllm.revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
+                "local.spark-ds41f.vllm.tree": "e7ee039308cc725fc422670ad0692491e2e379b1",
+                "local.spark-ds41f.vllm.upstream": "https://github.com/local-inference-lab/vllm",
+                "maintainer": "NVIDIA CORPORATION <cudatools@nvidia.com>",
+                "org.opencontainers.image.base.digest": "sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+                "org.opencontainers.image.base.name": "docker.io/vllm/vllm-openai",
+                "org.opencontainers.image.ref.name": "ubuntu",
+                "org.opencontainers.image.revision": "14de86c4f078d4dc95423c960753fda4b0715263",
+                "org.opencontainers.image.source": "https://github.com/christopherowen/spark-ds41f",
+                "org.opencontainers.image.url": "https://buildkite.com/vllm/release-v2/builds/6692",
+                "org.opencontainers.image.version": "vllm/vllm-openai:nightly-af1c01499b289be555c475669ba50a88e96d846e",
+                "spark.cluster-config": "experiments/2026-11-30-step-attribution/v2-draft1.json"
+            }
+        },
+        "NetworkSettings": {
+            "SandboxID": "1c06d167082981f9449cc1d0f3a58ebc3a4bab0324790ea95a1044294fdd9c42",
+            "SandboxKey": "/var/run/docker/netns/default",
+            "Ports": {},
+            "Networks": {
+                "host": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "752c086de183952d3c5b84588056202b67d898728df5a0665e903111cfe6a208",
+                    "EndpointID": "f220c9e15481122791dc33ee205c1d08abb7e4d4d02309cf50a2675f0bcdf10e",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                }
+            }
+        }
+    }
+]
+
+[docker logs]
+2026-11-30T12:45:46.181775988Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_KERNELS
+2026-11-30T12:45:46.181812752Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_NEXT_MB
+2026-11-30T12:45:46.181814080Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_CACHE_DIR
+2026-11-30T12:45:46.181815088Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_MB
+2026-11-30T12:45:46.181816064Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_BANDS
+2026-11-30T12:45:46.181817040Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_GRID
+2026-11-30T12:45:46.181817984Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_FFN_MB
+2026-11-30T12:45:46.181818896Z WARNING 11-30 12:45:46 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_NATIVE_CACHE_DIR
+2026-11-30T12:45:46.184992022Z INFO 11-30 12:45:46 [config.py:852] Detected quantization_config.scale_fmt=ue8m0; enabling UE8M0 for DeepGEMM.
+2026-11-30T12:45:46.205122557Z INFO 11-30 12:45:46 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+2026-11-30T12:45:46.205155466Z INFO 11-30 12:45:46 [model.py:2066] Using max model len 716800
+2026-11-30T12:45:46.983476815Z INFO 11-30 12:45:46 [arg_utils.py:2462] Inferred data_parallel_rank 0 from node_rank 2
+2026-11-30T12:45:46.985556945Z INFO 11-30 12:45:46 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+2026-11-30T12:45:46.985576191Z INFO 11-30 12:45:46 [model.py:2066] Using max model len 1048576
+2026-11-30T12:45:46.987800531Z INFO 11-30 12:45:46 [speculative.py:1931] Overriding draft model max model len from 1048576 to 716800
+2026-11-30T12:45:46.988041227Z INFO 11-30 12:45:46 [scheduler.py:436] Chunked prefill is enabled with max_num_batched_tokens=16384.
+2026-11-30T12:45:46.988059129Z INFO 11-30 12:45:46 [vllm.py:1521] Resolved Engram configuration: EngramConfig(cpu_offload=True, embedding_across_dp=False, dp_shared_memory=False, table_memory='disk', projection_tp=True, disk_resident_scales=False)
+2026-11-30T12:45:47.077644691Z INFO 11-30 12:45:47 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+2026-11-30T12:45:47.602138637Z INFO 11-30 12:45:47 [deepseek_v41.py:1215] dsv41-structural-dsml-v1: structural DSML closers active
+2026-11-30T12:45:47.664623566Z INFO 11-30 12:45:47 [compilation.py:336] Enabled custom fusions: norm_quant, act_quant
+2026-11-30T12:45:47.664643404Z INFO 11-30 12:45:47 [serve.py:251] Launching vLLM (v0.29.1rc1.dev187+gaf1c01499) headless multiproc executor, with head node address 192.168.2.23:9999 for torch.distributed process group.
+2026-11-30T12:45:51.718812272Z (Worker pid=1) INFO 11-30 12:45:51 [parallel_state.py:1953] world_size=4 rank=2 local_rank=0 distributed_init_method=tcp://192.168.2.23:9999 backend=nccl
+2026-11-30T12:46:03.547553548Z (Worker pid=1) INFO 11-30 12:46:03 [parallel_state.py:2393] rank 2 in world size 4 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 2, ETP rank 2, EP rank 2, EPLB rank N/A
+2026-11-30T12:46:03.552997248Z (Worker pid=1) INFO 11-30 12:46:03 [gpu_worker.py:1110] Using V2 Model Runner
+2026-11-30T12:46:03.892119261Z (Worker pid=1) INFO 11-30 12:46:03 [speculator.py:314] DSpark pre-drafting Markov head truncation enabled
+2026-11-30T12:46:04.113638686Z (Worker_TP2 pid=1) INFO 11-30 12:46:04 [model_runner.py:525] Loading model from scratch...
+2026-11-30T12:46:06.435717887Z (Worker_TP2 pid=1) INFO 11-30 12:46:06 [sp_prefill.py:194] DeepSeek V4.1 prefill sequence parallelism from 205 tokens (capacity floor=2097152 bytes; independent of all-reduce dispatch)
+2026-11-30T12:46:08.767636722Z (Worker_TP2 pid=1) INFO 11-30 12:46:08 [mxfp4.py:464] Using 'TILELANG_MXFP4_MXFP8' Mxfp4 MoE backend.
+2026-11-30T12:46:09.593483926Z (Worker_TP2 pid=1) WARNING 11-30 12:46:09 [compilation.py:1361] Op 'quant_fp8' not present in model, enabling with '+quant_fp8' has no effect
+2026-11-30T12:46:09.593547504Z (Worker_TP2 pid=1) WARNING 11-30 12:46:09 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+2026-11-30T12:46:09.937931786Z (Worker_TP2 pid=1) INFO 11-30 12:46:09 [direct_loader.py:453] Buddy hugepage sponge soaked 4224.0 MiB (33 chunks) in 0.15 s so 73569.4 MiB of weights draw >= 2.0 MiB contiguous physical blocks (110542.0 MiB available)
+2026-11-30T12:46:29.503879914Z (Worker_TP2 pid=1) INFO 11-30 12:46:29 [default_loader.py:575] Loading weights took 17.05 seconds
+2026-11-30T12:46:29.521391846Z (Worker_TP2 pid=1) INFO 11-30 12:46:29 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-22a58d7b347b9a6d.json)
+2026-11-30T12:46:29.541492562Z (Worker_TP2 pid=1) INFO 11-30 12:46:29 [mxfp4.py:2011] Using MoEPrepareAndFinalizeNoDPEPModular
+2026-11-30T12:46:29.541518944Z (Worker_TP2 pid=1) INFO 11-30 12:46:29 [mxfp4.py:2012] Using TileLangExperts
+2026-11-30T12:46:32.561565081Z (Worker_TP2 pid=1) INFO 11-30 12:46:32 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 112..126, 25500 out-of-window values kept exactly per shard.
+2026-11-30T12:46:32.680574923Z (Worker_TP2 pid=1) INFO 11-30 12:46:32 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+2026-11-30T12:46:33.538742658Z (Worker_TP2 pid=1) INFO 11-30 12:46:33 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+2026-11-30T12:46:33.939590512Z (Worker_TP2 pid=1) INFO 11-30 12:46:33 [direct_loader.py:1043] Direct loader: weights loaded, 75.47 GB of checkpoint payload in 17.05 s (4.43 GB/s); 150.04 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+2026-11-30T12:46:33.939625565Z (Worker_TP2 pid=1) INFO 11-30 12:46:33 [eagle3_utils.py:27] Using Eagle3 auxiliary layers from config: (37, 38, 39)
+2026-11-30T12:46:33.985486293Z (Worker_TP2 pid=1) INFO 11-30 12:46:33 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+2026-11-30T12:46:34.129261254Z (Worker_TP2 pid=1) WARNING 11-30 12:46:34 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+2026-11-30T12:46:34.156364799Z (Worker_TP2 pid=1) INFO 11-30 12:46:34 [direct_loader.py:453] Buddy hugepage sponge soaked 128.0 MiB (1 chunks) in 0.01 s so 2822.2 MiB of weights draw >= 2.0 MiB contiguous physical blocks (37506.0 MiB available)
+2026-11-30T12:46:34.545797390Z (Worker_TP2 pid=1) INFO 11-30 12:46:34 [weight_utils.py:705] Safetensors index filter selected 3/48 checkpoint shards.
+2026-11-30T12:46:34.625226499Z (Worker_TP2 pid=1) INFO 11-30 12:46:34 [dspark.py:1203] DSpark draft model loaded: 97 params
+2026-11-30T12:46:34.993460284Z (Worker_TP2 pid=1) INFO 11-30 12:46:34 [default_loader.py:575] Loading weights took 0.45 seconds
+2026-11-30T12:46:35.064734727Z (Worker_TP2 pid=1) INFO 11-30 12:46:35 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-22a58d7b347b9a6d.json)
+2026-11-30T12:46:35.066044879Z (Worker_TP2 pid=1) INFO 11-30 12:46:35 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 114..128, 1766 out-of-window values kept exactly per shard.
+2026-11-30T12:46:35.307856222Z (Worker_TP2 pid=1) INFO 11-30 12:46:35 [direct_loader.py:1043] Direct loader: weights loaded, 2.07 GB of checkpoint payload in 0.45 s (4.64 GB/s); 4.00 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+2026-11-30T12:46:35.310251523Z (Worker_TP2 pid=1) WARNING 11-30 12:46:35 [speculator.py:246] Draft model DSparkDeepseekV4ForCausalLM does not support external multimodal embeddings. Embeddings from the target model will not be passed to the drafter; using text-only draft inputs instead.
+2026-11-30T12:46:36.022360153Z (Worker_TP2 pid=1) INFO 11-30 12:46:36 [model_runner.py:576] Model loading took 71.64 GiB memory and 32.111701 seconds
+2026-11-30T12:46:36.059943210Z (Worker_TP2 pid=1) INFO 11-30 12:46:36 [model_runner.py:4013] Sink detector: residual column 2455, threshold 85000, rejection on (3 alternates per provisional token)
+2026-11-30T12:46:37.389425615Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [prepare.py:508] TileLang warm index: 323 fast-loaded, 0 compiled/missed in 0.43 s (index=prepare-index-22a58d7b347b9a6d.json)
+2026-11-30T12:46:37.560001696Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [l2_prefetch.py:300] [l2_prefetch] TileLang kernel ready (grid=2 block=32 chunk=65536)
+2026-11-30T12:46:37.560035853Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [model.py:517] [l2_prefetch] layer 0 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:2.3MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:7.7MB | ENGRAM 1 segs 12.0 MB: engram.wkv.weight[head]:12.0MB
+2026-11-30T12:46:37.564949644Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [model.py:517] [l2_prefetch] layer 39 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT - | ENGRAM -
+2026-11-30T12:46:37.960407355Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [model_runner.py:2952] Greedy verification from vocabulary shards: on
+2026-11-30T12:46:37.960456038Z (Worker_TP2 pid=1) INFO 11-30 12:46:37 [model_runner.py:2971] Sampled verification from vocabulary shards: on
+2026-11-30T12:46:46.288599495Z [12:46:46] /workspace/tilelang/src/transform/thread_storage_sync.cc:1240: Warning: [ThreadSync] Hoisting sync out of an if whose condition is not safe for an in-if sync. This is not a fix: both ends of the conflict are inside the branch, so the hoisted barrier no longer separates them and the race remains. Constraining the condition -- a T.assume on the parameters it reads -- keeps the barrier in place instead. Condition: chunk * 256 + tx < slots
+2026-11-30T12:46:53.113964390Z [12:46:53] /workspace/tilelang/src/transform/verify_buffer_init.cc:394: Warning: Buffer read before initialization: 1 buffer(s) read before anything writes them
+2026-11-30T12:46:53.113993412Z   [1] `best` is read before anything writes it
+2026-11-30T12:46:53.113994772Z Initialize the buffer before its first read (for example with `T.clear`, `T.fill`, or a `T.copy` into it). If you believe this is a false positive, disable the check by setting `PassConfigKey.TL_DISABLE_BUFFER_INIT_CHECK` in the pass config.
+2026-11-30T12:46:53.752527592Z [12:46:53] /workspace/tilelang/src/transform/verify_buffer_init.cc:394: Warning: Buffer read before initialization: 1 buffer(s) read before anything writes them
+2026-11-30T12:46:53.752546966Z   [1] `best` is read before anything writes it
+2026-11-30T12:46:53.752548118Z Initialize the buffer before its first read (for example with `T.clear`, `T.fill`, or a `T.copy` into it). If you believe this is a false positive, disable the check by setting `PassConfigKey.TL_DISABLE_BUFFER_INIT_CHECK` in the pass config.
+2026-11-30T12:47:00.033777244Z (Worker_TP2 pid=1) 2026-11-30 12:46:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `combine_sampled_and_draft_tokens` with `out_idx=None`
+2026-11-30T12:47:00.033821144Z (Worker_TP2 pid=1) 2026-11-30 12:46:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `combine_sampled_and_draft_tokens` with `out_idx=None`
+2026-11-30T12:47:00.033822632Z (Worker_TP2 pid=1) 2026-11-30 12:46:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `combine_sampled_and_draft_tokens`
+2026-11-30T12:47:00.033823880Z (Worker_TP2 pid=1) 2026-11-30 12:46:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `combine_sampled_and_draft_tokens`
+2026-11-30T12:47:00.033824824Z (Worker_TP2 pid=1) 2026-11-30 12:46:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `post_update` with `out_idx=None`
+2026-11-30T12:47:00.033825768Z (Worker_TP2 pid=1) 2026-11-30 12:46:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `adaptive_offsets` with `out_idx=None`
+2026-11-30T12:47:00.033826952Z (Worker_TP2 pid=1) 2026-11-30 12:46:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `post_update`
+2026-11-30T12:47:00.033848678Z (Worker_TP2 pid=1) 2026-11-30 12:46:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `assign_draft_budget` with `out_idx=None`
+2026-11-30T12:47:00.033849862Z (Worker_TP2 pid=1) 2026-11-30 12:46:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `adaptive_offsets`
+2026-11-30T12:47:00.033850758Z (Worker_TP2 pid=1) 2026-11-30 12:46:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `copy_alloc` with `out_idx=None`
+2026-11-30T12:47:00.033851861Z (Worker_TP2 pid=1) 2026-11-30 12:46:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `copy_alloc`
+2026-11-30T12:47:00.033852773Z (Worker_TP2 pid=1) 2026-11-30 12:46:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `copy_apply` with `out_idx=None`
+2026-11-30T12:47:00.033854821Z (Worker_TP2 pid=1) 2026-11-30 12:46:47  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `copy_apply`
+2026-11-30T12:47:00.033855765Z (Worker_TP2 pid=1) 2026-11-30 12:46:47  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify` with `out_idx=None`
+2026-11-30T12:47:00.033856885Z (Worker_TP2 pid=1) 2026-11-30 12:46:48  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `assign_draft_budget`
+2026-11-30T12:47:00.033857797Z (Worker_TP2 pid=1) 2026-11-30 12:46:48  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify` with `out_idx=None`
+2026-11-30T12:47:00.033858885Z (Worker_TP2 pid=1) 2026-11-30 12:46:49  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify`
+2026-11-30T12:47:00.033859813Z (Worker_TP2 pid=1) 2026-11-30 12:46:49  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `insert` with `out_idx=None`
+2026-11-30T12:47:00.033860949Z (Worker_TP2 pid=1) 2026-11-30 12:46:50  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify`
+2026-11-30T12:47:00.033862069Z (Worker_TP2 pid=1) 2026-11-30 12:46:50  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `insert` with `out_idx=None`
+2026-11-30T12:47:00.033862948Z (Worker_TP2 pid=1) 2026-11-30 12:46:52  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `insert`
+2026-11-30T12:47:00.033864084Z (Worker_TP2 pid=1) 2026-11-30 12:46:53  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `sink_policy` with `out_idx=None`
+2026-11-30T12:47:00.033864996Z (Worker_TP2 pid=1) 2026-11-30 12:46:53  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `insert`
+2026-11-30T12:47:00.033866084Z (Worker_TP2 pid=1) 2026-11-30 12:46:53  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `sink_policy` with `out_idx=None`
+2026-11-30T12:47:00.033866996Z (Worker_TP2 pid=1) 2026-11-30 12:46:55  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `sink_policy`
+2026-11-30T12:47:00.033870548Z (Worker_TP2 pid=1) 2026-11-30 12:46:55  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `greedy_rejection` with `out_idx=None`
+2026-11-30T12:47:00.033871668Z (Worker_TP2 pid=1) 2026-11-30 12:46:56  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `sink_policy`
+2026-11-30T12:47:00.033872820Z (Worker_TP2 pid=1) 2026-11-30 12:46:56  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `greedy_rejection` with `out_idx=None`
+2026-11-30T12:47:00.033873747Z (Worker_TP2 pid=1) 2026-11-30 12:46:57  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `greedy_rejection`
+2026-11-30T12:47:00.033875123Z (Worker_TP2 pid=1) 2026-11-30 12:46:57  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify_shard` with `out_idx=None`
+2026-11-30T12:47:00.033876243Z (Worker_TP2 pid=1) 2026-11-30 12:46:58  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `greedy_rejection`
+2026-11-30T12:47:00.033877139Z (Worker_TP2 pid=1) 2026-11-30 12:46:58  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify_shard` with `out_idx=None`
+2026-11-30T12:47:00.033878291Z (Worker_TP2 pid=1) 2026-11-30 12:46:59  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify_shard`
+2026-11-30T12:47:00.033879411Z (Worker_TP2 pid=1) 2026-11-30 12:46:59  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify_shard`
+2026-11-30T12:47:00.033880307Z (Worker_TP2 pid=1) INFO 11-30 12:47:00 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.07 s (index=prepare-index-22a58d7b347b9a6d.json)
+2026-11-30T12:47:00.609006705Z (Worker_TP2 pid=1) INFO 11-30 12:47:00 [gpu_worker.py:2188] Prepared 323 TileLang calls and the registry's other kernels in 24.3 s.
+2026-11-30T12:47:00.986613125Z (Worker_TP2 pid=1) INFO 11-30 12:47:00 [gpu_worker.py:1367] Initial free memory 114.54 GiB, reserved 10.5 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+2026-11-30T12:47:01.466755304Z (Worker_TP2 pid=1) INFO 11-30 12:47:01 [adaptive_verification.py:172] DSpark dead verification rows below survival 0.2
+2026-11-30T12:47:01.805706058Z (Worker_TP2 pid=1) WARNING 11-30 12:47:01 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+2026-11-30T12:47:01.839283406Z (Worker_TP2 pid=1) INFO 11-30 12:47:01 [kernel_warmup.py:174] JIT kernel warmup starting.
+2026-11-30T12:47:01.842319843Z (Worker_TP2 pid=1) INFO 11-30 12:47:01 [kernel_warmup.py:187] JIT kernel warmup finished in 0.00s.
+2026-11-30T12:47:01.892164271Z (Worker_TP2 pid=1) INFO 11-30 12:47:01 [kernel_warmup.py:252] Skipping FlashInfer autotune because it is disabled.
+2026-11-30T12:47:02.263417529Z (Worker_TP2 pid=1) INFO 11-30 12:47:02 [mhc.py:1526] [mhc] async Sinkhorn split active (max_rows=128)
+2026-11-30T12:47:02.266806431Z (Worker_TP2 pid=1) INFO 11-30 12:47:02 [l2_prefetch.py:574] [l2_prefetch] persisting L2 set-aside on cuda:0: L2 25 MB, max 19 MB, requested 0 MB, now 0 MB
+2026-11-30T12:47:03.149545039Z (Worker_TP2 pid=1) INFO 11-30 12:47:03 [model.py:517] [l2_prefetch] layer 40 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:9.2MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:0.8MB | ENGRAM -
+2026-11-30T12:47:03.149568621Z (Worker_TP2 pid=1) INFO 11-30 12:47:03 [model.py:517] [l2_prefetch] layer 42 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT - | ENGRAM -
+2026-11-30T12:47:03.193580871Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] WorkerProc hit an exception.
+2026-11-30T12:47:03.193604740Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] Traceback (most recent call last):
+2026-11-30T12:47:03.193606340Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/executor/multiproc_executor.py", line 1236, in _execute_worker_rpc
+2026-11-30T12:47:03.193607668Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     output = func(*args, **kwargs)
+2026-11-30T12:47:03.193608948Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193610084Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+2026-11-30T12:47:03.193611988Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193613156Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193614372Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 1658, in compile_or_warm_up_model
+2026-11-30T12:47:03.193615843Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return self._compile_or_warm_up_model_after_preparation()
+2026-11-30T12:47:03.193617107Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193618291Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 1706, in _compile_or_warm_up_model_after_preparation
+2026-11-30T12:47:03.193619603Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+2026-11-30T12:47:03.193639073Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193640209Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193642145Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193643105Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/warmup.py", line 275, in warmup_kernels
+2026-11-30T12:47:03.193643969Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _warmup_kernels(model_runner, worker_execute_model, worker_sample_tokens)
+2026-11-30T12:47:03.193644929Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/warmup.py", line 471, in _warmup_kernels
+2026-11-30T12:47:03.193645809Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     worker_sample_tokens(grammar_output)
+2026-11-30T12:47:03.193646721Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193647569Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193648449Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193649249Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 2084, in sample_tokens
+2026-11-30T12:47:03.193650208Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     output = self.model_runner.sample_tokens(grammar_output)
+2026-11-30T12:47:03.193651040Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193652000Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193652960Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193653776Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193655008Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/eplb_utils.py", line 27, in wrapper
+2026-11-30T12:47:03.193655952Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     result = fn(self, *args, **kwargs)
+2026-11-30T12:47:03.193656896Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193659424Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py", line 5031, in sample_tokens
+2026-11-30T12:47:03.193660448Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     draft_tokens = self.speculator.propose(
+2026-11-30T12:47:03.193661391Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]                    ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193662191Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193663151Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193663935Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193664799Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py", line 934, in propose
+2026-11-30T12:47:03.193665839Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     self._generate_draft(
+2026-11-30T12:47:03.193666767Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 952, in _generate_draft
+2026-11-30T12:47:03.193667759Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     self._sample_sequential(
+2026-11-30T12:47:03.193668527Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 766, in _sample_sequential
+2026-11-30T12:47:03.193669551Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _compute_confidence_probs(
+2026-11-30T12:47:03.193670863Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 184, in _compute_confidence_probs
+2026-11-30T12:47:03.193671903Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     speculator.model.compute_and_calibrate_confidence(
+2026-11-30T12:47:03.193672718Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/dspark.py", line 1042, in compute_and_calibrate_confidence
+2026-11-30T12:47:03.193673726Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return head.probability_and_calibrate(
+2026-11-30T12:47:03.193674478Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193675406Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 448, in probability_and_calibrate
+2026-11-30T12:47:03.193676302Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     dspark_confidence_calibrate(
+2026-11-30T12:47:03.193677214Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 381, in dspark_confidence_calibrate
+2026-11-30T12:47:03.193679774Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _calibrate_kernel(width, rank, steps)(
+2026-11-30T12:47:03.193680750Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193681710Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 271, in _calibrate_kernel
+2026-11-30T12:47:03.193682638Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return dspark_confidence_calibrate_kernel(hidden, rank, steps)
+2026-11-30T12:47:03.193683598Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193684797Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/tilelang/jit/__init__.py", line 842, in __call__
+2026-11-30T12:47:03.193685965Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     raise KernelNotPreparedError(f"{error}; requested as {name}({call})") from None
+2026-11-30T12:47:03.193687005Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] tilelang.cache.kernel_cache.KernelNotPreparedError: TileLang kernel 'dspark_confidence_calibrate' was not prepared: the kernel cache is frozen (every declared kernel was prepared before memory profiling); requested as dspark_confidence_calibrate_kernel(5120, 256, 1)
+2026-11-30T12:47:03.193687997Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] Traceback (most recent call last):
+2026-11-30T12:47:03.193688893Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/executor/multiproc_executor.py", line 1236, in _execute_worker_rpc
+2026-11-30T12:47:03.193689757Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     output = func(*args, **kwargs)
+2026-11-30T12:47:03.193690685Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193691485Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+2026-11-30T12:47:03.193692509Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193693293Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193694237Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 1658, in compile_or_warm_up_model
+2026-11-30T12:47:03.193695117Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return self._compile_or_warm_up_model_after_preparation()
+2026-11-30T12:47:03.193696060Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193698620Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 1706, in _compile_or_warm_up_model_after_preparation
+2026-11-30T12:47:03.193699676Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+2026-11-30T12:47:03.193700732Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193701756Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193702540Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193703516Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/warmup.py", line 275, in warmup_kernels
+2026-11-30T12:47:03.193704380Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _warmup_kernels(model_runner, worker_execute_model, worker_sample_tokens)
+2026-11-30T12:47:03.193705356Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/warmup.py", line 471, in _warmup_kernels
+2026-11-30T12:47:03.193706220Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     worker_sample_tokens(grammar_output)
+2026-11-30T12:47:03.193707163Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193708171Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193708987Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193709883Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py", line 2084, in sample_tokens
+2026-11-30T12:47:03.193710763Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     output = self.model_runner.sample_tokens(grammar_output)
+2026-11-30T12:47:03.193711723Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193712523Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193713659Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193714475Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193715387Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/eplb_utils.py", line 27, in wrapper
+2026-11-30T12:47:03.193718106Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     result = fn(self, *args, **kwargs)
+2026-11-30T12:47:03.193719066Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]              ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193719850Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py", line 5031, in sample_tokens
+2026-11-30T12:47:03.193720858Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     draft_tokens = self.speculator.propose(
+2026-11-30T12:47:03.193721674Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]                    ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193778309Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+2026-11-30T12:47:03.193779285Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return func(*args, **kwargs)
+2026-11-30T12:47:03.193780085Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193780901Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dflash/speculator.py", line 934, in propose
+2026-11-30T12:47:03.193782053Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     self._generate_draft(
+2026-11-30T12:47:03.193782949Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 952, in _generate_draft
+2026-11-30T12:47:03.193783861Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     self._sample_sequential(
+2026-11-30T12:47:03.193785285Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 766, in _sample_sequential
+2026-11-30T12:47:03.193786197Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _compute_confidence_probs(
+2026-11-30T12:47:03.193786980Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/dspark/speculator.py", line 184, in _compute_confidence_probs
+2026-11-30T12:47:03.193788020Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     speculator.model.compute_and_calibrate_confidence(
+2026-11-30T12:47:03.193788948Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/dspark.py", line 1042, in compute_and_calibrate_confidence
+2026-11-30T12:47:03.193789956Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return head.probability_and_calibrate(
+2026-11-30T12:47:03.193790836Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193791764Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 448, in probability_and_calibrate
+2026-11-30T12:47:03.193794468Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     dspark_confidence_calibrate(
+2026-11-30T12:47:03.193795428Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 381, in dspark_confidence_calibrate
+2026-11-30T12:47:03.193796356Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     _calibrate_kernel(width, rank, steps)(
+2026-11-30T12:47:03.193797268Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193798179Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py", line 271, in _calibrate_kernel
+2026-11-30T12:47:03.193799715Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     return dspark_confidence_calibrate_kernel(hidden, rank, steps)
+2026-11-30T12:47:03.193801155Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-30T12:47:03.193802147Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]   File "/usr/local/lib/python3.12/dist-packages/tilelang/jit/__init__.py", line 842, in __call__
+2026-11-30T12:47:03.193803155Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244]     raise KernelNotPreparedError(f"{error}; requested as {name}({call})") from None
+2026-11-30T12:47:03.193804163Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] tilelang.cache.kernel_cache.KernelNotPreparedError: TileLang kernel 'dspark_confidence_calibrate' was not prepared: the kernel cache is frozen (every declared kernel was prepared before memory profiling); requested as dspark_confidence_calibrate_kernel(5120, 256, 1)
+2026-11-30T12:47:03.193805171Z (Worker_TP2 pid=1) ERROR 11-30 12:47:03 [multiproc_executor.py:1244] 
+2026-11-30T12:47:05.853566644Z [rank2]:[W1130 12:47:05.910742851 TCPStore.cpp:125] [c10d] recvValue failed on SocketImpl(fd=44, addr=[spark-2fe7]:56246, remote=[spark-eb1a]:9999): Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+2026-11-30T12:47:05.853587938Z Exception raised from recvBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:787 (most recent call first):
+2026-11-30T12:47:05.853589186Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xe60e7f30e158 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:05.853590514Z frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30ed48 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:05.853591602Z frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30f0c8 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:05.853604209Z frame #3: <unknown function> + 0x70b84d4 (0xe60e293c84d4 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:05.853605249Z frame #4: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x258 (0xe60e293cab38 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:05.853606496Z frame #5: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x330 (0xe60e0c9a7350 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cuda.so)
+2026-11-30T12:47:05.853607344Z frame #6: <unknown function> + 0xe1ae0 (0xe60e7ea51ae0 in /lib/aarch64-linux-gnu/libstdc++.so.6)
+2026-11-30T12:47:05.853608176Z frame #7: <unknown function> + 0x8582c (0xe60eb7d7582c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:05.853609008Z frame #8: <unknown function> + 0xebb4c (0xe60eb7ddbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:05.853609904Z 
+2026-11-30T12:47:05.853611456Z [rank2]:[W1130 12:47:05.913383580 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+2026-11-30T12:47:06.271361167Z [rank2]:[W1130 12:47:06.329626175 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=44, addr=[spark-2fe7]:56246, remote=[spark-eb1a]:9999): Broken pipe
+2026-11-30T12:47:06.271380830Z Exception raised from sendBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:758 (most recent call first):
+2026-11-30T12:47:06.271381965Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xe60e7f30e158 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.271383293Z frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30ed48 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.271384365Z frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30f0c8 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.271385517Z frame #3: <unknown function> + 0x70b77ec (0xe60e293c77ec in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.271386413Z frame #4: c10d::TCPStore::set(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<unsigned char, std::allocator<unsigned char> > const&) + 0xec (0xe60e293cfb4c in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.271387693Z frame #5: c10d::PrefixStore::set(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<unsigned char, std::allocator<unsigned char> > const&) + 0x30c (0xe60e293613ec in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.271412971Z frame #6: <unknown function> + 0x11fd7fc (0xe60e2e6ed7fc in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_python.so)
+2026-11-30T12:47:06.271414011Z frame #7: <unknown function> + 0x627784 (0xe60e2db17784 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_python.so)
+2026-11-30T12:47:06.271414875Z frame #8: VLLM::Worker_TP2() [0x503dac]
+2026-11-30T12:47:06.271415755Z frame #9: PyObject_Vectorcall + 0x4c (0x4c37fc in VLLM::Worker_TP2)
+2026-11-30T12:47:06.271417210Z frame #10: _PyEval_EvalFrameDefault + 0x8a0 (0x564354 in VLLM::Worker_TP2)
+2026-11-30T12:47:06.271418122Z frame #11: VLLM::Worker_TP2() [0x4c6de4]
+2026-11-30T12:47:06.271418890Z frame #12: _PyEval_EvalFrameDefault + 0x3f1c (0x5679d0 in VLLM::Worker_TP2)
+2026-11-30T12:47:06.271419834Z frame #13: VLLM::Worker_TP2() [0x4c6de4]
+2026-11-30T12:47:06.271420586Z frame #14: VLLM::Worker_TP2() [0x6e49a0]
+2026-11-30T12:47:06.271421418Z frame #15: VLLM::Worker_TP2() [0x686250]
+2026-11-30T12:47:06.271422154Z frame #16: <unknown function> + 0x8582c (0xe60eb7d7582c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:06.271423194Z frame #17: <unknown function> + 0xebb4c (0xe60eb7ddbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:06.271424026Z 
+2026-11-30T12:47:06.856150594Z [rank2]:[W1130 12:47:06.913945659 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=44, addr=[spark-2fe7]:56246, remote=[spark-eb1a]:9999): Broken pipe
+2026-11-30T12:47:06.856171489Z Exception raised from sendBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:758 (most recent call first):
+2026-11-30T12:47:06.856172769Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xe60e7f30e158 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.856174080Z frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30ed48 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.856175232Z frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30f0c8 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:06.856176240Z frame #3: <unknown function> + 0x70b77ec (0xe60e293c77ec in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.856177216Z frame #4: <unknown function> + 0x70b9aa4 (0xe60e293c9aa4 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.856178064Z frame #5: <unknown function> + 0x70b9c18 (0xe60e293c9c18 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.856192815Z frame #6: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x23c (0xe60e293cab1c in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:06.856194207Z frame #7: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x330 (0xe60e0c9a7350 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cuda.so)
+2026-11-30T12:47:06.856195167Z frame #8: <unknown function> + 0xe1ae0 (0xe60e7ea51ae0 in /lib/aarch64-linux-gnu/libstdc++.so.6)
+2026-11-30T12:47:06.856196030Z frame #9: <unknown function> + 0x8582c (0xe60eb7d7582c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:06.856197598Z frame #10: <unknown function> + 0xebb4c (0xe60eb7ddbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:06.856198430Z 
+2026-11-30T12:47:06.856199326Z [rank2]:[W1130 12:47:06.915763324 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
+2026-11-30T12:47:07.858613154Z [rank2]:[W1130 12:47:07.915891176 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=44, addr=[spark-2fe7]:56246, remote=[spark-eb1a]:9999): Broken pipe
+2026-11-30T12:47:07.858635041Z Exception raised from sendBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:758 (most recent call first):
+2026-11-30T12:47:07.858636208Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xe60e7f30e158 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:07.858637920Z frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30ed48 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:07.858639040Z frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30f0c8 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:07.858640192Z frame #3: <unknown function> + 0x70b77ec (0xe60e293c77ec in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:07.858641168Z frame #4: <unknown function> + 0x70b9aa4 (0xe60e293c9aa4 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:07.858642096Z frame #5: <unknown function> + 0x70b9c18 (0xe60e293c9c18 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:07.858643104Z frame #6: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x23c (0xe60e293cab1c in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:07.858662734Z frame #7: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x330 (0xe60e0c9a7350 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cuda.so)
+2026-11-30T12:47:07.858663774Z frame #8: <unknown function> + 0xe1ae0 (0xe60e7ea51ae0 in /lib/aarch64-linux-gnu/libstdc++.so.6)
+2026-11-30T12:47:07.858664718Z frame #9: <unknown function> + 0x8582c (0xe60eb7d7582c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:07.858666158Z frame #10: <unknown function> + 0xebb4c (0xe60eb7ddbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:07.858666990Z 
+2026-11-30T12:47:07.858667902Z [rank2]:[W1130 12:47:07.918240987 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
+2026-11-30T12:47:08.860343913Z [rank2]:[W1130 12:47:08.918455525 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=44, addr=[spark-2fe7]:56246, remote=[spark-eb1a]:9999): Broken pipe
+2026-11-30T12:47:08.860362407Z Exception raised from sendBytes at /__w/pytorch/pytorch/torch/csrc/distributed/c10d/Utils.hpp:758 (most recent call first):
+2026-11-30T12:47:08.860363639Z frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xe60e7f30e158 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:08.860364903Z frame #1: c10::DistError::DistError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30ed48 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:08.860366039Z frame #2: c10::DistNetworkError::DistNetworkError(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x78 (0xe60e7f30f0c8 in /usr/local/lib/python3.12/dist-packages/torch/lib/libc10.so)
+2026-11-30T12:47:08.860367031Z frame #3: <unknown function> + 0x70b77ec (0xe60e293c77ec in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:08.860368007Z frame #4: <unknown function> + 0x70b9aa4 (0xe60e293c9aa4 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:08.860368823Z frame #5: <unknown function> + 0x70b9c18 (0xe60e293c9c18 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:08.860369766Z frame #6: c10d::TCPStore::check(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&) + 0x23c (0xe60e293cab1c in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cpu.so)
+2026-11-30T12:47:08.860370950Z frame #7: c10d::ProcessGroupNCCL::HeartbeatMonitor::runLoop() + 0x330 (0xe60e0c9a7350 in /usr/local/lib/python3.12/dist-packages/torch/lib/libtorch_cuda.so)
+2026-11-30T12:47:08.860371926Z frame #8: <unknown function> + 0xe1ae0 (0xe60e7ea51ae0 in /lib/aarch64-linux-gnu/libstdc++.so.6)
+2026-11-30T12:47:08.860386101Z frame #9: <unknown function> + 0x8582c (0xe60eb7d7582c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:08.860387637Z frame #10: <unknown function> + 0xebb4c (0xe60eb7ddbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+2026-11-30T12:47:08.860388517Z 
+2026-11-30T12:47:08.860389381Z [rank2]:[W1130 12:47:08.920301092 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error: Broken pipe
