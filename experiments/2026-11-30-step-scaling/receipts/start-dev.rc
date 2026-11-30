@@ -1,0 +1,6 @@
+start rc=0 10:54:12Z
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1129, started from config/cluster.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   unchanged
+API ready at +79.8s
+cluster ready; memory guards are active on all nodes (+80.2s)
