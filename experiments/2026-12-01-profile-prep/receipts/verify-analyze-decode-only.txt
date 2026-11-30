@@ -1,0 +1,45 @@
+trace: experiments/2026-09-24-kk-speed-tuning/runs/profile-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790225815692942059.pt.trace.json.gz
+  vllm 0.29.1rc1.dev187+gaf1c01499 on dgx1, rank 0 of 3; events: Trace=1, cpu_op=40901, cuda_driver=1839, cuda_runtime=8256, gpu_memcpy=340, gpu_user_annotation=60, kernel=39189, overhead=12, user_annotation=137
+  step annotations: 40 x tp_moe.flatten_routing_ids, 40 x tp_moe.flatten_routing_weights, 20 x nccl:broadcast, 19 x execute_context_0(0)_generation_1(4), 4 x StaticAutotunerFuture.warm_precompile_data: compile_id=0/1, 1 x execute_context_1(10)_generation_0(0)
+window: 1029.5 ms from the first kernel to the last; GPU busy (kernel union) 909.4 ms, idle 120.1 ms (11.67 %); 35,578 launches on 6 streams; --decode-only left out 3,611 kernels (281.3 ms)
+steps: 19 from step annotations (decode 19, mixed 0, prefill-only 1)
+per step: window 54.18 ms, busy 47.86 ms, idle 6.32 ms, 1872.5 launches; memcpy 0.025 ms over 17.9 copies (not in the union)
+families per step (owned: each instant to the kernel that started first, so owned adds up to busy; sum: row sums; alone: no other family running):
+   owned ms     sum ms   alone ms  launches    busy  family
+     19.325     19.378     16.587      41.7   40.4 %  MoE grouped GEMM
+     15.260     17.914     13.795     319.4   31.9 %  dense GEMM
+      4.418      4.418      4.418      89.2    9.2 %  collectives
+      3.911      4.206      3.911     383.2    8.2 %  aten/PyTorch
+      1.887      1.887      1.887     270.8    3.9 %  mhc
+      1.596      1.596      1.596     114.3    3.3 %  other
+      1.103      1.103      1.103     289.6    2.3 %  attention
+      0.176      0.176      0.176     100.1    0.4 %  scheduler/metadata
+      0.170      1.099      0.170     219.4    0.4 %  norm/cast
+      0.015      0.015      0.015       6.7    0.0 %  memcpy
+      0.002      0.444      0.001      38.2    0.0 %  indexer top-k
+kernels per step by owned time (top 10):
+   owned ms     sum ms  launches  family / kernel
+     19.046     19.088      41.2  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelssiluMoEDynamicKernelSilu_object_at__tensorptrbf16gmemalig
+      4.180      4.180      86.2  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptri32gmemalign16_ptri3
+      3.536      3.536       1.9  [aten/PyTorch] void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_
+      3.198      3.198      40.9  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc11638
+      3.163      3.163      48.5  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc12048
+      2.504      2.504      40.9  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc12048
+      1.883      1.883      40.9  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc12048
+      1.420      1.840      44.2  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc18192
+      1.371      1.371       3.1  [other] _row_kernel
+      1.330      1.330       1.9  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayoutSrc14096
+idle gaps of at least 0.05 ms, by the kernel that ran last before the gap (top 12):
+    idle ms  gaps/step   mean us  kernel before the gap
+      2.884      1.000     151.8  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<bool>, std::arra
+      1.064      2.000      28.0  [scheduler/metadata] _lookup
+      0.978      4.000      12.9  [aten/PyTorch] void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native:
+      0.341      2.789       6.4  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::BFloat16>, 
+      0.095     26.000       0.2  [scheduler/metadata] _requests
+      0.085     26.000       0.2  [scheduler/metadata] _tokens
+      0.051    100.421       0.0  [attention] kernel_cutlass_kernel_b12xattentioncompressed_sparse_mlarotary_Rotate_object_at__ptrbf16gm
+      0.051     85.158       0.0  [aten/PyTorch] void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native:
+      0.050     84.263       0.0  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array
+      0.047     91.947       0.0  [mhc] kernel_cutlass_kernel_b12xnormhyperconnection_cute_GroupedRmsNorm_object_at__ptrbf16gmem_p
+      0.045     82.211       0.0  [mhc] kernel_cutlass_kernel_b12xnormmhc_kernelsMHCFinalizeGramKernel_object_at__tensorptrbf16gme
+      0.044     86.000       0.0  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptri32gmemali

@@ -1,0 +1,29 @@
+Render check: bin/spark --cluster-config <arm> render <node>, one token-level comparison per node against the dev arm the profiled arm extends.
+
+tp4-switched-dev: arm experiments/2026-11-29-site-on-main/tp4-switched-dev.json
+  render spark-eb1a rc=0 sha256 8daf8def7018db1b9b5c6a6c4b049355c2f41786175d826b7f17086a5bf0ab9f tokens 271
+tp4-switched-dev-profile: arm experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json
+  render spark-eb1a rc=0 sha256 3db7d27955ac72c5217933fb6e0b233aa62b0f537106d2de83056fea4ee7cc22 tokens 273
+
+tp4-switched-dev-profile against tp4-switched-dev, node spark-eb1a (rc 0/0):
+  docker prefix (image, mounts, environment): identical
+  serve arguments: insert dev=[] profiled=['--profiler-config', '{"profiler":"torch","torch_profiler_dir":"/cache/profiles/step-attr","torch_profiler_with_stack":false,"ignore_frontend":true,"torch_profiler_record_shapes":true,"torch_profiler_use_gzip":true}']
+  profiler config: {"ignore_frontend": true, "profiler": "torch", "torch_profiler_dir": "/cache/profiles/step-attr", "torch_profiler_record_shapes": true, "torch_profiler_use_gzip": true, "torch_profiler_with_stack": false}
+  inserted before '--node-rank'; the dev arm's serve arguments equal the profiled arm's without the two inserted tokens: True
+tp4-switched-dev-profile against tp4-switched-dev, node spark-141e (rc 0/0):
+  docker prefix (image, mounts, environment): identical
+  serve arguments: insert dev=[] profiled=['--profiler-config', '{"profiler":"torch","torch_profiler_dir":"/cache/profiles/step-attr","torch_profiler_with_stack":false,"ignore_frontend":true,"torch_profiler_record_shapes":true,"torch_profiler_use_gzip":true}']
+  profiler config: {"ignore_frontend": true, "profiler": "torch", "torch_profiler_dir": "/cache/profiles/step-attr", "torch_profiler_record_shapes": true, "torch_profiler_use_gzip": true, "torch_profiler_with_stack": false}
+  inserted before '--node-rank'; the dev arm's serve arguments equal the profiled arm's without the two inserted tokens: True
+tp4-switched-dev-profile against tp4-switched-dev, node spark-a89f (rc 0/0):
+  docker prefix (image, mounts, environment): identical
+  serve arguments: insert dev=[] profiled=['--profiler-config', '{"profiler":"torch","torch_profiler_dir":"/cache/profiles/step-attr","torch_profiler_with_stack":false,"ignore_frontend":true,"torch_profiler_record_shapes":true,"torch_profiler_use_gzip":true}']
+  profiler config: {"ignore_frontend": true, "profiler": "torch", "torch_profiler_dir": "/cache/profiles/step-attr", "torch_profiler_record_shapes": true, "torch_profiler_use_gzip": true, "torch_profiler_with_stack": false}
+  inserted before '--node-rank'; the dev arm's serve arguments equal the profiled arm's without the two inserted tokens: True
+tp4-switched-dev-profile against tp4-switched-dev, node spark-2fe7 (rc 0/0):
+  docker prefix (image, mounts, environment): identical
+  serve arguments: insert dev=[] profiled=['--profiler-config', '{"profiler":"torch","torch_profiler_dir":"/cache/profiles/step-attr","torch_profiler_with_stack":false,"ignore_frontend":true,"torch_profiler_record_shapes":true,"torch_profiler_use_gzip":true}']
+  profiler config: {"ignore_frontend": true, "profiler": "torch", "torch_profiler_dir": "/cache/profiles/step-attr", "torch_profiler_record_shapes": true, "torch_profiler_use_gzip": true, "torch_profiler_with_stack": false}
+  inserted before '--node-rank'; the dev arm's serve arguments equal the profiled arm's without the two inserted tokens: True
+
+result: OK
