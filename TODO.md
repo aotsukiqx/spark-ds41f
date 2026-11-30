@@ -53,6 +53,16 @@ indexer scan (8 layers over each request's context, replicated on every rank),
 CopyDrafter history matching and host work between graph replays before choosing
 between items 2–5 below.
 
+**How to judge a concurrency change.** Sonar's decode matrix sends every stream of a
+concurrency point the same prompt, so its step is the short-prompt one: the matrix's
+`c16` reads 47 ms a step where distinct prompts take 135 ms, about a third of the
+multi-stream cost of real traffic. Judge a concurrency change by the release suite's
+`c8` and `c16`, by `release-eb1a-context` (that suite plus `c8-context-131k`: eight
+streams, distinct prompts after 131K documents) or by production logs, never by the
+matrix's decode points. The production model of a decode step, about 25 + 10.5 x
+streams ms with a context term of -0.8 +- 1.0 ms per 100K tokens per stream, is from
+the read-only analysis of 2026-11-30 (3,068 requests, 543 prefill-free 10 s windows).
+
 1. **Prefill yields to decode.** Step the per-step prefill chunk cap down to
    2,048–4,096 tokens while decode streams are running (16,384 when none), and let
    queued short delta prefills in at the next sub-chunk boundary. A vLLM scheduler
