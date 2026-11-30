@@ -170,6 +170,9 @@ class Scheduler(SchedulerInterface):
     # Prefill pacing when prefill_yield == "short" and decode peers are runnable:
     # the chunk tier by context on the 2,048-token grid, then the pure decode
     # steps interleaved once the accumulated prefill stall reaches the threshold.
+    # Below 512K the tier is _DEEP_CONTEXT_CHUNK_TIER unless
+    # SPARK_DS41F_PREFILL_CHUNK_TIER names another at start-up
+    # (_resolve_decode_paced_chunk_tier); from 512K it is the ultra-deep tier.
     _ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS: int = 524288
     _DEEP_CONTEXT_CHUNK_GRID: int = 2048
     _DEEP_CONTEXT_CHUNK_TIER: int = 4096
@@ -531,6 +534,24 @@ class Scheduler(SchedulerInterface):
         # rejection, to the first decode step of a prompt that just prefilled.
         self.prefill_yield = self.scheduler_config.prefill_yield == "short"
         self.prefill_yield_limit_s = self.scheduler_config.prefill_yield_limit_s
+        # The prefill chunk tier beside decode peers below 512K, fixed here once
+        # from SPARK_DS41F_PREFILL_CHUNK_TIER; no step reads the environment.
+        self._decode_paced_chunk_tier, tier_source = (
+            self._resolve_decode_paced_chunk_tier(
+                self.scheduler_config.long_prefill_token_threshold
+            )
+        )
+        logger.info(
+            "prefill chunks beside decode streams: %d-token tier below 512K on "
+            "the %d-token grid, %d from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=%s, "
+            "long_prefill_token_threshold=%d, prefill_yield=%s)",
+            self._decode_paced_chunk_tier,
+            Scheduler._DEEP_CONTEXT_CHUNK_GRID,
+            Scheduler._ULTRA_DEEP_CONTEXT_CHUNK_TIER,
+            tier_source,
+            self.scheduler_config.long_prefill_token_threshold,
+            "short" if self.prefill_yield else "off",
+        )
         # Requests whose last prefill chunk is scheduled and whose first decode
         # step is not: that step releases their held first token.
         self._first_decode_due: set[str] = set()
@@ -1027,6 +1048,43 @@ class Scheduler(SchedulerInterface):
                 f"{self.max_num_scheduled_tokens}-token step budget"
             )
 
+    @staticmethod
+    def _resolve_decode_paced_chunk_tier(threshold: int) -> tuple[int, str]:
+        """The prefill chunk tier beside decode streams below 512K, and the
+        value ``SPARK_DS41F_PREFILL_CHUNK_TIER`` held; read once at start-up.
+
+        A tier is a multiple of the 2,048-token grid, positive and no larger
+        than ``long_prefill_token_threshold`` when it is set. Unset or empty,
+        the tier is ``_DEEP_CONTEXT_CHUNK_TIER`` and the value ``"unset"``.
+        Any other value leaves that default too, with a warning that names
+        it. The 2,048 tier from 512K and a solo prefill's full chunks do not
+        take the variable.
+        """
+        default = Scheduler._DEEP_CONTEXT_CHUNK_TIER
+        raw = os.environ.get("SPARK_DS41F_PREFILL_CHUNK_TIER")
+        if raw is None or not raw.strip():
+            return default, "unset"
+        try:
+            tier = int(raw)
+        except ValueError:
+            tier = 0
+        if (
+            tier > 0
+            and tier % Scheduler._DEEP_CONTEXT_CHUNK_GRID == 0
+            and (threshold <= 0 or tier <= threshold)
+        ):
+            return tier, raw
+        logger.warning(
+            "SPARK_DS41F_PREFILL_CHUNK_TIER=%s is not a multiple of %d no "
+            "larger than long_prefill_token_threshold (%d): prefill chunks "
+            "beside decode streams keep the %d-token tier",
+            raw,
+            Scheduler._DEEP_CONTEXT_CHUNK_GRID,
+            threshold,
+            default,
+        )
+        return default, raw
+
     def _context_aware_chunk_threshold(
         self, num_computed_tokens: int, num_runnable_decodes: int = 0
     ) -> int:
@@ -1038,7 +1096,9 @@ class Scheduler(SchedulerInterface):
         ``prefill_yield == "short"`` it steps down onto the 2,048-token grid at
         every context (``4,096`` below 512K, ``2,048`` at ``>= 512K``): a chunk
         then holds its decode peers for a share of a full chunk at every depth,
-        not only at deep context.
+        not only at deep context. Below 512K the tier is
+        ``_decode_paced_chunk_tier``: ``4,096`` unless
+        ``SPARK_DS41F_PREFILL_CHUNK_TIER`` set another at start-up.
         """
         threshold = self.scheduler_config.long_prefill_token_threshold
         if (
@@ -1049,7 +1109,10 @@ class Scheduler(SchedulerInterface):
             return threshold
         if num_computed_tokens >= Scheduler._ULTRA_DEEP_CONTEXT_THRESHOLD_TOKENS:
             return min(threshold, Scheduler._ULTRA_DEEP_CONTEXT_CHUNK_TIER)
-        return min(threshold, Scheduler._DEEP_CONTEXT_CHUNK_TIER)
+        tier = getattr(
+            self, "_decode_paced_chunk_tier", Scheduler._DEEP_CONTEXT_CHUNK_TIER
+        )
+        return min(threshold, tier)
 
     def _estimate_prefill_step_s(
         self, prefill_tokens: int, num_computed_tokens: int
