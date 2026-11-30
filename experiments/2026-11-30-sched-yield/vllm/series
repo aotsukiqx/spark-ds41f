@@ -1,0 +1,5 @@
+# Applied after the pinned local-inference-lab/vllm revision.
+# spark-ds41f-1129's series (upstream main's candidate-77 stack with the site's
+# one-shot eligibility cap, 0001..0872), then the site's prefill pacing patch.
+include ../../2026-11-29-site-on-main/vllm/series
+0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch

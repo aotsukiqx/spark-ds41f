@@ -1,0 +1,16 @@
+{
+  "notes": "spark-eb1a site arm: 1129's stack with vLLM 0873 (prefill chunks of 4,096 beside decode streams): vLLM 0001..0873 on local-inference-lab/vllm 19f2c20e (patch head 96d5b3b93f14, tree ffdd36ee3515), sparknet 0.6.0 with 0001 (tree 984254146ae2), the candidate-77 TileLang tree and the release NCCL and TileKernels trees. Served as production 1129 is: node-local 1017 weights, 16 sequences with graphs to 96 rows, context 716,800, KV 10.5 GiB, NCCL_BUFFSIZE 2 MiB, one-shot collectives behind the 4 MiB cap, --prefill-yield short --prefill-yield-limit-s 10.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:sched-yield-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "ffdd36ee35150aa6dd696090145eca69f0045bc7"
+      }
+    },
+    "upstreams_config": "experiments/2026-11-30-sched-yield/upstreams.lock.json"
+  }
+}
