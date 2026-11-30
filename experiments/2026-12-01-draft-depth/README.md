@@ -1,11 +1,12 @@
 # vLLM 0874: the confidence head declares its calibrate kernel at the configured draft depth (draft depths 2 and 3 could not start)
 
 Status: **patch, tests and screening arms prepared; not built, not served, not screened.**
-Base: `aotsukiqx/sched-yield` `808d8e8102` (the 1129 stack with vLLM 0873). One variable: the
-draft depth the TileLang confidence head declares, read from the engine's speculative config
-instead of the fixed 5. The screening arms then move `num_speculative_tokens` 5 → 3 and 5 → 2.
-Investigation: `experiments/2026-12-01-draft-depth-registry/README.md` (branch
-`aotsukiqx/draft-depth-registry`, `1e7b7d0a2a`), its plan B.
+Base: `site/on-main` `ad1bfecd0c` (the 1129 stack with vLLM 0873 as merged, `5ef4e7967`'s tier
+included). One variable: the draft depth the TileLang confidence head declares, read from the
+engine's speculative config instead of the fixed 5. The screening arms then move
+`num_speculative_tokens` 5 → 3 and 5 → 2.
+Investigation: `experiments/2026-12-01-draft-depth-registry/README.md` (merged on
+`site/on-main`, `2cc9b3d0f`), its plan B.
 
 ## The four facts the screening needs
 
@@ -25,12 +26,14 @@ Investigation: `experiments/2026-12-01-draft-depth-registry/README.md` (branch
    before**: production behaviour does not change. `vllm/models/deepseek_v4_1/tilelang/confidence.py`
    +11 −1, plus one new test file.
 3. **Tree.** vLLM 0001..0874 on local-inference-lab/vllm `19f2c20e`: patch head
-   `809f0c6468c14384b855139a0dfecf0672c52cff`, tree
-   `7d0905184e734991b6ae0ad232c6297042f85456`, 747 patches, patchset sha256
-   `67666a36b756d7cd78700eae86c52dd2fab4d7ff6f6515a32f539820d09646d7` (`bin/spark --cluster-config
+   `2a33371732dd3cd98f6ddb4220d72fb793e54800`, tree
+   `6d7406ee24928d42b0e422c3fed697e6dd49d379`, 747 patches, patchset sha256
+   `a9e76bf8b15603257337ed1f86bb0d3e2b9482cba04d3eb65811c3742fd41d9b` (`bin/spark --cluster-config
    experiments/2026-12-01-draft-depth/tp4-switched.json build prepare --lock --only vllm` on
-   this Mac, 2m20s). 0873's head is `96d5b3b93f14`, tree `ffdd36ee3515`; `git apply --check` of
-   0874 on a detached worktree of `96d5b3b93f14` is clean.
+   this Mac, 2m14s), on top of 0873 as merged in `5ef4e7967`: head `35b1ad3d02b2`, tree
+   `b9cad3fe7a7d`. `git apply --check` of 0874 on a detached worktree of `35b1ad3d02b2` is
+   clean. (`git am` reports one blank line at EOF while applying 0873's test hunk; 0874's patch
+   is `git diff --check` clean.)
 4. **Screening needs no image.** `screen/confidence.py` is the locked tree's file, byte for byte
    (`cmp` clean), sha256
    `16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41`. `d2.json` and `d3.json`
@@ -50,28 +53,31 @@ Investigation: `experiments/2026-12-01-draft-depth-registry/README.md` (branch
 
 ## Tests (this Mac, CPU, no GPU)
 
-Tree `.work/build/vllm-19f2c20ed4d6-99c25839/src/vllm` (patch head `809f0c6468c1`), venv per the
-skill `spark-ds41f-local-vllm-scheduler-tests` (the sched-yield checkout's `.work/venvu` and
-shim), plus one local shim directory with a stub `tilelang` (`jit` returns the function,
-`PassConfigKey` names exist): TileLang has no macOS wheel and the declaration tests read only
-the registry's keys. The stub lives in `.work/`, never in the repository.
+Tree `.work/build/vllm-19f2c20ed4d6-a6ec7f13/src/vllm` (patch head `2a33371732dd`), venv per the
+skill `spark-ds41f-local-vllm-scheduler-tests` (`.work/venvu` in this checkout, rebuilt on the
+conda `vllm` env's torch 2.7.0), plus two local shim directories: `.work/shim`
+(`sitecustomize.py`) and `.work/shim-tl` with a stub `tilelang` (`jit` returns the function,
+`PassConfigKey` names exist). TileLang has no macOS wheel and the declaration tests read only
+the registry's keys. The shims live in `.work/`, never in the repository.
 
 ```
-PYTHONPATH=<sched-yield>/.work/shim:.work/shim:$TREE VLLM_PLATFORM=cpu <sched-yield>/.work/venvu/bin/python -m pytest -q -p no:cacheprovider \
+PYTHONPATH=$PWD/../../../../shim:$PWD/../../../../shim-tl:$PWD VLLM_PLATFORM=cpu ../../../../venvu/bin/python -m pytest -q -p no:cacheprovider \
   tests/kernels/test_deepseek_v41_tilelang_confidence_declare.py \
   tests/v1/core/test_aligned_prefill_chunks.py tests/v1/core/test_prefill_yield.py
-34 passed, 2 warnings in 5.50s
+44 passed, 2 warnings in 5.52s
 ```
 
 `tests/kernels/test_deepseek_v41_tilelang_confidence_declare.py` (new, 6 tests): the head
 declares `(HIDDEN, RANK, k)` at depths 2, 3 and 5 under `set_current_vllm_config`; outside an
 engine it declares 5; at depth 5 the head's declarations equal `declare(HIDDEN, RANK)`'s,
 item for item (pins "no change at depth 5"); `declare(HIDDEN, RANK, 3)` keeps its explicit
-depth. The 28 scheduler tests are 0873's two files, unchanged and still passing.
+depth. The 38 scheduler tests are 0873's two files as merged in `5ef4e7967`
+(`test_aligned_prefill_chunks.py` 8, `test_prefill_yield.py` 30; 28 before the tier), unchanged
+and still passing.
 
-The tests bite: with `confidence.py` stashed back to 0873's, the depth 2 and 3 tests fail
-(`(5120, 256, 5)` declared where `(5120, 256, 2)` / `(5120, 256, 3)` is wanted) and the other
-four pass.
+The tests bite: with `confidence.py` taken from 0873's head `35b1ad3d02b2`, the depth 2 and 3
+tests fail (`(5120, 256, 5)` declared where `(5120, 256, 2)` / `(5120, 256, 3)` is wanted; 2
+failed, 4 passed) and the other four pass.
 
 Not runnable here: `tests/kernels/test_deepseek_v41_tilelang_confidence.py` (module-level
 `pytest.skip` off SM120), `tests/models/test_deepseek_v4_1_prepare.py` (5 of 7 pass; two need
@@ -163,8 +169,10 @@ file's sha256 in `results/private/lab/overlays-<run>.txt`, then:
   greedy diff probe as usual.
 - **Stack under the arms**: `d2.json`/`d3.json` overlay the 1129 image, so they screen against
   the dev arm, not against 0873's scheduler. 0874 touches a file 0873 does not, so the patch
-  applies after either 0873; the patch head, tree and patchset sha256 above move when 0873's
-  patch is reworked on the base branch (`--lock` rewrites them).
+  applies after either 0873. The identifiers above are on 0873 as merged (`5ef4e7967`, head
+  `35b1ad3d02b2`), relocked after that rework; the first lock, on the pre-tier 0873 head
+  `96d5b3b93f14`, gave patch head `809f0c6468c1`, tree `7d0905184e73`, patchset sha256
+  `67666a36b756…`, with the same 6 declaration tests and 28 scheduler tests (34 passed).
 
 ## Not done
 
