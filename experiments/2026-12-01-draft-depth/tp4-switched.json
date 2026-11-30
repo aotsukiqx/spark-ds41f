@@ -8,7 +8,7 @@
     "container": {
       "image": "spark-ds41f:draft-depth-1",
       "expected_labels": {
-        "local.spark-ds41f.vllm.tree": "7d0905184e734991b6ae0ad232c6297042f85456"
+        "local.spark-ds41f.vllm.tree": "6d7406ee24928d42b0e422c3fed697e6dd49d379"
       }
     },
     "upstreams_config": "experiments/2026-12-01-draft-depth/upstreams.lock.json"
