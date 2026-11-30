@@ -43,15 +43,34 @@ this fork's checkout. Every list below is the upstream owner's. Open on this sit
 
 ### Site backlog (each needs a window; the site's owner starts it)
 
-Start with a decode profile at matched context. In production (2026-11-30, 851
-requests; prompts p50 98K, p90 347K tokens) a decode step takes 102–135 ms whether
-6 or 9 streams run and the GPU draws 27 W, while the same image runs 16
-short-prompt streams in 45–47 ms: aggregate throughput stays at 200–290 tok/s
-because of the step time, not acceptance (3.2 tokens per stream per step) or
-capacity (KV at most 14%, no preemptions). Attribute the extra ~65 ms among the
-indexer scan (8 layers over each request's context, replicated on every rank),
-CopyDrafter history matching and host work between graph replays before choosing
-between items 2–5 below.
+The decode step follows the number of distinct texts in the batch, not the context
+(2026-11-30: `experiments/2026-11-30-step-scaling` and
+`experiments/2026-11-30-step-attribution` on `site/on-main`, on the `1129` image).
+At 16 streams the step is 70 ms while every stream writes the same text and 128–133 ms
+from 4 distinct prompts on, flat to 256; with speculative decoding off it is 29 ms at
+one prompt and 70 ms at 16, so 41 ms of the 63 are the target model's own. Context
+adds a flat 12–14 ms from 32K on (8 streams: 89 ms at no context, 101–102 at 32K and
+at 131K), and LSA on moves nothing at 131K (88.5 and 101.0 ms against 88.9 and
+100.8). The drafter about doubles the step (29 → 70 ms at one prompt, 70 → 128–133 ms
+at 16) for 3–20 % of throughput (549 against 534 tok/s at one prompt, 270 against
+226 at 16), so a shallower draft is the lever most worth a window; depth 1 does not
+boot yet (the engine's frozen TileLang kernel registry has no depth-1 confidence
+kernel; depth 2 and 3 were not tried). A profile, when it gets a window, has two
+targets: `c16` at k=1 against k=16, and `c8` at ctx0 against ctx32K, to split the
+target model's 41 ms (attention and indexer over 16 different contexts, expert
+routing over 16 different tokens, host work). In production the same step read
+102–135 ms at 6–9 streams (2026-11-30, 851 requests; prompts p50 98K, p90 347K
+tokens) with the GPU at 27 W: throughput stays at 200–290 tok/s because of the step
+time, not acceptance (3.2 tokens per stream per step) or capacity (KV at most 14%,
+no preemptions).
+
+The order below follows from that. Item 1 is screened (2026-11-30,
+`experiments/2026-11-30-sched-yield-screen` on `site/on-main`: the worst decode wait
+beside a 131K prefill 1.81–2.03 → 0.70–0.82 s, the long prefill itself −30 to −41 %)
+and waits on the owner's choice between its 4,096 and 8,192 tiers. Item 2 is the
+next lever, once the registry declares the depth-1 confidence kernel. Item 3 changes
+nothing at this site's contexts and keeps its quality evaluation first. Items 4 and
+5 want the two profile targets first.
 
 **How to judge a concurrency change.** Sonar's decode matrix sends every stream of a
 concurrency point the same prompt, so its step is the short-prompt one: the matrix's
