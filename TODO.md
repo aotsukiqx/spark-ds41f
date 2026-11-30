@@ -43,6 +43,16 @@ this fork's checkout. Every list below is the upstream owner's. Open on this sit
 
 ### Site backlog (each needs a window; the site's owner starts it)
 
+Start with a decode profile at matched context. In production (2026-11-30, 851
+requests; prompts p50 98K, p90 347K tokens) a decode step takes 102–135 ms whether
+6 or 9 streams run and the GPU draws 27 W, while the same image runs 16
+short-prompt streams in 45–47 ms: aggregate throughput stays at 200–290 tok/s
+because of the step time, not acceptance (3.2 tokens per stream per step) or
+capacity (KV at most 14%, no preemptions). Attribute the extra ~65 ms among the
+indexer scan (8 layers over each request's context, replicated on every rank),
+CopyDrafter history matching and host work between graph replays before choosing
+between items 2–5 below.
+
 1. **Prefill yields to decode.** Step the per-step prefill chunk cap down to
    2,048–4,096 tokens while decode streams are running (16,384 when none), and let
    queued short delta prefills in at the next sub-chunk boundary. A vLLM scheduler
