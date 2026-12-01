@@ -18,10 +18,14 @@ runs on each of two boots and bit-identical to `1129`'s (`18d61961` / `d6568649`
 decode grid `+0.26%` (`same`), paired `c16 +4.05%` (`better`; the day: the unpatched image read `+4.0 %` the
 same session, and the candidate is `same` against it), `c8 -0.07%` (`same`), `poisson` `same`, prefill
 `32K..262K -0.03..-0.04%` (`same`); beside a 131K prefill the worst decode wait falls from 1.81-2.03 s to
-1.06-1.18 s and the decode step p90 from 1.8 s to 1.0 s at 8,192 (0.72-0.96 s and 0.60-0.64 s at 4,096), a
-short request's first token beside it from 1.3-2.3 s to 0.8-0.9 s, at the price of the long prefill itself
-under 3 / 11 / 15 decode streams, `-13.2` / `-15.5` / `-17.5 %` at 8,192 (`-30.4` / `-36.8` / `-40.6 %` at
-4,096): the suite's three `worse` rows (`2 better`, `7 same`, `3 worse`). `single-stream c1 +0.01%` (`same`);
+1.05-1.21 s and the decode step p90 from 1.8 s to 1.0 s at 8,192 (0.72-0.96 s and 0.60-0.64 s at 4,096), a
+short request's first token beside it from 1.3-2.3 s to 0.8-1.0 s, at the price of the long prefill itself
+under 3 / 11 / 15 decode streams, `-11.9` / `-15.4` / `-18.1 %` at 8,192 (`-30.4` / `-36.8` / `-40.6 %` at
+4,096): the suite's three `worse` rows (`2 better`, `7 same`, `3 worse`). The release's `benchmark_reference`
+is one boot of `release-eb1a` at 8,192 (the shape production serves; 09:51-10:37 UTC, grid `-0.07%` `same`,
+paired `c16 +3.98%` `better`, `c8 +0.40%`, `poisson -0.04%` and the solo prefill points `same`; two grid rows,
+`8x24` at 64K and 256K, read `+0.13%` ±0.11% `worse` by the table's letter, as the 4,096 record read them);
+the single-stream and sampled records are the 4,096 boots'. `single-stream c1 +0.01%` (`same`);
 sampled `c16 +3.77%` (`better`, the day), `c8` and `c1` `same`. The long-context row (`c8-context-131k`) stops
 on the bench's thermal guard on `spark-141e` (80 C); run by hand through Sonar's client it is `same` (183.5
 against 183.7 tok/s). Lowest `MemAvailable` `18.86 GiB` on the head, `0.0 GiB` swap growth, `spark-141e`'s GPU

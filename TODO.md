@@ -103,8 +103,9 @@ the read-only analysis of 2026-11-30 (3,068 requests, 543 prefill-free 10 s wind
    `worse` by design (`stall-3/11/15` prefill under decode −30 / −37 / −41 % at
    4,096, −13 / −16 / −18 % at 8,192) for a worst decode wait of 1.81–2.03 s →
    0.72–0.96 s (4,096) or 1.06–1.18 s (8,192) and a p90 of −65 % / −44 %; `c16`'s
-   `+4 %` is the day (the unpatched image read the same). The promotion PR serves
-   8,192; the variable unset is 4,096
+   `+4 %` is the day (the unpatched image read the same). The promotion serves
+   8,192 with a `release-eb1a` reference recorded at that tier (−12 / −15 / −18 %
+   prefill under decode); the variable unset is 4,096
    ([`experiments/2026-12-01-sched-yield-qual`](experiments/2026-12-01-sched-yield-qual/README.md)).
 2. **Draft depth by load.** Fewer DSpark drafts at 8–16 streams or by a request's
    recent acceptance, or draft rows ranked across the batch by expected accepted
