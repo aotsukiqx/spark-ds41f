@@ -1039,7 +1039,29 @@
         "median_completion_tokens": 581.0,
         "max_completion_tokens": 65536,
         "median_request_seconds": 5.1,
-        "server_metrics": "present"
+        "server_metrics": "present",
+        "grade": {
+          "complete": true,
+          "total": 164,
+          "base_passed": 162,
+          "plus_passed": 156,
+          "correct": 155,
+          "statuses": {
+            "graded": 163,
+            "incomplete": 1
+          },
+          "failed": [
+            "HumanEval/32",
+            "HumanEval/76",
+            "HumanEval/91",
+            "HumanEval/99",
+            "HumanEval/116",
+            "HumanEval/132",
+            "HumanEval/141",
+            "HumanEval/145",
+            "HumanEval/151"
+          ]
+        }
       }
     }
   }

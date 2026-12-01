@@ -19,10 +19,10 @@ with a different RULER corpus; they are shown release-over-release, as `1107`'s 
 | tool-eval-bench (104 scenarios: 69 standard, 35 hard) | **92** (192/208 points): standard **130/138** (63 pass, 4 partial, 2 fail), hard **62/70** (30, 2, 3); 333 turns, 0 errors | 91 (190/208): standard 126/138 (59, 8, 2), hard 64/70 (31, 2, 2); 331 turns |
 | LongBench v2, pilot (12) | **9/12** (75%), all 12 `complete` | 8/12 |
 | RULER, pilot through 524K (39 cases, 13 tasks x 3 tiers) | **35/39**, mean official score 89.7: 32K 13/13, 131K 11/13, 524K 11/13; the screen's 26 cases (32K and 131K) 24/26 | 26/26 (screen: 32K and 131K only) |
-| EvalPlus HumanEval+ (164 tasks) | generation done: 163/164 `complete` (HumanEval/145 truncated at 65,536 tokens); **grade pending** (below) | base 164/164, plus 156/164 |
+| EvalPlus HumanEval+ (164 tasks) | **155/164** pass both: base **162/164**, plus **156/164**; 163 `complete` (HumanEval/145 truncated at 65,536 tokens) | base 164/164, plus 156/164, 156/164 both |
 
 Wall: tool-eval-bench 1,320 s, LongBench v2 593 s, RULER 2,007 s, EvalPlus generation 1,606 s, grading
-not yet run (below). Every client exited 0; `/metrics` showed no queue, no preemption, no error and no
+28 s. Every client exited 0; `/metrics` showed no queue, no preemption, no error and no
 abort at any point, and no request other than these evals' reached the API during the run (551 inference
 requests in all: one probe and 335 + 12 + 39 + 164).
 
@@ -41,8 +41,9 @@ requests in all: one probe and 335 + 12 + 39 + 164).
 | Rate | 0.254 requests/s over 1,316 s, at least 3.5 s between two requests at the API (below) |
 
 **Rate cap.** The bench has no rate limit for the OpenAI-compatible adapter: `--parallel 1` bounds
-concurrency only, and its natural cadence here was one request per 0.1 to 1.3 s (286 of the 335 requests
-arrived less than 3.5 s after the previous one), well above the 0.3/s the production run is capped at. So
+concurrency only, and the API answered its turns in 0.11 to 1.3 s at the median, so left alone the bench
+would have sent a request every second or two (286 of its 335 requests arrived less than 3.5 s after the
+previous one was sent), well above the 0.3/s the production run is capped at. So
 the bench was pointed at `pace_proxy.py`, a transparent forwarder on this Mac that holds an inference POST
 until 3.5 s have passed since the previous one and logs every request (`results/tool-eval/proxy.jsonl`);
 reads pass at once. The wait precedes the upstream request, so the bench's own per-turn latency includes it
@@ -101,18 +102,19 @@ snapshot code over the 39 cases at or below 524,288 tokens in the frozen order.
 
 | | |
 | --- | --- |
-| Score | Pending the grading step below. Generation: 164 programs, 163 `complete`, HumanEval/145 `incomplete` (`finish_reason` `length` at 65,536 tokens, 260 s), which the grader counts as not passed |
+| Score | 155/164 pass base and plus: base 162/164, plus 156/164. Not passing: plus only on HumanEval/32, 76, 91, 99, 132, 141, 151; base only on HumanEval/116; HumanEval/145 `incomplete` (`finish_reason` `length` at 65,536 tokens, 260 s), counted as not passed |
+| Reading | HumanEval/32's own reference program fails two of its plus tests (the preparation's smoke and `1107`'s receipt show the same), so 163/164 is the canonical programs' ceiling on this dataset, not a cap on a model's solutions; `1201` fails it too, and six more plus sets |
 | Settings | T 0, seed 0, thinking on, `reasoning_effort` high, 65,536 max tokens, 1,800 s timeout, the 164 frozen prompts (169 tokens median, 443 max), `--concurrency 1` (Runbook A's 8 is not for production) |
 | Generation | 225,414 completion tokens (median 581, max 65,536); 30,352 prompt tokens; median request 5.1 s, longest 260 s |
 | Server view | running never above 1, waiting 0, preemptions 0; TTFT p50 0.18 s, p90 0.25, p99 0.46; inter-token p50 37 ms; KV peak 0.6 %; 3.56 accepted per draft |
 
 **Grading.** `code_quality.py grade` executes the generated programs and refuses to run outside a container
-(it asserts `/.dockerenv` and `SPARK_EVALPLUS_ISOLATED=1`), so it needs `docker run` on this Mac
-(`python:3.11-slim`, `--network none`, read-only, CPU only; about two minutes, as the preparation's smoke
-did). The task's constraints forbid `docker`, so the coordinator was asked (21:01 CST) whether a local
-container for this CPU step is allowed; the grade waits for that answer. The programs are in
-`results/humanevalplus/humanevalplus-samples.jsonl`; the command is the preparation README's (Runbook A,
-step 3) with the work directory's EvalPlus cache and `evalplus-site-amd64` on `PYTHONPATH`.
+(it asserts `/.dockerenv` and `SPARK_EVALPLUS_ISOLATED=1`), so it ran under `docker run` on this Mac
+(`python:3.11-slim` amd64 under emulation, `--network none`, read-only, CPU only, `evalplus-site-amd64`
+on `PYTHONPATH`; the preparation README's Runbook A step 3 and its smoke's command), 21:33:14 to 21:33:42
+CST, exit 0 (`results/humanevalplus/grade.log`). The task's constraints forbid `docker`; the coordinator
+ruled (21:32 CST) that the ban is the cluster's and that this local, CPU-only step is allowed. No node was
+reached and no serving container was touched.
 
 ## What production saw
 
@@ -149,7 +151,7 @@ since boot, 0 `abort`, 0 `error`, 0 preemptions (`results/metrics-final.txt`). N
 | 20:13:39 to 20:23:31 | LongBench v2 |
 | 20:24:32 to 20:57:59 | RULER through 524K |
 | 20:58:05 to 21:24:51 | EvalPlus generation |
-| pending | EvalPlus grading (above) |
+| 21:33:14 to 21:33:42 | EvalPlus grading in a local container (the coordinator's ruling on the `docker` constraint: local CPU only) |
 | 21:25:26 | Final `/metrics` read; sampler stopped |
 
 ## Decisions and deviations from the runbooks
@@ -163,8 +165,8 @@ since boot, 0 `abort`, 0 `error`, 0 preemptions (`results/metrics-final.txt`). N
 - **watch.py's thermal check** (`--command nvidia-smi …`) needs the head node and was not run.
 - The harness clients' before/after `/metrics` snapshots require an idle API and count the requests the API
   completed during the phase; with no other traffic every phase's coverage matched (12, 39, 164).
-- **EvalPlus grading** is the one step that cannot run under the constraints as written: it needs a local
-  container (above); the coordinator was asked at 21:01 CST.
+- **EvalPlus grading** needed one ruling: it cannot run outside a container, and the constraints forbid
+  `docker`; the coordinator allowed the local, CPU-only `docker run` (21:32 CST). Nothing on the cluster.
 
 ## Files
 
@@ -178,7 +180,7 @@ since boot, 0 `abort`, 0 `error`, 0 preemptions (`results/metrics-final.txt`). N
 | `results/tool-eval/` | `tool-eval-bench.json` (the bench's own receipt), `reports/`, `client.log` (watch.py and the bench's events), `proxy.jsonl`, `metrics-before/after.txt`; `data/` (its SQLite) stays local, git-ignored |
 | `results/longbench/` | `longbench-v2.json`, the client's `*-metrics-before/after.txt`, `client.log`; `private/` (every response) stays local, git-ignored |
 | `results/ruler/` | `ruler.json` (39 records, the 13 skipped ids), the same |
-| `results/humanevalplus/` | `generation.json`, the client's `*-metrics-before/after.txt`, `humanevalplus-samples.jsonl` (the 164 programs), the grade; `private/` stays local |
+| `results/humanevalplus/` | `generation.json`, the client's `*-metrics-before/after.txt`, `humanevalplus-samples.jsonl` (the 164 programs), `humanevalplus-grade.json`, `grade.log`, `grade-times.txt`; `private/` stays local |
 | `results/evalplus/` | the EvalPlus phase's `client.log` (watch.py) and `metrics-before/after.txt` (the runner names its folders after the phase, the client after the benchmark) |
 | `results/traffic.log` | the slow-down rule's log (the start line only: no other request appeared) |
 | `chain.sh`, `launch_chain.sh`, `gate.py`, `baseline.py` | the runner: phases under `watch.py`, gates between them |
