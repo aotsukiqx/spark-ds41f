@@ -1,0 +1,18 @@
+selfcheck at 2026-12-01 21:00:40 CST
+venv-ruler: Python 3.12.16
+tool-eval-bench: tool-eval-bench 3.0.1.dev10+g1cd7309e5, HEAD 1cd7309e5bf0fe4c86b6546b23f582e4c4ba29c6
+tool-eval-bench dry-run scenarios: 104
+LongBench selection.json                             6b5f21080680 OK
+LongBench pilot-requests.jsonl (12 cases)            4e777e0ae9d6 OK
+LongBench heldout-requests.jsonl (45 cases)          f76e7fe5ca81 OK
+RULER evaluation.json (regenerated set)              429f71e85492 OK
+RULER requests.jsonl                                 051d02110a6e OK
+RULER grader.py (as committed)                       6740467c17b8 OK
+RULER pilot cases                                    52
+EvalPlus dataset_gzip (925932 bytes)                 272720b90ac3 OK
+EvalPlus source_tar (603628 bytes)                   a0bba19b3a3d OK
+EvalPlus prompts                                     164
+tokenizer tokenizer.json                             c90dfa01249d OK
+tokenizer tokenizer_config.json                      6ac8c8dc065e OK
+tokenizer config.json                                8be45ce04760 OK
+cache size: 670M

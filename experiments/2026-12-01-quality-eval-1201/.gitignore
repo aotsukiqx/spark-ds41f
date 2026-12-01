@@ -1,0 +1,10 @@
+# The per-request responses the harness clients write under --private stay in the worktree, as the 1107
+# receipts did; the bench's SQLite is covered by the root *.sqlite rule.
+results/*/private/
+# Empty run logs (the sampler's stderr, the summariser's stderr).
+results/sampler.log
+results/summarize.err
+# Evidence the root *.log rule would hide: the runner's log, each client's watch.py transcript, the slow-down rule's log.
+!results/chain.log
+!results/traffic.log
+!results/*/client.log

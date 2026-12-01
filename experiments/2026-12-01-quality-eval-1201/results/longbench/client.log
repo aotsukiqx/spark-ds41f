@@ -1,0 +1,14 @@
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/experiments/2026-11-05-answer-quality/evaluate.py --url http://192.168.2.23:8000 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --split pilot --private /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/experiments/2026-12-01-quality-eval-1201/results/longbench/private --out /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/experiments/2026-12-01-quality-eval-1201/results/longbench/longbench-v2.json runs (pid 75364)
+{"phase": "serial-cold", "id": "66f39ac5821e116aacb2da81", "correct": false, "status": "complete", "seconds": 73.71958920900943}
+{"phase": "serial-cold", "id": "6708a096bb02136c067d1789", "correct": true, "status": "complete", "seconds": 15.343331666023005}
+{"phase": "serial-cold", "id": "67041f08bb02136c067cdb52", "correct": true, "status": "complete", "seconds": 30.17379562498536}
+{"phase": "serial-cold", "id": "66f6a14dbb02136c067c2453", "correct": true, "status": "complete", "seconds": 7.357330333004938}
+{"phase": "serial-cold", "id": "66f3a311821e116aacb2de19", "correct": true, "status": "complete", "seconds": 292.12762245800695}
+{"phase": "serial-cold", "id": "66ed2c87821e116aacb1f149", "correct": false, "status": "complete", "seconds": 4.02832733298419}
+{"phase": "serial-cold", "id": "6719185cbb02136c067d40ab", "correct": true, "status": "complete", "seconds": 16.199142625002423}
+{"phase": "serial-cold", "id": "671b080abb02136c067d4dde", "correct": true, "status": "complete", "seconds": 35.411026874993695}
+{"phase": "serial-cold", "id": "66f61d7dbb02136c067c1802", "correct": true, "status": "complete", "seconds": 40.61213983298512}
+{"phase": "serial-cold", "id": "66eefe85821e116aacb228dc", "correct": true, "status": "complete", "seconds": 7.686758708994603}
+{"phase": "serial-cold", "id": "67095b87bb02136c067d1bad", "correct": false, "status": "complete", "seconds": 60.46598433400504}
+{"phase": "serial-cold", "id": "6725e2febb02136c067d8717", "correct": true, "status": "complete", "seconds": 6.451029040996218}
+client finished with exit 0, no breach
