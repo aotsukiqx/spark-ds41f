@@ -8,3 +8,4 @@ results/summarize.err
 !results/chain.log
 !results/traffic.log
 !results/*/client.log
+!results/humanevalplus/grade.log
