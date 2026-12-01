@@ -5,17 +5,28 @@
 - **The patch's commit**: vLLM `3da7dce024257ac6eb8318f2c53e25e29b1c32c4`
   (`git format-patch` of it is
   [vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch](vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch),
-  sha256 `348206094a7a3037c5ef57f5f512574b561a125083c4e3548e4d78cca24d84cc`),
+  sha256 `21c272897a3bc7cdb47bc1e283109e0eac3e0b549b8fb6d4b10fbfde490290c7`),
   applied after 0872 by the series as patch head
-  `35b1ad3d02b250b01743bb1d59621278f3a0a44f`.
+  `18dafa86d8898e07b1914d1aa62722190d0f4f53`. The patch was amended on
+  2026-12-01 for the in-image release gate, which failed
+  `tests/v1/core/test_sink_draft_zero.py::test_sink_log_names_the_flagged_rows_position`
+  at both parameters: that test collects the scheduler's info lines from the
+  Scheduler's construction and expected only its own `Sink:` line, and the
+  patch's start-up line now comes first. The amendment is that test's
+  assertion (it reads the `Sink:` line among the lines); `scheduler.py` is
+  the file it was (sha256 of the first form `348206094a7a...`, patch head
+  `35b1ad3d02b2`, tree `b9cad3fe7a7d`, image `spark-ds41f:sched-yield-1`:
+  `experiments/2026-12-01-sched-yield-qual/`).
 - **The overlay copy**: [screen/scheduler.py](screen/scheduler.py), the whole
   patched `vllm/v1/core/sched/scheduler.py`, sha256
   `19602f6af11d4b6fe305d4ed10d5fd8aae2f97197527acb615672ca13f57d8a6`
   (the file's blob in that commit is `85ba732fbb16`).
-- **The vLLM tree it is from**: `b9cad3fe7a7dd6e5e7d8c4ffae2783d64c9ddafa`,
-  production 1129's tree `e7ee039308cc` (0001..0872) plus 0873;
-  `bin/spark build prepare --lock --only vllm` on this arm prepared that tree
-  and `cmp` finds its `scheduler.py` identical to the overlay copy.
+- **The vLLM tree it is from**: `e57e1f2f493750a1765c3f2cb705e49ae766ddac`,
+  production 1129's tree `e7ee039308cc` (0001..0872) plus 0873 as amended
+  (the first form's tree was `b9cad3fe7a7d`; the two differ in
+  `tests/v1/core/test_sink_draft_zero.py` alone, +2 and -1 lines);
+  `bin/spark build prepare --lock` on this arm prepared that tree and its
+  `scheduler.py` is the overlay copy.
 - **The mount**: [screen-1129.json](screen-1129.json), the production image
   `spark-ds41f:1129` with
   `{checkout}/experiments/2026-11-30-sched-yield/screen/scheduler.py` bound
@@ -40,10 +51,12 @@
   local-inference-lab/vllm `19f2c20e`, patch head `b9240334`, tree `e7ee0393`.
 - **Candidate**: the same stack with vLLM `0873`
   ([the patch](vllm/0873-sched-prefill-chunks-of-4-096-beside-decode-streams.patch)):
-  746 patches, patch head `35b1ad3d02b2`, tree `b9cad3fe7a7d`, served from
-  [tp4-switched.json](tp4-switched.json) as `spark-ds41f:sched-yield-1`, or
-  screened without an image from [screen-1129.json](screen-1129.json), at
-  4,096, or [screen-1129-8192.json](screen-1129-8192.json), at 8,192.
+  746 patches, patch head `18dafa86d889`, tree `e57e1f2f4937`, served from
+  [tp4-switched.json](tp4-switched.json) as `spark-ds41f:sched-yield-2` (its
+  first form, `sched-yield-1`, head `35b1ad3d02b2`, tree `b9cad3fe7a7d`,
+  failed the release gate's two tests), or screened without an image from
+  [screen-1129.json](screen-1129.json), at 4,096, or
+  [screen-1129-8192.json](screen-1129-8192.json), at 8,192.
 - **Intended variable**: the scheduler's prefill chunk threshold beside decode
   streams. Base, series up to 0872, lock, recipe, sizing, environment and serve
   options are production's.
