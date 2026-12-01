@@ -1,0 +1,43 @@
+{
+  "python": "3.12.16",
+  "started": "2026-12-01T10:18:48Z",
+  "evals": {
+    "longbench": {
+      "oracle": {
+        "correct": "12/12",
+        "statuses": [
+          "complete"
+        ]
+      },
+      "wrong": {
+        "correct": "0/12",
+        "statuses": [
+          "unparsed-final"
+        ]
+      },
+      "seconds": 0.4
+    },
+    "ruler": {
+      "error": "RuntimeError: exit 1, see experiments/2026-12-01-quality-eval-prep/runs/smoke/ruler/oracle/client.log"
+    },
+    "evalplus": {
+      "recorded_1107_samples_rescored": "156/164",
+      "canonical_programs": "163/164 (HumanEval/32 plus)",
+      "docker_image": "python:3.11-slim",
+      "docker_platform": "host default",
+      "seconds": 126.0
+    },
+    "tool-eval": {
+      "TC-01": "pass",
+      "TC-02": "fail",
+      "final_score": 50,
+      "tool_version": "3.0.1.dev10+g1cd7309e5",
+      "requests": 3,
+      "seconds": 0.4
+    }
+  },
+  "complete": false,
+  "failed": [
+    "ruler"
+  ]
+}

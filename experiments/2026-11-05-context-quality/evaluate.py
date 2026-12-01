@@ -15,8 +15,9 @@ from api_metrics import snapshot,finish
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def load_inputs(cache,split,stage='full'):
-    reference=json.loads((HERE/(split+'.set.json')).read_text())
+def load_inputs(cache,split,stage='full',sets=None):
+    sets=sets or HERE  # read at call time: the tests point HERE at a temporary directory
+    reference=json.loads((sets/(split+'.set.json')).read_text())
     manifest=json.loads((cache/'evaluation.json').read_text())
     assert sha(cache/'evaluation.json')==reference['evaluation_sha256']
     assert sha(cache/'requests.jsonl')==reference['requests_sha256']==manifest['requests_sha256']
@@ -26,7 +27,7 @@ def load_inputs(cache,split,stage='full'):
     identity=reference['evaluation_sha256']
     if stage=='screen':
         assert split=='pilot','the lean screen uses only the separately frozen pilot subset'
-        path=HERE/'screen.set.json';screen=json.loads(path.read_text())
+        path=sets/'screen.set.json';screen=json.loads(path.read_text())
         assert screen['parent_evaluation_sha256']==identity
         assert screen['parent_requests_sha256']==reference['requests_sha256']
         assert screen['grader_sha256']==reference['grader_sha256']
@@ -66,11 +67,12 @@ def main():
     p.add_argument('--split',choices=['pilot','heldout'],required=True)
     p.add_argument('--stage',choices=['full','screen'],default='full')
     p.add_argument('--private',type=Path,required=True)
+    p.add_argument('--set-dir',type=Path,default=HERE,help='directory holding the frozen set files; another one only for cases generated from a corpus the lock does not know')
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--url',default='http://127.0.0.1:8001')
     p.add_argument('--model',default='deepseek-v4.1-flash')
     args=p.parse_args()
-    reference,manifest,cases,identity=load_inputs(args.cache,args.split,args.stage)
+    reference,manifest,cases,identity=load_inputs(args.cache,args.split,args.stage,args.set_dir)
     spec=importlib.util.spec_from_file_location('pinned_ruler_grader',args.cache/'grader.py')
     official=importlib.util.module_from_spec(spec);spec.loader.exec_module(official)
     assert not args.out.exists();args.private.mkdir(mode=0o700,parents=True,exist_ok=False)

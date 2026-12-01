@@ -1,0 +1,16 @@
+vllm:spec_decode_num_drafts_total{engine="0",model_name="deepseek-v4.1-flash"} 52
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 260
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 156
+vllm:request_success_total{engine="0",model_name="deepseek-v4.1-flash"} 26
+vllm:generation_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 208
+vllm:num_preemptions_total{engine="0",model_name="deepseek-v4.1-flash"} 0
+vllm:request_prefill_time_seconds_sum{engine="0",model_name="deepseek-v4.1-flash"} 20.800000000000008
+vllm:request_prefill_time_seconds_count{engine="0",model_name="deepseek-v4.1-flash"} 26
+vllm:request_decode_time_seconds_sum{engine="0",model_name="deepseek-v4.1-flash"} 31.19999999999999
+vllm:request_decode_time_seconds_count{engine="0",model_name="deepseek-v4.1-flash"} 26
+vllm:e2e_request_latency_seconds_sum{engine="0",model_name="deepseek-v4.1-flash"} 41.600000000000016
+vllm:e2e_request_latency_seconds_count{engine="0",model_name="deepseek-v4.1-flash"} 26
+vllm:time_to_first_token_seconds_sum{engine="0",model_name="deepseek-v4.1-flash"} 52.0
+vllm:time_to_first_token_seconds_count{engine="0",model_name="deepseek-v4.1-flash"} 26
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0

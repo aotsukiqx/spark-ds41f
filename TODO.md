@@ -20,7 +20,11 @@ this fork's checkout. Every list below is the upstream owner's. Open on this sit
   logprobs, `0a2dacdd` / `12fd8257` as text). Release tests, the release suites and
   the tool gate passed on them here; LongBench v2, RULER, EvalPlus and
   tool-eval-bench have not been run on this site. Run them once before another
-  release that changes numerics.
+  release that changes numerics. The toolchain is prepared and smoked offline
+  ([`experiments/2026-12-01-quality-eval-prep/`](experiments/2026-12-01-quality-eval-prep/README.md):
+  the runbooks for a dev-arm window and for tool-eval-bench on production, the
+  caches, and the `api_metrics.py` import fix the harnesses needed); there is no
+  `1128` baseline here, so the first run sets the site's reference.
 - **The two local patches** (vLLM `0872`, the one-shot collective eligibility
   cap; sparknet `0001`, captured-against-eager collective ordering) are
   contribution candidates for upstream. The sparknet one has a draft pull

@@ -3,12 +3,32 @@ import datetime
 import hashlib
 import math
 from pathlib import Path
-import sys
 import time
 import urllib.request
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from spark_ds41f.bench import parse_metric_series
+import re
+
+
+def parse_metric_series(text):
+    # Every sample keyed by name and labels, summed over engine and model. This was
+    # spark_ds41f.bench.parse_metric_series until b7a003934 (the Sonar migration) removed it
+    # from the package; the eval harness keeps its own copy.
+    series = {}
+    for line in text.splitlines():
+        if not line or line.startswith('#'):
+            continue
+        head,_,value = line.rpartition(' ')
+        name,_,labels = head.partition('{')
+        pairs = tuple(sorted(
+            (key,label)
+            for key,label in re.findall(r'(\w+)="([^"]*)"',labels)
+            if key not in ('engine','model_name')
+        ))
+        try:
+            series[(name,pairs)] = series.get((name,pairs),0.)+float(value)
+        except ValueError:
+            continue
+    return series
 
 SPEC = ('vllm:spec_decode_num_drafts_total','vllm:spec_decode_num_draft_tokens_total',
         'vllm:spec_decode_num_accepted_tokens_total')

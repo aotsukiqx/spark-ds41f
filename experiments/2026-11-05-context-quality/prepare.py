@@ -34,6 +34,7 @@ def main():
     parser.add_argument('--tasks',nargs='+')
     parser.add_argument('--lengths',nargs='+',type=int)
     parser.add_argument('--resume',action='store_true',help='validate and retain an interrupted preparation before continuing')
+    parser.add_argument('--accept-corpus-drift',action='store_true',help='generate from an essay corpus whose hash the lock does not know (the pages were edited); the receipt and manifest record it and the cases are frozen as their own set')
     args=parser.parse_args()
     lock=json.loads(LOCK_PATH.read_text())
     assert '.'.join(map(str,sys.version_info[:3]))==lock['python'],'use the pinned preparation interpreter'
@@ -45,8 +46,13 @@ def main():
     else:
         assert not out.exists();out.mkdir(parents=True)
     for name,expected in lock['tokenizer']['files'].items():assert sha(tokenizer/name)==expected['sha256'],name
+    corpus={}
     for name,expected in lock['data_artifacts'].items():
-        assert sha(assets/name)==expected['sha256'],name
+        digest=sha(assets/name)
+        if name=='inputs/PaulGrahamEssays.json' and digest!=expected['sha256']:
+            assert args.accept_corpus_drift,name+' differs from the lock; the frozen prompts cannot be reproduced from it'
+            corpus={'sha256':digest,'lock_sha256':expected['sha256'],'matches_lock':False}
+        else:assert digest==expected['sha256'],name
     from transformers import AutoTokenizer
     token=AutoTokenizer.from_pretrained(tokenizer,local_files_only=True,trust_remote_code=True)
     data=source/'scripts/data';custom=yaml.safe_load((source/'scripts/synthetic.yaml').read_text())
@@ -54,7 +60,7 @@ def main():
     metrics=module(source/'scripts/eval/synthetic/constants.py','ruler_eval_constants').TASKS
     names=args.tasks or lock['tasks'];lengths=args.lengths or lock['generator_lengths']
     assert set(names)<=set(lock['tasks']) and set(lengths)<=set(lock['generator_lengths'])
-    receipt={'source_lock_sha256':sha(LOCK_PATH),'split':args.split,'complete':False,'cases':[],'errors':[],'model_requests_sent':0,'prepare_source_sha256':sha(Path(__file__)),'python':'.'.join(map(str,sys.version_info[:3]))}
+    receipt={'source_lock_sha256':sha(LOCK_PATH),'split':args.split,'complete':False,'cases':[],'errors':[],'model_requests_sent':0,'prepare_source_sha256':sha(Path(__file__)),'python':'.'.join(map(str,sys.version_info[:3])),'corpus':corpus}
     if args.resume:
         receipt=json.loads((out/'receipt.json').read_text())
         assert not receipt['complete'] and not receipt['errors'] and receipt['model_requests_sent']==0

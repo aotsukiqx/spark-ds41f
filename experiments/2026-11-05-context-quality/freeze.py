@@ -16,9 +16,11 @@ def main():
     p.add_argument('--cache',type=Path,required=True)
     p.add_argument('--split',choices=['pilot','heldout'],required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--accept-corpus-drift',action='store_true',help='freeze cases prepared from an essay corpus the lock does not know, as their own set')
     args=p.parse_args()
     lock=json.loads((HERE/'ruler.lock.json').read_text());r=json.loads((args.cache/'receipt.json').read_text())
     assert r['complete'] and not r['errors'] and r['split']==args.split
+    assert r.get('corpus',{}).get('matches_lock',True) or args.accept_corpus_drift,'prepared from a corpus the lock does not know'
     assert r['source_lock_sha256']==sha(HERE/'ruler.lock.json')
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==lock['source']['revision']
     subprocess.run(['git','diff','--exit-code'],cwd=args.source,check=True,stdout=subprocess.DEVNULL)
@@ -35,6 +37,7 @@ def main():
     assert not target.exists();shutil.copyfile(grader,target)
     manifest={'lock':lock,'split':args.split,'requests_sha256':r['requests_sha256'],
               'grader_sha256':sha(target),'case_count':expected,'preparation_receipt_sha256':sha(args.cache/'receipt.json'),
+              'corpus':r.get('corpus',{}),
               'protocol':dict(lock['generation_protocol'],concurrency=1,cache_reuse=False),
               'scope':'Project chat/high-thinking RULER task coverage; official string matching of completed final content; no standard leaderboard claim'}
     path=args.cache/'evaluation.json';assert not path.exists();path.write_text(json.dumps(manifest,indent=2)+'\n')

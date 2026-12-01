@@ -1,0 +1,477 @@
+{
+  "split": "pilot",
+  "benchmark": "LongBench v2",
+  "selection_sha256": "6b5f2108068004401ad18c7514d1e524b9198a73a175089b82dfb1f2b85815b2",
+  "dataset_sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2",
+  "protocol": {
+    "temperature": 0,
+    "seed": 0,
+    "thinking": true,
+    "reasoning_effort": "high",
+    "max_tokens": 65536,
+    "request_timeout_s": 1800,
+    "pilot_per_domain_bin": 1,
+    "heldout_per_domain_bin": 4,
+    "token_bins": {
+      "short": [
+        8192,
+        65536
+      ],
+      "long": [
+        65536,
+        262144
+      ]
+    },
+    "split_seed": "answer-quality-2026-11-05-v2",
+    "selection": "SHA256(seed + domain + bin + id), select pilot first and heldout next; unique document-context hashes across both splits; no truncation",
+    "pilot_phases": [
+      {
+        "name": "serial-cold",
+        "concurrency": 1,
+        "cache_reuse": false
+      }
+    ],
+    "heldout_phases": [
+      {
+        "name": "serial-cold",
+        "concurrency": 1,
+        "cache_reuse": false
+      },
+      {
+        "name": "four-cold",
+        "concurrency": 4,
+        "cache_reuse": false
+      },
+      {
+        "name": "four-cached",
+        "concurrency": 4,
+        "cache_reuse": true
+      }
+    ],
+    "sparse_strata": "up to four heldout independent contexts per stratum, at least one; freeze before generation"
+  },
+  "phases": [
+    {
+      "name": "serial-cold",
+      "concurrency": 1,
+      "cache_reuse": false,
+      "records": [
+        {
+          "id": "66f39ac5821e116aacb2da81",
+          "domain": "Code Repository Understanding",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 99799,
+          "prompt_sha256": "7970b42674d72dfa67f0ca1967754828ea4bfdb6b3824344d04d63ab8fe1d587",
+          "seconds": 0.0033317090128548443,
+          "started": 196720.164504791,
+          "finished": 196720.1678365,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "B",
+          "predicted": "B",
+          "usage": {
+            "prompt_tokens": 90890,
+            "completion_tokens": 8,
+            "total_tokens": 90898,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "987dc6f5a2dcd29af5701fa85a7804104cf1d465892a16af87cfda1d2d79662d",
+          "request_sha256": "da9a099e66a4a05967bd6538b037e24e9fd536288797c7cbaf8c9e3553ec7abe",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "6708a096bb02136c067d1789",
+          "domain": "Code Repository Understanding",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 25957,
+          "prompt_sha256": "63ce30ecd635782a918b314a0bb57519128b69117811822f5d1ea9991740fe18",
+          "seconds": 0.0014368749980349094,
+          "started": 196720.168410625,
+          "finished": 196720.1698475,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "D",
+          "predicted": "D",
+          "usage": {
+            "prompt_tokens": 29018,
+            "completion_tokens": 8,
+            "total_tokens": 29026,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "e7ab34269718079bc067b6e60ed5dd4b32c9b4b671ab85539368e58dc761c55a",
+          "request_sha256": "8d0dc7a504390a371447a982a9591b26ef6a9304b086d5cba32ef5224533319e",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "67041f08bb02136c067cdb52",
+          "domain": "Long In-context Learning",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 232041,
+          "prompt_sha256": "7c324c396e8095cee6fcead7c6aaef80864873eae8d936196815a26051d2df02",
+          "seconds": 0.009208333009155467,
+          "started": 196720.1723755,
+          "finished": 196720.181583833,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "C",
+          "predicted": "C",
+          "usage": {
+            "prompt_tokens": 256645,
+            "completion_tokens": 8,
+            "total_tokens": 256653,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "b677f18f9ea76367d139dc2c32e03737e030b4f04a4ac3ff018031c4d33e1143",
+          "request_sha256": "5403e6194844650c5476c6ce77847b7f1479abe0b81072b5d9794805c1b53153",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "66f6a14dbb02136c067c2453",
+          "domain": "Long In-context Learning",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 34248,
+          "prompt_sha256": "1c22191c4ac534354ae1f57f722e2ba79d1113a6aea2db7d303c4a4c8cce7c07",
+          "seconds": 0.0017254999838769436,
+          "started": 196720.182172291,
+          "finished": 196720.183897791,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "D",
+          "predicted": "D",
+          "usage": {
+            "prompt_tokens": 38897,
+            "completion_tokens": 8,
+            "total_tokens": 38905,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "e7ab34269718079bc067b6e60ed5dd4b32c9b4b671ab85539368e58dc761c55a",
+          "request_sha256": "7ece1ff7271dd256cf3b8d5cec4fee6ac00b2aa395f19656b3c55590202ef9fc",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "66f3a311821e116aacb2de19",
+          "domain": "Long Structured Data Understanding",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 185411,
+          "prompt_sha256": "43b8d53b76800a6f3a84729dac5f02a3f7b1dc4334f4f2a979c7c0c6de9e5dc9",
+          "seconds": 0.018655791995115578,
+          "started": 196720.189122291,
+          "finished": 196720.207778083,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "B",
+          "predicted": "B",
+          "usage": {
+            "prompt_tokens": 558565,
+            "completion_tokens": 8,
+            "total_tokens": 558573,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "987dc6f5a2dcd29af5701fa85a7804104cf1d465892a16af87cfda1d2d79662d",
+          "request_sha256": "4043eea72755c20d586498d54a1fdfeb03256cc03bbd5ec5bc92fd6bc5485619",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "66ed2c87821e116aacb1f149",
+          "domain": "Long Structured Data Understanding",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 16369,
+          "prompt_sha256": "3c6356927dbfc6e0502befa1bc09234346ec442916b560bfd284fdcc10e5b04f",
+          "seconds": 0.0010407500085420907,
+          "started": 196720.20827575,
+          "finished": 196720.2093165,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "A",
+          "predicted": "A",
+          "usage": {
+            "prompt_tokens": 15698,
+            "completion_tokens": 8,
+            "total_tokens": 15706,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "752375a17b7fbd88b77e40a5fe4e688646cf633c1ba7bbd56c3c27ff880ffeb4",
+          "request_sha256": "45dd398708ef88cbbbbf4453f3d7885fe3f93fdab93021a124e8675fa9f4028a",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "6719185cbb02136c067d40ab",
+          "domain": "Long-dialogue History Understanding",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 119736,
+          "prompt_sha256": "96816f5fc25da058021878030570b803930d90fceafadb1e8f0ff69ab8e82088",
+          "seconds": 0.005045083002187312,
+          "started": 196720.210785625,
+          "finished": 196720.215830708,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "B",
+          "predicted": "B",
+          "usage": {
+            "prompt_tokens": 144800,
+            "completion_tokens": 8,
+            "total_tokens": 144808,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "987dc6f5a2dcd29af5701fa85a7804104cf1d465892a16af87cfda1d2d79662d",
+          "request_sha256": "e7ac5acb2ee70090b86bac15086eb0046afc15d302edf082fef79cabd44b9ad8",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "671b080abb02136c067d4dde",
+          "domain": "Long-dialogue History Understanding",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 39061,
+          "prompt_sha256": "a2146214e1c4f54cea26a4ba87d6663fc1af47db9282fff0bc5e9da1785d1fdb",
+          "seconds": 0.001504375017248094,
+          "started": 196720.216391,
+          "finished": 196720.217895375,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "B",
+          "predicted": "B",
+          "usage": {
+            "prompt_tokens": 41454,
+            "completion_tokens": 8,
+            "total_tokens": 41462,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "987dc6f5a2dcd29af5701fa85a7804104cf1d465892a16af87cfda1d2d79662d",
+          "request_sha256": "4e9302db9ddf459ce3a1706f9186df4a4b3efde62bdc28b58420f1fc5658f0c0",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "66f61d7dbb02136c067c1802",
+          "domain": "Multi-Document QA",
+          "difficulty": "easy",
+          "prompt_tokens_untemplated": 256245,
+          "prompt_sha256": "4e0935f8ffc93aadbc68f11a2a662e0e43fe6f3c222bf7133f8a2d8a6da89477",
+          "seconds": 0.01008487498620525,
+          "started": 196720.220642,
+          "finished": 196720.230726875,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "D",
+          "predicted": "D",
+          "usage": {
+            "prompt_tokens": 277030,
+            "completion_tokens": 8,
+            "total_tokens": 277038,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "e7ab34269718079bc067b6e60ed5dd4b32c9b4b671ab85539368e58dc761c55a",
+          "request_sha256": "f23ec7969287000df642de882dfcadfd62163a639f2779581a2058e977444325",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "66eefe85821e116aacb228dc",
+          "domain": "Multi-Document QA",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 29220,
+          "prompt_sha256": "9f457838d0520e28bdb84f9a12d0e2669d03311f9bd49f621121186cc9e25977",
+          "seconds": 0.0014542500139214098,
+          "started": 196720.231338541,
+          "finished": 196720.232792791,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "A",
+          "predicted": "A",
+          "usage": {
+            "prompt_tokens": 31386,
+            "completion_tokens": 8,
+            "total_tokens": 31394,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "752375a17b7fbd88b77e40a5fe4e688646cf633c1ba7bbd56c3c27ff880ffeb4",
+          "request_sha256": "4031577375edf8c1bbe672912c56f78d0fd2ffa69826bd2424ef06586b7bafad",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "67095b87bb02136c067d1bad",
+          "domain": "Single-Document QA",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 210993,
+          "prompt_sha256": "18bdfeb2d95cce407423f3cf5248ad3b557b3da49c3d86cbccc01a54a94f546c",
+          "seconds": 0.007712541992077604,
+          "started": 196720.234899083,
+          "finished": 196720.242611625,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "D",
+          "predicted": "D",
+          "usage": {
+            "prompt_tokens": 211524,
+            "completion_tokens": 8,
+            "total_tokens": 211532,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "e7ab34269718079bc067b6e60ed5dd4b32c9b4b671ab85539368e58dc761c55a",
+          "request_sha256": "8654e5cfbb9ea3e643c51a0299c470705d019b52ebad54cde2f60d8c7d9e6f9e",
+          "reasoning_characters": 14
+        },
+        {
+          "id": "6725e2febb02136c067d8717",
+          "domain": "Single-Document QA",
+          "difficulty": "hard",
+          "prompt_tokens_untemplated": 32898,
+          "prompt_sha256": "3c25db98d7ac625e794a15fac0a547e5706a5363fb2eab564b9135a8ae449bf4",
+          "seconds": 0.001221957994857803,
+          "started": 196720.243212125,
+          "finished": 196720.244434083,
+          "correct": true,
+          "status": "complete",
+          "finish_reason": "stop",
+          "expected": "D",
+          "predicted": "D",
+          "usage": {
+            "prompt_tokens": 31127,
+            "completion_tokens": 8,
+            "total_tokens": 31135,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "created_cache_tokens": 0,
+              "multimodal_tokens": null
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          },
+          "final_sha256": "e7ab34269718079bc067b6e60ed5dd4b32c9b4b671ab85539368e58dc761c55a",
+          "request_sha256": "dc55c090f343ba66b2885721c8e74de441a63fbb04b9b373995f9e550129c7ac",
+          "reasoning_characters": 14
+        }
+      ],
+      "wall_seconds": 0.07992929199826904,
+      "correct": 12,
+      "total": 12,
+      "accuracy": 1.0,
+      "correct_answers_per_second": 150.13269478553462,
+      "median_request_seconds": 0.002528604498365894,
+      "server_metrics": {
+        "before": {
+          "at": "2026-12-01T10:21:47.942998+00:00",
+          "sha256": "97fadceabf9e0f1235d430fa974ea0778077c57715324082ed00e8eff59b0680"
+        },
+        "after": {
+          "at": "2026-12-01T10:21:48.024993+00:00",
+          "sha256": "dfc16737e4aba07760ec03da7836b0c491b8d9ae2bd527c788431e85da0d07ef"
+        },
+        "deltas": {
+          "vllm:request_decode_time_seconds_sum": 14.399999999999999,
+          "vllm:generation_tokens_total": 96.0,
+          "vllm:spec_decode_num_drafts_total": 24.0,
+          "vllm:spec_decode_num_draft_tokens_total": 120.0,
+          "vllm:request_prefill_time_seconds_sum": 9.6,
+          "vllm:e2e_request_latency_seconds_count": 12.0,
+          "vllm:request_success_total": 12.0,
+          "vllm:time_to_first_token_seconds_sum": 24.0,
+          "vllm:e2e_request_latency_seconds_sum": 19.2,
+          "vllm:time_to_first_token_seconds_count": 12.0,
+          "vllm:request_decode_time_seconds_count": 12.0,
+          "vllm:spec_decode_num_accepted_tokens_total": 72.0,
+          "vllm:request_prefill_time_seconds_count": 12.0,
+          "vllm:num_preemptions_total": 0.0
+        },
+        "accepted_per_draft": 3.0,
+        "accepted_fraction": 0.6,
+        "mean_server_seconds": {
+          "vllm:request_prefill_time_seconds": 0.7999999999999999,
+          "vllm:request_decode_time_seconds": 1.2,
+          "vllm:e2e_request_latency_seconds": 1.5999999999999999,
+          "vllm:time_to_first_token_seconds": 2.0
+        },
+        "scope": "aggregate phase counters; collection outside all request timers"
+      }
+    }
+  ],
+  "scope": "completed final answers against official ground truth; native output is not an answer key",
+  "complete": true
+}

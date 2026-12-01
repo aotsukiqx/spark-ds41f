@@ -1,0 +1,4 @@
+{"What's the weather like in Berlin": [
+ {"tool": "get_weather", "arguments": {"location": "Berlin"}, "reasoning": "The user wants Berlin's weather; get_weather is the specialist tool."},
+ {"content": "It's currently 8°C and overcast in Berlin.", "reasoning": "The tool returned the data; surface the temperature."}
+]}
