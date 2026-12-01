@@ -1,0 +1,283 @@
+2026-12-01T10:51:35Z
+== spark-141e
+spark-ds41f:1201 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-2 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-1 bff39de438da 27.2GB
+spark-ds41f:1129 e77f2d146d5c 27.2GB
+spark-ds41f:onmain-c77-1 e77f2d146d5c 27.2GB
+spark-ds41f:1127-orderfix f73087f82877 23.9GB
+spark-ds41f:1128 f73087f82877 23.9GB
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8 23.9GB
+spark-ds41f:1127 6c97d0dd42f8 23.9GB
+spark-ds41f:1126 762e12914579 23.9GB
+spark-ds41f:1122-tilek-210 d2b70d5d74f8 23.9GB
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7 23.9GB
+spark-ds41f:1122-sparknet-060 9281c5d75450 23.9GB
+spark-ds41f:a3-no-b12x-r5 e9a657c09426 23.9GB
+spark-ds41f:a3-no-b12x-r4 39f955c77773 23.9GB
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f 23.9GB
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9 23.9GB
+spark-ds41f:a3-no-b12x e42618aedf1c 23.9GB
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0 24GB
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112 24GB
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275 24GB
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e 24GB
+spark-ds41f:1107-tilelang-b1367 80030ea12699 23.9GB
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da 23.9GB
+spark-ds41f:1107 db909cb37e6a 23.9GB
+Untagged: spark-ds41f:sched-yield-1
+Deleted: sha256:bff39de438da346f3d0beebc8f4ad2cb17a7c969676dce55759da8bc419d31ee
+Deleted: sha256:7ae7d978e208d2179174afc24b08abe9e1f37d0f7a026fd9bb4f0eb66a8f8786
+Deleted: sha256:5778ed362d6504043c7de232d248ad1d41d5653a88e47f3e2f541460a9a48015
+Deleted: sha256:b8b6d16320eaaeaaff348cb33862cc8e94efa38c95075f1b50cde8754aedd282
+Deleted: sha256:39231dd7657a849f0d74e111b52d350ca35b7569996b9768692fce7c20971709
+Deleted: sha256:12baa88b5385f5f586666afa1d89e5ef057abbe88e70d34520f623b59942160b
+Deleted: sha256:4ab72280fc7220ab41fef6f49d9ee4f0a2d1af3763cd099e2df7fac3db429105
+Deleted: sha256:c01fc4929d9f67a821b5840f5d05032450ff4d8524bc44db00abff9049951829
+Deleted: sha256:f818e111f6bd9e8dcf68691153c2ac75c65ee49e6dd0abdb5f1b13a668db96d0
+Deleted: sha256:c58c070b8abedbc1afedaed67a5bb238b99ccb1434c5d75ad8a9764d585bba84
+Deleted: sha256:efb754fdb5521dd422b4b009c58f11444cc2009038520ffd35f8c4f89b4ad76b
+Deleted: sha256:04b5d502439b8d6155458cee2555b5293d9dc2ab67cc0699a587bd7402f3f246
+Deleted: sha256:ab5bad2a1613de3a548e36693f8c196731bbddd5687988a1cc520b79f682727e
+Deleted: sha256:290f30ef91b5f6163d6445f3cc10fd421d252391f2244d36a408cfb89c8a2d74
+Deleted: sha256:0bc68397281be809870170b87a8b9f86921af077446a86c30d85b9cfaf78bbef
+Deleted: sha256:812bc1667816092e2e5ee291f2c5262b9ef426de2bfbcb8f85ecdb224cecc37f
+Deleted: sha256:2e39c6446ac78ddfb1b90f54073689e821b130bf51e6ba70352fced2985503f3
+Deleted: sha256:136f31d8a286319fca31bfc2d68d6cd97725cb8eed89c2f8999f17ad7ece5562
+Deleted: sha256:58baae5c76bed1ba74c7708dd64c7ce7610164443ab9ba61f3cf627f8d683f76
+rmi rc=0
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+spark-ds41f:1127-orderfix f73087f82877
+spark-ds41f:1128 f73087f82877
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8
+spark-ds41f:1127 6c97d0dd42f8
+spark-ds41f:1126 762e12914579
+spark-ds41f:1122-tilek-210 d2b70d5d74f8
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7
+spark-ds41f:1122-sparknet-060 9281c5d75450
+spark-ds41f:a3-no-b12x-r5 e9a657c09426
+spark-ds41f:a3-no-b12x-r4 39f955c77773
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9
+spark-ds41f:a3-no-b12x e42618aedf1c
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e
+spark-ds41f:1107-tilelang-b1367 80030ea12699
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da
+spark-ds41f:1107 db909cb37e6a
+== spark-a89f
+spark-ds41f:1201 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-2 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-1 bff39de438da 27.2GB
+spark-ds41f:1129 e77f2d146d5c 27.2GB
+spark-ds41f:onmain-c77-1 e77f2d146d5c 27.2GB
+spark-ds41f:1127-orderfix f73087f82877 23.9GB
+spark-ds41f:1128 f73087f82877 23.9GB
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8 23.9GB
+spark-ds41f:1127 6c97d0dd42f8 23.9GB
+spark-ds41f:1126 762e12914579 23.9GB
+spark-ds41f:1122-tilek-210 d2b70d5d74f8 23.9GB
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7 23.9GB
+spark-ds41f:1122-sparknet-060 9281c5d75450 23.9GB
+spark-ds41f:a3-no-b12x-r5 e9a657c09426 23.9GB
+spark-ds41f:a3-no-b12x-r4 39f955c77773 23.9GB
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f 23.9GB
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9 23.9GB
+spark-ds41f:a3-no-b12x e42618aedf1c 23.9GB
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0 24GB
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112 24GB
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275 24GB
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e 24GB
+spark-ds41f:1107-tilelang-b1367 80030ea12699 23.9GB
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da 23.9GB
+spark-ds41f:1107 db909cb37e6a 23.9GB
+Untagged: spark-ds41f:sched-yield-1
+Deleted: sha256:bff39de438da346f3d0beebc8f4ad2cb17a7c969676dce55759da8bc419d31ee
+Deleted: sha256:7ae7d978e208d2179174afc24b08abe9e1f37d0f7a026fd9bb4f0eb66a8f8786
+Deleted: sha256:5778ed362d6504043c7de232d248ad1d41d5653a88e47f3e2f541460a9a48015
+Deleted: sha256:b8b6d16320eaaeaaff348cb33862cc8e94efa38c95075f1b50cde8754aedd282
+Deleted: sha256:39231dd7657a849f0d74e111b52d350ca35b7569996b9768692fce7c20971709
+Deleted: sha256:12baa88b5385f5f586666afa1d89e5ef057abbe88e70d34520f623b59942160b
+Deleted: sha256:4ab72280fc7220ab41fef6f49d9ee4f0a2d1af3763cd099e2df7fac3db429105
+Deleted: sha256:c01fc4929d9f67a821b5840f5d05032450ff4d8524bc44db00abff9049951829
+Deleted: sha256:f818e111f6bd9e8dcf68691153c2ac75c65ee49e6dd0abdb5f1b13a668db96d0
+Deleted: sha256:c58c070b8abedbc1afedaed67a5bb238b99ccb1434c5d75ad8a9764d585bba84
+Deleted: sha256:efb754fdb5521dd422b4b009c58f11444cc2009038520ffd35f8c4f89b4ad76b
+Deleted: sha256:04b5d502439b8d6155458cee2555b5293d9dc2ab67cc0699a587bd7402f3f246
+Deleted: sha256:ab5bad2a1613de3a548e36693f8c196731bbddd5687988a1cc520b79f682727e
+Deleted: sha256:290f30ef91b5f6163d6445f3cc10fd421d252391f2244d36a408cfb89c8a2d74
+Deleted: sha256:0bc68397281be809870170b87a8b9f86921af077446a86c30d85b9cfaf78bbef
+Deleted: sha256:812bc1667816092e2e5ee291f2c5262b9ef426de2bfbcb8f85ecdb224cecc37f
+Deleted: sha256:2e39c6446ac78ddfb1b90f54073689e821b130bf51e6ba70352fced2985503f3
+Deleted: sha256:136f31d8a286319fca31bfc2d68d6cd97725cb8eed89c2f8999f17ad7ece5562
+Deleted: sha256:58baae5c76bed1ba74c7708dd64c7ce7610164443ab9ba61f3cf627f8d683f76
+rmi rc=0
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+spark-ds41f:1127-orderfix f73087f82877
+spark-ds41f:1128 f73087f82877
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8
+spark-ds41f:1127 6c97d0dd42f8
+spark-ds41f:1126 762e12914579
+spark-ds41f:1122-tilek-210 d2b70d5d74f8
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7
+spark-ds41f:1122-sparknet-060 9281c5d75450
+spark-ds41f:a3-no-b12x-r5 e9a657c09426
+spark-ds41f:a3-no-b12x-r4 39f955c77773
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9
+spark-ds41f:a3-no-b12x e42618aedf1c
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e
+spark-ds41f:1107-tilelang-b1367 80030ea12699
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da
+spark-ds41f:1107 db909cb37e6a
+== spark-2fe7
+spark-ds41f:1201 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-2 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-1 bff39de438da 27.2GB
+spark-ds41f:1129 e77f2d146d5c 27.2GB
+spark-ds41f:onmain-c77-1 e77f2d146d5c 27.2GB
+spark-ds41f:1127-orderfix f73087f82877 23.9GB
+spark-ds41f:1128 f73087f82877 23.9GB
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8 23.9GB
+spark-ds41f:1127 6c97d0dd42f8 23.9GB
+spark-ds41f:1126 762e12914579 23.9GB
+spark-ds41f:1122-tilek-210 d2b70d5d74f8 23.9GB
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7 23.9GB
+spark-ds41f:1122-sparknet-060 9281c5d75450 23.9GB
+spark-ds41f:a3-no-b12x-r5 e9a657c09426 23.9GB
+spark-ds41f:a3-no-b12x-r4 39f955c77773 23.9GB
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f 23.9GB
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9 23.9GB
+spark-ds41f:a3-no-b12x e42618aedf1c 23.9GB
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0 24GB
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112 24GB
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275 24GB
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e 24GB
+spark-ds41f:1107-tilelang-b1367 80030ea12699 23.9GB
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da 23.9GB
+spark-ds41f:1107 db909cb37e6a 23.9GB
+Untagged: spark-ds41f:sched-yield-1
+Deleted: sha256:bff39de438da346f3d0beebc8f4ad2cb17a7c969676dce55759da8bc419d31ee
+Deleted: sha256:7ae7d978e208d2179174afc24b08abe9e1f37d0f7a026fd9bb4f0eb66a8f8786
+Deleted: sha256:5778ed362d6504043c7de232d248ad1d41d5653a88e47f3e2f541460a9a48015
+Deleted: sha256:b8b6d16320eaaeaaff348cb33862cc8e94efa38c95075f1b50cde8754aedd282
+Deleted: sha256:39231dd7657a849f0d74e111b52d350ca35b7569996b9768692fce7c20971709
+Deleted: sha256:12baa88b5385f5f586666afa1d89e5ef057abbe88e70d34520f623b59942160b
+Deleted: sha256:4ab72280fc7220ab41fef6f49d9ee4f0a2d1af3763cd099e2df7fac3db429105
+Deleted: sha256:c01fc4929d9f67a821b5840f5d05032450ff4d8524bc44db00abff9049951829
+Deleted: sha256:f818e111f6bd9e8dcf68691153c2ac75c65ee49e6dd0abdb5f1b13a668db96d0
+Deleted: sha256:c58c070b8abedbc1afedaed67a5bb238b99ccb1434c5d75ad8a9764d585bba84
+Deleted: sha256:efb754fdb5521dd422b4b009c58f11444cc2009038520ffd35f8c4f89b4ad76b
+Deleted: sha256:04b5d502439b8d6155458cee2555b5293d9dc2ab67cc0699a587bd7402f3f246
+Deleted: sha256:ab5bad2a1613de3a548e36693f8c196731bbddd5687988a1cc520b79f682727e
+Deleted: sha256:290f30ef91b5f6163d6445f3cc10fd421d252391f2244d36a408cfb89c8a2d74
+Deleted: sha256:0bc68397281be809870170b87a8b9f86921af077446a86c30d85b9cfaf78bbef
+Deleted: sha256:812bc1667816092e2e5ee291f2c5262b9ef426de2bfbcb8f85ecdb224cecc37f
+Deleted: sha256:2e39c6446ac78ddfb1b90f54073689e821b130bf51e6ba70352fced2985503f3
+Deleted: sha256:136f31d8a286319fca31bfc2d68d6cd97725cb8eed89c2f8999f17ad7ece5562
+Deleted: sha256:58baae5c76bed1ba74c7708dd64c7ce7610164443ab9ba61f3cf627f8d683f76
+rmi rc=0
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+spark-ds41f:1127-orderfix f73087f82877
+spark-ds41f:1128 f73087f82877
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8
+spark-ds41f:1127 6c97d0dd42f8
+spark-ds41f:1126 762e12914579
+spark-ds41f:1122-tilek-210 d2b70d5d74f8
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7
+spark-ds41f:1122-sparknet-060 9281c5d75450
+spark-ds41f:a3-no-b12x-r5 e9a657c09426
+spark-ds41f:a3-no-b12x-r4 39f955c77773
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9
+spark-ds41f:a3-no-b12x e42618aedf1c
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e
+spark-ds41f:1107-tilelang-b1367 80030ea12699
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da
+spark-ds41f:1107 db909cb37e6a
+== spark-eb1a
+spark-ds41f:1201 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-2 c289f4feda3f 27.2GB
+spark-ds41f:sched-yield-1 bff39de438da 27.2GB
+spark-ds41f:1129 e77f2d146d5c 27.2GB
+spark-ds41f:onmain-c77-1 e77f2d146d5c 27.2GB
+spark-ds41f:1127-orderfix f73087f82877 23.9GB
+spark-ds41f:1128 f73087f82877 23.9GB
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8 23.9GB
+spark-ds41f:1127 6c97d0dd42f8 23.9GB
+spark-ds41f:1126 762e12914579 23.9GB
+spark-ds41f:1122-tilek-210 d2b70d5d74f8 23.9GB
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7 23.9GB
+spark-ds41f:1122-sparknet-060 9281c5d75450 23.9GB
+spark-ds41f:a3-no-b12x-r5 e9a657c09426 23.9GB
+spark-ds41f:a3-no-b12x-r4 39f955c77773 23.9GB
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f 23.9GB
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9 23.9GB
+spark-ds41f:a3-no-b12x e42618aedf1c 23.9GB
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0 24GB
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112 24GB
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275 24GB
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e 24GB
+spark-ds41f:1107-tilelang-b1367 80030ea12699 23.9GB
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da 23.9GB
+spark-ds41f:1107 db909cb37e6a 23.9GB
+Untagged: spark-ds41f:sched-yield-1
+Deleted: sha256:bff39de438da346f3d0beebc8f4ad2cb17a7c969676dce55759da8bc419d31ee
+rmi rc=0
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+spark-ds41f:1127-orderfix f73087f82877
+spark-ds41f:1128 f73087f82877
+spark-ds41f:1126-sparknet-060-cap 6c97d0dd42f8
+spark-ds41f:1127 6c97d0dd42f8
+spark-ds41f:1126 762e12914579
+spark-ds41f:1122-tilek-210 d2b70d5d74f8
+spark-ds41f:1122-tilelang-0116 6e1c469a6da7
+spark-ds41f:1122-sparknet-060 9281c5d75450
+spark-ds41f:a3-no-b12x-r5 e9a657c09426
+spark-ds41f:a3-no-b12x-r4 39f955c77773
+spark-ds41f:a3-no-b12x-r3 81cebe4eff4f
+spark-ds41f:a3-no-b12x-r2 44fd32457dc9
+spark-ds41f:a3-no-b12x e42618aedf1c
+spark-ds41f:1107-tilelang-ac88f5b 39263b11edc0
+spark-ds41f:1107-nccl-2.32.6-stock 7cf124381112
+spark-ds41f:1107-nccl-2.32.6 b40b45b94275
+spark-ds41f:1107-vllm-6d66-cutlass-4.8.1 ef08fbb2712e
+spark-ds41f:1107-tilelang-b1367 80030ea12699
+spark-ds41f:1107-upstream-primitives 7cd8e7b816da
+spark-ds41f:1107 db909cb37e6a
+== leftovers
+spark-141e 0
+spark-a89f 0
+spark-2fe7 0
+spark-eb1a 0
+{
+  "holder": "大都督 (Orca bot, on the owner's behalf) via worker ctx_d41c6ce4412a",
+  "since": "2026-11-30T22:22:20Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-01T10:51:40Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the 1201 switch (8,192 tier reference, then the switch); the holder restores it before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-01-sched-yield-qual/ + experiments/2026-12-01-1201-switch/; dispatch ctx_d41c6ce4412a task_d91e32d06c24; owner decision: promote 1201 at the 8,192 tier",
+  "current": "switched: production on spark-ds41f:1201 at the 8,192 tier since 10:50:42 UTC, nodes at 3b6d47277; receipts then close",
+  "taken_over": "2026-12-01T00:25:59Z"
+}

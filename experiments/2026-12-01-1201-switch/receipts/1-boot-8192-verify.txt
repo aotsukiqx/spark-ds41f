@@ -1,0 +1,34 @@
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched c92dbd23efc2c6a0bb3b24c3673c655eb6f337f7dc018c9bdd16d9101ce9c6f6 (+6.5s)
+spark-2fe7: launched 4a09d46e1a1afeb04a1f8e894a47613c3e4a83b759d4f3453e28ca04d9a5ea6d (+6.5s)
+spark-141e: launched c4b5093690e1b39900980a95ce8d3d8d6a64497a05bd0ffe872dac09052fee69 (+6.4s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 0673324a20a65e722b3e85cfd9314bd738075224fcc6d63347519e7a6adc3fdf (+7.1s)
+waiting up to 3600s for spark-eb1a API readiness
+health 000
+
+sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f GLOO_SOCKET_IFNAME=enp1s0f1np1
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+VLLM_SERVER_DEV_MODE=1
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+
+spark-141e sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+0
+spark-a89f sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+0
+spark-2fe7 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+0
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+78.6s)
+start rc=0
+health 200
+{"object":"list","data":[{"id":"deepseek-v4.1-flash","object":"model","created":1796118648,"owned_by":"vllm","root":"/hu
+(EngineCore pid=100) INFO 12-01 09:50:06 [scheduler.py:544] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+spark-141e tier-lines=0
+spark-a89f tier-lines=0
+spark-2fe7 tier-lines=0
