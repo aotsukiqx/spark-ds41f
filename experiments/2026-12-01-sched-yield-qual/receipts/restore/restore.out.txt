@@ -1,0 +1,29 @@
+hold heartbeat: 2026-12-01T07:27:17Z | window A: restoring production
+nodes back to dcebc4d5bcc8004636b488cc7339afe180eaf484 2026-12-01T07:27:25Z
+spark-eb1a dcebc4d5b dirty=0
+spark-141e dcebc4d5b dirty=0
+spark-a89f dcebc4d5b dirty=0
+spark-2fe7 dcebc4d5b dirty=0
+hold heartbeat: 2026-12-01T07:27:27Z | window A: production starting
+hold heartbeat: 2026-12-01T07:28:54Z | window A: production up; doctor
+doctor rc=0
+{
+  "holder": "大都督 (Orca bot, on the owner's behalf) via worker ctx_2c0034160bde",
+  "since": "2026-11-30T22:22:20Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-01T07:29:09Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production (config/cluster.json, image spark-ds41f:1129) is up again after window A (vLLM 0873 qualification: image build, release tests, determinism gate, release suites on two boots, the 4,096 and 8,192 tiers, the context row); the hold stays open for the owner; whoever closes the window removes this file.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-01-sched-yield-qual/ (window A: vLLM 0873 through the promotion gates, the 4,096 tier against the 8,192 tier); dispatch ctx_2c0034160bde task_dd47eb1091ab; the window's measurements done, production (config/cluster.json) restored by the worker, nodes at dcebc4d5b; the window stays the owner's to close",
+  "current": "window A: measurements done; production restored; hold kept for the owner",
+  "taken_over": "2026-12-01T00:25:59Z"
+}
+health 2026-12-01T07:29:06Z
+/health 200
+/v1/models 200
+docker ps 2026-12-01T07:29:06Z
+spark-eb1a dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json | mounts 2 (/home/colin/nvmodels:/hub:ro,/home/colin/nvmodels/spark-ds41f/cache:/cache:rw,) | image e77f2d146d5c | spec num_speculative_tokens\":5 | dev/tier env 0
+spark-141e dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json | mounts 2 (/home/colin/nvmodels:/hub:ro,/home/colin/nvmodels/spark-ds41f/cache:/cache:rw,) | image e77f2d146d5c | spec num_speculative_tokens\":5 | dev/tier env 0
+spark-a89f dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json | mounts 2 (/home/colin/nvmodels:/hub:ro,/home/colin/nvmodels/spark-ds41f/cache:/cache:rw,) | image e77f2d146d5c | spec num_speculative_tokens\":5 | dev/tier env 0
+spark-2fe7 dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up About a minute config/cluster.json | mounts 2 (/home/colin/nvmodels:/hub:ro,/home/colin/nvmodels/spark-ds41f/cache:/cache:rw,) | image e77f2d146d5c | spec num_speculative_tokens\":5 | dev/tier env 0
+leftover processes: 1

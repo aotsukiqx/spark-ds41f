@@ -1,0 +1,3 @@
+context-step ref-1129-context start 07:08:51Z arm=experiments/2026-11-29-site-on-main/tp4-switched-dev.json image=spark-ds41f:onmain-c77-1
+cooled below 60 C after 10 s at most: spark-eb1a 50, 0, 0, 5559863970, 0;spark-141e 54, 0, 0, 7879343279, 0;spark-a89f 56, 0, 0, 6631780504, 0;spark-2fe7 51, 1893358, 0, 6018594980, 0;
+context-step ref-1129-context rc=0 07:17:03Z

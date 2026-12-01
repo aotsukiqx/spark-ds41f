@@ -1,0 +1,54 @@
+{
+ "deselect": {
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStartIncludesTypeAndRole::test_message_start_contains_message_type_and_role": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_buffered_content_flushed_on_done_without_usage_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_tool_use_args_not_dropped_when_content_in_same_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_no_stop_string_emits_explicit_null_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_stop_string_maps_to_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_cache_fields_absent_then_populated": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_cache_hit": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_prompt_tokens_details_at_all": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[False]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[True]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/executor/test_b12x_terminal.py::test_arrow_and_alt_sequences_do_not_cancel": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_between_stages_stays_cancelled": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_without_enter_cancels_once_and_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_exception_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[0]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[384]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run"
+ },
+ "files": {
+  "tests/config/test_multimodal_config.py": [
+   "ModelConfig init without eager model, tokenizer and quantization imports (changed by the series)"
+  ],
+  "tests/detokenizer/test_check_stop_strings.py": [
+   "incremental detokenizer UTF-8-aligned suffix priming window and stop-string checks (changed by 0811)"
+  ],
+  "tests/distributed/test_roce_policy_no_fallback.py": [
+   "RoCE policy: no process-group fallback, a lost communicator stops, failures are reported"
+  ],
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py": [
+   "the Anthropic Messages API's conversion, with mid-conversation system messages kept in place (changed by the series); its async tests are deselected"
+  ],
+  "tests/entrypoints/cli/test_serve.py": [
+   "the serve CLI running a single-rank headless worker inline (changed by the series)"
+  ],
+  "tests/entrypoints/openai/test_reasoning_enable_thinking.py": [
+   "reasoning_effort and the DeepSeek API's top-level thinking switch mapped into the chat template"
+  ],
+  "tests/entrypoints/openai/test_responses_custom_tools.py": [
+   "OpenResponses API CustomTool normalization and schema handling (added by 0826)"
+  ],
+  "tests/entrypoints/serve/test_sagemaker_root_logging.py": [
+   "the API server's imports (the SageMaker routes' model_hosting_container_standards) leave the root logging as it was, so third-party warnings reach the root handlers (changed by the series)"
+  ],
+  "tests/entrypoints/serve/utils/test_api_cancellation.py": [
+   "HTTP task ownership, disconnect and repeated cancellation cleanup, load accounting and mixed frontend traffic (CPU, synchronous pytest entrypoints)"
+  ],
+  "tests/entrypoints/serve/utils/test_sse_keep_alive_race.py": [
+   "SSE keep-alive per-wait done-callback binding preventing disconnect race (added by 0825)"
+  ]
+ },
+ "head": "35b1ad3d02b250b01743bb1d59621278f3a0a44f",
+ "repo": "/home/colin/nvmodels/spark-ds41f/.work/build/vllm-19f2c20ed4d6-4084cc7c/src/vllm"
+}

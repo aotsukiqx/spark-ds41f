@@ -1,0 +1,27 @@
+profile: experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:sched-yield-2
+shape:   new engine
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched a17ff18fd9baf86d8895f5e458e2230a4badb2b050a7e19a3be371a962610daa (+1.2s)
+spark-2fe7: launched 2c6e90b0954302e2f187e830516a6056c80e3f1eb081f7a7c27f7282407d8bc2 (+1.2s)
+spark-141e: launched c4ea6c03a05e9f548edbf6ab84035dea1ed841f0a2e66b44f2596df971b32c51 (+1.4s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 8dd0391d30dfd2458e9a06c2540f8bf7b6c397b6d672a0997e25b6b0f56a83d6 (+2.1s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +73.1s
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+73.3s)

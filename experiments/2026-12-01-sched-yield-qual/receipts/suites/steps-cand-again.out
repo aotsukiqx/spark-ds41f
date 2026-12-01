@@ -1,0 +1,26 @@
+doctor rc=0 03:42:56Z
+det-logprobs-1 rc=0 03:46:05Z
+det-logprobs-2 rc=0 03:49:17Z
+det-text-1 rc=0 03:52:28Z
+det-text-2 rc=0 03:55:39Z
+det-r6g-logprobs rc=0 03:58:50Z
+det-r6g-text rc=0 04:02:01Z
+distinct-16 rc=0 04:04:09Z
+distinct-8 rc=0 04:05:13Z
+distinct-4 rc=0 04:06:16Z
+suite-release rc=0 04:58:35Z
+suite-single-stream rc=0 05:05:56Z
+suite-sampled rc=0 05:27:58Z
+done 05:27:58Z
+== det-logprobs-1
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-logprobs-2
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-text-1
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-text-2
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-r6g-logprobs
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-r6g-text
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}

@@ -1,0 +1,6 @@
+{
+ "image": "from the running container",
+ "arm": "experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json",
+ "label": "cand-context",
+ "note": "the one step run by hand; see experiments/2026-12-01-sched-yield-qual"
+}

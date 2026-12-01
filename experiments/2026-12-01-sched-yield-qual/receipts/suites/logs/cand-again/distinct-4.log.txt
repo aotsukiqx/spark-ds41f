@@ -1,0 +1,5 @@
+{"sample": 0, "streams": 4, "tps": 157.88, "tokens": 1024, "wall": [1796097913.424, 1796097919.909], "per_stream_tps": 47.21, "ttft_s": 0.239, "foreign_requests": 0}
+{"sample": 1, "streams": 4, "tps": 157.1, "tokens": 1024, "wall": [1796097920.113, 1796097926.631], "per_stream_tps": 47.09, "ttft_s": 0.228, "foreign_requests": 0}
+{"sample": 2, "streams": 4, "tps": 158.54, "tokens": 1024, "wall": [1796097926.833, 1796097933.292], "per_stream_tps": 47.07, "ttft_s": 0.23, "foreign_requests": 0}
+{"sample": 3, "streams": 4, "tps": 160.66, "tokens": 1024, "wall": [1796097933.499, 1796097939.873], "per_stream_tps": 47.97, "ttft_s": 0.232, "foreign_requests": 0}
+{"summary": "c4 distinct prompts", "streams": 4, "tps_mean": 158.54, "ci95_pct": 0.94, "samples": 4, "foreign_requests": 0}

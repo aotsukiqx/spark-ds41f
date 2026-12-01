@@ -1,0 +1,5 @@
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:sched-yield-2, started from experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json
+spark-eb1a: stop and remove exact container spark-ds41f and stop its memguard
+spark-141e: stop and remove exact container spark-ds41f and stop its memguard
+spark-a89f: stop and remove exact container spark-ds41f and stop its memguard
+spark-2fe7: stop and remove exact container spark-ds41f and stop its memguard

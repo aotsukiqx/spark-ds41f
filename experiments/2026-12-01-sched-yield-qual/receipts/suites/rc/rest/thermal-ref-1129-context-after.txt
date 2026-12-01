@@ -1,0 +1,5 @@
+# node gpu_c sw_thermal_slowdown hw_thermal_slowdown sw_power_cap hw_power_brake_slowdown (counters, ms) 2026-12-01T07:17:01Z
+spark-eb1a 60, 0, 0, 5559863970, 0
+spark-141e 61, 0, 0, 7879343279, 0
+spark-a89f 62, 0, 0, 6631780504, 0
+spark-2fe7 61, 1893358, 0, 6018594980, 0

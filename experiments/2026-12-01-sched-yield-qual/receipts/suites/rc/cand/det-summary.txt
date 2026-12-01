@@ -1,0 +1,12 @@
+== det-logprobs-1
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-logprobs-2
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-text-1
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-text-2
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-r6g-logprobs
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '18d619615e51', 'long_sha256': 'd65686498eb8', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}
+== det-r6g-text
+{'summary': 'temperature-0 determinism', 'identical': True, 'reference_sha256': '0a2dacdde6ff', 'long_sha256': '12fd825767d2', 'reference_text_sha256': '0a2dacdde6ff', 'long_text_sha256': '12fd825767d2'}

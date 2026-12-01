@@ -1,0 +1,75 @@
+== spark-eb1a b00
+10 files, 49 s of tests; 0 files not ok: 
+218 passed, 1 skipped
+rc=0 00:52:01Z
+== spark-eb1a b01
+10 files, 182 s of tests; 0 files not ok: 
+550 passed, 1 skipped
+rc=0 00:54:24Z
+== spark-eb1a b02
+10 files, 269 s of tests; 0 files not ok: 
+666 passed, 6 skipped
+rc=0 00:55:53Z
+== spark-eb1a b03
+10 files, 198 s of tests; 0 files not ok: 
+612 passed
+rc=0 00:55:32Z
+== spark-eb1a b04
+10 files, 231 s of tests; 0 files not ok: 
+700 passed
+rc=0 00:58:34Z
+== spark-141e b05
+10 files, 205 s of tests; 0 files not ok: 
+443 passed, 7 skipped
+rc=0 00:55:48Z
+== spark-141e b06
+10 files, 277 s of tests; 0 files not ok: 
+259 passed, 1 skipped
+rc=0 00:57:05Z
+== spark-141e b07
+10 files, 60 s of tests; 0 files not ok: 
+581 passed
+rc=0 00:53:27Z
+== spark-141e b08
+10 files, 139 s of tests; 0 files not ok: 
+590 passed, 166 skipped
+rc=0 00:56:01Z
+== spark-141e b09
+10 files, 63 s of tests; 0 files not ok: 
+249 passed, 150 skipped
+rc=0 00:57:05Z
+== spark-a89f b10
+10 files, 512 s of tests; 1 files not ok: fail: 1
+FAILED tests/v1/core/test_sink_draft_zero.py::test_sink_log_names_the_flagged_rows_position[False] - AssertionError: assert ['prefill chu... 688 (row 1)'] == ['Sink: reque... 688 (row 1)']
+FAILED tests/v1/core/test_sink_draft_zero.py::test_sink_log_names_the_flagged_rows_position[True] - AssertionError: assert ['prefill chu... 689 (row 1)'] == ['Sink: reque... 689 (row 1)']
+2 failed, 2184 passed, 274 skipped
+rc=1 01:01:10Z
+== spark-a89f b11
+10 files, 90 s of tests; 0 files not ok: 
+226 passed, 24 skipped
+rc=0 00:53:58Z
+== spark-a89f b12
+10 files, 267 s of tests; 0 files not ok: 
+859 passed, 4 skipped
+rc=0 00:57:01Z
+== spark-a89f b13
+10 files, 122 s of tests; 0 files not ok: 
+145 passed
+rc=0 00:56:14Z
+== spark-2fe7 b14
+10 files, 368 s of tests; 0 files not ok: 
+552 passed
+rc=0 00:58:38Z
+== spark-2fe7 b15
+10 files, 735 s of tests; 0 files not ok: 
+2714 passed, 1 skipped
+rc=0 01:04:47Z
+== spark-2fe7 b16
+10 files, 55 s of tests; 0 files not ok: 
+226 passed, 6 skipped
+rc=0 00:53:26Z
+== spark-2fe7 b17
+4 files, 16 s of tests; 0 files not ok: 
+39 passed
+rc=0 00:53:54Z
+rc=done 01:05:49Z

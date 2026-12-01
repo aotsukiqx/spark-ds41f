@@ -1,0 +1,22 @@
+arm=experiments/2026-11-29-site-on-main/tp4-switched-dev.json running=experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json 2026-12-01T06:21:48Z
+spark-eb1a e819e841e dirty=0
+spark-141e e819e841e dirty=0
+spark-a89f e819e841e dirty=0
+spark-2fe7 e819e841e dirty=0
+running-before-stop=0
+hold heartbeat: 2026-12-01T06:21:51Z | window A: stopping for ref-1129-context-boot
+stop rc=0 06:21:57Z
+hold heartbeat: 2026-12-01T06:21:57Z | window A: starting ref-1129-context-boot (experiments/2026-11-29-site-on-main/tp4-switched-dev.json)
+start rc=0 06:23:27Z
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   new engine
+API ready at +77.7s
+cluster ready; memory guards are active on all nodes (+77.9s)
+models=200 06:23:27Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-11-29-site-on-main/tp4-switched-dev.json started=2026-12-01T06:22:10.842230137Z
+env_DEV=VLLM_SERVER_DEV_MODE=1 env_TIER= env_LSA=0
+cmd_spec=--speculative-config","{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}","
+cmd_yield=--prefill-yield","short","--prefill-yield-limit-s","10","--renderer-num-workers","8","--node-rank","0","--master-addr","192.168.2.23","--master-port","9999"
+hold heartbeat: 2026-12-01T06:23:30Z | window A: ref-1129-context-boot booted
+rc=done 06:23:30Z

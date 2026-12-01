@@ -1,0 +1,54 @@
+{
+ "deselect": {
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStartIncludesTypeAndRole::test_message_start_contains_message_type_and_role": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_buffered_content_flushed_on_done_without_usage_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_tool_use_args_not_dropped_when_content_in_same_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_no_stop_string_emits_explicit_null_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_stop_string_maps_to_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_cache_fields_absent_then_populated": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_cache_hit": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_prompt_tokens_details_at_all": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[False]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[True]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/executor/test_b12x_terminal.py::test_arrow_and_alt_sequences_do_not_cancel": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_between_stages_stays_cancelled": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_without_enter_cancels_once_and_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_exception_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[0]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[384]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run"
+ },
+ "files": {
+  "tests/kernels/quantization/test_deepseek_v41_expert_scale_codes.py": [
+   "2-bit expert scale codes: the pack round trip, the tiled code rows, and the grouped MoE GEMM over mixed 2-bit and 4-bit experts bit for bit against the uncoded GEMM (changed by the series)"
+  ],
+  "tests/kernels/quantization/test_deepseek_v41_tilelang_linear.py": [
+   "TileLang MXFP8/BF16 GEMMs, split-K, split/scaled linear, block-32 rows, NaN"
+  ],
+  "tests/kernels/quantization/test_deepseek_v41_tilelang_vocab.py": [
+   "TileLang packed-BF16 and BF16 vocabulary heads, FP32 logits, logits-processor dispatch"
+  ],
+  "tests/kernels/quantization/test_deepseek_v41_tilelang_wo.py": [
+   "TileLang WO projection (inverse RoPE, grouped WO-A, WO-B)"
+  ],
+  "tests/kernels/test_deepseek_v41_copy_logits.py": [
+   "TileLang sampler cast and strided-copy kernels including aligned vectorization and pitched 2D DMA"
+  ],
+  "tests/kernels/test_deepseek_v41_engram_host_placement.py": [
+   "disk Engram host buffer allocation and page placement"
+  ],
+  "tests/kernels/test_deepseek_v41_engram_rows.py": [
+   "disk Engram rows: TileLang wait and gather, host and GPU hash, short reads, timeouts"
+  ],
+  "tests/kernels/test_deepseek_v41_gather_into.py": [
+   "TileLang fused gathered column layout conversion, word tails, and rank-shard concatenation"
+  ],
+  "tests/kernels/test_deepseek_v41_postload_startup.py": [
+   "SWAR expert scale-code packing, packed BF16 vocab weights, expert weight tiling, and lazy DeepseekV41 resolution (added by 0815)"
+  ],
+  "tests/kernels/test_deepseek_v41_rank_order_strided.py": [
+   "TileLang 8-D strided rank-order reduction replacing ATen sum fallbacks"
+  ]
+ },
+ "head": "35b1ad3d02b250b01743bb1d59621278f3a0a44f",
+ "repo": "/home/colin/nvmodels/spark-ds41f/.work/build/vllm-19f2c20ed4d6-4084cc7c/src/vllm"
+}

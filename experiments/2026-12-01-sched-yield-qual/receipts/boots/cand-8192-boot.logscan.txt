@@ -1,0 +1,31 @@
+log scan cand-8192-boot 2026-12-01T05:47:18Z
+-- spark-eb1a lines 170 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(EngineCore pid=97) INFO 12-01 05:45:55 [core.py:146] Initializing a V1 LLM engine (v0.29.1rc1.dev187+gaf1c01499) with config: model='/hub/DeepSeek-V4.1-Flash-1017', speculative_config=SpeculativeConfig(method='dspark', model='/hu
+(Worker_TP0 pid=133) INFO 12-01 05:46:34 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP0 pid=133) INFO 12-01 05:46:39 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP0 pid=133) INFO 12-01 05:46:39 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP0 pid=133) INFO 12-01 05:46:56 [prepare.py:508] TileLang warm index: 0 fast-loaded, 326 compiled/missed in 14.68 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP0 pid=133) INFO 12-01 05:47:02 [prepare.py:508] TileLang warm index: 0 fast-loaded, 173 compiled/missed in 5.23 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP0 pid=133) JIT kernel warmup (174 compile keys):   0%|          | 0/1 [00:00<?, ?kernel/s]JIT kernel warmup (174 compile keys): 100%|██████████| 1/1 [00:05<00:00,  5.23s/kernel, TileLangKernels (174
+(Worker_TP0 pid=133) JIT kernel warmup (174 compile keys):   0%|          | 0/1 [00:00<?, ?kernel/s]JIT kernel warmup (174 compile keys): 100%|██████████| 1/1 [00:00<00:00, 858.96kernel/s, TileLangKernels (17
+(EngineCore pid=97) INFO 12-01 05:47:15 [scheduler.py:544] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=
+(APIServer pid=1) INFO:     Application startup complete.
+-- spark-141e lines 80 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP3 pid=1) INFO 12-01 05:46:33 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP3 pid=1) INFO 12-01 05:46:39 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP3 pid=1) INFO 12-01 05:46:39 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP3 pid=1) INFO 12-01 05:46:55 [prepare.py:508] TileLang warm index: 0 fast-loaded, 326 compiled/missed in 13.95 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP3 pid=1) INFO 12-01 05:47:01 [prepare.py:508] TileLang warm index: 0 fast-loaded, 173 compiled/missed in 4.95 s (index=prepare-index-c352e606a2347dd3.json)
+-- spark-a89f lines 80 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP1 pid=1) INFO 12-01 05:46:34 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP1 pid=1) INFO 12-01 05:46:39 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP1 pid=1) INFO 12-01 05:46:39 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP1 pid=1) INFO 12-01 05:46:55 [prepare.py:508] TileLang warm index: 0 fast-loaded, 326 compiled/missed in 13.96 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP1 pid=1) INFO 12-01 05:47:01 [prepare.py:508] TileLang warm index: 0 fast-loaded, 173 compiled/missed in 4.95 s (index=prepare-index-c352e606a2347dd3.json)
+-- spark-2fe7 lines 80 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP2 pid=1) INFO 12-01 05:46:34 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP2 pid=1) INFO 12-01 05:46:39 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP2 pid=1) INFO 12-01 05:46:39 [prepare.py:508] TileLang warm index: 0 fast-loaded, 4 compiled/missed in 0.03 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP2 pid=1) INFO 12-01 05:46:55 [prepare.py:508] TileLang warm index: 0 fast-loaded, 326 compiled/missed in 13.99 s (index=prepare-index-c352e606a2347dd3.json)
+(Worker_TP2 pid=1) INFO 12-01 05:47:01 [prepare.py:508] TileLang warm index: 0 fast-loaded, 173 compiled/missed in 4.94 s (index=prepare-index-c352e606a2347dd3.json)
+spec counters after boot: vllm:spec_decode_num_drafts_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 
