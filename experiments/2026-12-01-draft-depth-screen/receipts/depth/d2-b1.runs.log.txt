@@ -1,0 +1,45 @@
+[23:04:42Z] API http://localhost:8000: deepseek-v4.1-flash
+[23:04:44Z] d2-b1-k16: http://localhost:8000 --mode closed --concurrency 16 --context 0 --warmup 30 --duration 180 --label d2-b1-k16 --output /home/colin/rt1201b/depth/runs/d2-b1-k16.json --prompts /home/colin/rt1130/runs/k16.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b1-k16", "mode": "closed", "concurrency": 16, "rate": null, "tps_mean": 256.0777777777778, "ci95_pct": 0.43796364741265015, "windows": 10, "steps_per_s": 8.161111260812785, "tokens_per_step": 31.378562611748418, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.390455037006177, "tpot_p50_ms": 62.44128745085761, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b1-k16.json"}
+[23:08:25Z] d2-b1-k16: rc=0 step 122.53 ms (±0.5357809141876011 %) 256.078 tok/s tok/step 31.379 accepted/draft 1.06 draft tok/draft 1.695 survival [0.69, 0.371, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 64.0, 'spark-141e': 69.0, 'spark-a89f': 66.0, 'spark-2fe7': 65.0} C, zone {'spark-eb1a': 83.5, 'spark-141e': 86.5, 'spark-a89f': 83.9, 'spark-2fe7': 83.3} C, 221.3 s
+[23:08:26Z] cooling: {'spark-eb1a': 71.1, 'spark-141e': 73.9, 'spark-a89f': 69.4, 'spark-2fe7': 68.0} (target below 60.0 C, 0 s)
+[23:09:24Z] d2-b1-k8: http://localhost:8000 --mode closed --concurrency 8 --context 0 --warmup 30 --duration 180 --label d2-b1-k8 --output /home/colin/rt1201b/depth/runs/d2-b1-k8.json --prompts /home/colin/rt1130/runs/k8.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b1-k8", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 197.95, "ci95_pct": 0.5938350924325057, "windows": 10, "steps_per_s": 12.194418855683294, "tokens_per_step": 16.232682554873264, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.26631399703910574, "tpot_p50_ms": 38.81839771376119, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b1-k8.json"}
+[23:13:01Z] d2-b1-k8: rc=0 step 82.0 ms (±0.3169179342669001 %) 197.95 tok/s tok/step 16.233 accepted/draft 1.083 draft tok/draft 1.778 survival [0.682, 0.401, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 68.0, 'spark-a89f': 65.0, 'spark-2fe7': 64.0} C, zone {'spark-eb1a': 79.0, 'spark-141e': 85.9, 'spark-a89f': 80.4, 'spark-2fe7': 82.0} C, 275.1 s
+[23:13:02Z] cooling: {'spark-eb1a': 67.9, 'spark-141e': 71.7, 'spark-a89f': 67.5, 'spark-2fe7': 66.6} (target below 60.0 C, 0 s)
+[23:13:49Z] d2-b1-c1: http://localhost:8000 --mode closed --concurrency 1 --context 0 --warmup 60 --duration 300 --label d2-b1-c1 --output /home/colin/rt1201b/depth/runs/d2-b1-c1.json
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b1-c1", "mode": "closed", "concurrency": 1, "rate": null, "tps_mean": 83.30666666666667, "ci95_pct": 2.245676347511235, "windows": 10, "steps_per_s": 41.006625389378016, "tokens_per_step": 2.0319622752117183, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.10366641101427376, "tpot_p50_ms": 11.843235341046809, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b1-c1.json"}
+[23:19:50Z] d2-b1-c1: rc=0 step 24.39 ms (±0.5709177148504143 %) 83.307 tok/s tok/step 2.032 accepted/draft 1.066 draft tok/draft 1.732 survival [0.681, 0.384, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 64.0, 'spark-141e': 68.0, 'spark-a89f': 65.0, 'spark-2fe7': 64.0} C, zone {'spark-eb1a': 80.7, 'spark-141e': 85.9, 'spark-a89f': 80.6, 'spark-2fe7': 82.2} C, 407.9 s

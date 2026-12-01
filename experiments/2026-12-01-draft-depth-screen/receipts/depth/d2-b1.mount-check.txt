@@ -1,0 +1,23 @@
+mount check d2-b1 2026-11-30T23:03:47Z
+overlay experiments/2026-12-01-draft-depth/screen/confidence.py sha256 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41 (head's copy)
+-- spark-eb1a 068b1ebcf dirty=0 overlay 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels/spark-ds41f/experiments/2026-12-01-draft-depth/screen/confidence.py:/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py:ro
+; spark-ds41f:onmain-c77-1 experiments/2026-12-01-draft-depth/d2.json
+-- spark-141e 068b1ebcf dirty=0 overlay 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels/spark-ds41f/experiments/2026-12-01-draft-depth/screen/confidence.py:/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py:ro
+/home/colin/nvmodels:/hub:ro
+; spark-ds41f:onmain-c77-1 experiments/2026-12-01-draft-depth/d2.json
+-- spark-a89f 068b1ebcf dirty=0 overlay 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41
+/home/colin/nvmodels/spark-ds41f/experiments/2026-12-01-draft-depth/screen/confidence.py:/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py:ro
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:onmain-c77-1 experiments/2026-12-01-draft-depth/d2.json
+-- spark-2fe7 068b1ebcf dirty=0 overlay 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels/spark-ds41f/experiments/2026-12-01-draft-depth/screen/confidence.py:/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py:ro
+/home/colin/nvmodels:/hub:ro
+; spark-ds41f:onmain-c77-1 experiments/2026-12-01-draft-depth/d2.json
+health 200

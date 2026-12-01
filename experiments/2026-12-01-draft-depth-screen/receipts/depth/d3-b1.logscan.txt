@@ -1,0 +1,30 @@
+log scan d3-b1 2026-11-30T23:39:02Z
+-- spark-eb1a lines 207 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(EngineCore pid=98) INFO 11-30 23:37:31 [core.py:146] Initializing a V1 LLM engine (v0.29.1rc1.dev187+gaf1c01499) with config: model='/hub/DeepSeek-V4.1-Flash-1017', speculative_config=SpeculativeConfig(method='dspark', model='/hu
+(Worker_TP0 pid=134) INFO 11-30 23:38:13 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP0 pid=134) INFO 11-30 23:38:18 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP0 pid=134) INFO 11-30 23:38:18 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP0 pid=134) INFO 11-30 23:38:22 [prepare.py:508] TileLang warm index: 323 fast-loaded, 2 compiled/missed in 1.57 s (index=prepare-index-deadd088353bb40d.json)
+                                                                                                           JIT kernel warmup (174 compile keys):   0%|          | 0/1 [00:17<?, ?kernel/s, TileLangKernels (174 keys)]            
+(Worker_TP0 pid=134) INFO 11-30 23:38:45 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.49 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP0 pid=134) JIT kernel warmup (174 compile keys):   0%|          | 0/1 [00:00<?, ?kernel/s]JIT kernel warmup (174 compile keys): 100%|██████████| 1/1 [00:00<00:00, 856.16kernel/s, TileLangKernels (17
+(APIServer pid=1) INFO:     Application startup complete.
+-- spark-141e lines 117 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP3 pid=1) INFO 11-30 23:38:12 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP3 pid=1) INFO 11-30 23:38:18 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP3 pid=1) INFO 11-30 23:38:18 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP3 pid=1) INFO 11-30 23:38:22 [prepare.py:508] TileLang warm index: 323 fast-loaded, 2 compiled/missed in 1.56 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP3 pid=1) INFO 11-30 23:38:45 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.51 s (index=prepare-index-deadd088353bb40d.json)
+-- spark-a89f lines 117 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP1 pid=1) INFO 11-30 23:38:11 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:38:18 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP1 pid=1) INFO 11-30 23:38:18 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:38:22 [prepare.py:508] TileLang warm index: 323 fast-loaded, 2 compiled/missed in 1.57 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:38:45 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.44 s (index=prepare-index-deadd088353bb40d.json)
+-- spark-2fe7 lines 117 KernelNotPreparedError 0 Traceback 0 ERROR 0
+(Worker_TP2 pid=1) INFO 11-30 23:38:12 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:22 [prepare.py:508] TileLang warm index: 323 fast-loaded, 2 compiled/missed in 1.56 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:45 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.46 s (index=prepare-index-deadd088353bb40d.json)
+spec counters after boot: vllm:spec_decode_num_drafts_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0 

@@ -1,0 +1,22 @@
+arm=experiments/2026-12-01-draft-depth/d2.json running=experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json exec=1 2026-11-30T23:01:37Z
+spark-eb1a 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-141e 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-a89f 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-2fe7 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+running-before-stop=unknown
+hold heartbeat: 2026-11-30T23:01:40Z | draft-depth screen: stopping for d2-b1
+stop rc=skipped (no container running) 23:01:40Z
+hold heartbeat: 2026-11-30T23:01:40Z | draft-depth screen: starting d2-b1 (experiments/2026-12-01-draft-depth/d2.json)
+start rc=0 23:03:47Z
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   new engine
+API ready at +115.4s
+cluster ready; memory guards are active on all nodes (+115.6s)
+models=200 23:03:47Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-12-01-draft-depth/d2.json started=2026-11-30T23:01:53.6148695Z
+cmd_spec=--speculative-config","{\"method\":\"dspark\",\"num_speculative_tokens\":2,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}","
+env_DEV=VLLM_SERVER_DEV_MODE=1 env_LSA=0
+exec-sha256 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41  /opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py 23:03:47Z
+hold heartbeat: 2026-11-30T23:03:50Z | draft-depth screen: d2-b1 booted
+rc=done

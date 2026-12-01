@@ -1,0 +1,117 @@
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_FFN_MB
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_BANDS
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_MB
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_KERNELS
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_GRID
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_NEXT_MB
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_CACHE_DIR
+WARNING 11-30 23:37:24 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_NATIVE_CACHE_DIR
+INFO 11-30 23:37:24 [config.py:852] Detected quantization_config.scale_fmt=ue8m0; enabling UE8M0 for DeepGEMM.
+INFO 11-30 23:37:24 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+INFO 11-30 23:37:24 [model.py:2066] Using max model len 716800
+INFO 11-30 23:37:24 [arg_utils.py:2462] Inferred data_parallel_rank 0 from node_rank 2
+INFO 11-30 23:37:24 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+INFO 11-30 23:37:24 [model.py:2066] Using max model len 1048576
+INFO 11-30 23:37:24 [speculative.py:1931] Overriding draft model max model len from 1048576 to 716800
+INFO 11-30 23:37:24 [scheduler.py:436] Chunked prefill is enabled with max_num_batched_tokens=16384.
+INFO 11-30 23:37:24 [vllm.py:1521] Resolved Engram configuration: EngramConfig(cpu_offload=True, embedding_across_dp=False, dp_shared_memory=False, table_memory='disk', projection_tp=True, disk_resident_scales=False)
+INFO 11-30 23:37:25 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+INFO 11-30 23:37:25 [deepseek_v41.py:1215] dsv41-structural-dsml-v1: structural DSML closers active
+INFO 11-30 23:37:25 [compilation.py:336] Enabled custom fusions: norm_quant, act_quant
+INFO 11-30 23:37:25 [serve.py:251] Launching vLLM (v0.29.1rc1.dev187+gaf1c01499) headless multiproc executor, with head node address 192.168.2.23:9999 for torch.distributed process group.
+(Worker pid=1) INFO 11-30 23:37:30 [parallel_state.py:1953] world_size=4 rank=2 local_rank=0 distributed_init_method=tcp://192.168.2.23:9999 backend=nccl
+(Worker pid=1) INFO 11-30 23:37:45 [parallel_state.py:2393] rank 2 in world size 4 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 2, ETP rank 2, EP rank 2, EPLB rank N/A
+(Worker pid=1) INFO 11-30 23:37:45 [gpu_worker.py:1110] Using V2 Model Runner
+(Worker pid=1) INFO 11-30 23:37:46 [speculator.py:314] DSpark pre-drafting Markov head truncation enabled
+(Worker_TP2 pid=1) INFO 11-30 23:37:46 [model_runner.py:525] Loading model from scratch...
+(Worker_TP2 pid=1) INFO 11-30 23:37:48 [sp_prefill.py:194] DeepSeek V4.1 prefill sequence parallelism from 205 tokens (capacity floor=2097152 bytes; independent of all-reduce dispatch)
+(Worker_TP2 pid=1) INFO 11-30 23:37:51 [mxfp4.py:464] Using 'TILELANG_MXFP4_MXFP8' Mxfp4 MoE backend.
+(Worker_TP2 pid=1) WARNING 11-30 23:37:52 [compilation.py:1361] Op 'quant_fp8' not present in model, enabling with '+quant_fp8' has no effect
+(Worker_TP2 pid=1) WARNING 11-30 23:37:52 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+(Worker_TP2 pid=1) INFO 11-30 23:37:52 [direct_loader.py:453] Buddy hugepage sponge soaked 4480.0 MiB (35 chunks) in 0.18 s so 73569.4 MiB of weights draw >= 2.0 MiB contiguous physical blocks (110210.0 MiB available)
+(Worker_TP2 pid=1) INFO 11-30 23:38:12 [default_loader.py:575] Loading weights took 17.08 seconds
+(Worker_TP2 pid=1) INFO 11-30 23:38:12 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:12 [mxfp4.py:2011] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP2 pid=1) INFO 11-30 23:38:12 [mxfp4.py:2012] Using TileLangExperts
+(Worker_TP2 pid=1) INFO 11-30 23:38:15 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 112..126, 25500 out-of-window values kept exactly per shard.
+(Worker_TP2 pid=1) INFO 11-30 23:38:15 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+(Worker_TP2 pid=1) INFO 11-30 23:38:17 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+(Worker_TP2 pid=1) INFO 11-30 23:38:17 [direct_loader.py:1043] Direct loader: weights loaded, 75.47 GB of checkpoint payload in 17.08 s (4.42 GB/s); 150.04 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+(Worker_TP2 pid=1) INFO 11-30 23:38:17 [eagle3_utils.py:27] Using Eagle3 auxiliary layers from config: (37, 38, 39)
+(Worker_TP2 pid=1) INFO 11-30 23:38:17 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(Worker_TP2 pid=1) WARNING 11-30 23:38:17 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+(Worker_TP2 pid=1) INFO 11-30 23:38:17 [direct_loader.py:453] Buddy hugepage sponge soaked 128.0 MiB (1 chunks) in 0.01 s so 2822.2 MiB of weights draw >= 2.0 MiB contiguous physical blocks (37150.0 MiB available)
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [weight_utils.py:705] Safetensors index filter selected 3/48 checkpoint shards.
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [default_loader.py:575] Loading weights took 0.45 seconds
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:18 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 114..128, 1766 out-of-window values kept exactly per shard.
+(Worker_TP2 pid=1) INFO 11-30 23:38:19 [direct_loader.py:1043] Direct loader: weights loaded, 2.07 GB of checkpoint payload in 0.45 s (4.64 GB/s); 4.00 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+(Worker_TP2 pid=1) WARNING 11-30 23:38:19 [speculator.py:246] Draft model DSparkDeepseekV4ForCausalLM does not support external multimodal embeddings. Embeddings from the target model will not be passed to the drafter; using text-only draft inputs instead.
+(Worker_TP2 pid=1) INFO 11-30 23:38:19 [model_runner.py:576] Model loading took 71.64 GiB memory and 33.691237 seconds
+(Worker_TP2 pid=1) INFO 11-30 23:38:19 [model_runner.py:4013] Sink detector: residual column 2455, threshold 85000, rejection on (3 alternates per provisional token)
+(Worker_TP2 pid=1) 2026-11-30 23:38:21  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `dspark_confidence_calibrate` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:22  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `dspark_confidence_calibrate`
+(Worker_TP2 pid=1) INFO 11-30 23:38:22 [prepare.py:508] TileLang warm index: 323 fast-loaded, 2 compiled/missed in 1.56 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:22 [l2_prefetch.py:300] [l2_prefetch] TileLang kernel ready (grid=2 block=32 chunk=65536)
+(Worker_TP2 pid=1) INFO 11-30 23:38:22 [model.py:517] [l2_prefetch] layer 0 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:2.3MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:7.7MB | ENGRAM 1 segs 12.0 MB: engram.wkv.weight[head]:12.0MB
+(Worker_TP2 pid=1) INFO 11-30 23:38:22 [model.py:517] [l2_prefetch] layer 39 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT - | ENGRAM -
+(Worker_TP2 pid=1) INFO 11-30 23:38:23 [model_runner.py:2952] Greedy verification from vocabulary shards: on
+(Worker_TP2 pid=1) INFO 11-30 23:38:23 [model_runner.py:2971] Sampled verification from vocabulary shards: on
+[23:38:31] /workspace/tilelang/src/transform/thread_storage_sync.cc:1240: Warning: [ThreadSync] Hoisting sync out of an if whose condition is not safe for an in-if sync. This is not a fix: both ends of the conflict are inside the branch, so the hoisted barrier no longer separates them and the race remains. Constraining the condition -- a T.assume on the parameters it reads -- keeps the barrier in place instead. Condition: chunk * 256 + tx < num_reqs * 3
+[23:38:38] /workspace/tilelang/src/transform/verify_buffer_init.cc:394: Warning: Buffer read before initialization: 1 buffer(s) read before anything writes them
+(Worker_TP2 pid=1) 2026-11-30 23:38:23  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `combine_sampled_and_draft_tokens` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:23  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `combine_sampled_and_draft_tokens` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:25  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `combine_sampled_and_draft_tokens`
+(Worker_TP2 pid=1) 2026-11-30 23:38:25  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `combine_sampled_and_draft_tokens`
+(Worker_TP2 pid=1) 2026-11-30 23:38:25  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `post_update` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:25  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `adaptive_offsets` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `post_update`
+(Worker_TP2 pid=1) 2026-11-30 23:38:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `assign_draft_budget` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `adaptive_offsets`
+(Worker_TP2 pid=1) 2026-11-30 23:38:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `copy_alloc` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:30  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `copy_alloc`
+(Worker_TP2 pid=1) 2026-11-30 23:38:30  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `copy_apply` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:32  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `copy_apply`
+(Worker_TP2 pid=1) 2026-11-30 23:38:32  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:33  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `assign_draft_budget`
+(Worker_TP2 pid=1) 2026-11-30 23:38:33  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:34  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify`
+(Worker_TP2 pid=1) 2026-11-30 23:38:34  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `insert` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify`
+(Worker_TP2 pid=1) 2026-11-30 23:38:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `insert` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:37  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `insert`
+(Worker_TP2 pid=1) 2026-11-30 23:38:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `sink_policy` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `insert`
+(Worker_TP2 pid=1) 2026-11-30 23:38:39  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `sink_policy` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `sink_policy`
+(Worker_TP2 pid=1) 2026-11-30 23:38:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `greedy_rejection` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:41  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `sink_policy`
+(Worker_TP2 pid=1) 2026-11-30 23:38:41  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `greedy_rejection` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `greedy_rejection`
+(Worker_TP2 pid=1) 2026-11-30 23:38:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify_shard` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `greedy_rejection`
+(Worker_TP2 pid=1) 2026-11-30 23:38:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `verify_shard` with `out_idx=None`
+(Worker_TP2 pid=1) 2026-11-30 23:38:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify_shard`
+(Worker_TP2 pid=1) 2026-11-30 23:38:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `verify_shard`
+(Worker_TP2 pid=1) INFO 11-30 23:38:45 [prepare.py:508] TileLang warm index: 156 fast-loaded, 17 compiled/missed in 22.46 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP2 pid=1) INFO 11-30 23:38:46 [gpu_worker.py:2188] Prepared 325 TileLang calls and the registry's other kernels in 26.0 s.
+(Worker_TP2 pid=1) INFO 11-30 23:38:46 [gpu_worker.py:1367] Initial free memory 114.48 GiB, reserved 10.5 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+(Worker_TP2 pid=1) INFO 11-30 23:38:46 [adaptive_verification.py:172] DSpark dead verification rows below survival 0.2
+(Worker_TP2 pid=1) WARNING 11-30 23:38:47 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(Worker_TP2 pid=1) INFO 11-30 23:38:47 [kernel_warmup.py:174] JIT kernel warmup starting.
+(Worker_TP2 pid=1) INFO 11-30 23:38:47 [kernel_warmup.py:187] JIT kernel warmup finished in 0.00s.
+(Worker_TP2 pid=1) INFO 11-30 23:38:47 [kernel_warmup.py:252] Skipping FlashInfer autotune because it is disabled.
+(Worker_TP2 pid=1) INFO 11-30 23:38:47 [mhc.py:1526] [mhc] async Sinkhorn split active (max_rows=128)
+(Worker_TP2 pid=1) INFO 11-30 23:38:47 [l2_prefetch.py:574] [l2_prefetch] persisting L2 set-aside on cuda:0: L2 25 MB, max 19 MB, requested 0 MB, now 0 MB
+(Worker_TP2 pid=1) INFO 11-30 23:38:48 [model.py:517] [l2_prefetch] layer 40 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:9.2MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:0.8MB | ENGRAM -
+(Worker_TP2 pid=1) INFO 11-30 23:38:48 [model.py:517] [l2_prefetch] layer 42 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT - | ENGRAM -
+(Worker_TP2 pid=1) INFO 11-30 23:38:49 [model_runner.py:3388] Using certified W_q screened greedy verification under sink rejection (top_k=4)
+(Worker_TP2 pid=1) INFO 11-30 23:38:52 [speculator.py:172] Capturing model for DSpark speculator...
+(Worker_TP2 pid=1) INFO 11-30 23:38:56 [model_runner.py:2200] Graph capturing finished in 7 secs, took 1.72 GiB
+(Worker_TP2 pid=1) INFO 11-30 23:38:58 [gpu_worker.py:2821] [memory_breakdown] rank=2 weights=71.64 GiB kv_cache=10.5 GiB workspace=2.45 GiB other_torch_allocated=2.13 GiB torch_allocated=86.72 GiB torch_reserved=87.04 GiB torch_allocator_slack=0.32 GiB peak_activation=0.0 GiB cudagraph=1.72 GiB non_torch_cuda=11.56 GiB free_memory=23.09 GiB
+  [1] `best` is read before anything writes it
+Initialize the buffer before its first read (for example with `T.clear`, `T.fill`, or a `T.copy` into it). If you believe this is a false positive, disable the check by setting `PassConfigKey.TL_DISABLE_BUFFER_INIT_CHECK` in the pass config.
+[23:38:39] /workspace/tilelang/src/transform/verify_buffer_init.cc:394: Warning: Buffer read before initialization: 1 buffer(s) read before anything writes them
+  [1] `best` is read before anything writes it
+Initialize the buffer before its first read (for example with `T.clear`, `T.fill`, or a `T.copy` into it). If you believe this is a false positive, disable the check by setting `PassConfigKey.TL_DISABLE_BUFFER_INIT_CHECK` in the pass config.
