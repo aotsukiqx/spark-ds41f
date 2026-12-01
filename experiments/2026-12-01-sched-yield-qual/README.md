@@ -272,6 +272,60 @@ streams the same (`-4.8 %` ±27 %), and the long prefill itself loses a further 
 (`-44 %`); its 262K solo prefill reads `-0.21%` ±0.16% (`worse` by the table's letter, one boot, 0.2 %).
 Both tiers move `c16` and `c8` by nothing: the tier acts only while a prefill shares the engine with decodes.
 
+## The 8,192 reference
+
+Production serves the image at the 8,192 tier (the shape's `SPARK_DS41F_PREFILL_CHUNK_TIER=8192`), so the
+release's `benchmark_reference` must be a `release-eb1a` run at that tier, not the 4,096 boots above. Recorded
+2026-12-01 on the promotion branch (`aotsukiqx/promote-1201`), one boot, production stopped for it: the dev arm
+`tp4-switched-dev-8192.json` on `site/on-main` `e1e7618ac`, image `spark-ds41f:1201` (`c289f4feda3f`) on all
+four nodes with `SPARK_DS41F_PREFILL_CHUNK_TIER=8192` in every container's environment and the engine core's
+`8192-token tier` line in the head's log (`docker logs`; the workers' logs carry no scheduler line, as on the
+window's other boots); start 09:49:48 UTC, API ready +78.6 s; `bench --suite release-eb1a --compare none
+--allow-mismatch --cool-below 60 --label 1201-8192`, 09:51:14-10:36:57 UTC, every step exit 0, suite digest
+`4dd968266ceb`. The run is `manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched/` (c16, c8, grid, poisson,
+prefill, stall-3/11/15, conditions, suite); the single-stream and sampled records are the 4,096 boots' and stay
+(the tier acts only while a prefill shares the engine with decodes, and neither suite has a prefill beside
+decodes). Tables there: `release-table.txt` against the 11-29 record (its repeat boot as the reference repeat)
+and `release-table-vs-4096.txt` against the 4,096 record's first boot. One boot, so the table prints no verdict
+block; each row is one pair with its own ±95 %.
+
+| row | 11-29 record (1129) | 8,192 reference | change ±95 % | 4,096 record (boot 1) | change ±95 % |
+|---|---:|---:|---:|---:|---:|
+| grid: decode geometric mean (20) | | | `-0.07%` 0.10% `same` | | `-0.26%` 0.09% `better` |
+| c16: decode tok/s, paired | 16.683 | 16.965 | `+3.98%` 0.33% `better` | 17.166 | `+0.17%` 0.30% `same` |
+| c16: output tok/s | 264.2 | 274.9 | `+4.08%` 0.87% `better` | 274.6 | `+0.13%` 1.04% `same` |
+| c8: output tok/s | 207.3 | 208.1 | `+0.40%` 1.33% `same` | 206.1 | `+0.97%` 1.59% `same` |
+| poisson: output tok/s | 180.4 | 180.3 | `-0.04%` 19.2% `same` | 180.2 | `+0.03%` 19.8% `same` |
+| prefill 32,768 tok/s (solo) | 9,255 | 9,202 | `-0.58%` 1.00% `same` | 9,272 | `-0.75%` 1.00% `same` |
+| prefill 131,072 tok/s (solo) | 9,697 | 9,668 | `-0.30%` 0.35% `same` | 9,728 | `-0.62%` 0.54% `worse` |
+| prefill 262,144 tok/s (solo) | 9,669 | 9,574 | `-0.98%` 2.70% `same` | 9,695 | `-1.25%` 2.64% `same` |
+| stall-3 worst decode wait (s) | 1.827 | 1.052 | `-42.4%` 5.1% `better` | 0.720 | `+46.1%` 37.7% `worse` |
+| stall-3 decode step p90 (s) | 1.782 | 0.994 | `-44.2%` 0.43% `better` | 0.598 | `+66.3%` 0.81% `worse` |
+| stall-3 prefill 131,072 tok/s under decode | 7,506 | 6,612 | `-11.9%` 1.74% `worse` | 5,212 | `+26.9%` 4.12% `better` |
+| stall-3 short request TTFT p50 (s) | 1.435 | 0.906 | `-36.8%` 8.4% `better` | 0.606 | `+49.4%` 22.0% `worse` |
+| stall-11 worst decode wait (s) | 1.977 | 1.172 | `-40.7%` 2.9% `better` | 0.781 | `+50.1%` 1.31% `worse` |
+| stall-11 decode step p90 (s) | 1.832 | 1.037 | `-43.4%` 0.27% `better` | 0.639 | `+62.2%` 0.36% `worse` |
+| stall-11 prefill 131,072 tok/s under decode | 6,907 | 5,842 | `-15.4%` 2.47% `worse` | 4,373 | `+33.6%` 3.70% `better` |
+| stall-11 short request TTFT p50 / max (s) | 1.318 / 2.310 | 0.823 / 1.021 | `-37.6%` / `-55.8%` `better` | 0.767 / 0.834 | `+7.3%` `same` / `+22.4%` `worse` |
+| stall-15 worst decode wait (s) | 1.968 | 1.205 | `-38.8%` 2.5% `better` | 0.813 | `+48.2%` 3.42% `worse` |
+| stall-15 decode step p90 (s) | 1.821 | 1.035 | `-43.2%` 0.83% `better` | 0.644 | `+60.7%` 0.88% `worse` |
+| stall-15 prefill 131,072 tok/s under decode | 7,476 | 6,122 | `-18.1%` 4.98% `worse` | 4,446 | `+37.7%` 8.29% `better` |
+| hottest GPU / lowest MemAvailable, `conditions.json` | | 78 C (`spark-141e`, 0 ms in slowdown) / 18.91 GiB (head) | | 77 C / 18.86 GiB | |
+
+Against the 11-29 record the `worse` rows are the three stall steps' prefill under decode (`-11.9` / `-15.4` /
+`-18.1 %`, the designed cost, within the one-boot screen's `-13.2` / `-15.5` / `-17.5 %` ± its spread) and two
+engine grid rows by the table's letter: `decode 8x24 rows @64K` and `@256K` at `+0.13%` ±0.11% each (20.078
+against 20.053 ms and 20.075 against 20.049), while the grid's geometric mean is `-0.07%` ±0.10% `same`, 16 of
+the 20 shapes `same`, and the 4,096 record read the same two rows `+0.36%` and `+0.10%` `worse` with four
+more (`1x2` and `4x8` at 4K, `1x3` at 64K and 256K). Against the 4,096 record, the same image a few hours earlier, every
+closed-loop row is `same` (`c16 +0.13%`, `c8 +0.97%`, `poisson +0.03%`), the grid mean reads `-0.26%` `better`
+with two of its rows `worse` by 0.3-0.9 % (`16x32 @4K` +0.89% ±0.64%, `8x48 @4K` +0.33% ±0.26%) and two
+`better` (`1x2`, `4x8` at 4K), and the stall rows move exactly as the tier says: decode waits, p90 and TTFT
+`worse` by 22-66 % (the designed trade the other way), prefill under decode `better` by 27-38 %; the solo
+131K point reads `-0.62%` ±0.54% (`worse` by the letter, with 32K and 262K `same` at `-0.75%` and `-1.25%`).
+`c8`'s TTFT p99 reads 0.328 -> 0.341 s (`+4.1%`, no interval) and `poisson`'s TTFT p99 5.30 -> 4.84 s
+(`better`, no interval); neither step touches a prefill beside decode, so both are the boot.
+
 ## The long-context row
 
 `release-eb1a-context` (`config/suites/release-eb1a-context.json`, digest `6737296f9c62`: release-eb1a v4's steps

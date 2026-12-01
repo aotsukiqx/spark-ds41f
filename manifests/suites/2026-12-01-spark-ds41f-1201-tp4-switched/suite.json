@@ -144,23 +144,23 @@
   ]
  },
  "suite_sha256": "4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923",
- "label": "cand",
+ "label": "1201-8192",
  "corpus": null,
- "started_utc": "2026-12-01T02:20:45+00:00",
+ "started_utc": "2026-12-01T09:51:14+00:00",
  "steps": [
   {
    "id": "model",
    "command": "model",
    "output": "model.json.gz",
    "exit": 0,
-   "seconds": 274.8
+   "seconds": 275.3
   },
   {
    "id": "grid",
    "command": "engine",
    "output": "grid.json",
    "exit": 0,
-   "seconds": 84.2
+   "seconds": 84.0
   },
   {
    "id": "c16",
@@ -174,48 +174,48 @@
    "command": "run",
    "output": "c8.json",
    "exit": 0,
-   "seconds": 366.4
+   "seconds": 365.5
   },
   {
    "id": "poisson",
    "command": "run",
    "output": "poisson.json",
    "exit": 0,
-   "seconds": 365.4
+   "seconds": 365.3
   },
   {
    "id": "stall-3",
    "command": "stall",
    "output": "stall-3.json",
    "exit": 0,
-   "seconds": 142.2
+   "seconds": 126.1
   },
   {
    "id": "stall-11",
    "command": "stall",
    "output": "stall-11.json",
    "exit": 0,
-   "seconds": 156.4
+   "seconds": 133.7
   },
   {
    "id": "stall-15",
    "command": "stall",
    "output": "stall-15.json",
    "exit": 0,
-   "seconds": 155.1
+   "seconds": 130.8
   },
   {
    "id": "prefill",
    "command": "prefill",
    "output": "prefill.json",
    "exit": 0,
-   "seconds": 475.3
+   "seconds": 431.7
   }
  ],
  "metadata": {
   "identity": {
-   "cluster_config": "experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json",
-   "cluster_config_sha256": "fc72a44c5264a2f10705498cc1ec6fd58b58872ef4256b4e3ff75dac0395a040",
+   "cluster_config": "experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json",
+   "cluster_config_sha256": "9d6ef619820a589d8c3c23bc3250e39d0ff9748193eca9136f22069947f44768",
    "nodes_config": "config/nodes-switched.local.json",
    "topology": {
     "schema_version": 1,
@@ -294,7 +294,7 @@
    "kernel_backend": "tilelang",
    "promoted_baseline": "2026-11-29-spark-ds41f-1129",
    "image": "spark-ds41f:sched-yield-2",
-   "client_commit": "e819e841e8202232a2783de2aee26377805a1dc0",
+   "client_commit": "e1e7618ac2e2497c0108f2a03fbb2809dcbd8594",
    "client_dirty": false,
    "client_host": "spark-eb1a",
    "client_stream_policy": "current",
@@ -306,8 +306,8 @@
    "nodes": {
     "spark-eb1a": {
      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
-     "container_started_at": "2026-12-01T01:54:44.624507071Z",
-     "checkout": "e819e841e8202232a2783de2aee26377805a1dc0",
+     "container_started_at": "2026-12-01T09:48:56.360377208Z",
+     "checkout": "e1e7618ac2e2497c0108f2a03fbb2809dcbd8594",
      "image_layers": [
       "sha256:ab34259f9ca5d315bec1b17d9f1ca272e84dedd964a8988695daf0ec3e0bbc2e",
       "sha256:45ec5cf5eb719732dd8022c3e1499cb58dd20b47224aad19db1c2a7ba9aaaca7",
@@ -410,8 +410,8 @@
     },
     "spark-141e": {
      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
-     "container_started_at": "2026-12-01T01:54:43.785285947Z",
-     "checkout": "e819e841e8202232a2783de2aee26377805a1dc0",
+     "container_started_at": "2026-12-01T09:48:55.636863643Z",
+     "checkout": "e1e7618ac2e2497c0108f2a03fbb2809dcbd8594",
      "image_layers": [
       "sha256:ab34259f9ca5d315bec1b17d9f1ca272e84dedd964a8988695daf0ec3e0bbc2e",
       "sha256:45ec5cf5eb719732dd8022c3e1499cb58dd20b47224aad19db1c2a7ba9aaaca7",
@@ -514,8 +514,8 @@
     },
     "spark-a89f": {
      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
-     "container_started_at": "2026-12-01T01:54:43.911372867Z",
-     "checkout": "e819e841e8202232a2783de2aee26377805a1dc0",
+     "container_started_at": "2026-12-01T09:48:55.787107225Z",
+     "checkout": "e1e7618ac2e2497c0108f2a03fbb2809dcbd8594",
      "image_layers": [
       "sha256:ab34259f9ca5d315bec1b17d9f1ca272e84dedd964a8988695daf0ec3e0bbc2e",
       "sha256:45ec5cf5eb719732dd8022c3e1499cb58dd20b47224aad19db1c2a7ba9aaaca7",
@@ -618,8 +618,8 @@
     },
     "spark-2fe7": {
      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
-     "container_started_at": "2026-12-01T01:54:43.900357733Z",
-     "checkout": "e819e841e8202232a2783de2aee26377805a1dc0",
+     "container_started_at": "2026-12-01T09:48:55.740474223Z",
+     "checkout": "e1e7618ac2e2497c0108f2a03fbb2809dcbd8594",
      "image_layers": [
       "sha256:ab34259f9ca5d315bec1b17d9f1ca272e84dedd964a8988695daf0ec3e0bbc2e",
       "sha256:45ec5cf5eb719732dd8022c3e1499cb58dd20b47224aad19db1c2a7ba9aaaca7",
@@ -835,5 +835,5 @@
    ]
   }
  },
- "finished_utc": "2026-12-01T03:09:36+00:00"
+ "finished_utc": "2026-12-01T10:36:57+00:00"
 }
