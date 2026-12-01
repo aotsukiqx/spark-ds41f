@@ -6,7 +6,7 @@
   },
   "set": {
     "container": {
-      "image": "spark-ds41f:sched-yield-1",
+      "image": "spark-ds41f:sched-yield-2",
       "expected_labels": {
         "local.spark-ds41f.vllm.tree": "b9cad3fe7a7dd6e5e7d8c4ffae2783d64c9ddafa"
       }

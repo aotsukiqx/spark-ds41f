@@ -78,13 +78,18 @@ the other thirty pass; the previous 28 tests pass unchanged on this one, and
 with the variable unset its chunk and finish predicates agree with the
 previous scheduler's on 43,904 threshold, context, decode-count and option
 combinations.
+The in-image release gate (2026-12-01, spark-eb1a) found one more:
+test_sink_draft_zero.py's log test collects the Scheduler's info lines from
+its construction and expected only its own Sink line; it now reads the Sink
+line among them, since the start-up line comes first.
 
 Upstream status: local deployment policy; not submitted.
 ---
  tests/v1/core/test_aligned_prefill_chunks.py | 128 +++++--
  tests/v1/core/test_prefill_yield.py          | 376 +++++++++++++++++++
+ tests/v1/core/test_sink_draft_zero.py        |   3 +-
  vllm/v1/core/sched/scheduler.py              | 169 ++++++++-
- 3 files changed, 624 insertions(+), 49 deletions(-)
+ 4 files changed, 626 insertions(+), 50 deletions(-)
 
 diff --git a/tests/v1/core/test_aligned_prefill_chunks.py b/tests/v1/core/test_aligned_prefill_chunks.py
 index 830e89a84..c4bf896b9 100644
@@ -961,6 +966,20 @@ index 6e5c5f57b..85ba732fb 100644
          self.prefill_interleave_controller.forget(request.request_id)
          self._first_decode_due.discard(request.request_id)
          self._yielding_since.pop(request.request_id, None)
+diff --git a/tests/v1/core/test_sink_draft_zero.py b/tests/v1/core/test_sink_draft_zero.py
+index 9217e29e81d5..758d64a445b0 100644
+--- a/tests/v1/core/test_sink_draft_zero.py
++++ b/tests/v1/core/test_sink_draft_zero.py
+@@ -1303,7 +1303,8 @@ def test_sink_log_names_the_flagged_rows_position(
+     )
+     scheduler._observe_sink_event(request, event, SinkStats())
+     position = 689 if rejection else 688
+-    assert lines == [
++    # The Scheduler logs its start-up line (the decode-paced chunk tier) first.
++    assert [line for line in lines if line.startswith("Sink:")] == [
+         "Sink: request r, next output position 688: draft_zero row none, "
+         f"1 drafter row(s) flagged, value 62720 at output position {position} (row 1)"
+     ]
 -- 
 2.51.2
 
