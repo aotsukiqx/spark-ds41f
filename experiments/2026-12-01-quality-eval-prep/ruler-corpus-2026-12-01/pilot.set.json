@@ -1,0 +1,8 @@
+{
+  "split": "pilot",
+  "evaluation_sha256": "429f71e854920961f0d631c72b00160d0918abaee5a79abb3250b6ca575c4fc0",
+  "requests_sha256": "051d02110a6e7bc389cb77e2819403561d851e7bd67af3227fb0cf0c9bb75560",
+  "grader_sha256": "6740467c17b8dc06b6b30f4f97e54ce8de81db0dd879f1538d0b6b5727f4bd5f",
+  "case_count": 52,
+  "model_outputs_seen": 0
+}

@@ -1,0 +1,16 @@
+# tool-eval-bench's dependencies as resolved on 2026-12-01 for the venv prepare.sh builds around the
+# checkout at 1cd7309e5bf0fe4c86b6546b23f582e4c4ba29c6 (3.0.1.dev10+g1cd7309e5, Python 3.13). Plain pins: the
+# wheel hashes differ between macOS and the Linux nodes, so the same versions install by pin on both.
+anyio==4.16.0
+certifi==2026.11.20
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+markdown-it-py==4.3.0
+mdurl==0.1.2
+pygments==2.21.0
+python-dotenv==1.2.4
+pyyaml==6.0.4
+rich==15.0.0
+typing-extensions==4.16.0

@@ -1,0 +1,1791 @@
+{
+  "at": "2026-12-01T09:40:11+00:00",
+  "artifacts": {
+    "inputs/squad.json": {
+      "bytes": 4370528,
+      "sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+      "lock_sha256": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+      "passed": true
+    },
+    "inputs/hotpotqa.json": {
+      "bytes": 61065698,
+      "sha256": "e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8",
+      "lock_sha256": "e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8",
+      "passed": true
+    },
+    "nltk-data/tokenizers/punkt.zip": {
+      "bytes": 13905355,
+      "sha256": "51c3078994aeaf650bfc8e028be4fb42b4a0d177d41c012b6a983979653660ec",
+      "lock_sha256": "51c3078994aeaf650bfc8e028be4fb42b4a0d177d41c012b6a983979653660ec",
+      "passed": true
+    },
+    "nltk-data/tokenizers/punkt_tab.zip": {
+      "bytes": 4319076,
+      "sha256": "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106",
+      "lock_sha256": "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106",
+      "passed": true
+    },
+    "inputs/PaulGrahamEssays.json": {
+      "bytes": 3108621,
+      "sha256": "04ece9710ba1c1769e34c812febcba610aae8ad5424f4caf0317d14bfc74abe6",
+      "lock_sha256": "8d31e1b660e0f2180bcca6d238e18f77921df9d158611582b860da1762b6d3dd",
+      "passed": false
+    }
+  },
+  "errors": [
+    {
+      "type": "ValueError",
+      "message": "inputs/PaulGrahamEssays.json: got 3108621 bytes 04ece9710ba1c1769e34c812febcba610aae8ad5424f4caf0317d14bfc74abe6, lock says 3108621 8d31e1b660e0f2180bcca6d238e18f77921df9d158611582b860da1762b6d3dd"
+    }
+  ],
+  "essays": {
+    "pages": 218,
+    "raw_bytes_match_record": 210,
+    "downloads": [
+      {
+        "url": "http://www.paulgraham.com/13sentences.html",
+        "requested_url": "https://www.paulgraham.com/13sentences.html",
+        "bytes": 18325,
+        "sha256": "8aebcb3cd01f07254adf1a25ae95ffff9de73aea738352cc2aea344dbca4caae",
+        "recorded_sha256": "fa1a9af7084bb67d3ccb693e7b86805bbf1ebbeb7df280789ca64db5d6dd3c9a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/5founders.html",
+        "requested_url": "https://www.paulgraham.com/5founders.html",
+        "bytes": 10454,
+        "sha256": "db560779674090a0d2a3555a40c5c42e6f9d6357ace9368d0415fa7ec7d20c19",
+        "recorded_sha256": "32e1c1bdcadb725171e53b320478223020e75633761d3589479023dc5d7afb98",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/6631327.html",
+        "requested_url": "https://www.paulgraham.com/6631327.html",
+        "bytes": 10111,
+        "sha256": "707387108ef96ba641dc0e9cf6c72766fe43762989c7b3566e37f6bfe3d97563",
+        "recorded_sha256": "0a33274e73f84b3916197784639ab0265b343b1716650e9acd88be9d4eb86997",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/95.html",
+        "requested_url": "https://www.paulgraham.com/95.html",
+        "bytes": 12669,
+        "sha256": "fd40b66dadba6511a3b9a701a3bcc3d69f0f03665726f4bd3ca047d978d04c88",
+        "recorded_sha256": "bfb3175ff5ded38c9987ffd2d04cebea1d867c3e0ab0a355529b26f76fcdde0c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ace.html",
+        "requested_url": "https://www.paulgraham.com/ace.html",
+        "bytes": 26366,
+        "sha256": "d182a86c4374ad13a34a3c98cd120f90269403a1eb4a12cf5b2c0bb26aca88ae",
+        "recorded_sha256": "06b86f62b207e18d987b0a0884687f8f02d95c5a08520ed3c9a61391d438e347",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/airbnb.html",
+        "requested_url": "https://www.paulgraham.com/airbnb.html",
+        "bytes": 14501,
+        "sha256": "7d2b8b122bc42605c063579d28e48e6259153ad322d23676cb79d98964def67a",
+        "recorded_sha256": "8bd24a601bb9de54a9032506c32c529c990f257f65590430c46770ada5271ce5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/airbnbs.html",
+        "requested_url": "https://www.paulgraham.com/airbnbs.html",
+        "bytes": 12256,
+        "sha256": "31f58723e407558734d862ca301e47d49f1c3a9a5ba69e5e9abf4c76a6ea9b29",
+        "recorded_sha256": "3fdbb71ce2eba3b02815b33abd97dafc37a1067feef3fca942c6347a51432970",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/alien.html",
+        "requested_url": "https://www.paulgraham.com/alien.html",
+        "bytes": 9918,
+        "sha256": "8ea40c2af308deccbe0296f3b67cac20412c9d0358ab7b330667157e6765b21e",
+        "recorded_sha256": "48078d58434fbabe12c8f30e33e5bda9131849c3146347fd1645c14c62636666",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/altair.html",
+        "requested_url": "https://www.paulgraham.com/altair.html",
+        "bytes": 8173,
+        "sha256": "d0c472d8c73b5fca39389a88d0fce9f2450a648d4901ac055d0197907e32962e",
+        "recorded_sha256": "483e4453f49c4baad2b41969e476056b77da0d8c611b497f5cfaf3bd8d95e34d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ambitious.html",
+        "requested_url": "https://www.paulgraham.com/ambitious.html",
+        "bytes": 28862,
+        "sha256": "642ba0449b76bd9dfe0267a4735b782eea207d9e6ea332efe20f225ff6faa98c",
+        "recorded_sha256": "e3814869ac1a0d1d8117d5814655687b01fd4dcd881994cc10958796d17a7daa",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/america.html",
+        "requested_url": "https://www.paulgraham.com/america.html",
+        "bytes": 38734,
+        "sha256": "56148ee63f36d7031694e65ce39415ab705f6069cdfb6cfe958d5e01cc80b3a3",
+        "recorded_sha256": "593faabf6052ed30f0bbb996bda795ed1e27476625918e2f4b37b7f39a4a3512",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/angelinvesting.html",
+        "requested_url": "https://www.paulgraham.com/angelinvesting.html",
+        "bytes": 30712,
+        "sha256": "185ec94fbe463815c45bcfd7929293f70ccc7e7d58568d66611e3c661957dd62",
+        "recorded_sha256": "3aa4b1873ee641392bfd2e29f17352e202d29eedbfea21907066c4cb244e9b28",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/artistsship.html",
+        "requested_url": "https://www.paulgraham.com/artistsship.html",
+        "bytes": 13851,
+        "sha256": "559083463ec6e2a409005bd2001768c109c38db8540fce08c1e3ff5afb333d11",
+        "recorded_sha256": "60cf9887ca279af1533da8e362bd6b5022ac098b8c3801f4877a8e50f005e849",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/badeconomy.html",
+        "requested_url": "https://www.paulgraham.com/badeconomy.html",
+        "bytes": 14561,
+        "sha256": "635546324b92bc3f28f6c762b22b3fc4c3777ca9225741b8e87694077f283ab3",
+        "recorded_sha256": "fdd97f01f3beea92e4fe64253c18e65419b25a748b96c5b56e49368cd77471d7",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/better.html",
+        "requested_url": "https://www.paulgraham.com/better.html",
+        "bytes": 37791,
+        "sha256": "5a3d7e527309254910e2d71ceebff7cc263976fad72041300e43058ac6e30846",
+        "recorded_sha256": "f0fc6f8e8e103b85fef41447ad4e1d16d3a03beff70d9e7392d4ece1dc293563",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/bronze.html",
+        "requested_url": "https://www.paulgraham.com/bronze.html",
+        "bytes": 30233,
+        "sha256": "6ad716f95fd7a855da55de06a51e82b6ec795b7f72b9acba44454a71735babf5",
+        "recorded_sha256": "d5532a43467fb5b9d666cf1b213420206d9252abe5b81f22b66c81042510b70a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/bubble.html",
+        "requested_url": "https://www.paulgraham.com/bubble.html",
+        "bytes": 30937,
+        "sha256": "ed18b5e1ee6bfdc83698a77b9fca7c0ef95dc8395a56da1afe457f426a27f5f9",
+        "recorded_sha256": "053d85d010cfb3a69d7d505967b228aba7888f803cffef092535dcaaa7224514",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/charisma.html",
+        "requested_url": "https://www.paulgraham.com/charisma.html",
+        "bytes": 18285,
+        "sha256": "0452ba41e4022086cd68bde3e397c3c9d630743ce1b335aa2c8d1a68f7fba9f7",
+        "recorded_sha256": "c36a01bdb68a8837d76fb75901f4c40e024984d313fe91ea94373948c5165c7f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/cities.html",
+        "requested_url": "https://www.paulgraham.com/cities.html",
+        "bytes": 30242,
+        "sha256": "54e7f1d536ea3ed7d92e48a6ac271f5c7488f830150b32e7167256c8e4a0a67c",
+        "recorded_sha256": "21e68a76f8583ab9ed63379e0627f2fc121004750e9e9fe3ac14bdf1cea9249a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/college.html",
+        "requested_url": "https://www.paulgraham.com/college.html",
+        "bytes": 32694,
+        "sha256": "a6dc7ba61e20fc554ded78530639e389ef3a0e41085ed427ea495836b1e9e5b0",
+        "recorded_sha256": "4fc1d9fa545b0daacb08562203872e697b1e8017698d8aa8f7e79e25ee2d351c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/colleges.html",
+        "requested_url": "https://www.paulgraham.com/colleges.html",
+        "bytes": 20367,
+        "sha256": "202c3fbc09a2964a7ce2403ce9be3e78e8636a6d50cfcf8ba2426b5e4f891e93",
+        "recorded_sha256": "3743a088b82bfa2b1edae385bb3bea5590af7f049163ac26fd17d56d40d013a5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/conformism.html",
+        "requested_url": "https://www.paulgraham.com/conformism.html",
+        "bytes": 20946,
+        "sha256": "ba3496d843d413a49ad06e9cc77ff2fa8a89ca2064ae78b197425be736b099a3",
+        "recorded_sha256": "540110f91158e243651be7560e13c56deb328eb4ccb8852503a93f22cf8063f0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/control.html",
+        "requested_url": "https://www.paulgraham.com/control.html",
+        "bytes": 10699,
+        "sha256": "4a00f1a893402d68696130ba5bede090a70f4f28b47a64fc6229b9de8704cf17",
+        "recorded_sha256": "47dabb2667c7bfe2491e2e6be98177b5c992c0f284f72cb9424e67ec111fc476",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/convergence.html",
+        "requested_url": "https://www.paulgraham.com/convergence.html",
+        "bytes": 16719,
+        "sha256": "b9280cfc76ea8250294d9bf43f7958d01ab76fe9cbc48bb72824c0c8095eeff9",
+        "recorded_sha256": "c2b94d5657e5da77eefce3ab6e6a01ab243da9dc80b03bf0871e867d2d822c53",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/convince.html",
+        "requested_url": "https://www.paulgraham.com/convince.html",
+        "bytes": 29637,
+        "sha256": "e3f03a2cb006026a866abff2bd5352867ca7d678e813db4649241034ad90406b",
+        "recorded_sha256": "3df9dc560291077ea2ff96343317bcae476e396277b7b4b797489d5cf6a11766",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/cred.html",
+        "requested_url": "https://www.paulgraham.com/cred.html",
+        "bytes": 9291,
+        "sha256": "eefadf74bcab8139bb8865f91781dc5fba344a39fdb30f738a9c4bfc9414dbaf",
+        "recorded_sha256": "208c53cb50a621685872222c4fd833ddd8b0c9a6ffba0ed4d05f6bf585ae2c82",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/credentials.html",
+        "requested_url": "https://www.paulgraham.com/credentials.html",
+        "bytes": 21400,
+        "sha256": "cbc7eb8fe973b12daed39e29104e02a1d5d44f3aaea9d1cd63b8c35fb49a3eca",
+        "recorded_sha256": "0c4f4fbb47bffeb04c03b96fea6ab68fc22989e7e04108d23f7d97b94b2618a5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/determination.html",
+        "requested_url": "https://www.paulgraham.com/determination.html",
+        "bytes": 18045,
+        "sha256": "79fa25a06ad5989b3836ca23af9ac1a2badc1c0b31d4aef974596066a6c846ba",
+        "recorded_sha256": "8431da68c016531e9ac4814cf539fa44f8e923f25f31f715e56305f904f00e8f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/die.html",
+        "requested_url": "https://www.paulgraham.com/die.html",
+        "bytes": 19146,
+        "sha256": "4370d6ede7b8215c17dd18c8ae8fafaf8ad0f5492377e581ef129ee7c176ca46",
+        "recorded_sha256": "eade010b24833752d21e9f35165aca63609f8afc38205c03d3f0ff9074e216df",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/disagree.html",
+        "requested_url": "https://www.paulgraham.com/disagree.html",
+        "bytes": 22324,
+        "sha256": "5676d0e70bc0512107f1c4caa83c4bb63c1ec4128bc58bababf9cca587bbbc14",
+        "recorded_sha256": "29eeb8df37e157a4d619edead3833b53ec73ed275f945f366028e55c0fae45bb",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/disc.html",
+        "requested_url": "https://www.paulgraham.com/disc.html",
+        "bytes": 7903,
+        "sha256": "fb5efc2e5ecf6944e44538873aa33dd13bda4c48bfd55b9e2e8cf4a98048a509",
+        "recorded_sha256": "b722a55e0cfc2d4e519b270e0e061f31db7d9c532e6644b0c5007cdc772ace34",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/discover.html",
+        "requested_url": "https://www.paulgraham.com/discover.html",
+        "bytes": 14196,
+        "sha256": "99e941bec881abad975671488bbf328603e55a4fdf890afbabcf7a5bd3b22c9f",
+        "recorded_sha256": "48d59c5e991a4bea450b71b93a213410b083fefbb8e79fd77fac33a8eb562f9a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/distraction.html",
+        "requested_url": "https://www.paulgraham.com/distraction.html",
+        "bytes": 16051,
+        "sha256": "9e4ad195aa3712e21b8931298de0780fcc3d399e732715c32d6e7dd877f87ee6",
+        "recorded_sha256": "cdb1b76e47d56413cc495e9e56a432217a0aa18d7e5203cdab6cf27d5cb7cab5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/divergence.html",
+        "requested_url": "https://www.paulgraham.com/divergence.html",
+        "bytes": 14835,
+        "sha256": "e50c65af8553551a9c10bc9342ce509ecd4fba35e51ee56f7cd03538590f69a1",
+        "recorded_sha256": "0b0493fb492da56987328f26381a63ca1fdbcf388e329ca72e8e883ac7eec9e0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/donate.html",
+        "requested_url": "https://www.paulgraham.com/donate.html",
+        "bytes": 9041,
+        "sha256": "880d1596c5b0c135f032999ca16c38b84314b3c0b8438fb2736e5689e925a01a",
+        "recorded_sha256": "abcca59e2622046576326a5f7dea84b48e01b277910811d1b4e6bed411335b1d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ds.html",
+        "requested_url": "https://www.paulgraham.com/ds.html",
+        "bytes": 37514,
+        "sha256": "642b8f5d202d41d3289e737061588da0bb37de462f411574c4c45606eca026f3",
+        "recorded_sha256": "41c1a230840090d5d30a0c8c1e4bfe03011dc1f58dbd8144b0d8fec45c4d565e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/early.html",
+        "requested_url": "https://www.paulgraham.com/early.html",
+        "bytes": 21717,
+        "sha256": "116ce8e7756bf391af7bfc94cf280b8a9e0dd5129a131e8f3b75f163dd08bd52",
+        "recorded_sha256": "a1f9f209a19090644ee8ea9d21291e34331508e7a2bb6c1a50cf8ba12f5c57b9",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/earnest.html",
+        "requested_url": "https://www.paulgraham.com/earnest.html",
+        "bytes": 16878,
+        "sha256": "963796c889da15c5dddff7784eb7d0a51be2a3e5c159bb10a6a91e050b683a46",
+        "recorded_sha256": "341f825805235e00ec541eb7c84afb7765c68462a3cd3f8a6dcbf9ab1128163e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/equity.html",
+        "requested_url": "https://www.paulgraham.com/equity.html",
+        "bytes": 12935,
+        "sha256": "cf152e17632b1f1ef05c1fc36a5b31fbb3c4182a7a5b2b66ad86f2e8b1d78f05",
+        "recorded_sha256": "e6e2a6e0c4e39a644fb8a61de3745cace127ab31062cf7016e07728026580e2e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/essay.html",
+        "requested_url": "https://www.paulgraham.com/essay.html",
+        "bytes": 38145,
+        "sha256": "5b53cd44ea2a158f1e1a37834d653c71f0f34220a067fc8c6b9d9b4af7560b41",
+        "recorded_sha256": "97cfab7affd0d522cd931285d1288639c900ad7ea05e18447b6abcc0157d0b66",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ffb.html",
+        "requested_url": "https://www.paulgraham.com/ffb.html",
+        "bytes": 14936,
+        "sha256": "690fc7e51ed2cc9132013895f4d348a42b8c42eaf9f5805fa39d6641c2db2222",
+        "recorded_sha256": "2a9cbf47eb78317f1b001ad302bb99c029773d3c91bcb0c546227e7cac5ea2fa",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fh.html",
+        "requested_url": "https://www.paulgraham.com/fh.html",
+        "bytes": 15789,
+        "sha256": "fca7428cc3a634a678845155a49642518b4ebf339cd45a364287bba46489a698",
+        "recorded_sha256": "caa4c10214b4ff72f5fac11ba0c826b233ee338c95e1e0f8428d2b18ee3f734c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fix.html",
+        "requested_url": "https://www.paulgraham.com/fix.html",
+        "bytes": 10581,
+        "sha256": "852be5e0dbf024ce8426132c18d3a446109b747dae5fa9ab39009526e2667d4f",
+        "recorded_sha256": "080b18eab6d491bc184a2ae053b14da4c1a9080f18cf197e56e3e1c8e068e72f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fn.html",
+        "requested_url": "https://www.paulgraham.com/fn.html",
+        "bytes": 14849,
+        "sha256": "173ce481f6f857edbb356de4773c7903459402dcd3a28fd7daa9c06874e7ba59",
+        "recorded_sha256": "7f734b664ad92b6cca7de659ef986105ce7597091fca5e0ca237e948c4416532",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/foundersatwork.html",
+        "requested_url": "https://www.paulgraham.com/foundersatwork.html",
+        "bytes": 11737,
+        "sha256": "8f32cd0fdff8a23e862e43af641735cc639baaa526694a90c09938fb51613473",
+        "recorded_sha256": "0b16eda4920219680bad680e072ab690069a4f3af8599aa5951b7bb5f1494a8c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fp.html",
+        "requested_url": "https://www.paulgraham.com/fp.html",
+        "bytes": 8908,
+        "sha256": "931cb872cd18eef6ff02bb10a96fa70ac50af1b2265b1c468aacb8fe170090b3",
+        "recorded_sha256": "fa0716279792d36162a94b34788deebcdb39784944a61b2507684d8f4c48ae8d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fr.html",
+        "requested_url": "https://www.paulgraham.com/fr.html",
+        "bytes": 73434,
+        "sha256": "1c1a46f6f93956ffc65bb4ae61c8fae6fbb62cd4ed7c121a5dd3f2030028c7b2",
+        "recorded_sha256": "7719e250086a57dc06c3127711a248746ec9357859ab345dd0688ada3514d930",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/fundraising.html",
+        "requested_url": "https://www.paulgraham.com/fundraising.html",
+        "bytes": 37108,
+        "sha256": "2974ff7bc66185012f9aa75cc9d5e7dbf5342aad844f35261fd75c8464fccb11",
+        "recorded_sha256": "378d6d99e6a07741a38194193af0a4f3e206ef11b9e641d1579988897971e140",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/future.html",
+        "requested_url": "https://www.paulgraham.com/future.html",
+        "bytes": 31595,
+        "sha256": "5d632e1e985d2bf6e401f9cf68f51cc89ce07c7160ce6b8b45b6f54b8d279245",
+        "recorded_sha256": "6caaee85577077c0a89d5fd1552ac7c1ae44ed3f74000b2379811d8054f67bf5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/genius.html",
+        "requested_url": "https://www.paulgraham.com/genius.html",
+        "bytes": 24188,
+        "sha256": "caf40604407c61d3a1ef43155c229006690427f2bdd11a6c9e5e1ea7af309fa5",
+        "recorded_sha256": "0344cb8c78dc81262e40e42db66bb8b9db37379b8529fe1357439cce65812c6b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/getideas.html",
+        "requested_url": "https://www.paulgraham.com/getideas.html",
+        "bytes": 6780,
+        "sha256": "7d9a46d2528cded266d659d235c61d0fe92d16edb9603216fc055939efd2c1e9",
+        "recorded_sha256": "6b4f48629656418726cccc1db40e5a1f72296ff0aca03bae2fbaf5f7979a6586",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/good.html",
+        "requested_url": "https://www.paulgraham.com/good.html",
+        "bytes": 25462,
+        "sha256": "384da1dbd16456c591e65fbe1f935b0828fd6fd6f0c57b9c86890ac69e762f9a",
+        "recorded_sha256": "52c6ce996e149be002df39e6a5af319f0646c3a538a0ddd59f75e2270468b888",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/goodart.html",
+        "requested_url": "https://www.paulgraham.com/goodart.html",
+        "bytes": 30020,
+        "sha256": "a046b6d4ca01473c8563fd3f9e7ec571f336ee6101a9bbd8b6bf6bb0368b9467",
+        "recorded_sha256": "4a0e2d8221f2d813283e3029012bf06fb1dd39f10dc15db59934b6031699e957",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/googles.html",
+        "requested_url": "https://www.paulgraham.com/googles.html",
+        "bytes": 15251,
+        "sha256": "728c13f4f9162f4d71ad50c14e14c4ccbee4c43128bc8c8be5934d2816b9c2be",
+        "recorded_sha256": "2d1bebde0465db8234e55b00989f825d7812301cbd010ba409328d64ccb4e7b5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/greatwork.html",
+        "requested_url": "https://www.paulgraham.com/greatwork.html",
+        "bytes": 79767,
+        "sha256": "78a863ae2df7ae90bc1dc4b720b3515249f46a5eef1c1b501b4ad57c22213d73",
+        "recorded_sha256": "37fc7bc9492753ca39ae3295292d307f756e700989cfa2e65534c5ad4803d6c7",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/growth.html",
+        "requested_url": "https://www.paulgraham.com/growth.html",
+        "bytes": 43015,
+        "sha256": "43df01911e97d3b7b646d5b435e6e7b5b96d8fb17fcf006205d94ed8fc6402eb",
+        "recorded_sha256": "ee1584fd16d340e545d3fd1bf1374b24f795b078903ee40406fb4fea95c47daf",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/guidetoinvestors.html",
+        "requested_url": "https://www.paulgraham.com/guidetoinvestors.html",
+        "bytes": 43914,
+        "sha256": "9a706ce4f2cfa58dbe3a66271c47df5707b362a504417c218aa81b6faf213269",
+        "recorded_sha256": "0bafb7ce0677803e1398d364110927f9982e65e0096362c59aa50efb2fcdc8b2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hackernews.html",
+        "requested_url": "https://www.paulgraham.com/hackernews.html",
+        "bytes": 24306,
+        "sha256": "720253cb5e1741c3a12068e0569543c0ef23c66fe6b5dc2f4c2673bb6170ecc1",
+        "recorded_sha256": "e365aa0f4aca1ec57553fceffb3d5a735dcf68ae6b0f9a07fbb1e9df7f322b64",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/head.html",
+        "requested_url": "https://www.paulgraham.com/head.html",
+        "bytes": 21035,
+        "sha256": "546e9e262052261bbde82f59953bec2f904bf072d5b6061d824c40c04c33db13",
+        "recorded_sha256": "3538fc18a09d74bc31fb8ad679cfb9924705e87e8efb1a8a340dbdfcb787552d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/herd.html",
+        "requested_url": "https://www.paulgraham.com/herd.html",
+        "bytes": 13984,
+        "sha256": "42cc66b22357791d2b7f52948503af316347aea79f3ad53a425cdaaf06d777e0",
+        "recorded_sha256": "ef7056f02b9024f282044327c9f5762456852d59e4c57d12c9813aeb8dd96a6e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/heresy.html",
+        "requested_url": "https://www.paulgraham.com/heresy.html",
+        "bytes": 19774,
+        "sha256": "f486f7d76ee561f9e59c492452c7d18ca3d92d3fdb2d6912708bb9f98f79a4d5",
+        "recorded_sha256": "c58bd1b1fbd78e3135cdb46dd51b5d810a4a788889c60d5e6f118a217e178760",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/heroes.html",
+        "requested_url": "https://www.paulgraham.com/heroes.html",
+        "bytes": 23153,
+        "sha256": "2932abfb5e420808b9a26be9d38bd8964eda79f0dba1617fa1f95b00b071b586",
+        "recorded_sha256": "c252388da6ecf92f884190516a0641d011919941ef63355e01cd210b7d13755d",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/highres.html",
+        "requested_url": "https://www.paulgraham.com/highres.html",
+        "bytes": 15850,
+        "sha256": "1ad791f4b5e3155d857aa8c606d3a6eb58af4fa02fd4b5ee1897e76d7741fd91",
+        "recorded_sha256": "da837c28670dcba3ea5c3c595e0d1411054ab6bb02221747b8bac5397e68fa95",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hiresfund.html",
+        "requested_url": "https://www.paulgraham.com/hiresfund.html",
+        "bytes": 10670,
+        "sha256": "0b79724181012c31872694a7934ca1a9208fcb80610da9a1f3672af98bc88131",
+        "recorded_sha256": "51b35094b23abc29b39e77154ed612eb314908700908afdd12408fdbe3b87613",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hiring.html",
+        "requested_url": "https://www.paulgraham.com/hiring.html",
+        "bytes": 38322,
+        "sha256": "e9fd8cdcf9d25d90d378bb976bf2e68f6289ee8b526bdb4f56b97812668a012e",
+        "recorded_sha256": "0149ddc9f4170bcd8e2c1b7417da6f59d8bb2513b9329fab0cf0711365ec7200",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hp.html",
+        "requested_url": "https://www.paulgraham.com/hp.html",
+        "bytes": 45228,
+        "sha256": "56763f52cbc4970f558668bc1152956dac2d1957e3c6a426d5ffe8c4ceeaecee",
+        "recorded_sha256": "7c339a44378c7e0d072908a520117255ec8421c3d03ff55fa798c08fc15d0903",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hs.html",
+        "requested_url": "https://www.paulgraham.com/hs.html",
+        "bytes": 38357,
+        "sha256": "c17268e6df9b31fac5179b75ef60de8a150fd5333471e3d48b72c64ae719a709",
+        "recorded_sha256": "3f9a5a5118f8d4f8e85224103447be518eb0dcfb4a0d7cfe0d206d4c2401b3e7",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hundred.html",
+        "requested_url": "https://www.paulgraham.com/hundred.html",
+        "bytes": 35811,
+        "sha256": "a9175a009f41b27464fc3ac6f639839f95d0fa1050836200994ad04629a0c9ff",
+        "recorded_sha256": "f5cae6b8091e19ea1889ae43afc15c77c6e155f5df42aea502da7066445f44d2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hw.html",
+        "requested_url": "https://www.paulgraham.com/hw.html",
+        "bytes": 9903,
+        "sha256": "224f38e4d56b98e5d22a8b37a75d59ae87470bb67f199d42eac45d09226f7043",
+        "recorded_sha256": "34d4bde654074abd3512637d4437f3760dce41b89b4c83d300b60f793d4f3df0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/hwh.html",
+        "requested_url": "https://www.paulgraham.com/hwh.html",
+        "bytes": 26540,
+        "sha256": "076bf269fc485eb01616dd94e625f3fcb2e7a2f93f8f98cc0e8e4c25b13bc83c",
+        "recorded_sha256": "f048adcd3b542a80a10074ee959bcfb4660c170a3a5083ef48af33909efee35f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/icad.html",
+        "requested_url": "https://www.paulgraham.com/icad.html",
+        "bytes": 45495,
+        "sha256": "6e612fa471a50e6211cb06e803b93a6b4fd11015d69f30b2a9bdd0b74f101917",
+        "recorded_sha256": "d4ee0fbdee19f9aa93df568427fcfbd2dea3435806c3a5dae8d7fcf38bc2a3b4",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ideas.html",
+        "requested_url": "https://www.paulgraham.com/ideas.html",
+        "bytes": 34279,
+        "sha256": "b393156e3dd587443bf0af498188f0a0ff360e3fda3b2a7b118fac8204caee97",
+        "recorded_sha256": "351463f9667df480c8218410bab9087dc28f22a106919493ee245576fa47ef74",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/identity.html",
+        "requested_url": "https://www.paulgraham.com/identity.html",
+        "bytes": 13636,
+        "sha256": "6e7486d782c1fc17339244f3c71ce71e91b44b6bfc5957a0513b421f85227570",
+        "recorded_sha256": "b9d919d08c0d7ffe1cc51a093ee0b74971246bf1d269d65d2047fc40a9572572",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ineq.html",
+        "requested_url": "https://www.paulgraham.com/ineq.html",
+        "bytes": 30904,
+        "sha256": "a9db7b1d8f47e68709e3d7568284d24c3614af993d9bee755a8bebb5f619a68b",
+        "recorded_sha256": "31d8466d22b8c350abb4ab3165004bb6a407953a60c3755c667c3be21b6f4bd0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/inequality.html",
+        "requested_url": "https://www.paulgraham.com/inequality.html",
+        "bytes": 27867,
+        "sha256": "a5f493f9f31fd1a077e09a607c861df8ba86aed6905af7c1fac3f968b4cda8b7",
+        "recorded_sha256": "de07714fe44272ea14b364cdd5d97181b50ffb0b3573c00bf23fa5a34db14023",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/investors.html",
+        "requested_url": "https://www.paulgraham.com/investors.html",
+        "bytes": 27137,
+        "sha256": "a7466a477b6559b2b0f5a2baeb1a04c2dde36c3230991ece270a994c22946911",
+        "recorded_sha256": "5bb8377bbbc83046e0fea11ee607b7786da4e7f6f8e000dfbdb3384a5e80d903",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/invtrend.html",
+        "requested_url": "https://www.paulgraham.com/invtrend.html",
+        "bytes": 24092,
+        "sha256": "7bed0216a985ece04187089fa7eb24f1f437ec1eb38d9ba8215a40c0355fbdb3",
+        "recorded_sha256": "a50f476fb7e7c168bb869365bd96c428d06194953bc0c738c705d13177450514",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/javacover.html",
+        "requested_url": "https://www.paulgraham.com/javacover.html",
+        "bytes": 17928,
+        "sha256": "1b6533aaa0ace08ba0c3db586889a85f4473bb1c79f9d6cb661011b6d1229e35",
+        "recorded_sha256": "6a3b3fed20a538ad269d4aec521464f29527dba7cd961c8200c43d674e79611f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/jessica.html",
+        "requested_url": "https://www.paulgraham.com/jessica.html",
+        "bytes": 17906,
+        "sha256": "859f8ced7380feb7a14910aed47fe84535e26f5951c9350c9d6af20e33aeaa57",
+        "recorded_sha256": "c864becbf2114a9bb55f4d2e5010734cccd622293f30c0af2b516795a4776a29",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/judgement.html",
+        "requested_url": "https://www.paulgraham.com/judgement.html",
+        "bytes": 12687,
+        "sha256": "3f0c6d089823cf77e23ca4f1352504fbb6db69689f065fd3945b6632aaa2d35b",
+        "recorded_sha256": "3d9ecc7b4d1e3cdda6727308bb71962ecaffb9fd39dd5fe7c84c77160dd1068a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/kate.html",
+        "requested_url": "https://www.paulgraham.com/kate.html",
+        "bytes": 11716,
+        "sha256": "34c34cc972fbf53121b1da02d18bc0bd20d91fbf1cbe67750bb1fa2e36e1ef8d",
+        "recorded_sha256": "165cd75fcfea33d62f81daa70f3f4c0c2d0efe23c87cd07ded637273e73f9ac1",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/kids.html",
+        "requested_url": "https://www.paulgraham.com/kids.html",
+        "bytes": 15646,
+        "sha256": "21eb64af4b718b687d539f8700ea56c2cfa353c08c1f3b3fca3ad7d1d87ff395",
+        "recorded_sha256": "57e3610e95f5827665b94044cadc0b23f461ee3d44ae470e3e6236c030220601",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ladder.html",
+        "requested_url": "https://www.paulgraham.com/ladder.html",
+        "bytes": 10874,
+        "sha256": "f105e146cff2a53bd9a3fdd8a0b92d5363f3f5a99ca6caede01687af75f00f32",
+        "recorded_sha256": "29aafdbc6711282ac1ed0f06f89a7d37d42323d2bf983281720d908737b16bc7",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/lesson.html",
+        "requested_url": "https://www.paulgraham.com/lesson.html",
+        "bytes": 31100,
+        "sha256": "fea0d18bfd82dce076de6c75245791034788999eb8377995ccfb6cc01c5c9bf7",
+        "recorded_sha256": "17e4ae70cb98e4b97cf1d439c4e1d9929a495914bd349d4fa35e6f8296c88801",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/lies.html",
+        "requested_url": "https://www.paulgraham.com/lies.html",
+        "bytes": 39437,
+        "sha256": "9103a9a5ed3aac2d44f68819ca00ea663a5141b1fa600fe932f2b077bec88c50",
+        "recorded_sha256": "a148c3095706c68cf12fd75b996517a2fc2395df6398f37e208137db1705da45",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/lwba.html",
+        "requested_url": "https://www.paulgraham.com/lwba.html",
+        "bytes": 7125,
+        "sha256": "52e0a4f72ff2fbcd40599efefe44e2a93f6a0b785e16de89b6403e615733fc29",
+        "recorded_sha256": "5eb2c55f5e8df001b78192f9850cf13ffda827abbb967f996b276fa38c4de3fa",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/mac.html",
+        "requested_url": "https://www.paulgraham.com/mac.html",
+        "bytes": 14260,
+        "sha256": "cc4a0a9639fbdb0133c858bae7bd81ef50bc3135a707955b03cc1da2151727bc",
+        "recorded_sha256": "00ca4395daa026cfe2013fc08ee6667e3046c4c8719b40fad7092a1268747a3f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/makersschedule.html",
+        "requested_url": "https://www.paulgraham.com/makersschedule.html",
+        "bytes": 16817,
+        "sha256": "67debdf82c3e91f89e3e8bfee0414bd75c4e58fda03dce1905a99836afcba48c",
+        "recorded_sha256": "eb3537e32061c3f5012ce91d4da326eb88073af4340ad1a77a767d80e9160b38",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/marginal.html",
+        "requested_url": "https://www.paulgraham.com/marginal.html",
+        "bytes": 45211,
+        "sha256": "3604e8933ced0743bea53e61af846590d1a7242543fb3223fb210aad6c229016",
+        "recorded_sha256": "03e8c41f45db6e0dbda1adb8bb7fa5f643601638cae63d9ec6d638955e91e8d2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/maybe.html",
+        "requested_url": "https://www.paulgraham.com/maybe.html",
+        "bytes": 17870,
+        "sha256": "e3acb7ebc21fe8ecb3021241317b125f7725a2d129ec3104be05520dc81d960e",
+        "recorded_sha256": "a5b33ec156d1cd6213bb8f01ed45cb0c003fa814a28359415618107e6a08671f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/mean.html",
+        "requested_url": "https://www.paulgraham.com/mean.html",
+        "bytes": 15297,
+        "sha256": "99e56458f06a184b9d6c88befdb8d58647241fdb46f8ee479ec8ccf9c1fe17ee",
+        "recorded_sha256": "ac95c35ee7ed0807011f35a8ac3d230ae5fe4df7eb1193dc73724a8e4d58c563",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/microsoft.html",
+        "requested_url": "https://www.paulgraham.com/microsoft.html",
+        "bytes": 16473,
+        "sha256": "d2b0a0a595d3e2479c6a7f011ccea2564fb652ae40e6608714a9dc63cb095a56",
+        "recorded_sha256": "c6a06314f3637a0f94fab86c08162363ebe1a15c59014f5ea0d7eb2d0f409960",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/mit.html",
+        "requested_url": "https://www.paulgraham.com/mit.html",
+        "bytes": 46512,
+        "sha256": "28c7d16543041083d071b7d2abecfe89ad4ea3bab855e013894c13b69265a43f",
+        "recorded_sha256": "8084eee9a951d688be9ad2bc2b1614aa6de83fcf24ef2be3f55194604c3f7efb",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/name.html",
+        "requested_url": "https://www.paulgraham.com/name.html",
+        "bytes": 10761,
+        "sha256": "77d9aa33b10ca9cbf62ccf549c4eca1f1edfd8dabbe087b4c59426caa0169c5c",
+        "recorded_sha256": "a869cddb4e4056c1e703f01744c91975c43041e2c64c88a664a63abd4c3ce15d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/nerds.html",
+        "requested_url": "https://www.paulgraham.com/nerds.html",
+        "bytes": 44606,
+        "sha256": "c513d4f7299e0440d88143e5636238833f2e83d55fb804b7d83caf63108b511e",
+        "recorded_sha256": "10077c86a29bc20986b43da3b577ae89e0b4c718ecc9547945313dc90075f605",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/newthings.html",
+        "requested_url": "https://www.paulgraham.com/newthings.html",
+        "bytes": 13428,
+        "sha256": "aa876d7549d3e12f7db070cf6e6b0ee9a43d87f4315cf8d8d35e7be24b4294a0",
+        "recorded_sha256": "12814101d6be7716eaaa25f64557b2b327202cbedca4760465fc7b3d7c147636",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/noob.html",
+        "requested_url": "https://www.paulgraham.com/noob.html",
+        "bytes": 12475,
+        "sha256": "5ed42ec98d6ede67202f7afaa5750dacaff26368f132346caaea01f85708a84c",
+        "recorded_sha256": "45adc5247d601562132ee08d56de648f85b865cde0c1f3b7e0625150e6c66a2a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/noop.html",
+        "requested_url": "https://www.paulgraham.com/noop.html",
+        "bytes": 10529,
+        "sha256": "cf71c8fd3be4a3bd12b33d3886514dee510093ba17925148d1125396a7fa35ce",
+        "recorded_sha256": "2146413121b9c81a414fc83c237bb65534ae8d49f06ac9fdaf464b37c1781a90",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/notnot.html",
+        "requested_url": "https://www.paulgraham.com/notnot.html",
+        "bytes": 45403,
+        "sha256": "d37b0de907364b5c4d3480ac1a100fb3871145df2aa216b625e3f17c76fe3241",
+        "recorded_sha256": "5686a487cbeeb2f481db1d3b4bbed391a33c7f8a2b2ebe8992a97cda5c9d74da",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/nov.html",
+        "requested_url": "https://www.paulgraham.com/nov.html",
+        "bytes": 9504,
+        "sha256": "ad43b6be5af354d4de70e7ad39e7481d797b29d8dc568176103907cf59c42824",
+        "recorded_sha256": "81764b43462f4e0176bcba490b7b36607d57c4b366d5b8e7d15716b4bf0b9714",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/nthings.html",
+        "requested_url": "https://www.paulgraham.com/nthings.html",
+        "bytes": 15195,
+        "sha256": "45961c461ca8e3e19dea5842f5297331f9c1201d8a02a4bbe8c5d2383374d843",
+        "recorded_sha256": "e4f82824be914bb5b55459bc872830f949cbcf0cae0110c225be15cb0596e2c2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/opensource.html",
+        "requested_url": "https://www.paulgraham.com/opensource.html",
+        "bytes": 36617,
+        "sha256": "62ff2377845878ab1f988b1d14e89e3792ccea42bc1889480fd4b768ba773db6",
+        "recorded_sha256": "dc615b3a2430c7f2e4241b25e5df40a2106b2f6706eaee71d54748ef6194b85e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/organic.html",
+        "requested_url": "https://www.paulgraham.com/organic.html",
+        "bytes": 12407,
+        "sha256": "6654000dd4dad1685fa15c61d2f2adc4604a567fd9cc68e1c00bcbb7912b22f8",
+        "recorded_sha256": "5a1af1b539c9287495ed7fdc21dad4e9cbd4cd70a4620f921133d0f8a6216857",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/orth.html",
+        "requested_url": "https://www.paulgraham.com/orth.html",
+        "bytes": 10668,
+        "sha256": "6b353ec98e290805d28b8fff912b3574cd9c5259a19bbb7ca6c4c54f4ceca160",
+        "recorded_sha256": "21e9a215a3451c16af007d5d0f3ec810c404c9523d9dbe16b12d37c46e52c384",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/own.html",
+        "requested_url": "https://www.paulgraham.com/own.html",
+        "bytes": 21111,
+        "sha256": "e77b82508da97033d9c317d9dc2230ddd1ce692817b84b6ec8740c51df0a06a8",
+        "recorded_sha256": "9385911d4990f100c0fd1f33bd53de2a93354d594a644dd98c88e4d14aa6c8fd",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/patentpledge.html",
+        "requested_url": "https://www.paulgraham.com/patentpledge.html",
+        "bytes": 10977,
+        "sha256": "0f749daccfaf27f834a1420c6cb860e14a575172b729f11c1ca0f010be2e9f90",
+        "recorded_sha256": "94d31f956fa6e064b5fab245ca1843668e4396495da6575f2691e585cdd99266",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/pgh.html",
+        "requested_url": "https://www.paulgraham.com/pgh.html",
+        "bytes": 21517,
+        "sha256": "d45fb8a59c6f94c7a5c16278d83a13059c344cf34586391031560745fa567431",
+        "recorded_sha256": "cd6f0a758bd313705a1f64ef63af25f01ce913365d94c400a23ecf0170212126",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/pinch.html",
+        "requested_url": "https://www.paulgraham.com/pinch.html",
+        "bytes": 16596,
+        "sha256": "26c85f4bdfcee77aa88a497173c8b285eb7f7b42bb69a85ceb70a4c7ad58260c",
+        "recorded_sha256": "8b0499b0a76c04321232600c86d7a527dc12bc08d6f412c1f7db799082de7857",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/polls.html",
+        "requested_url": "https://www.paulgraham.com/polls.html",
+        "bytes": 12430,
+        "sha256": "22f0997c546f0af3922f34de9f2347030d31acb80eb60bf0c00eb0e71a146d4a",
+        "recorded_sha256": "f54ce96d2252078869e785338dd6b07d689054ca871b2f85f7eb1a15612e5200",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/power.html",
+        "requested_url": "https://www.paulgraham.com/power.html",
+        "bytes": 33794,
+        "sha256": "17d0fe3e2eec2ae7908a955ac34ea698b953424d6ebb656ce9b1ee2f9a91550d",
+        "recorded_sha256": "2bc090d4f1e78c8e090be481eb4faa30244287e01e04ad5c0dc4740f00530010",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/prcmc.html",
+        "requested_url": "https://www.paulgraham.com/prcmc.html",
+        "bytes": 14626,
+        "sha256": "7cfce9eaf5b26b1cfcfafdceed2a3a36b85ae44a8b9925a72b26b14f3cbedc67",
+        "recorded_sha256": "c167b4be72dd69e8f09061328a1d5dfc7e4d074e5cb7371e3a9813104034769b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/procrastination.html",
+        "requested_url": "https://www.paulgraham.com/procrastination.html",
+        "bytes": 22497,
+        "sha256": "66b1eb79ab71824ede0db7aea2cd77f98b78564ee4f3fec6be5069d6f0c91760",
+        "recorded_sha256": "1358277f5c2fe00cc65d70d6595c69123b6b1c97a72ea493447af2c02a5742a5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/progbot.html",
+        "requested_url": "https://www.paulgraham.com/progbot.html",
+        "bytes": 12044,
+        "sha256": "81d8a2bd3f35ba6cc2361a1ed8200410facd47125d832379bd91703b70a14e02",
+        "recorded_sha256": "e5bd0516f4af097639ddd469288f5fa90b9fe421913ebf3fe71fe3f61849ab6f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/prop62.html",
+        "requested_url": "https://www.paulgraham.com/prop62.html",
+        "bytes": 7175,
+        "sha256": "3bd716d36566daf05af692497c6a033fa0de4aeec4863cd28a819061218264f3",
+        "recorded_sha256": "83821a6b8c129d7fdc1b0fb49ebcbbf57afb09356d30e4942bc1d2518fd8d567",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/property.html",
+        "requested_url": "https://www.paulgraham.com/property.html",
+        "bytes": 13283,
+        "sha256": "2403a1aac37e4861dec775dad0e469f1d5f33a936faa76bf8a9e5803af3b9191",
+        "recorded_sha256": "d530ff5ddef7709cd025b5956049ae41b9e2f18c31588485b3c92a28afa88995",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/publishing.html",
+        "requested_url": "https://www.paulgraham.com/publishing.html",
+        "bytes": 17442,
+        "sha256": "8862748fc9069c8e00342257356773f03b8ba26f95d0f8e7fb0ae13db57b75b2",
+        "recorded_sha256": "2e51c10775dc539817a4b56ba5e8f37fd89073b4b6eee0613b52179bd71985ec",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/pypar.html",
+        "requested_url": "https://www.paulgraham.com/pypar.html",
+        "bytes": 14571,
+        "sha256": "848ea49db4312eed118853dabc9da8e551736a59d6b8fd5e669f8b924478e485",
+        "recorded_sha256": "8cb6afa448cb8fa409190e207067a4e97a8823035723210b38175bd51719bede",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ramenprofitable.html",
+        "requested_url": "https://www.paulgraham.com/ramenprofitable.html",
+        "bytes": 18606,
+        "sha256": "16643d3a27baece6b70e74214e2d72dd2e0b1b3eedc1ef7f71933bdb4754c061",
+        "recorded_sha256": "dab8ec188910e2bbff3e445d59ae1b6090a127b68bdcc9faa15f4549be9b8c0b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/randomness.html",
+        "requested_url": "https://www.paulgraham.com/randomness.html",
+        "bytes": 10100,
+        "sha256": "2dd8bc0172f1f7343c2c9e32b714fe4d65155aede090e2218805e1dcfe143c5e",
+        "recorded_sha256": "24601c444d53236b426d1edc0bbce840a51746f2abe06af368d9c247727e3c4a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/re.html",
+        "requested_url": "https://www.paulgraham.com/re.html",
+        "bytes": 53680,
+        "sha256": "624b310e578b4fb9f09dd39ff52e1f51f3a18c0788205e4396146c3147255dea",
+        "recorded_sha256": "5f6ad450d235a52934e0ae50e3da76ff522f9946f58add5806b2e6141f39ceec",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/read.html",
+        "requested_url": "https://www.paulgraham.com/read.html",
+        "bytes": 10975,
+        "sha256": "88dcb8991fb83e91465e51b51e9475cf24485fb55055542860e5264e1cb2e85e",
+        "recorded_sha256": "7290b9b598acf4cc8edd5dd605c9f1107d156ff8f1774c2cf8eabb869487db5d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/real.html",
+        "requested_url": "https://www.paulgraham.com/real.html",
+        "bytes": 13247,
+        "sha256": "55d57a515bd745d8467e5d2c0881ab15c6a596772e1a262dca479ee9dc7c5b03",
+        "recorded_sha256": "eb8a49409f405d8e4f50af5d13eb8802995557a1291ceaf213c3ab9c6d736a98",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/really.html",
+        "requested_url": "https://www.paulgraham.com/really.html",
+        "bytes": 43846,
+        "sha256": "d5adf54898fa15bf4639da71c3c5e547d1c71a860536fc7c4863c0504a469813",
+        "recorded_sha256": "1d0228e3d608858da975cf274359f3dc0a24a2cd241c818b73c8c2f60359c4ad",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/relres.html",
+        "requested_url": "https://www.paulgraham.com/relres.html",
+        "bytes": 12762,
+        "sha256": "8a956b5d58ed9424c9fc735813b5755f9071fbb6a53e9dfde4b43a83b6654a15",
+        "recorded_sha256": "3d2a1fa09ddf145bb88116c10b4e0b3c563cda37c641c4bba4d89a121dc85131",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/revolution.html",
+        "requested_url": "https://www.paulgraham.com/revolution.html",
+        "bytes": 14629,
+        "sha256": "7140f0737fb2a6fde5e473f505fe1df99c225b5aa437c9f691828e0406115359",
+        "recorded_sha256": "efbe2b760ec646b8413bcc16487de80ee87ae8b91b3bd83107b0ba32524dd764",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/richnow.html",
+        "requested_url": "https://www.paulgraham.com/richnow.html",
+        "bytes": 22552,
+        "sha256": "ce01e3f1abceefe928e3a91aeabddf67170a50b9468f4f3fa75608aa96034b21",
+        "recorded_sha256": "bf17f1ea93b749c796327ab285daf0a6298a401971575d68f56e601fb6ce1993",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/road.html",
+        "requested_url": "https://www.paulgraham.com/road.html",
+        "bytes": 81820,
+        "sha256": "f7f8e5bc3724ceb3c65470c876d98951a563df7296a182913333f5d5e3d378fe",
+        "recorded_sha256": "f93476a90a8cfc78b4067919c9479786e90d06565648e1ada9ab6482ac407944",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/ronco.html",
+        "requested_url": "https://www.paulgraham.com/ronco.html",
+        "bytes": 10573,
+        "sha256": "e2ab77ef037d156fb4d3f27bf63c0aa8e010bb98dc259590c117dc76650afada",
+        "recorded_sha256": "7eac7edd0c8261d2a28ecede7d82d2ace9814b855072e76f82671acd346fcba1",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/safe.html",
+        "requested_url": "https://www.paulgraham.com/safe.html",
+        "bytes": 11028,
+        "sha256": "b6242536a5a9a6e219ce96ddc160d0681ba2d4b9dfa0184ec373c844869c46a3",
+        "recorded_sha256": "a040c0a78cbac9ffe54a22496c4d68e13c17b9817f6ef128f81b35121ff0b5a7",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/say.html",
+        "requested_url": "https://www.paulgraham.com/say.html",
+        "bytes": 52195,
+        "sha256": "1c09a0024592293faded06f463ef3909ad339544c34eda569a12ce12bf8d460a",
+        "recorded_sha256": "42e633fe5de14befebdd6a73f61667e516142b059d495db3f3bef346d4172305",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/schlep.html",
+        "requested_url": "https://www.paulgraham.com/schlep.html",
+        "bytes": 11380,
+        "sha256": "d5af709a4abadba4f30f9a5597e21b65d208bf5f22add33211071031b58e7a1d",
+        "recorded_sha256": "ef941897d1b2101569aab2932dcb2f0d48989cf434693047da2004c3208b9234",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/seesv.html",
+        "requested_url": "https://www.paulgraham.com/seesv.html",
+        "bytes": 13759,
+        "sha256": "03090c217051470fd8d7ffc853ccd41e75f392924d0b3a08560e342b430c525c",
+        "recorded_sha256": "3f8a04224062c3a848037dde00f3cd64506afd335a9cc9564094cd3c27b309ff",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/segway.html",
+        "requested_url": "https://www.paulgraham.com/segway.html",
+        "bytes": 8216,
+        "sha256": "32eff146da766ede9856fcce1700ca2a8ccb09808b5086b50463eba457a11496",
+        "recorded_sha256": "cee9f6201713360e0b1d9b5aedad0a3037964200c678234192770f8e0a8ab170",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/selfindulgence.html",
+        "requested_url": "https://www.paulgraham.com/selfindulgence.html",
+        "bytes": 9822,
+        "sha256": "40ecd33b7740af3b2227a96d664ab301fb9375be27961df14761ed5f36d6e67c",
+        "recorded_sha256": "8a00765fb6a73602191f1aa3f05dadf5741abf0b009ae1799b2531819c7a5de0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/sfp.html",
+        "requested_url": "https://www.paulgraham.com/sfp.html",
+        "bytes": 23994,
+        "sha256": "b5712e2103e64b3eeadc62d42b7824577325abd05eedab26cb286079c4393e6d",
+        "recorded_sha256": "aeb2248fb13da820a45e10a5eea79c9261abe9e7aecef43a9a0c69080e05f13f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/simply.html",
+        "requested_url": "https://www.paulgraham.com/simply.html",
+        "bytes": 8912,
+        "sha256": "efed281213df0362b9ad199290ad2b09e3dda0202ed20956c98a7ac9298d199e",
+        "recorded_sha256": "5e9e145019cdd5ba115ae9fdb03506a93f0503392e27b951e54e65e4450e3008",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/smart.html",
+        "requested_url": "https://www.paulgraham.com/smart.html",
+        "bytes": 15126,
+        "sha256": "c71c12216b0799159edd6a3d737558a92a154b78bc705a399f0dd4b4cdb75cbf",
+        "recorded_sha256": "bb83efbeed4376c93daec3dc26f3a06c4b26bd4a8fbd53e9946a39f908b66284",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/softwarepatents.html",
+        "requested_url": "https://www.paulgraham.com/softwarepatents.html",
+        "bytes": 36512,
+        "sha256": "a46e7438b4d408a7fe28704464e367e69c122c372bc325ba9fcc5b589cc96b8b",
+        "recorded_sha256": "ba00dad2f03281ff52d579f3ebdd9ba40dc84b82c3c8b7785205e8bbf990d6dd",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/spam.html",
+        "requested_url": "https://www.paulgraham.com/spam.html",
+        "bytes": 49386,
+        "sha256": "3d146d3fd2f3fef377225ee808883da5d1079df00419ae23f0c142ff19d4c370",
+        "recorded_sha256": "349eb2f310341336869ae9a70eab9ce78f624727385019845afc7d2adb78368a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/speak.html",
+        "requested_url": "https://www.paulgraham.com/speak.html",
+        "bytes": 13168,
+        "sha256": "b835ccadf4205c274b3cb2f4a12701e5ac1bc9cca42424a9fddf0bb3aca2eb2b",
+        "recorded_sha256": "7f4c3ab01ea09081012d82ca60a11100e7732862315f795101a9676825a40ddf",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/start.html",
+        "requested_url": "https://www.paulgraham.com/start.html",
+        "bytes": 68754,
+        "sha256": "8cbaa6b83794600b95ff1ee9cdd2efffa1f929a7ab73f459b5fe1e1b4175caef",
+        "recorded_sha256": "8daff1c9771d29cfb051f958e239c22746a5bc2c6e25792b5cd8514cbff7a93c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/startupfunding.html",
+        "requested_url": "https://www.paulgraham.com/startupfunding.html",
+        "bytes": 62657,
+        "sha256": "3998db023f03bb63560d71818efbcb05522f02d58183853557d2f3ae6d66555e",
+        "recorded_sha256": "13441b7258e74c82c5e17bea41c0dc2a39014e575266f88d1a4f7791fbc943d7",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/startuphubs.html",
+        "requested_url": "https://www.paulgraham.com/startuphubs.html",
+        "bytes": 16023,
+        "sha256": "ad68e23d81cbdeb5083c9c4f37e3ee7913b1cf71d27f4e41a7995f399f893138",
+        "recorded_sha256": "9e67bc0e2b2186793ec43997a37933e49460c4b2ebda96780ee44817bd42b3cc",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/startupideas.html",
+        "requested_url": "https://www.paulgraham.com/startupideas.html",
+        "bytes": 52306,
+        "sha256": "1b465c0f34fdcab33ef5a754d29cbf6a3403cd7dd3698418248387a7caea5c3f",
+        "recorded_sha256": "047043187110b4ad7f2508c4813b62a047e5078ce4bc663a4e2d6e9118d5bb7e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/startupmistakes.html",
+        "requested_url": "https://www.paulgraham.com/startupmistakes.html",
+        "bytes": 45196,
+        "sha256": "8635a6281515244d0a20b8f2bc209d8f5d7820551de85a6b94aaa3af9c582778",
+        "recorded_sha256": "32af2365aed4e4c53b836ddbaf3d095fff3949de3f4ec459139450b4a8d262ad",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/stuff.html",
+        "requested_url": "https://www.paulgraham.com/stuff.html",
+        "bytes": 19878,
+        "sha256": "36f12affb2cffa71038b4f9c479c3d3a98d1b760d436029969029edf28ed7a23",
+        "recorded_sha256": "aa407b0569cff47ad38c66632d5905c29c98f8bbc0000c6d35f82bd97d477bb1",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/superlinear.html",
+        "requested_url": "https://www.paulgraham.com/superlinear.html",
+        "bytes": 33459,
+        "sha256": "7c11729b4fa9faa4b9bd8dd5787e6b5788c75138bb5f3c71151f4566e45bcfd4",
+        "recorded_sha256": "85f55dea7166b88d0dba3e0c04416d6c4530c0c1a4714484a3f943a040ffa73d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/swan.html",
+        "requested_url": "https://www.paulgraham.com/swan.html",
+        "bytes": 19404,
+        "sha256": "49f247af396363184c371dbbb71ba927de126d10f77c40ce8813ab98e1d7067d",
+        "recorded_sha256": "3c1254a99bfb9d0cee6f59735d83a15005a4b47874060ca6badf63fc4351148f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/tablets.html",
+        "requested_url": "https://www.paulgraham.com/tablets.html",
+        "bytes": 9487,
+        "sha256": "c51e58ae6e2ded5ca3c3b7a79ec68ef798170d057fc294baf8d8457ec1622cae",
+        "recorded_sha256": "fae87a8f9878c1e32a59cc5ee4b8916ffc5b42e29f6f9cf60e5c1b8b952e1987",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/talk.html",
+        "requested_url": "https://www.paulgraham.com/talk.html",
+        "bytes": 11437,
+        "sha256": "e154f5fa518899ceb928db80567e0d239099dffa647d916bfe8bc04b6672c128",
+        "recorded_sha256": "df8d670f50ab89084ba3b8150b7fab6cc50b6261cd479c6984da33aeea83af15",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/taste.html",
+        "requested_url": "https://www.paulgraham.com/taste.html",
+        "bytes": 37793,
+        "sha256": "c19824b428789f6f748379e0fadbdeb5c675586bdcd51de0a98f2e55799fd8c4",
+        "recorded_sha256": "8977fc4c30f873c6033014dfff8045345b06fe60e92f15500b8e9997790259ca",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/think.html",
+        "requested_url": "https://www.paulgraham.com/think.html",
+        "bytes": 29670,
+        "sha256": "c56e3249d434b33ba6e38955967f4c662237029098630ca55d7096dd8a6bf131",
+        "recorded_sha256": "525fedf0853d0eef8f73d4a0dc1fd65ea1de6fdf42c7697bd6121e79a84357a2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/top.html",
+        "requested_url": "https://www.paulgraham.com/top.html",
+        "bytes": 13621,
+        "sha256": "a8c975333dd50441d4603dd0fbc48d497f37ef56f7687bcacd66f7f5f1fa66e7",
+        "recorded_sha256": "07a64c3c2351bb4854344bdb953ef5cc231fe037f86ff901237c0098fc379f22",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/trolls.html",
+        "requested_url": "https://www.paulgraham.com/trolls.html",
+        "bytes": 12259,
+        "sha256": "f5598d0e49010495c77d8cf23da3da67a565a246f139f6a3c051774dbdb4e79b",
+        "recorded_sha256": "bb4aa45cfaae0c2914d1b217bcc4bc026128313de0b17392b55e6b106650c9d5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/twitter.html",
+        "requested_url": "https://www.paulgraham.com/twitter.html",
+        "bytes": 6836,
+        "sha256": "f46ff9f09026dae9a8b8c28623da032ae7d486ecd68205cf161fc0b65634490c",
+        "recorded_sha256": "8d86776e6a072e82664b4537ca915a2d4208b4df84ac5df392ac98be727663d3",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/usa.html",
+        "requested_url": "https://www.paulgraham.com/usa.html",
+        "bytes": 19233,
+        "sha256": "bf9647449869669542f2f1ee89f5a2c253a0825291580baea3ceb5d73885384b",
+        "recorded_sha256": "0bff599079574b79ca0b46add88bf6783dc24324a5ac6dc2db8037241de1602a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/users.html",
+        "requested_url": "https://www.paulgraham.com/users.html",
+        "bytes": 19772,
+        "sha256": "4719341fad46fc91205b3aa10be0232135dc09b845e8847530728fd99acda17d",
+        "recorded_sha256": "6b403671b4e097fdcaea65370309da9631b34026cda020f49af98bbc084c5e16",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/venturecapital.html",
+        "requested_url": "https://www.paulgraham.com/venturecapital.html",
+        "bytes": 16298,
+        "sha256": "52d407bf2368c69c654562ba35bfb2847801484938f296dd718e89114f86554e",
+        "recorded_sha256": "3b929727731371b4c894f073753f533a55ed4b0063c19d7f2a40c543d8e71a99",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/wealth.html",
+        "requested_url": "https://www.paulgraham.com/wealth.html",
+        "bytes": 63058,
+        "sha256": "0da9c7e649021cf628f0f3c75ea82a5029b573e2b2c5a9a1714f0817c1293887",
+        "recorded_sha256": "25ac6327f6c847c5fa6db7be39e87fe2dacfd2138da3b68a9aa6e8821a7aa705",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/webstartups.html",
+        "requested_url": "https://www.paulgraham.com/webstartups.html",
+        "bytes": 27533,
+        "sha256": "71ae36d7f22ed7ac9c97ddca9bfb550d2d5fe2bdd86fb54a42e3a351626b75f9",
+        "recorded_sha256": "4dbf64e020cc493b1f38c64ae493c9aec7672167c938627db01395723b21f826",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/whyyc.html",
+        "requested_url": "https://www.paulgraham.com/whyyc.html",
+        "bytes": 8045,
+        "sha256": "bbd3e2bc600ea6607b9e1d7435c8b0c79d8cedcce08994a5949cccaf619bf743",
+        "recorded_sha256": "4bdf8201aff37cf6a0ce327e9d94469c0800df7248102280e4d18fa665782959",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/word.html",
+        "requested_url": "https://www.paulgraham.com/word.html",
+        "bytes": 11051,
+        "sha256": "cab26f45b175851fe5e71db1910b22ff34e603a1442b7073f907caf0ee578db7",
+        "recorded_sha256": "aad035163cff9ea9e15f770953704c34d9118ff48153e815803c3a27fcfd0d5b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/words.html",
+        "requested_url": "https://www.paulgraham.com/words.html",
+        "bytes": 13715,
+        "sha256": "6071c9f49659e4b92497e74f5054b71d684f33363afd4f3e5ccd8a6b3670ac9d",
+        "recorded_sha256": "84dfe5f15d0ca18fd0aecc7fa7ff33b9d22fab977df6e4b0811d30ff1ae0aa4d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/work.html",
+        "requested_url": "https://www.paulgraham.com/work.html",
+        "bytes": 10054,
+        "sha256": "95e66674f370d50aeeadf74fd840a9d9557c7dd7a6fac6ca53e5d025f677f741",
+        "recorded_sha256": "dc1ea5fae4095f589b0e5713aba1951e67e8fc24a8a3d1c27271b8b404796a23",
+        "bytes_match_record": false
+      },
+      {
+        "url": "http://www.paulgraham.com/writing44.html",
+        "requested_url": "https://www.paulgraham.com/writing44.html",
+        "bytes": 15816,
+        "sha256": "80c19e0f59c816d6082a1e8c974133e14f5a6439e4f09985404d602f7aab975d",
+        "recorded_sha256": "3b4b6342ce4cc2115b117e5e3c7d70c30aa4f241a53a92b1b65fef7b5d74b427",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/wtax.html",
+        "requested_url": "https://www.paulgraham.com/wtax.html",
+        "bytes": 9888,
+        "sha256": "2e68a217bd90d1b81f215506cfb53855165b98f102d8e19ed7f5912e0795a453",
+        "recorded_sha256": "0cae8305054d796976e14a95b37ee4af0c995b158550dbe0a02c4e37e80c7a3e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/yahoo.html",
+        "requested_url": "https://www.paulgraham.com/yahoo.html",
+        "bytes": 18803,
+        "sha256": "e215c05ae35d75b0e0e8eeb021130fa90d982d4bf0e4a936e0eea4adc7ba3098",
+        "recorded_sha256": "f00e4ce32e8a5a277a7321e38015fb551f09522b00687c75342c800454610ae4",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ycombinator.html",
+        "requested_url": "https://www.paulgraham.com/ycombinator.html",
+        "bytes": 17872,
+        "sha256": "ac1872b929875f0fdad05b35d101a1e2a44f84bf8a7949505ec11529f9830a9d",
+        "recorded_sha256": "2c83cf7867123f81dd6c6cdc26abd1db3159198abd9a152209fce379887ae6b8",
+        "bytes_match_record": true
+      },
+      {
+        "url": "http://www.paulgraham.com/ycstart.html",
+        "requested_url": "https://www.paulgraham.com/ycstart.html",
+        "bytes": 14185,
+        "sha256": "b3ad04a21dff619c8453d2a154da99e00481cb3b104d79d570d5cc91ef207a33",
+        "recorded_sha256": "b21c26ba0d5a23895acb2e94c9cdeb6893aafbfe91109b5b747f7d94a8b03490",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/addiction.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/addiction.txt",
+        "bytes": 7446,
+        "sha256": "32b4b8f14a126a14bb7da5a25fb134601510344d9bd3456bd509c2c14609e102",
+        "recorded_sha256": "32b4b8f14a126a14bb7da5a25fb134601510344d9bd3456bd509c2c14609e102",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/aord.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/aord.txt",
+        "bytes": 8504,
+        "sha256": "ca1a95525193b977ca9e5b4d2523ed6f33ce10272b00fb2e83dfc4df742d7195",
+        "recorded_sha256": "ca1a95525193b977ca9e5b4d2523ed6f33ce10272b00fb2e83dfc4df742d7195",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/apple.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/apple.txt",
+        "bytes": 12413,
+        "sha256": "e84fd53a3792f196fd07614ee28d721af98e7425b3b092ab7f02b90fa61e5e84",
+        "recorded_sha256": "e84fd53a3792f196fd07614ee28d721af98e7425b3b092ab7f02b90fa61e5e84",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/avg.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/avg.txt",
+        "bytes": 25387,
+        "sha256": "0111c10328933b0e90d7a696cb07fa1c89aaf9c773706b28d687a2489384692b",
+        "recorded_sha256": "0111c10328933b0e90d7a696cb07fa1c89aaf9c773706b28d687a2489384692b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/before.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/before.txt",
+        "bytes": 25539,
+        "sha256": "db4bd3fd62ba3c98eeb8822d048ac664742709d4cd6d4dc0c2f9da4af0a9a1f5",
+        "recorded_sha256": "db4bd3fd62ba3c98eeb8822d048ac664742709d4cd6d4dc0c2f9da4af0a9a1f5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/bias.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/bias.txt",
+        "bytes": 3370,
+        "sha256": "363e55ef481571ab75173229d237491f203d4e7a4f04837bf88bb6bd6cc51e91",
+        "recorded_sha256": "363e55ef481571ab75173229d237491f203d4e7a4f04837bf88bb6bd6cc51e91",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/boss.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/boss.txt",
+        "bytes": 14327,
+        "sha256": "a0b98955ffb64162048538fcc7372c5f51c06e5a11fe1b15826ae737a3d2cd44",
+        "recorded_sha256": "a0b98955ffb64162048538fcc7372c5f51c06e5a11fe1b15826ae737a3d2cd44",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/copy.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/copy.txt",
+        "bytes": 5367,
+        "sha256": "15259f67aa300ccec434b955b1ea100fa23b8d16733adf140da0332c20d63125",
+        "recorded_sha256": "15259f67aa300ccec434b955b1ea100fa23b8d16733adf140da0332c20d63125",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/corpdev.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/corpdev.txt",
+        "bytes": 7086,
+        "sha256": "c966a343377308ccc11b5bd7f0967f226b89a6f9708d96c709f50913890ca8b2",
+        "recorded_sha256": "c966a343377308ccc11b5bd7f0967f226b89a6f9708d96c709f50913890ca8b2",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/desres.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/desres.txt",
+        "bytes": 14988,
+        "sha256": "3982864276f95b1a606d76f187ce2c0450a3810b9858fd33a61af1489e1a00ae",
+        "recorded_sha256": "3982864276f95b1a606d76f187ce2c0450a3810b9858fd33a61af1489e1a00ae",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/diff.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/diff.txt",
+        "bytes": 4231,
+        "sha256": "281adb331d84feafaf9954aa9f38188a6e30856c19cbcf745eca43c70759952f",
+        "recorded_sha256": "281adb331d84feafaf9954aa9f38188a6e30856c19cbcf745eca43c70759952f",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/ecw.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/ecw.txt",
+        "bytes": 6263,
+        "sha256": "754e542a397e82bc23b488c3600b5bdb7d285aaf774c6fbfb0e5302ca89dd1df",
+        "recorded_sha256": "754e542a397e82bc23b488c3600b5bdb7d285aaf774c6fbfb0e5302ca89dd1df",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/founders.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/founders.txt",
+        "bytes": 4544,
+        "sha256": "b49b61dba29889880d66fb00b52c1c37a9373ba473a61e95a0701eca80beb247",
+        "recorded_sha256": "b49b61dba29889880d66fb00b52c1c37a9373ba473a61e95a0701eca80beb247",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/foundervisa.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/foundervisa.txt",
+        "bytes": 2261,
+        "sha256": "331d5492353c6207efec65c949fe6c813909fb58f85aa606ba393d021af04d27",
+        "recorded_sha256": "331d5492353c6207efec65c949fe6c813909fb58f85aa606ba393d021af04d27",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gap.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gap.txt",
+        "bytes": 32652,
+        "sha256": "fd753f0535797ac3dff137766ed2a71adc71179bb5cfe4521822b85d8e84e7c5",
+        "recorded_sha256": "fd753f0535797ac3dff137766ed2a71adc71179bb5cfe4521822b85d8e84e7c5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gba.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gba.txt",
+        "bytes": 11465,
+        "sha256": "aede19c44c7f337eed5e72d28b8a1ff040510662621ff3fbd1301d51e126a9da",
+        "recorded_sha256": "aede19c44c7f337eed5e72d28b8a1ff040510662621ff3fbd1301d51e126a9da",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gh.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/gh.txt",
+        "bytes": 29511,
+        "sha256": "ea1aa69c11b29b298ae5068e3b13bb6a6706c0e2276820f77ee60c2b080ee62c",
+        "recorded_sha256": "ea1aa69c11b29b298ae5068e3b13bb6a6706c0e2276820f77ee60c2b080ee62c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/goodtaste.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/goodtaste.txt",
+        "bytes": 6051,
+        "sha256": "5383bdc4bf4ba34d831a700defdfa553c418157b4b75e217f4557e105c79e5b9",
+        "recorded_sha256": "5383bdc4bf4ba34d831a700defdfa553c418157b4b75e217f4557e105c79e5b9",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/hubs.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/hubs.txt",
+        "bytes": 10251,
+        "sha256": "decb683073e140ef5e0463a93d7d35d74df8518afe61dd10a0a330cb4ba2bcfd",
+        "recorded_sha256": "decb683073e140ef5e0463a93d7d35d74df8518afe61dd10a0a330cb4ba2bcfd",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/iflisp.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/iflisp.txt",
+        "bytes": 2457,
+        "sha256": "2cc2432a3b4e76bd2c6d643e3c224e73991cc15efed7a7da16baf20898f29f80",
+        "recorded_sha256": "2cc2432a3b4e76bd2c6d643e3c224e73991cc15efed7a7da16baf20898f29f80",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/island.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/island.txt",
+        "bytes": 4070,
+        "sha256": "ec72fccf5757b92e4d924a734c6be7efed4cbf4c0ea53ca927b9e9a91de0995e",
+        "recorded_sha256": "ec72fccf5757b92e4d924a734c6be7efed4cbf4c0ea53ca927b9e9a91de0995e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/know.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/know.txt",
+        "bytes": 3685,
+        "sha256": "2e1c8e32d5d1157eae192332c88ac7495a858ce2a141be17b0585c22223187d0",
+        "recorded_sha256": "2e1c8e32d5d1157eae192332c88ac7495a858ce2a141be17b0585c22223187d0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/langdes.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/langdes.txt",
+        "bytes": 16954,
+        "sha256": "0fa1ced068a09646c857d91ce8d4685fcedec09ad6ef12b54c6e3013a98d3461",
+        "recorded_sha256": "0fa1ced068a09646c857d91ce8d4685fcedec09ad6ef12b54c6e3013a98d3461",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/laundry.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/laundry.txt",
+        "bytes": 24563,
+        "sha256": "546c9f99d47fd89bce653993fa2b476a6e90a76d1d049008ffda438bc7820b87",
+        "recorded_sha256": "546c9f99d47fd89bce653993fa2b476a6e90a76d1d049008ffda438bc7820b87",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/love.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/love.txt",
+        "bytes": 25537,
+        "sha256": "ec4cde975ab273f5641fae71edefed10761876cafb572fb95a28420e121edc0c",
+        "recorded_sha256": "ec4cde975ab273f5641fae71edefed10761876cafb572fb95a28420e121edc0c",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/mod.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/mod.txt",
+        "bytes": 3899,
+        "sha256": "016034d82e0664036df32ebbcf30566ab6a8a41a13d4e89d8952eebbc36bc81b",
+        "recorded_sha256": "016034d82e0664036df32ebbcf30566ab6a8a41a13d4e89d8952eebbc36bc81b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/newideas.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/newideas.txt",
+        "bytes": 7736,
+        "sha256": "e680d93042bf45fef78c10924e74a9749e5f25672350dace89e2b52b5d63d131",
+        "recorded_sha256": "e680d93042bf45fef78c10924e74a9749e5f25672350dace89e2b52b5d63d131",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/nft.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/nft.txt",
+        "bytes": 1743,
+        "sha256": "9b260edeccefe0c29641f8ff5ef429a56177c1bed20a7cdfc7dd9f3e716c4649",
+        "recorded_sha256": "9b260edeccefe0c29641f8ff5ef429a56177c1bed20a7cdfc7dd9f3e716c4649",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/philosophy.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/philosophy.txt",
+        "bytes": 27981,
+        "sha256": "7e0e7ec9443730b0b79aad2ef14d74470a310d8df439d73a82e99ba693f4e091",
+        "recorded_sha256": "7e0e7ec9443730b0b79aad2ef14d74470a310d8df439d73a82e99ba693f4e091",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/popular.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/popular.txt",
+        "bytes": 43295,
+        "sha256": "ba81fc48f3a6973f44019565f73d8ecf08f9abde99f0ffd10452fd9cb492726b",
+        "recorded_sha256": "ba81fc48f3a6973f44019565f73d8ecf08f9abde99f0ffd10452fd9cb492726b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/pow.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/pow.txt",
+        "bytes": 655,
+        "sha256": "9544b749d124306337b10b460f53fb7005861f662cbfda719fc886e0d2796166",
+        "recorded_sha256": "9544b749d124306337b10b460f53fb7005861f662cbfda719fc886e0d2796166",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/rootsoflisp.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/rootsoflisp.txt",
+        "bytes": 2059,
+        "sha256": "9d743d2cd576905006a06c4f0e48f0d32196dc63018d09772384ce900651f69b",
+        "recorded_sha256": "9d743d2cd576905006a06c4f0e48f0d32196dc63018d09772384ce900651f69b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/rss.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/rss.txt",
+        "bytes": 55,
+        "sha256": "0c9f488b4334ef61adff51a19308e7da71cfab192ab3df751e3ad3f64b948411",
+        "recorded_sha256": "0c9f488b4334ef61adff51a19308e7da71cfab192ab3df751e3ad3f64b948411",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/siliconvalley.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/siliconvalley.txt",
+        "bytes": 20799,
+        "sha256": "38aff7ae38a2641fda8af17253d499d88b38a6fafe4354a84382030509b3f717",
+        "recorded_sha256": "38aff7ae38a2641fda8af17253d499d88b38a6fafe4354a84382030509b3f717",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/startuplessons.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/startuplessons.txt",
+        "bytes": 27038,
+        "sha256": "1c3a8333c9e811a2a5e767fcb727ac95636c2e2f9c46cfb9382e89c61334fbb7",
+        "recorded_sha256": "1c3a8333c9e811a2a5e767fcb727ac95636c2e2f9c46cfb9382e89c61334fbb7",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/submarine.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/submarine.txt",
+        "bytes": 13144,
+        "sha256": "d2fb6c30bd79b72f1175a371a93111d28e72031c45d5f4c93ae266bc230cb70a",
+        "recorded_sha256": "d2fb6c30bd79b72f1175a371a93111d28e72031c45d5f4c93ae266bc230cb70a",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/sun.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/sun.txt",
+        "bytes": 2567,
+        "sha256": "d385ec133053cb65122433d2cff33fe432b2b1de3a1b7fee98b86bb95b21a1a9",
+        "recorded_sha256": "d385ec133053cb65122433d2cff33fe432b2b1de3a1b7fee98b86bb95b21a1a9",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/superangels.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/superangels.txt",
+        "bytes": 20125,
+        "sha256": "e22283992fb67f0b58902edb75fb29589d3f784fd34a558e754b9d2e5352f33d",
+        "recorded_sha256": "e22283992fb67f0b58902edb75fb29589d3f784fd34a558e754b9d2e5352f33d",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/todo.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/todo.txt",
+        "bytes": 1289,
+        "sha256": "49279cde1dc748aa77aed6695d961be110030c4058dc582fa6a633ce64a7d79b",
+        "recorded_sha256": "49279cde1dc748aa77aed6695d961be110030c4058dc582fa6a633ce64a7d79b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/unions.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/unions.txt",
+        "bytes": 3024,
+        "sha256": "072bce8c460b4f91af5650a00d0a928a5d70868e7164f1158afdc4336b7b82f5",
+        "recorded_sha256": "072bce8c460b4f91af5650a00d0a928a5d70868e7164f1158afdc4336b7b82f5",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/useful.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/useful.txt",
+        "bytes": 16198,
+        "sha256": "27ec97ef3c99d6be7f0529611d9a88fd5ee1917e34eddac9e4024400d26df5ba",
+        "recorded_sha256": "27ec97ef3c99d6be7f0529611d9a88fd5ee1917e34eddac9e4024400d26df5ba",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vb.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vb.txt",
+        "bytes": 9156,
+        "sha256": "58abf15e074b35662f0e09da0020c65b3a09f27a44c0c2508d24eca53a71ac3b",
+        "recorded_sha256": "58abf15e074b35662f0e09da0020c65b3a09f27a44c0c2508d24eca53a71ac3b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vcsqueeze.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vcsqueeze.txt",
+        "bytes": 8960,
+        "sha256": "70bd68bd1c44cd07f190d12e7f09e327901e80b11bac447500d767d37d0e1bd3",
+        "recorded_sha256": "70bd68bd1c44cd07f190d12e7f09e327901e80b11bac447500d767d37d0e1bd3",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vw.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/vw.txt",
+        "bytes": 4866,
+        "sha256": "0e3ce943e9967dbde5c6b757fd6c65fc17eac4f8c20e0838e71fd45824757c9e",
+        "recorded_sha256": "0e3ce943e9967dbde5c6b757fd6c65fc17eac4f8c20e0838e71fd45824757c9e",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/want.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/want.txt",
+        "bytes": 2748,
+        "sha256": "43b5f460f3321b9c736c33d7b4129c80c9d373ee5c272cf975434d28a3cf4635",
+        "recorded_sha256": "43b5f460f3321b9c736c33d7b4129c80c9d373ee5c272cf975434d28a3cf4635",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/web20.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/web20.txt",
+        "bytes": 19140,
+        "sha256": "d8078da5dda03538605661f5b07412744b8b432810cbd580b5896ba7c3d9c68b",
+        "recorded_sha256": "d8078da5dda03538605661f5b07412744b8b432810cbd580b5896ba7c3d9c68b",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/weird.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/weird.txt",
+        "bytes": 2106,
+        "sha256": "5563700b07211d823bc904bc78f39830941f41b3cfc7882d67b86d0544746efd",
+        "recorded_sha256": "5563700b07211d823bc904bc78f39830941f41b3cfc7882d67b86d0544746efd",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/wisdom.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/wisdom.txt",
+        "bytes": 21869,
+        "sha256": "cdc71c4962e5bc3d1f38f120e5df9837eb1100fef63b23d06ff115896e577ba0",
+        "recorded_sha256": "cdc71c4962e5bc3d1f38f120e5df9837eb1100fef63b23d06ff115896e577ba0",
+        "bytes_match_record": true
+      },
+      {
+        "url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/worked.txt",
+        "requested_url": "https://github.com/gkamradt/LLMTest_NeedleInAHaystack/raw/main/needlehaystack/PaulGrahamEssays/worked.txt",
+        "bytes": 74677,
+        "sha256": "7a9a464c75d8b515aa9ee3921a1e28f53a2d1c227f111cb67007ebf0a008bfa3",
+        "recorded_sha256": "7a9a464c75d8b515aa9ee3921a1e28f53a2d1c227f111cb67007ebf0a008bfa3",
+        "bytes_match_record": true
+      }
+    ]
+  }
+}
