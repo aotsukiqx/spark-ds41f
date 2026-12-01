@@ -1,0 +1,11 @@
+{
+  "notes": "The 0873 image arm (experiments/2026-11-30-sched-yield/tp4-switched.json, image spark-ds41f:sched-yield-1) with VLLM_SERVER_DEV_MODE enabled, for the suites that time the engine grid: the variable goes in the top-level set.environment, where the renderer keeps it. SPARK_DS41F_PREFILL_CHUNK_TIER is unset, so the scheduler runs its default tier, 4,096, and logs 'prefill chunks beside decode streams: 4096-token tier below 512K' once a rank at start-up.",
+  "extends": {
+    "config": "experiments/2026-11-30-sched-yield/tp4-switched.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}
