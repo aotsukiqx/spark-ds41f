@@ -1,0 +1,75 @@
+diff: A = c16-k1 (/tmp/rt1201b-mac/traces/c16-k1-rank0.pt.trace.json.gz), steps 205 from step annotations
+      B = c16-k16 (/tmp/rt1201b-mac/traces/c16-k16-rank0.pt.trace.json.gz), steps 223 from step annotations
+per step:            A          B          Δ
+  window ms        85.647     111.633      25.986
+  busy ms          85.417     111.432      26.015
+  idle ms           0.230       0.201      -0.029
+  launches         1510.3      1510.7         0.4
+families by owned ms per step, Δ sorted (B - A):
+   Δ ms/step    A owned    B owned  Δ launches      A sum      B sum  family
+      29.036     55.508     84.544        -0.4     56.186     85.051  MoE grouped GEMM
+       0.031      0.012      0.043        -0.2      0.614      0.599  MoE routing
+       0.018      0.206      0.225        -2.3      0.642      0.699  MoE dispatch/combine
+       0.006      0.004      0.010         0.4      0.142      0.157  indexer score
+       0.005      0.001      0.005         0.4      0.110      0.118  indexer top-k
+       0.004      0.544      0.548        10.9      3.657      3.473  attention
+       0.002      0.016      0.018        -0.0      0.380      0.370  MLA compressed KV
+       0.001      0.001      0.002         0.3      0.031      0.036  indexer other
+       0.000      0.038      0.039        -0.2      0.468      0.392  RoPE
+       0.000      0.005      0.005        -0.0      0.005      0.005  sampling (logit bias)
+      -0.000      0.004      0.004        -0.0      0.004      0.004  aten/PyTorch
+      -0.000      0.004      0.004        -0.9      0.016      0.013  memcpy
+      -0.001      0.021      0.020        -0.0      0.160      0.147  norm/cast
+      -0.002      0.182      0.180         1.3      0.356      0.363  scheduler/metadata
+      -0.008      0.059      0.051        -0.0      0.267      0.245  engram
+      -0.014      4.113      4.099        -6.1     11.258     10.419  L2 prefetch
+      -0.060      0.245      0.185         0.0      0.253      0.193  drafter (dspark)
+      -0.102      2.653      2.552        -0.3      2.656      2.552  vocabulary head
+      -0.124      0.347      0.223        -0.2      0.347      0.223  speculative verification
+      -0.189      0.615      0.426        -0.4      1.571      1.305  MoE activation/other
+      -0.334      6.071      5.736        -1.4     11.943     11.595  dense GEMM
+      -0.643      2.810      2.167        -0.7      9.191      9.181  mhc
+      -1.613     11.958     10.345         0.0     13.406     11.794  collectives
+kernels by owned ms per step, Δ sorted (top 25; the rest summed):
+   Δ ms/step    A owned    B owned    A/step    B/step  family / kernel
+      29.036     55.508     84.544      85.6      85.2  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+      -1.299      9.729      8.429      87.6      87.2  [collectives] oneshot_allreduce_kernel
+      -0.546      2.282      1.735      85.6      85.2  [mhc] mhc_project_streams_kernel
+      -0.273      0.862      0.589       0.9       0.7  [collectives] ncclDevKernel_AllGather_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+      -0.188      4.543      4.355     216.9     216.3  [dense GEMM] gemm_mxfp8_kernel
+      -0.163      0.371      0.207      42.8      42.6  [MoE activation/other] activation_swiglu_clamp_cast_kernel
+      -0.111      0.505      0.394      85.2      85.2  [mhc] mhc_finalize_sinkhorn_kernel
+      -0.086      2.555      2.469       5.9       6.0  [vocabulary head] vocab_packed_projection_kernel
+      -0.081      0.222      0.141       0.9       0.7  [speculative verification] collectives_rank_rows_kernel
+      -0.067      0.359      0.292      54.4      54.4  [dense GEMM] gemm_bf16_partials_kernel
+      -0.067      0.547      0.480      42.6      42.6  [dense GEMM] gemm_fp8w_bf16_partials_kernel
+      -0.060      0.214      0.155       1.0       1.0  [drafter (dspark)] copy_logits_masked_kernel
+      -0.040      1.367      1.327      54.4      55.0  [collectives] oneshot_allgather_kernel
+      -0.040      0.100      0.060       1.0       1.0  [speculative verification] local_stats_kernel
+       0.031      0.012      0.043      42.8      42.6  [MoE routing] router_partials_kernel
+      -0.026      0.244      0.218      42.8      42.6  [MoE activation/other] moe_swiglu_cast_kernel_kernel
+       0.020      0.001      0.021      85.2      85.2  [mhc] mhc_finalize_norm_kernel
+      -0.016      0.016      0.000       0.2       0.0  [dense GEMM] gemm_fp8w_bf16_cast_kernel
+      -0.014      4.113      4.099     131.7     125.6  [L2 prefetch] l2_prefetch_kernel
+       0.011      0.188      0.199      42.8      42.6  [MoE dispatch/combine] moe_combine_kernel
+      -0.010      0.010      0.000       0.0       0.0  [vocabulary head] vocab_screen_greedy_partials_kernel
+       0.009      0.232      0.241       8.0       7.6  [dense GEMM] gemm_mxfp8_rope_mxfp4_kernel
+      -0.008      0.065      0.058      42.6      42.6  [dense GEMM] gemm_splitk_reduce_cast_kernel
+       0.007      0.019      0.026      44.7      42.6  [MoE dispatch/combine] moe_dispatch_kernel
+       0.007      0.001      0.008       3.1      12.4  [attention] sparse_mla_kernel_1
+      -0.012      1.353      1.341     301.6     303.5  the other 82 kernels
+idle gaps per step by the kernel that ran last before them, Δ sorted (top 12):
+   Δ ms/step     A idle     B idle    A gaps    B gaps  kernel before the gap
+       0.007      0.016      0.022     3.551     6.726  [collectives] oneshot_allreduce_kernel
+       0.005      0.001      0.005     0.215     1.978  [MoE dispatch/combine] moe_combine_kernel
+       0.001      0.020      0.021     0.995     0.991  [engram] engram_hash_kernel
+       0.001      0.003      0.004     6.180     4.300  [attention] attention_front_kernel
+       0.000      0.000      0.001     1.078     1.726  [dense GEMM] gemm_mxfp8_kernel
+       0.000      0.001      0.001     1.410     1.484  [L2 prefetch] l2_prefetch_kernel
+       0.000      0.000      0.000     0.346     1.744  [RoPE] rope_kernel
+       0.000      0.010      0.010     0.946     0.987  [drafter (dspark)] assign_draft_budget_kernel
+       0.000      0.000      0.001     0.995     0.991  [speculative verification] local_stats_kernel
+       0.000      0.002      0.002     7.512     7.686  [collectives] oneshot_allgather_kernel
+       0.000      0.000      0.000     0.005     0.143  [indexer other] indexer_mxfp4_quantize_kernel
+       0.000      0.000      0.000     0.029     0.538  [indexer score] indexer_score_kernel
+check: Σ kernel Δ +26.01 + idle Δ -0.03 = +25.99 against the window Δ +25.99 ms per step

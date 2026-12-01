@@ -259,3 +259,16 @@ Not verified offline, because it needs the cluster: that the 1129 engine takes t
 writes `rank0.<id>.pt.trace.json.gz` as the 1107 and r5 engines did, the steady-decode detection
 against the real `/metrics`, the trace sizes and the time the ranks take to write them, and the
 warm boot's time. Each is observed in the window by `boot.rc` and the first round's record.
+
+## 9. The window, run (2026-12-01)
+
+Ran as prepared in the owner's maintenance window (window B): `experiments/2026-12-01-profile/README.md`
+has the results, the two Δ tables and the deviations. What the window changed here: `boot.sh` treats
+an empty reading of `vllm:num_requests_running` (production already stopped) as `unknown`, as its own
+log line did, and writes its trace-directory listing under the output directory instead of under
+`boot.rc/`; `analyze_trace.py` gained `--min-requests N` (under `--decode-only`, keep the decode
+steps of at least N generation requests, so a run's ramp-down stays out of the steady step);
+`kernel-families.json` names the twelve kernels the 1129 image adds; `steps_by_span.py` and
+`step_kinds.py` sit beside the analyser. The `c8-ctx32K` control did not reproduce the recorded
+run that day (restart prefills over the cached document stalled on the host); read that README's
+gate before using its context table.

@@ -29,6 +29,10 @@
     ["b12x_libquant|mxfp8|_quantize", "norm/cast"],
     ["dsv4_topk|_topk", "indexer top-k"],
     ["^_lookup|^_requests|^_tokens|^_apply_write|^_chunk|^_gather_block_tables|^_compute_slot_mappings|^_finish_argmax", "scheduler/metadata"],
+    ["^verify_kernel|^resample_kernel|^local_stats_kernel|^insert_kernel|^mask_dead_rows_kernel|^collectives_rank_rows_kernel", "speculative verification"],
+    ["^_refit_kernel|^assign_draft_budget_kernel|^finish_packed_markov|^copy_logits_masked_kernel", "drafter (dspark)"],
+    ["^bias_kernel", "sampling (logit bias)"],
+    ["^prepare_prefill_inputs_kernel", "scheduler/metadata"],
     ["at::native|^void |^elementwise|^vectorized|^reduce_kernel|^CatArrayBatchedCopy|^index_elementwise|^masked_", "aten/PyTorch"],
     ["^Memcpy|^memcpy", "memcpy"]
   ]

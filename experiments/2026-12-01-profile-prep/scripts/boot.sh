@@ -26,7 +26,7 @@ done
 echo "arm=$ARM running=$RUNNING $(date -u +%FT%TZ)" >> "$R"
 running=$(curl -s -m 5 http://127.0.0.1:8000/metrics </dev/null | grep -E '^vllm:num_requests_running' | awk '{print $2}' | cut -d. -f1)
 echo "running-before-stop=${running:-unknown}" >> "$R"
-case "$running" in 0|unknown) ;; *) echo "refusing: $running requests running on production" >> "$R"; cat "$R"; exit 1;; esac
+case "${running:-unknown}" in 0|unknown) ;; *) echo "refusing: $running requests running on production" >> "$R"; cat "$R"; exit 1;; esac
 beat "profile-prep: stopping for the profiled arm"
 if docker ps --filter name=spark-ds41f -q </dev/null | grep -q .; then
   timeout 600 bin/spark --cluster-config "$RUNNING" cluster stop --apply --parallel > "$B/boot.stop.log" 2>&1 </dev/null
@@ -46,7 +46,7 @@ echo "cmd_profiler=$(grep -o -- '--profiler-config[^-]*' "$B/boot.cmd.json" | he
 echo "env_DEV=$(grep '^VLLM_SERVER_DEV_MODE=' "$B/boot.env.txt") env_LSA=$(grep -c '^VLLM_DS41_LSA=' "$B/boot.env.txt")" >> "$R"
 mkdir -p "$B/traces" && for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   if [ "$n" = spark-eb1a ]; then docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr' </dev/null
-  else ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$n" "docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr'" </dev/null 2>&1; fi | sed "s/^/$n: /" | head -4 >> "$R/traces/dir-$n.txt"
+  else ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$n" "docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr'" </dev/null 2>&1; fi | sed "s/^/$n: /" | head -4 >> "$B/traces/dir-$n.txt"
 done
 # The commit production ran from (the head's line above), for restore.sh; written once.
 [ -s "$B/production-commit.txt" ] || grep -E '^spark-eb1a [0-9a-f]{40} ' "$R" | awk '{print $2}' > "$B/production-commit.txt"

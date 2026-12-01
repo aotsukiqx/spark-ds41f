@@ -64,7 +64,7 @@ run_step "stop-$prev" ./bin/spark --cluster-config "$arm" cluster stop --apply -
   done
 } > "$W/nodes-back.txt" 2>&1
 cat "$W/nodes-back.txt"
-[ "$(grep -c "$(echo "$site" | cut -c1-8) dirty=0" "$W/nodes-back.txt")" = 4 ] || { echo "not every node is at $site and clean"; exit 95; }
+[ "$(grep -c " $(git rev-parse --short "$site" </dev/null) dirty=0" "$W/nodes-back.txt")" = 4 ] || { echo "not every node is at $site and clean"; exit 95; }
 beat "profile-prep: production starting"
 run_step start-production ./bin/spark --cluster-config config/cluster.json cluster start --replace --apply || exit 1
 beat "profile-prep: production up; doctor"

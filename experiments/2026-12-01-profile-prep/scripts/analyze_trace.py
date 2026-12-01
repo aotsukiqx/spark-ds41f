@@ -113,18 +113,18 @@ def extract(trace: dict) -> dict:
     }
 
 
-def decode_only_groups(kernels: list, annotations: list) -> tuple[list[list], int, float]:
-    """The kernels launched inside decode steps (context requests 0, generation requests above 0), one
-    list per step: a step owns the kernels that start from its annotation to the next step's (its own
-    end for the last). Kernels outside any step and those of prefill-only or mixed steps are left
-    out; their count and summed time come back with the groups. Without annotations everything is
-    one group."""
+def decode_only_groups(kernels: list, annotations: list, min_requests: int = 0) -> tuple[list[list], int, float]:
+    """The kernels launched inside decode steps (context requests 0, generation requests above 0, and at
+    least --min-requests when given), one list per step: a step owns the kernels that start from its
+    annotation to the next step's (its own end for the last). Kernels outside any step and those of
+    prefill-only, mixed or too-small steps are left out; their count and summed time come back with
+    the groups. Without annotations everything is one group."""
     if not annotations:
         return [kernels], 0, 0.0
     bounds = []
     for index, (start, end, context, generation) in enumerate(annotations):
         finish = annotations[index + 1][0] if index + 1 < len(annotations) else end
-        bounds.append((start, finish, context == 0 and generation > 0))
+        bounds.append((start, finish, context == 0 and generation > 0 and generation >= min_requests))
     groups: list[list] = [[] for entry in bounds if entry[2]]
     decode = [entry for entry in bounds if entry[2]]
     excluded, excluded_us = 0, 0.0
@@ -210,11 +210,12 @@ def sweep(kernels: list, families: Families) -> dict:
     }
 
 
-def step_count(extracted: dict, requested: float | None, decode_only: bool) -> tuple[float | None, str, dict]:
+def step_count(extracted: dict, requested: float | None, decode_only: bool, min_requests: int = 0) -> tuple[float | None, str, dict]:
     """The steps in the window: --steps when given, else the trace's step annotations (decode steps
-    only under --decode-only), else a kernel that runs once a step, else none."""
+    only under --decode-only, of at least --min-requests generation requests), else a kernel that runs
+    once a step, else none."""
     annotations = extracted["annotations"]
-    decode = sum(1 for item in annotations if item[2] == 0 and item[3] > 0)
+    decode = sum(1 for item in annotations if item[2] == 0 and item[3] > 0 and item[3] >= min_requests)
     mixed = sum(1 for item in annotations if item[2] > 0 and item[3] > 0)
     prefill = sum(1 for item in annotations if item[3] == 0)
     detail = {"decode": decode, "mixed": mixed, "prefill_only": prefill}
@@ -231,6 +232,7 @@ def step_count(extracted: dict, requested: float | None, decode_only: bool) -> t
 
 
 def analyze(path: str, args: argparse.Namespace, families: Families) -> dict:
+    min_requests = getattr(args, "min_requests", 0)  # sample_trace.py's checks build their own Namespace
     extracted = extract(read_trace(path))
     all_kernels = extracted["kernels"]
     if not all_kernels:
@@ -250,14 +252,14 @@ def analyze(path: str, args: argparse.Namespace, families: Families) -> dict:
     # busy nor idle here.
     groups, excluded, excluded_us = ([all_kernels], 0, 0.0)
     if args.decode_only:
-        groups, excluded, excluded_us = decode_only_groups(all_kernels, extracted["annotations"])
-        report["excluded"] = {"kernels": excluded, "sum_us": excluded_us}
+        groups, excluded, excluded_us = decode_only_groups(all_kernels, extracted["annotations"], min_requests)
+        report["excluded"] = {"kernels": excluded, "sum_us": excluded_us, "min_requests": min_requests}
         if not groups:
             raise SystemExit(f"{path}: no kernel inside a decode step")
     kernels = [kernel for group in groups for kernel in group]
     window_us = sum(group[-1][1] - group[0][0] for group in groups)
     report["window"].update(window_us=window_us, launches=len(kernels))
-    steps, source, detail = step_count(extracted, args.steps, args.decode_only)
+    steps, source, detail = step_count(extracted, args.steps, args.decode_only, min_requests)
     report["steps"] = {"count": steps, "source": source, **detail}
     result = merge_sweeps([sweep(group, families) for group in groups])
     sums_kernel: dict[str, float] = defaultdict(float)
@@ -466,7 +468,7 @@ def print_diff(a: dict, b: dict, label_a: str, label_b: str, top: int) -> dict:
     return out
 
 
-def inspect(path: str, families: Families) -> None:
+def inspect(path: str, families: Families, min_requests: int = 0) -> None:
     """What a trace holds, so the step-count source and the family rules can be judged before analysis."""
     extracted = extract(read_trace(path))
     kernels = extracted["kernels"]
@@ -483,9 +485,10 @@ def inspect(path: str, families: Families) -> None:
                                                  sorted(extracted["annotation_names"].items(), key=lambda kv: -kv[1])[:10]))
     else:
         print("  user annotations: none")
-    steps, source, detail = step_count(extracted, None, False)
-    decode_steps, _, _ = step_count(extracted, None, True)
-    print(f"  steps: {steps if steps is not None else 'none'} from {source} under --decode-only: {decode_steps}; {detail}")
+    steps, source, detail = step_count(extracted, None, False, min_requests)
+    decode_steps, _, decode_detail = step_count(extracted, None, True, min_requests)
+    print(f"  steps: {steps if steps is not None else 'none'} from {source} under --decode-only: {decode_steps}; {detail}; "
+          f"decode steps of at least {min_requests} generation requests: {decode_detail['decode']}")
     counts = Counter(name for _start, _end, name, _stream in kernels)
     sums: dict[str, float] = defaultdict(float)
     for start, end, name, _stream in kernels:
@@ -507,6 +510,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="steps in the window (one number, or A,B with --diff); overrides the trace's own count")
     parser.add_argument("--decode-only", action="store_true",
                         help="keep the kernels of decode steps alone (needs step annotations)")
+    parser.add_argument("--min-requests", type=int, default=0,
+                        help="with --decode-only: keep the decode steps of at least this many generation requests "
+                             "(a run's ramp-down steps carry fewer streams than its load)")
     parser.add_argument("--min-ms", type=float, default=0.05, help="smallest idle gap to list, per step (default 0.05)")
     parser.add_argument("--top", type=int, default=12, help="gap rows to list / kernel rows in --diff (default 12)")
     parser.add_argument("--count", type=int, default=12, help="kernels to list per trace (default 12)")
@@ -517,7 +523,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.inspect:
         if len(args.traces) != 1:
             parser.error("--inspect takes one trace")
-        inspect(args.traces[0], families)
+        inspect(args.traces[0], families, args.min_requests)
         return 0
     if args.diff:
         if len(args.traces) != 2:

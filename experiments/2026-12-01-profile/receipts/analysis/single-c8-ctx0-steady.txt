@@ -1,0 +1,55 @@
+trace: /tmp/rt1201b-mac/traces/c8-ctx0-rank0.pt.trace.json.gz
+  vllm ? on spark-eb1a, rank 0 of 4; events: Trace=1, cpu_op=197218, cuda_driver=20572, cuda_runtime=86836, gpu_memcpy=4860, gpu_user_annotation=1102, kernel=431129, overhead=55, user_annotation=281
+  step annotations: 128 x execute_context_0(0)_generation_8(48), 51 x execute_context_0(0)_generation_4(24), 25 x execute_context_0(0)_generation_2(12), 11 x execute_context_0(0)_generation_3(18), 10 x execute_context_1(6)_generation_7(42), 8 x execute_context_0(0)_generation_5(30)
+window: 12481.1 ms from the first kernel to the last; GPU busy (kernel union) 12501.6 ms, idle -20.5 ms (-0.16 %); 219,378 launches on 72 streams; --decode-only left out 211,751 kernels (11404.7 ms)
+steps: 142 from step annotations (decode 142, mixed 22, prefill-only 2)
+per step: window 87.89 ms, busy 88.04 ms, idle -0.14 ms, 1544.9 launches; memcpy 0.043 ms over 34.2 copies (not in the union)
+families per step (owned: each instant to the kernel that started first, so owned adds up to busy; sum: row sums; alone: no other family running):
+   owned ms     sum ms   alone ms  launches    busy  family
+     65.935     66.175     64.901      85.9   74.9 %  MoE grouped GEMM
+      7.953      9.084      1.101     146.8    9.0 %  collectives
+      5.465     10.093      2.910     380.6    6.2 %  dense GEMM
+      3.816      9.836      0.013     132.9    4.3 %  L2 prefetch
+      2.414      2.414      2.407       8.9    2.7 %  vocabulary head
+      1.091      8.026      0.426     259.7    1.2 %  mhc
+      0.423      3.094      0.172     125.7    0.5 %  attention
+      0.252      0.745      0.156      85.9    0.3 %  MoE activation/other
+      0.210      0.561      0.078      85.9    0.2 %  MoE dispatch/combine
+      0.159      0.352      0.107      76.9    0.2 %  scheduler/metadata
+      0.115      0.122      0.110      11.0    0.1 %  drafter (dspark)
+      0.038      0.038      0.038       5.0    0.0 %  speculative verification
+      0.037      0.444      0.000      43.0    0.0 %  MoE routing
+      0.034      0.205      0.022       5.0    0.0 %  engram
+      0.032      0.358      0.010      43.0    0.0 %  RoPE
+      0.025      0.354      0.000       7.0    0.0 %  MLA compressed KV
+      0.019      0.155      0.017       5.0    0.0 %  norm/cast
+      0.010      0.010      0.010       8.0    0.0 %  memcpy
+      0.005      0.005      0.005       1.0    0.0 %  sampling (logit bias)
+      0.004      0.004      0.004       3.0    0.0 %  aten/PyTorch
+      0.001      0.121      0.000      13.0    0.0 %  indexer top-k
+      0.000      0.149      0.000       8.0    0.0 %  indexer score
+      0.000      0.032      0.000       4.0    0.0 %  indexer other
+kernels per step by owned time (top 8):
+   owned ms     sum ms  launches  family / kernel
+     65.935     66.175      85.9  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+      6.241      6.692      87.9  [collectives] oneshot_allreduce_kernel
+      4.157      6.016     217.7  [dense GEMM] gemm_mxfp8_kernel
+      3.816      9.836     132.9  [L2 prefetch] l2_prefetch_kernel
+      2.337      2.337       6.0  [vocabulary head] vocab_packed_projection_kernel
+      1.708      2.387      58.9  [collectives] oneshot_allgather_kernel
+      0.715      6.331      85.9  [mhc] mhc_project_streams_kernel
+      0.464      1.913      43.0  [dense GEMM] gemm_fp8w_bf16_partials_kernel
+idle gaps of at least 0.05 ms, by the kernel that ran last before the gap (top 12):
+    idle ms  gaps/step   mean us  kernel before the gap
+      0.036     77.549       0.0  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+      0.022      2.979       0.1  [scheduler/metadata] scatter_rows_kernel
+      0.019      1.000       0.1  [engram] engram_hash_kernel
+      0.016      1.000       0.1  [scheduler/metadata] padding_rows_kernel
+      0.014      0.021       4.7  [dense GEMM] gemm_mxfp8_kernel
+      0.011      1.000       0.1  [drafter (dspark)] assign_draft_budget_kernel
+      0.010      7.817       0.0  [memcpy] memcpy32_post
+      0.008      1.725       0.0  [collectives] oneshot_allreduce_kernel
+      0.006     13.577       0.0  [collectives] oneshot_allgather_kernel
+      0.003      0.993       0.0  [attention] context_inputs_kernel
+      0.002      0.993       0.0  [mhc] mhc_post_collapse_norm_kernel
+      0.002      0.993       0.0  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<int, int, int,
