@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "status": "promoted-baseline",
+  "captured_at": "20261201012703Z",
+  "container_name": "spark-ds41f",
+  "shape": "tp4-switched-eb1a",
+  "image_tag": "spark-ds41f:1201",
+  "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+  "nodes": {
+    "spark-eb1a": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "head (rank 0, API)"
+    },
+    "spark-a89f": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 1)"
+    },
+    "spark-2fe7": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 2)"
+    },
+    "spark-141e": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 3)"
+    }
+  },
+  "source_identity": {
+    "vllm_repository": "https://github.com/local-inference-lab/vllm",
+    "vllm_ref": "integration/karmic-kraken-beta",
+    "vllm_revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
+    "vllm_patch_head": "18dafa86d8898e07b1914d1aa62722190d0f4f53",
+    "vllm_tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac",
+    "nccl_repository": "https://github.com/NVIDIA/nccl",
+    "nccl_ref": "refs/tags/v2.30.7-1",
+    "nccl_revision": "73cf112295c33aee2b895f329f592f2a9b4b0f97",
+    "nccl_patch_head": "eeacf1c6343f0499e4e7ab20ec7eecfb6f62eda6",
+    "nccl_tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+    "runtime_base_image": "docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+    "cuda_toolkit_version": "13.5.37",
+    "cuda_toolkit_lockfile": "requirements/cuda-13-5-sbsa.txt",
+    "image_build_deployment_commit": "e819e841e8202232a2783de2aee26377805a1dc0",
+    "model_repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "model_revision": "1bae0e1088993b9b82de08f59de5be5a34e42170",
+    "image_build_recipe": "bin/spark build (docker/Dockerfile, runtime-tilelang-sparknet stage, CUDA 13.5.37)",
+    "tilelang_repository": "https://github.com/tile-ai/tilelang",
+    "tilelang_ref": "refs/tags/v0.1.16",
+    "tilelang_revision": "640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1",
+    "tilelang_patch_head": "2ed9f9cf5f90be8513aa9350310d103a51f74a8a",
+    "tilelang_tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+    "tilelang_version": "0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7",
+    "tile_kernels_repository": "https://github.com/deepseek-ai/TileKernels",
+    "tile_kernels_ref": "refs/heads/main",
+    "tile_kernels_revision": "66258df6175d2f630ffecb04c5ab66bff8a2ae6a",
+    "tile_kernels_patch_head": "edfa64d018bc64006fcb07c95c32fa196363c0ae",
+    "tile_kernels_tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+    "tile_kernels_version": "2.0.0",
+    "sparknet_repository": "https://github.com/christopherowen/dgx-spark-networking",
+    "sparknet_ref": "refs/tags/v0.6.0",
+    "sparknet_revision": "b01f350d061a6434c2186df73fa568ab4a9e4aa0",
+    "sparknet_patch_head": "f684d710ef9947e0518637496d029da2609197b1",
+    "sparknet_tree": "984254146ae2ccbfff6378800b628a4816606eb7",
+    "sparknet_version": "0.6.0"
+  },
+  "runtime_choices": {
+    "kernel_backend": "tilelang: TileLang 0.1.16 (candidate-77's series, 13 patches) is the only kernel family; B12X is retired from the image",
+    "speculative": "DSpark, 5 tokens, draft TP equal to TP, greedy drafting with block verification",
+    "cudagraph": "FULL_AND_PIECEWISE, capture sizes 1-96 (16 seats) on tp4-switched-eb1a; upstream's sizes on the other shapes",
+    "max_num_batched_tokens": "16384 on tp4-switched-eb1a (as on tp4-ring, tp4-switched and pp2-tp2-*); 24576 on tp6-switched and pp2-tp3-switched",
+    "memguards_gib": {
+      "startup": 5,
+      "steady": 3
+    },
+    "flashinfer_autotune": "disabled (--no-enable-flashinfer-autotune); CUDA 13.5.37 toolkit and compat driver",
+    "engram_projection": "sharded across ranks (projection_tp, padded to 25632 rows by vLLM patch 0001)",
+    "engram_rows": "Clock-Pro shielded direct native reader with disk tables (vLLM 0145-0154, 0787, 0815); engram_on_disk true on tp4-switched-eb1a",
+    "compile_cache": "/cache/spark-ds41f/jit/vllm",
+    "host_sysctl": "vm.watermark_boost_factor=15000 on this site (upstream's shapes: 0)",
+    "l2_prefetch": "on: VLLM_L2_PREFETCH_KERNELS=tilelang with the recipe's bands (FFN 12, NEXT 12, WO 15, 17-32=10)",
+    "nccl": "2.30.7 rebuilt with upstream's series; NCCL_BUFFSIZE 2 MiB and NCCL_MAX_NCHANNELS 8 on tp4-switched-eb1a",
+    "chat_template_defaults": "none: thinking is the default when a request names neither key",
+    "prefill": "sequence-parallel above one-shot RoCE all-reduce; 64k chunked prefill with L2 prefetch",
+    "cutlass_dsl": "4.7.1 (with CUDA 13.5.37 hash-locked deb layer)",
+    "display_carveout": "off (SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0)",
+    "host_memory": "4 KiB pages without memory-saver on tp4-switched-eb1a (kernel 7.0.0-1019-nvidia); upstream's 64 KiB pages with memory-saver DKMS on its switchless shapes",
+    "collective_policy": "full-width one-shot collectives behind SPARK_DS41F_ONESHOT_MAX_BYTES=4194304 (vLLM 0872); SPARKNET_ROCE_COLLECTIVE_BLOCKS=0; SPARKNET_ROCE_ALLGATHER_MAX_BYTES=4194304",
+    "expert_slot_cache": "zero-copy io_uring expert slot cache (0822)",
+    "glp_steering": "served on upstream's shapes (GLP-27 alpha=2.0, 0.3/0.95 weightless defaults); not served on tp4-switched-eb1a (glp: false)",
+    "model_store": "node-local 1017 weights at {home}/nvmodels/DeepSeek-V4.1-Flash-1017 on every node, mounted read-only at /hub; HF_HUB_OFFLINE=1",
+    "pipeline_parallelism": "not served on this site; upstream's pp2-tp2-* shapes keep intra-stage SP and async zero-sync PP verification",
+    "prefill_chunks_beside_decode": "vLLM 0873: with --prefill-yield short and a runnable decode, a prefill chunk is 8,192 tokens at every context below 512K (2,048 from 512K) instead of 16,288 below 256K; a waiting turn whose new tokens fit one full chunk is admitted at the next 8,192 boundary and keeps the step until its prefill ends; a solo prefill keeps full chunks. The tier is the shape's SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (the image's default, unset, is 4,096; both measured in the qualifying window)"
+  },
+  "capacity": {
+    "tp4-switched-eb1a": {
+      "kv_cache_tokens": 11485987,
+      "max_model_len": 716800,
+      "max_num_seqs": 16,
+      "reported_full_context_concurrency": 16.02,
+      "kv_cache_memory_bytes": 11274289152,
+      "note": "10.5 GiB KV pool per rank (16.02x 716,800; the startup line of the qualifying boot)"
+    }
+  },
+  "change_from_previous": "The site's 1129 becomes the same stack with vLLM 0873, prefill chunks of 8,192 beside decode streams: vLLM 0001..0873 (746 patches; 0873 adds the decode-paced chunk tier below 512K, read from SPARK_DS41F_PREFILL_CHUNK_TIER, and the two admission rules it needs), patch head 18dafa86d889, tree e57e1f2f4937; TileLang 0.1.16 (640fdcae, 13 patches), sparknet v0.6.0 with the site's ordering patch, NCCL 2.30.7 with upstream's series, CUTLASS and CuTe DSL 4.7.1, TileKernels 2.0.0 and CUDA 13.5.37 are 1129's. The shape tp4-switched-eb1a adds SPARK_DS41F_PREFILL_CHUNK_TIER=8192 to its environment; everything else of the recipe is 1129's. Scheduling only: temperature-0 output is bit-identical to 1129's, and the engine decode grid, c8, poisson, single-stream c1, the sampled c8 and c1 and the solo prefill points measure the same. Beside a 131K prefill the worst decode wait falls from 1.81-2.03 s to 1.06-1.18 s and the decode step p90 from 1.8 s to 1.0 s at the 8,192 tier (0.72-0.96 s and 0.60-0.64 s at 4,096), at the price of the long prefill itself under 3 / 11 / 15 decode streams: -13 / -16 / -18 % at 8,192 (-30 / -37 / -41 % at 4,096).",
+  "evidence": {
+    "experiments": [
+      "experiments/2026-12-01-sched-yield-qual/",
+      "experiments/2026-11-30-sched-yield-screen/",
+      "experiments/2026-11-30-sched-yield/"
+    ],
+    "summary": "Built as spark-ds41f:sched-yield-2 (sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f, vLLM 0001..0873 / 746 patches, patch head 18dafa86d889, tree e57e1f2f4937; 0873 amended on 2026-12-01 by one test's assertion after the first release gate failed it, scheduler.py unchanged) on spark-eb1a and copied identically to spark-141e, spark-a89f and spark-2fe7; retagged spark-ds41f:1201. Gates (experiments/2026-12-01-sched-yield-qual, 2026-12-01): in-image release tests 12,100 passed, 356 skipped, 0 failed over 174 files (the 1129 gate's 12,082 plus the 18 tests 0873 adds); temperature-0 determinism identical across six runs on each of two boots, hashes 18d61961/d6568649 with logprobs and 0a2dacdd/12fd8257 as text, bit-identical to 1129. release-eb1a v4, single-stream and sampled on two boots against the 1129 record (both boots of each): 2 better, 7 same, 3 worse. Engine decode grid +0.26% (same), paired c16 +4.05% (better; the day: the unpatched 1129 image's dev arm read +4.0% against its own record the same session, and the candidate is same against it), c8 -0.07% (same), poisson same, prefill 32K/131K/262K -0.03/-0.00/-0.04% (same); the three worse rows are the stall steps' prefill under decode, -30.35/-36.76/-40.62% at the 4,096 tier, for worst decode waits beside a 131K prefill of 1.81-2.03 -> 0.72-0.96 s, decode step p90 -65% and a short request's first token beside it -39 to -64%; single-stream c1 +0.01% (same); sampled c16 +3.77% (better, the day), c8 and c1 same. The 8,192 tier, one boot with sched-yield-screen: worst decode wait 1.06-1.18 s (-40%), p90 1.00-1.04 s (-44%), prefill under decode -13.2/-15.5/-17.5%, c16, c8 and the solo prefill points same as the 4,096 boots'. The long-context row (c8-context-131k) stops on the bench's thermal guard on spark-141e (80 C) and ran by hand through Sonar's client on both images: 183.5 against 183.7 tok/s (same). Lowest MemAvailable 18.86 GiB on the head, 0.0 GiB swap growth, the hottest GPU 77 C on spark-141e with 0 ms in thermal slowdown, warm boot +74 s. Promotion is the owner's decision: the recommendation of the window is the image at the 8,192 tier."
+  },
+  "build": {
+    "image": "spark-ds41f:1201",
+    "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+    "built_utc": "2026-12-01T01:27:03Z",
+    "build_host": "spark-eb1a",
+    "copies": "spark-eb1a to spark-141e, spark-a89f, spark-2fe7 over the switch; identical OCI digest on all 4 nodes",
+    "built_as": "spark-ds41f:sched-yield-2",
+    "note": "built as spark-ds41f:sched-yield-2 from e819e841e (2026-12-01 01:17-01:27 UTC; its first form, spark-ds41f:sched-yield-1 sha256:bff39de438da from 799031540, failed the release gate's two tests) and retagged spark-ds41f:1201"
+  },
+  "benchmark_reference": "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched",
+  "recipe": "releases/spark-ds41f-1201/cluster.json",
+  "qualified_arms": {
+    "tp4-switched-eb1a": "experiments/2026-11-30-sched-yield/tp4-switched.json"
+  },
+  "previous_baseline": "spark-ds41f-1129 (manifests/baselines/2026-11-29-spark-ds41f-1129.json)",
+  "hosts": {
+    "os": "DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS)",
+    "kernel": "7.0.0-1019-nvidia (4 KiB pages)",
+    "nvidia_driver": "580.178.04",
+    "cuda_toolkit": "13.5.37",
+    "boot_target": "multi-user.target",
+    "sysctl": "vm.watermark_boost_factor=15000 (the site's default; upstream's shapes run 0)",
+    "page_size": 4096,
+    "memory_saver": {
+      "package": "dgx-spark-memory-saver",
+      "version": "not installed on this site (0.4.1 on upstream's 64 KiB-page shapes)",
+      "repository": "https://github.com/christopherowen/dgx-spark-memory-saver.git"
+    },
+    "secure_boot": "enabled",
+    "uvm_leaf_packing": "N/A (4 KiB pages)",
+    "memory_policy": {
+      "thp": "madvise",
+      "swap": "/swap.img (16G)"
+    },
+    "boot_default": "7.0.0-1019-nvidia",
+    "fan_control": "dgx-fan-control not installed; the bench cools passively and stops within 5 C of a GPU's slowdown limit",
+    "other_shapes": "upstream's hosts, as recorded in manifests/baselines/2026-11-26-spark-ds41f-1126.json"
+  }
+}

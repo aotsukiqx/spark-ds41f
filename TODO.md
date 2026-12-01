@@ -97,6 +97,15 @@ the read-only analysis of 2026-11-30 (3,068 requests, 543 prefill-free 10 s wind
    prompt's TTFT under a 0.7 req/s stream of short turns 18–39 s → 28–50 s. Ready
    for the image arm's gates
    ([`experiments/2026-11-30-sched-yield-screen`](experiments/2026-11-30-sched-yield-screen/README.md)).
+   *Qualified 2026-12-01:* the image arm (`spark-ds41f:1201`, vLLM `0873` as amended)
+   passes the release tests (12,100), the determinism gate (bit-identical to `1129`)
+   and the unchanged rows of the release suites on two boots; the stall rows read
+   `worse` by design (`stall-3/11/15` prefill under decode −30 / −37 / −41 % at
+   4,096, −13 / −16 / −18 % at 8,192) for a worst decode wait of 1.81–2.03 s →
+   0.72–0.96 s (4,096) or 1.06–1.18 s (8,192) and a p90 of −65 % / −44 %; `c16`'s
+   `+4 %` is the day (the unpatched image read the same). The promotion PR serves
+   8,192; the variable unset is 4,096
+   ([`experiments/2026-12-01-sched-yield-qual`](experiments/2026-12-01-sched-yield-qual/README.md)).
 2. **Draft depth by load.** Fewer DSpark drafts at 8–16 streams or by a request's
    recent acceptance, or draft rows ranked across the batch by expected accepted
    tokens per millisecond of step. `c16` accepts 1.44 tokens per draft of 5. Outputs
@@ -240,7 +249,7 @@ before tuning anything on this basis.
 ## Next release
 
 <!-- BEGIN GENERATED: next-release-status -->
-Production is **spark-ds41f-1129** (`manifests/baselines/2026-11-29-spark-ds41f-1129.json`, image `spark-ds41f:1129`), promoted 2026-11-29 on `tp4-switched-eb1a` ([suite reference](manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched/)) ([release record](experiments/2026-11-29-site-on-main/README.md)); every other shape keeps its upstream reference (`tp4-ring`: **spark-ds41f-1126**, `tp3-triangle`: **spark-ds41f-1126**) and is not qualified on this image.
+Production is **spark-ds41f-1201** (`manifests/baselines/2026-12-01-spark-ds41f-1201.json`, image `spark-ds41f:1201`), promoted 2026-12-01 on `tp4-switched-eb1a` ([suite reference](manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched/)) ([release record](experiments/2026-12-01-sched-yield-qual/README.md)); every other shape keeps its upstream reference (`tp4-ring`: **spark-ds41f-1126**, `tp3-triangle`: **spark-ds41f-1126**) and is not qualified on this image.
 <!-- END GENERATED: next-release-status -->
 
 Open after `1120`:
@@ -404,7 +413,7 @@ After the two profiler fixes, prioritize the [eight-session replay](#mixed-prefi
 ## Current reference
 
 <!-- BEGIN GENERATED: current-reference -->
-Active baseline manifest: [`manifests/baselines/2026-11-29-spark-ds41f-1129.json`](manifests/baselines/2026-11-29-spark-ds41f-1129.json) (`spark-ds41f-1129`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
+Active baseline manifest: [`manifests/baselines/2026-12-01-spark-ds41f-1201.json`](manifests/baselines/2026-12-01-spark-ds41f-1201.json) (`spark-ds41f-1201`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
 
 | Measure | `tp4-ring` (`spark-ds41f-1126`, 1M, 32 seqs, 16K batch) | `tp3-triangle` (`spark-ds41f-1126`, 1M, 16 seqs, 6K batch) |
 | --- | ---: | ---: |

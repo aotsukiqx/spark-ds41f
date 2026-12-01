@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "promoted_baseline": "2026-11-29-spark-ds41f-1129",
+  "promoted_baseline": "2026-12-01-spark-ds41f-1201",
   "model": "v41-flash-1017",
   "models": {
     "v41-flash": {
@@ -38,9 +38,9 @@
   },
   "container": {
     "name": "spark-ds41f",
-    "image": "spark-ds41f:1129",
+    "image": "spark-ds41f:1201",
     "expected_labels": {
-      "local.spark-ds41f.vllm.tree": "e7ee039308cc725fc422670ad0692491e2e379b1",
+      "local.spark-ds41f.vllm.tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac",
       "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
       "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
       "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
@@ -326,9 +326,10 @@
       "environment": {
         "NCCL_BUFFSIZE": "2097152",
         "SPARKNET_ROCE_COLLECTIVE_BLOCKS": "0",
-        "SPARK_DS41F_ONESHOT_MAX_BYTES": "4194304"
+        "SPARK_DS41F_ONESHOT_MAX_BYTES": "4194304",
+        "SPARK_DS41F_PREFILL_CHUNK_TIER": "8192"
       },
-      "benchmark_reference": "manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched"
+      "benchmark_reference": "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched"
     },
     "tp5-switched": {
       "notes": "Five nodes cabled through a switch (two ConnectX-7 paths per port); 32 streams, 32K batched tokens, 24.00 GiB KV pool, disk Engram, and uneven TP shard padding.",
