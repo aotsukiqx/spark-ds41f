@@ -1,6 +1,35 @@
 # Current state
 
-Production on this site is **spark-ds41f-1129** ([config/cluster.json](../config/cluster.json), frozen in
+Production on this site is **spark-ds41f-1201** ([config/cluster.json](../config/cluster.json), frozen in
+[releases/spark-ds41f-1201](../releases/spark-ds41f-1201/)), serving DeepSeek-V4.1-Flash-1017 from node-local
+weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
+and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-01 as
+[`2026-12-01-spark-ds41f-1201`](../manifests/baselines/2026-12-01-spark-ds41f-1201.json)
+([record](../experiments/2026-12-01-sched-yield-qual/README.md)): `1129`'s stack with one more local patch, vLLM
+`0873`, prefill chunks of 8,192 beside decode streams (`0001..0873`, `746` patches in
+`experiments/2026-11-30-sched-yield/vllm/series`, `patch_head` `18dafa86`, tree `e57e1f2f`; the tier is the
+shape's `SPARK_DS41F_PREFILL_CHUNK_TIER=8192`, the image's default with it unset is 4,096); everything else is
+`1129`'s. Image `spark-ds41f:1201`
+(`sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f`, built on `spark-eb1a` as
+`spark-ds41f:sched-yield-2` and copied identically to the three workers). In-image gate (`spark-eb1a`):
+`12,100` passed, `356` skipped, `0` failed across `174` files. Temperature-0 outputs are identical across six
+runs on each of two boots and bit-identical to `1129`'s (`18d61961` / `d6568649` with logprobs, `0a2dacdd` /
+`12fd8257` as text). Against `1129`'s record with `release-eb1a` on two boots (both boots of each): engine
+decode grid `+0.26%` (`same`), paired `c16 +4.05%` (`better`; the day: the unpatched image read `+4.0 %` the
+same session, and the candidate is `same` against it), `c8 -0.07%` (`same`), `poisson` `same`, prefill
+`32K..262K -0.03..-0.04%` (`same`); beside a 131K prefill the worst decode wait falls from 1.81-2.03 s to
+1.06-1.18 s and the decode step p90 from 1.8 s to 1.0 s at 8,192 (0.72-0.96 s and 0.60-0.64 s at 4,096), a
+short request's first token beside it from 1.3-2.3 s to 0.8-0.9 s, at the price of the long prefill itself
+under 3 / 11 / 15 decode streams, `-13.2` / `-15.5` / `-17.5 %` at 8,192 (`-30.4` / `-36.8` / `-40.6 %` at
+4,096): the suite's three `worse` rows (`2 better`, `7 same`, `3 worse`). `single-stream c1 +0.01%` (`same`);
+sampled `c16 +3.77%` (`better`, the day), `c8` and `c1` `same`. The long-context row (`c8-context-131k`) stops
+on the bench's thermal guard on `spark-141e` (80 C); run by hand through Sonar's client it is `same` (183.5
+against 183.7 tok/s). Lowest `MemAvailable` `18.86 GiB` on the head, `0.0 GiB` swap growth, `spark-141e`'s GPU
+at most `77 C` in the bench's watch with `0 ms` in thermal slowdown, warm boot `+74 s`. Rollback is
+`site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. The paragraphs below describe the upstream repository's
+releases; every other shape keeps their references.
+
+Before `spark-ds41f-1201`, this site's production was **spark-ds41f-1129** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1129](../releases/spark-ds41f-1129/)), serving DeepSeek-V4.1-Flash-1017 from node-local
 weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
 and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-11-29 as
@@ -22,9 +51,7 @@ once, with `release-eb1a` on two candidate boots: decode grid `-6.80%` (`better`
 +7.94%` (`better`). Lowest `MemAvailable` `18.59 GiB` on the head, `0.0 GiB` swap growth, warm boot `+98 s`.
 The release suite's prefill ladder stops at `262K`: `spark-141e` takes the bench's thermal
 guard to within 5 C of its GPU's slowdown limit on a 524K prefill, and its fan curve is the
-firmware's. Rollback is `site/spark-eb1a` at `4f974ab48` with `spark-ds41f:1128`. The
-paragraphs below describe the upstream repository's releases; every other shape keeps their
-references.
+firmware's. Rollback is `site/spark-eb1a` at `4f974ab48` with `spark-ds41f:1128`.
 
 In the upstream repository, production is **spark-ds41f-1126** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1126](../releases/spark-ds41f-1126/)), serving DeepSeek-V4.1-Flash-1017 across
@@ -384,11 +411,11 @@ rollback.
 <!-- BEGIN GENERATED: active-settings -->
 | Setting | Active value |
 | --- | --- |
-| Promoted baseline | `2026-11-29-spark-ds41f-1129` (`spark-ds41f-1129`, frozen in `releases/spark-ds41f-1129/`); default shape `tp4-ring` |
+| Promoted baseline | `2026-12-01-spark-ds41f-1201` (`spark-ds41f-1201`, frozen in `releases/spark-ds41f-1201/`); default shape `tp4-ring` |
 | Served models | `deepseek-v4.1-flash` (`deepseek-ai/DeepSeek-V4.1-Flash-1017`, revision `1bae0e10`) and per-request GLP-steered `deepseek-v4.1-flash-weightless` (`msuiche/DeepSeek-V4.1-Flash-1017-abliterated-cyber-GLP-27-L11-37-a3.5`, revision `4d570926`) |
 | Kernel backend | TileLang only (`kernel_backend: tilelang`, vLLM 0493-0496): TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (`16c9ce75`), DeepSeek TileKernels 2.0.0 (`cb2fa41c`), sparknet 0.6.0 (`98425414`) one-shot RoCE collectives; every serving kernel is TileLang including the vision tower, CED row selection, RoPE, compressor, KV writers, Engram gate/hash/gather, sparse MLA, WO projection, drafter context-KV, sampling and block verification |
-| Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-11-29-site-on-main/vllm/series` (745 patches, patch head `b9240334`, tree `e7ee0393`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
-| Image | `spark-ds41f:1129` (built as `spark-ds41f:onmain-c77-1`, `sha256:e77f2d146d5c`), one digest on all ranks, built by `bin/spark build` |
+| Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-11-30-sched-yield/vllm/series` (746 patches, patch head `18dafa86`, tree `e57e1f2f`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
+| Image | `spark-ds41f:1201` (built as `spark-ds41f:sched-yield-2`, `sha256:c289f4feda3f`), one digest on all ranks, built by `bin/spark build` |
 | Decode tiles & PDL | block-32 FP8 decode rows on 16-, 32- or 64-row tiles by row count and split-K tiles up to 128 rows for 16-stream steps, programmatic dependent launch (PDL) along the decode chain (vLLM 0520-0525), attention front in one launch (0543-0544), 64-row prefill MoE tiles and panel rasterization past L2 (0043) |
 | Batch invariance | temperature-0 outputs do not depend on the batch: rank-order FP32 reductions with one rounding, compressor projection one TileLang arithmetic at every row count, aligned prefill chunks (`--long-prefill-token-threshold` 16,192 on `tp4-ring`, 6,048 on `tp3-triangle`, 4,048 on `tp3-triangle-4k`), CED replays a prompt's last 128 rows wherever its chunks end (0526-0527), and mixed steps run sparse MLA per request |
 | Hosts | DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS), kernel `7.0.0-1019-nvidia (4 KiB pages)`, driver 580.178.04, `multi-user.target`, `--cpuset-cpus=5-9,15-19`, glibc malloc pinned (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=1048576`) |

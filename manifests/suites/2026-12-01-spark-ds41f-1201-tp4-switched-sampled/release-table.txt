@@ -1,0 +1,229 @@
+verdicts: 2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded) -> cand, against the run's own repeat (cand -> cand-again) and the reference's (sampled (recorded)); each change is the mean over both boots of each (cand, cand-again; 2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded), sampled (recorded))
+metric                                 change    ±95%   repeat   floor  margin  verdict
+c16: decode tok/s, paired              +3.77%   0.85%   -0.48%   0.32%   0.91%  better (both boots of each, reference repeat -0.23%; window tok/s +4.05% ±0.96%)
+c16: output tok/s                      +3.87%   0.96%   -0.30%       -   1.11%  better (both boots of each, reference repeat +0.05%)
+c8: decode tok/s, paired               -0.04%   1.23%   +0.26%   0.31%   1.27%  same (both boots of each, reference repeat -0.48%; window tok/s +0.42% ±1.42%)
+c8: output tok/s                       +0.31%   1.57%   -0.60%       -   1.92%  same (both boots of each, reference repeat -0.37%)
+c1: decode tok/s, paired               -0.75%   0.65%   +0.76%   0.42%   0.77%  same (both boots of each, reference repeat +0.06%; window tok/s -1.90% ±3.20%)
+c1: output tok/s                       -1.12%   3.33%   +1.44%       -   4.06%  same (both boots of each, reference repeat -0.17%)
+floors (tp4-switched, sampled): c16 default 0.43%; c8 default 0.39%; c1 default 0.35%; the recorded defaults
+paired rows: margin = ±95% (over requests) and floor in quadrature, where floor is the boot term of the boots averaged, each boot bounded by the recorded A/A bound or its repeat when larger (the grid's geometric mean likewise when it has a recorded floor); other rows: ±95% + |repeat|, over the boots averaged
+
+rows a step (window means; survival = accepted at k a draft, coverage = verified at k a draft)
+step     arm                                                          tokens requests   rows  yield  wasted  by position (survival/coverage)
+c16      cand                                                         34.736    14.62  47.09  0.738   12.36  0:0.694/1.000 1:0.366/0.637 2:0.178/0.330 3:0.090/0.167 4:0.047/0.087 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.694/0.694 1:0.528/0.575 2:0.486/0.541 3:0.503/0.539 4:0.529/0.544 5:0.000/0.000]
+c16      2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded)  34.877    14.62  47.16  0.739   12.29  0:0.700/1.000 1:0.364/0.630 2:0.181/0.335 3:0.092/0.171 4:0.048/0.090 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.700/0.700 1:0.520/0.578 2:0.498/0.542 3:0.508/0.539 4:0.525/0.535 5:0.001/0.511 6:1.000/0.511 7:0.000/0.000]
+c16      cand-again                                                   34.777    14.63  47.09  0.739   12.31  0:0.695/1.000 1:0.365/0.635 2:0.177/0.328 3:0.091/0.166 4:0.048/0.089 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.695/0.695 1:0.525/0.576 2:0.484/0.540 3:0.515/0.548 4:0.527/0.540]
+c16      sampled (recorded)                                           34.898    14.58  47.18  0.740   12.28  0:0.699/1.000 1:0.370/0.640 2:0.179/0.329 3:0.094/0.171 4:0.051/0.092 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.699/0.699 1:0.530/0.578 2:0.483/0.543 3:0.525/0.548 4:0.543/0.551 5:0.001/0.403 6:0.500/0.201 7:1.000/0.201 8:1.000/0.201 9:1.000/0.201 10:1.000/0.201 11:1.000/0.201 12:1.000/0.201 13:1.000/0.201 14:1.000/0.201 15:1.000/0.201]
+c8       cand                                                         17.604     7.46  24.66  0.714    7.06  0:0.683/1.000 1:0.365/0.676 2:0.177/0.357 3:0.088/0.180 4:0.046/0.093 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.683/0.683 1:0.534/0.540 2:0.486/0.497 3:0.499/0.493 4:0.522/0.497 5:0.000/0.000]
+c8       2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded)  17.535     7.44  24.56  0.714    7.02  0:0.681/1.000 1:0.362/0.672 2:0.176/0.354 3:0.091/0.184 4:0.045/0.090 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.681/0.681 1:0.532/0.539 2:0.487/0.498 3:0.518/0.497 4:0.498/0.504 5:0.000/0.000]
+c8       cand-again                                                   17.476     7.46  24.58  0.711    7.10  0:0.675/1.000 1:0.359/0.671 2:0.177/0.357 3:0.086/0.177 4:0.044/0.089 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.675/0.675 1:0.532/0.536 2:0.492/0.495 3:0.488/0.487 4:0.515/0.497]
+c8       sampled (recorded)                                           17.518     7.44  24.56  0.713    7.04  0:0.678/1.000 1:0.361/0.672 2:0.176/0.354 3:0.092/0.182 4:0.049/0.095 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.678/0.678 1:0.532/0.537 2:0.487/0.496 3:0.523/0.504 4:0.533/0.515]
+c1       cand                                                          2.361     0.98   3.47  0.680    1.11  0:0.665/1.000 1:0.373/0.727 2:0.197/0.426 3:0.110/0.242 4:0.061/0.140 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.665/0.665 1:0.560/0.512 2:0.528/0.461 3:0.561/0.456 4:0.549/0.432 5:0.000/0.000]
+c1       2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded)   2.370     0.98   3.50  0.676    1.13  0:0.666/1.000 1:0.374/0.737 2:0.197/0.429 3:0.110/0.249 4:0.061/0.145 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.666/0.666 1:0.562/0.508 2:0.525/0.459 3:0.560/0.442 4:0.555/0.421 5:0.000/0.000]
+c1       cand-again                                                    2.360     0.98   3.48  0.678    1.12  0:0.666/1.000 1:0.374/0.732 2:0.197/0.431 3:0.110/0.245 4:0.061/0.143 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.666/0.666 1:0.561/0.510 2:0.527/0.457 3:0.560/0.450 4:0.549/0.423 5:0.000/0.000]
+c1       sampled (recorded)                                            2.363     0.98   3.48  0.679    1.12  0:0.668/1.000 1:0.374/0.733 2:0.194/0.424 3:0.108/0.242 4:0.062/0.143 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.668/0.668 1:0.560/0.511 2:0.518/0.457 3:0.558/0.447 4:0.574/0.434 5:0.000/0.000]
+
+######## 2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded) -> cand
+suite sampled (ab647d385024): cand -> cand
+
+== c16
+metric                         cand         cand   change    ±95%  verdict
+output tok/s                259.160      269.663   +4.05%   0.96%  better
+decode tok/s, paired         16.154       16.759   +3.97%   0.90%  better
+engine steps/s                7.433        7.770   +4.53%   2.05%  better
+output tokens/step           34.877       34.736   -0.40%   2.12%  same
+accepted/draft                1.386        1.376   -0.73%   4.83%  same
+TTFT p50 s                    0.422        0.409   -3.09%          better (no interval)
+TTFT p99 s                    0.469        0.459   -2.06%          same (no interval)
+TTFT, paired                  0.422        0.409   -3.56%   0.70%  better
+TPOT p50 ms                  61.576       59.072   -4.07%          better (no interval)
+TPOT p99 ms                  78.678       77.394   -1.63%          same (no interval)
+per-user tok/s p50           16.240       16.928   +4.24%          better (no interval)
+paired: 300 requests in both windows, each the same prompt on both builds; 17 streamed in as many chunks on both
+speculative log-tps: total +4.11% (1+tau -0.42%, steps/s +4.53%, reqs/step +0.02%; rows/step -0.15%, row yield -0.25%)
+
+== c8
+metric                         cand         cand   change    ±95%  verdict
+output tok/s                204.010      204.860   +0.42%   1.42%  same
+decode tok/s, paired         25.866       25.661   -0.17%   1.00%  same
+engine steps/s               11.640       11.643   +0.03%   1.97%  same
+output tokens/step           17.535       17.604   +0.39%   2.89%  same
+accepted/draft                1.357        1.360   +0.20%   5.51%  same
+TTFT p50 s                    0.288        0.280   -2.68%          same (no interval)
+TTFT p99 s                    0.336        0.337   +0.34%          same (no interval)
+TTFT, paired                  0.288        0.280   -2.26%   1.46%  better
+TPOT p50 ms                  38.370       38.769   +1.04%          same (no interval)
+TPOT p99 ms                  51.321       51.278   -0.08%          same (no interval)
+per-user tok/s p50           26.062       25.784   -1.07%          same (no interval)
+paired: 236 requests in both windows, each the same prompt on both builds; 16 streamed in as many chunks on both
+speculative log-tps: total +0.42% (1+tau +0.11%, steps/s +0.03%, reqs/step +0.28%; rows/step +0.41%, row yield -0.02%)
+
+== c1
+metric                         cand         cand   change    ±95%  verdict
+output tok/s                 86.103       84.463   -1.90%   3.20%  same
+decode tok/s, paired         85.977       84.700   -1.34%   0.74%  worse
+engine steps/s               36.343       35.797   -1.50%   1.75%  same
+output tokens/step            2.370        2.361   -0.41%   4.03%  same
+accepted/draft                1.408        1.405   -0.22%   6.40%  same
+TTFT p50 s                    0.111        0.111   +0.30%          same (no interval)
+TTFT p99 s                    0.134        0.139   +4.12%          worse (no interval)
+TTFT, paired                  0.111        0.111   +0.57%   0.40%  worse
+TPOT p50 ms                  11.449       11.682   +2.03%          same (no interval)
+TPOT p99 ms                  14.104       14.728   +4.42%          worse (no interval)
+per-user tok/s p50           87.343       85.602   -1.99%          same (no interval)
+paired: 99 requests in both windows, each the same prompt on both builds; 51 streamed in as many chunks on both
+speculative log-tps: total -1.90% (1+tau -0.13%, steps/s -1.50%, reqs/step -0.28%; rows/step -0.93%, row yield +0.53%)
+
+######## 2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded) -> cand-again
+suite sampled (ab647d385024): cand -> cand-again
+
+== c16
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                259.160      268.857   +3.74%   0.87%  better
+decode tok/s, paired         16.154       16.992   +3.34%   1.11%  better
+engine steps/s                7.433        7.733   +4.04%   1.94%  better
+output tokens/step           34.877       34.777   -0.29%   1.93%  same
+accepted/draft                1.386        1.376   -0.71%   4.32%  same
+TTFT p50 s                    0.422        0.408   -3.24%          better (no interval)
+TTFT p99 s                    0.469        0.457   -2.37%          same (no interval)
+TTFT, paired                  0.422        0.408   -3.22%   0.60%  better
+TPOT p50 ms                  61.576       58.528   -4.95%          better (no interval)
+TPOT p99 ms                  78.678       77.538   -1.45%          same (no interval)
+per-user tok/s p50           16.240       17.086   +5.21%          better (no interval)
+paired: 300 requests in both windows, each the same prompt on both builds; 15 streamed in as many chunks on both
+speculative log-tps: total +3.74% (1+tau -0.41%, steps/s +4.04%, reqs/step +0.13%; rows/step -0.17%, row yield -0.12%)
+
+== c8
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                204.010      203.640   -0.18%   1.57%  same
+decode tok/s, paired         25.866       25.397   +0.42%   0.94%  same
+engine steps/s               11.640       11.660   +0.17%   2.03%  same
+output tokens/step           17.535       17.476   -0.34%   3.03%  same
+accepted/draft                1.357        1.342   -1.10%   5.66%  same
+TTFT p50 s                    0.288        0.281   -2.47%          same (no interval)
+TTFT p99 s                    0.336        0.324   -3.46%          better (no interval)
+TTFT, paired                  0.288        0.281   -2.36%   0.80%  better
+TPOT p50 ms                  38.370       39.202   +2.17%          same (no interval)
+TPOT p99 ms                  51.321       51.873   +1.08%          same (no interval)
+per-user tok/s p50           26.062       25.484   -2.22%          same (no interval)
+paired: 236 requests in both windows, each the same prompt on both builds; 19 streamed in as many chunks on both
+speculative log-tps: total -0.17% (1+tau -0.63%, steps/s +0.17%, reqs/step +0.29%; rows/step +0.07%, row yield -0.41%)
+
+== c1
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                 86.103       85.677   -0.50%   2.51%  same
+decode tok/s, paired         85.977       86.000   -0.20%   0.27%  worse
+engine steps/s               36.343       36.313   -0.08%   1.29%  same
+output tokens/step            2.370        2.360   -0.41%   3.71%  same
+accepted/draft                1.408        1.407   -0.04%   5.89%  same
+TTFT p50 s                    0.111        0.110   -0.40%          same (no interval)
+TTFT p99 s                    0.134        0.133   -0.41%          same (no interval)
+TTFT, paired                  0.111        0.110   +0.26%   0.62%  same
+TPOT p50 ms                  11.449       11.512   +0.55%          same (no interval)
+TPOT p99 ms                  14.104       13.988   -0.82%          same (no interval)
+per-user tok/s p50           87.343       86.866   -0.55%          same (no interval)
+paired: 101 requests in both windows, each the same prompt on both builds; 45 streamed in as many chunks on both
+speculative log-tps: total -0.49% (1+tau -0.02%, steps/s -0.08%, reqs/step -0.39%; rows/step -0.62%, row yield +0.21%)
+
+######## cand -> cand-again
+suite sampled (ab647d385024): cand -> cand-again
+
+== c16
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                269.663      268.857   -0.30%   0.94%  same
+decode tok/s, paired         16.860       17.085   -0.48%   0.79%  same
+engine steps/s                7.770        7.733   -0.47%   1.94%  same
+output tokens/step           34.736       34.777   +0.12%   2.10%  same
+accepted/draft                1.376        1.376   +0.02%   4.73%  same
+TTFT p50 s                    0.409        0.408   -0.16%          same (no interval)
+TTFT p99 s                    0.459        0.457   -0.31%          same (no interval)
+TTFT, paired                  0.409        0.408   +0.21%   0.85%  same
+TPOT p50 ms                  59.072       58.528   -0.92%          same (no interval)
+TPOT p99 ms                  77.394       77.538   +0.19%          same (no interval)
+per-user tok/s p50           16.928       17.086   +0.93%          same (no interval)
+paired: 317 requests in both windows, each the same prompt on both builds; 27 streamed in as many chunks on both
+speculative log-tps: total -0.35% (1+tau +0.01%, steps/s -0.47%, reqs/step +0.11%; rows/step -0.02%, row yield +0.13%)
+
+== c8
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                204.860      203.640   -0.60%   1.31%  same
+decode tok/s, paired         25.661       25.397   +0.26%   1.18%  same
+engine steps/s               11.643       11.660   +0.14%   2.14%  same
+output tokens/step           17.604       17.476   -0.73%   2.89%  same
+accepted/draft                1.360        1.342   -1.29%   5.37%  same
+TTFT p50 s                    0.280        0.281   +0.22%          same (no interval)
+TTFT p99 s                    0.337        0.324   -3.79%          better (no interval)
+TTFT, paired                  0.280        0.281   +0.02%   1.47%  same
+TPOT p50 ms                  38.769       39.202   +1.12%          same (no interval)
+TPOT p99 ms                  51.278       51.873   +1.16%          same (no interval)
+per-user tok/s p50           25.784       25.484   -1.16%          same (no interval)
+paired: 236 requests in both windows, each the same prompt on both builds; 8 streamed in as many chunks on both
+speculative log-tps: total -0.59% (1+tau -0.75%, steps/s +0.14%, reqs/step +0.01%; rows/step -0.34%, row yield -0.39%)
+
+== c1
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                 84.463       85.677   +1.44%   3.32%  same
+decode tok/s, paired         84.700       86.000   +0.76%   0.65%  better
+engine steps/s               35.797       36.313   +1.44%   1.75%  same
+output tokens/step            2.361        2.360   -0.01%   4.08%  same
+accepted/draft                1.405        1.407   +0.18%   6.59%  same
+TTFT p50 s                    0.111        0.110   -0.69%          same (no interval)
+TTFT p99 s                    0.139        0.133   -4.35%          better (no interval)
+TTFT, paired                  0.111        0.110   -0.16%   0.71%  same
+TPOT p50 ms                  11.682       11.512   -1.45%          same (no interval)
+TPOT p99 ms                  14.728       13.988   -5.02%          better (no interval)
+per-user tok/s p50           85.602       86.866   +1.48%          same (no interval)
+paired: 99 requests in both windows, each the same prompt on both builds; 52 streamed in as many chunks on both
+speculative log-tps: total +1.44% (1+tau +0.10%, steps/s +1.44%, reqs/step -0.11%; rows/step +0.32%, row yield -0.32%)
+
+######## 2026-11-29-spark-ds41f-1129-tp4-switched-sampled (recorded) -> sampled (recorded)
+suite sampled (ab647d385024): cand -> cand-again
+
+== c16
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                259.160      259.293   +0.05%   0.78%  same
+decode tok/s, paired         16.144       16.419   -0.23%   0.94%  same
+engine steps/s                7.433        7.433   -0.00%   1.98%  same
+output tokens/step           34.877       34.898   +0.06%   2.16%  same
+accepted/draft                1.386        1.393   +0.49%   4.90%  same
+TTFT p50 s                    0.422        0.421   -0.30%          same (no interval)
+TTFT p99 s                    0.469        0.471   +0.47%          same (no interval)
+TTFT, paired                  0.422        0.421   -0.30%   0.65%  same
+TPOT p50 ms                  61.576       60.470   -1.80%          same (no interval)
+TPOT p99 ms                  78.678       80.329   +2.10%          same (no interval)
+per-user tok/s p50           16.240       16.537   +1.83%          same (no interval)
+paired: 303 requests in both windows, each the same prompt on both builds; 20 streamed in as many chunks on both
+speculative log-tps: total +0.06% (1+tau +0.28%, steps/s -0.00%, reqs/step -0.22%; rows/step +0.02%, row yield +0.04%)
+
+== c8
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                204.010      203.247   -0.37%   1.45%  same
+decode tok/s, paired         25.848       25.692   -0.48%   1.01%  same
+engine steps/s               11.640       11.610   -0.26%   2.07%  same
+output tokens/step           17.535       17.518   -0.10%   3.01%  same
+accepted/draft                1.357        1.356   -0.10%   5.87%  same
+TTFT p50 s                    0.288        0.287   -0.26%          same (no interval)
+TTFT p99 s                    0.336        0.345   +2.93%          same (no interval)
+TTFT, paired                  0.288        0.287   +0.18%   1.16%  same
+TPOT p50 ms                  38.370       38.922   +1.44%          same (no interval)
+TPOT p99 ms                  51.321       51.220   -0.20%          same (no interval)
+per-user tok/s p50           26.062       25.693   -1.42%          same (no interval)
+paired: 237 requests in both windows, each the same prompt on both builds; 15 streamed in as many chunks on both
+speculative log-tps: total -0.36% (1+tau -0.06%, steps/s -0.26%, reqs/step -0.05%; rows/step +0.00%, row yield -0.10%)
+
+== c1
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                 86.103       85.957   -0.17%   2.62%  same
+decode tok/s, paired         85.977       88.011   +0.06%   0.17%  same
+engine steps/s               36.343       36.397   +0.15%   1.38%  same
+output tokens/step            2.370        2.363   -0.32%   3.93%  same
+accepted/draft                1.408        1.407   -0.06%   6.04%  same
+TTFT p50 s                    0.111        0.112   +0.78%          same (no interval)
+TTFT p99 s                    0.134        0.133   -0.16%          same (no interval)
+TTFT, paired                  0.111        0.112   -0.15%   0.77%  same
+TPOT p50 ms                  11.449       11.344   -0.92%          same (no interval)
+TPOT p99 ms                  14.104       13.941   -1.16%          same (no interval)
+per-user tok/s p50           87.343       88.154   +0.93%          same (no interval)
+paired: 101 requests in both windows, each the same prompt on both builds; 51 streamed in as many chunks on both
+speculative log-tps: total -0.17% (1+tau -0.04%, steps/s +0.15%, reqs/step -0.28%; rows/step -0.75%, row yield +0.44%)

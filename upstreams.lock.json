@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-11-29T00:00:00Z",
-  "generated_from_baseline": "2026-11-29-spark-ds41f-1129",
+  "captured_at": "2026-12-01T00:00:00Z",
+  "generated_from_baseline": "2026-12-01-spark-ds41f-1201",
   "sources": {
     "vllm": {
       "kind": "git",
@@ -11,14 +11,14 @@
       "revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
       "revision_url": "https://github.com/local-inference-lab/vllm/commit/19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
       "role": "serving source: Local Inference Lab's DS4.1 integration branch, used unchanged; canonical vllm-project/vllm main is parked",
-      "patch_series": "experiments/2026-11-29-site-on-main/vllm/series",
+      "patch_series": "experiments/2026-11-30-sched-yield/vllm/series",
       "canonical_base": {
         "upstream": "https://github.com/vllm-project/vllm.git",
         "revision": "0f8fa53acf43a9a6a7a1f7e6b196950c78cd6d7a"
       },
-      "patch_count": 745,
-      "patch_head": "b924033457205b47813d4dfa396b08b97db3ef12",
-      "expected_tree": "e7ee039308cc725fc422670ad0692491e2e379b1"
+      "patch_count": 746,
+      "patch_head": "18dafa86d8898e07b1914d1aa62722190d0f4f53",
+      "expected_tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac"
     },
     "vllm_base_image": {
       "kind": "oci",
@@ -422,6 +422,6 @@
       "role": "NVIDIA's CuTe DSL MegaMoE (also in FlashInfer moe_ep, NVFP4/MXFP8 expert-parallel MoE with communication fused) and TRT-LLM sparse attention; design reference only"
     }
   },
-  "source_manifest": "manifests/sources/2026-11-29-spark-ds41f-1129-source.json",
-  "updated_at": "2026-11-29T00:00:00Z"
+  "source_manifest": "manifests/sources/2026-12-01-spark-ds41f-1201-source.json",
+  "updated_at": "2026-12-01T00:00:00Z"
 }

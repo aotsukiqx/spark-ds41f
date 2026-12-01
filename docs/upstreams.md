@@ -158,9 +158,28 @@ locks:
 - Historical locks (`spark-ds41f-1025` and earlier, which still list `b12x`) continue to
   build the `b12x-source` context and `local.spark-ds41f.b12x.*` labels for reproducibility.
 
-## The spark-eb1a site release (`spark-ds41f-1129`)
+## The spark-eb1a site release (`spark-ds41f-1201`)
 
-This deployment is a fork that serves one site. Its production release is upstream
+This deployment is a fork that serves one site. Its production release is the site's
+`spark-ds41f-1129` stack with one more local patch, not an upstream release:
+
+- vLLM: `experiments/2026-11-30-sched-yield/vllm/series` is the 1129 series (0001..0872) plus one
+  local patch, `0873`, prefill chunks of 4,096 beside decode streams, the tier read from
+  `SPARK_DS41F_PREFILL_CHUNK_TIER` when the Scheduler starts (the shape `tp4-switched-eb1a`
+  names 8,192; unset, the image serves 4,096). Base `19f2c20e` on
+  `integration/karmic-kraken-beta`, 746 patches, patch head `18dafa86d`, tree `e57e1f2f`. It
+  is a contribution candidate for `local-inference-lab/vllm`.
+- Everything else is `1129`'s: sparknet `v0.6.0` with the site's ordering patch (tree
+  `98425414`), TileLang `640fdcae` (0.1.16, tree `16c9ce75`), NCCL `v2.30.7-1` with
+  upstream's series, CUTLASS and CuTe DSL `4.7.1`, TileKernels `2.0.0`.
+
+The record is
+[`experiments/2026-12-01-sched-yield-qual`](../experiments/2026-12-01-sched-yield-qual/README.md);
+the shape and its site values are those of `1129`, below.
+
+## The spark-eb1a site release before 1201 (`spark-ds41f-1129`)
+
+This deployment is a fork that serves one site. Its production release was upstream
 `main`'s candidate-77 stack with two local patches, not an upstream release:
 
 - vLLM: `experiments/2026-11-29-site-on-main/vllm/series` is upstream's candidate-77
