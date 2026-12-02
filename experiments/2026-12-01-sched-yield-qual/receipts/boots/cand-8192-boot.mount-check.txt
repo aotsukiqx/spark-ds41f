@@ -1,0 +1,18 @@
+mount check cand-8192-boot 2026-12-01T05:47:16Z
+-- spark-eb1a e819e841e dirty=0
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:sched-yield-2 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json
+-- spark-141e e819e841e dirty=0
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+/home/colin/nvmodels:/hub:ro
+; spark-ds41f:sched-yield-2 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json
+-- spark-a89f e819e841e dirty=0
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:sched-yield-2 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json
+-- spark-2fe7 e819e841e dirty=0
+/home/colin/nvmodels:/hub:ro
+/home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+; spark-ds41f:sched-yield-2 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f experiments/2026-12-01-sched-yield-qual/tp4-switched-dev-8192.json
+health 200

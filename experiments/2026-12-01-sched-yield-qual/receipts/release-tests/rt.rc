@@ -1,0 +1,74 @@
+== spark-eb1a b00
+10 files, 48 s of tests; 0 files not ok: 
+218 passed, 1 skipped
+rc=0 01:34:30Z
+== spark-eb1a b01
+10 files, 181 s of tests; 0 files not ok: 
+550 passed, 1 skipped
+rc=0 01:36:53Z
+== spark-eb1a b02
+10 files, 276 s of tests; 0 files not ok: 
+666 passed, 6 skipped
+rc=0 01:38:30Z
+== spark-eb1a b03
+10 files, 201 s of tests; 0 files not ok: 
+612 passed
+rc=0 01:38:05Z
+== spark-eb1a b04
+10 files, 229 s of tests; 0 files not ok: 
+700 passed
+rc=0 01:41:04Z
+== spark-141e b05
+10 files, 155 s of tests; 0 files not ok: 
+443 passed, 7 skipped
+rc=0 01:36:18Z
+== spark-141e b06
+10 files, 90 s of tests; 0 files not ok: 
+259 passed, 1 skipped
+rc=0 01:35:20Z
+== spark-141e b07
+10 files, 60 s of tests; 0 files not ok: 
+581 passed
+rc=0 01:34:49Z
+== spark-141e b08
+10 files, 150 s of tests; 0 files not ok: 
+638 passed, 118 skipped
+rc=0 01:37:33Z
+== spark-141e b09
+10 files, 76 s of tests; 0 files not ok: 
+399 passed
+rc=0 01:36:48Z
+== spark-a89f b10
+10 files, 541 s of tests; 0 files not ok: 
+2269 passed, 191 skipped
+rc=0 01:43:02Z
+== spark-a89f b11
+10 files, 88 s of tests; 0 files not ok: 
+226 passed, 24 skipped
+rc=0 01:35:17Z
+== spark-a89f b12
+10 files, 284 s of tests; 1 files not ok: fail: 1
+FAILED tests/v1/test_outputs.py::test_sampling_mask_tensors_match_finite_support[20001] - assert [[], [], [], [], [], [], ...] == [[], [], [154...05, ...], ...]
+1 failed, 862 passed
+rc=1 01:38:39Z
+== spark-a89f b13
+10 files, 66 s of tests; 0 files not ok: 
+145 passed
+rc=0 01:36:39Z
+== spark-2fe7 b14
+10 files, 203 s of tests; 0 files not ok: 
+552 passed
+rc=0 01:37:12Z
+== spark-2fe7 b15
+10 files, 725 s of tests; 0 files not ok: 
+2714 passed, 1 skipped
+rc=0 01:45:56Z
+== spark-2fe7 b16
+10 files, 58 s of tests; 0 files not ok: 
+226 passed, 6 skipped
+rc=0 01:34:49Z
+== spark-2fe7 b17
+4 files, 17 s of tests; 0 files not ok: 
+39 passed
+rc=0 01:35:20Z
+rc=done 01:46:09Z

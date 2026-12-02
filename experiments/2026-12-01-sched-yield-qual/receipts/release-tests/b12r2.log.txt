@@ -1,0 +1,6 @@
+start 01:46:49Z rerun of 1201b-b12 alone on spark-a89f (the concurrent run failed tests/v1/test_outputs.py::test_sampling_mask_tensors_match_finite_support[20001])
+chunk 000: exit 0, 268 s
+
+10 files, 255 s of tests; 0 files not ok: 
+863 passed
+rc=0 01:51:18Z

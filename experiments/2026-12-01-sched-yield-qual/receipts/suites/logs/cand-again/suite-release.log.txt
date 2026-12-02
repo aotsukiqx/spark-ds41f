@@ -1,0 +1,392 @@
+WARN: spark-eb1a: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-eb1a: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-eb1a: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia driver version differs from 580.178.04
+WARN: spark-eb1a: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-eb1a: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-eb1a: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-eb1a: candidate is missing from GRUB
+WARN: spark-eb1a: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-eb1a: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-eb1a: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-eb1a: memory-saver module has no readable Secure Boot signer
+WARN: spark-eb1a: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-eb1a: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-eb1a: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-eb1a: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-eb1a: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-141e: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-141e: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-141e: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-141e: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia driver version differs from 580.178.04
+WARN: spark-141e: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-141e: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-141e: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-141e: candidate is missing from GRUB
+WARN: spark-141e: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-141e: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-141e: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-141e: memory-saver module has no readable Secure Boot signer
+WARN: spark-141e: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-141e: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-141e: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-141e: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-141e: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-a89f: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-a89f: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-a89f: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia driver version differs from 580.178.04
+WARN: spark-a89f: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-a89f: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-a89f: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-a89f: candidate is missing from GRUB
+WARN: spark-a89f: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-a89f: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-a89f: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-a89f: memory-saver module has no readable Secure Boot signer
+WARN: spark-a89f: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-a89f: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-a89f: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-a89f: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-a89f: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: spark-2fe7: 64 KiB package versions differ: linux-tools-7.0.0-1019-nvidia-64k, linux-image-7.0.0-1019-nvidia-64k, linux-modules-7.0.0-1019-nvidia-64k, linux-headers-7.0.0-1019-nvidia-64k, linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/vmlinuz-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/initrd.img-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: missing or empty /boot/config-7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate headers or CONFIG_ARM64_64K_PAGES=y missing
+WARN: spark-2fe7: candidate cpupower tool is missing; nv-cpu-governor.service cannot run on that kernel
+WARN: spark-2fe7: nvidia is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia driver version differs from 580.178.04
+WARN: spark-2fe7: nvidia_uvm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia_uvm driver version differs from 580.178.04
+WARN: spark-2fe7: nvidia_drm is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate nvidia_drm driver version differs from 580.178.04
+WARN: spark-2fe7: mlx5_core is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: mlx5_ib is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: dgx_ec_fan_control is not prepared for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: fan-control DKMS is not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: Secure Boot is enabled but the candidate fan signature/enrolled key is unverified
+WARN: spark-2fe7: candidate is missing from GRUB
+WARN: spark-2fe7: normal boot is not explicitly pinned to 7.0.0-1019-nvidia-64k (GRUB default 'Advanced options for DGX OS GNU/Linux>DGX OS GNU/Linux, with Linux 7.0.0-1019-nvidia')
+WARN: spark-2fe7: memory-saver DKMS 0.4.1 is missing or not installed for 7.0.0-1019-nvidia-64k
+WARN: spark-2fe7: candidate UVM does not select the expected memory-saver DKMS module
+WARN: spark-2fe7: memory-saver module has no readable Secure Boot signer
+WARN: spark-2fe7: the active console (tty1) is in graphics mode, so an attached display shows no text; run scripts/host-recovery apply on the node (it switches the console to text mode now and removes splash from later boots)
+WARN: spark-2fe7: the kernel command line has splash, which leaves the console in graphics mode after boot; run scripts/host-recovery apply on the node (it installs /etc/default/grub.d/zz-spark-console.cfg and runs update-grub), then reboot with the service stopped
+WARN: spark-2fe7: bluetooth.service, cups.service, cups.socket, cups.path, cups-browsed.service, snapd.service, snapd.socket, snapd.seeded.service, snapd.snap-repair.timer, fwupd-refresh.timer, dgx-dashboard.service, dgx-dashboard-admin.service enabled or running, though unused on a headless inference node; run sudo systemctl disable --now bluetooth.service cups.service cups.socket cups.path cups-browsed.service snapd.service snapd.socket snapd.seeded.service snapd.snap-repair.timer fwupd-refresh.timer dgx-dashboard.service dgx-dashboard-admin.service (scripts/host-recovery apply does the same)
+WARN: spark-2fe7: Wi-Fi radio is enabled; run nmcli radio wifi off to keep the management port off wireless
+WARN: spark-2fe7: DKMS dgx-spark-fan-control is not installed for 7.0.0-1019-nvidia; serving does not need it, bench does; run sudo dkms autoinstall -k 7.0.0-1019-nvidia
+WARN: Kernel corrections (not executed):
+  spark-eb1a: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-eb1a: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-eb1a: sudo update-grub
+  spark-eb1a: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-eb1a: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-141e: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-141e: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-141e: sudo update-grub
+  spark-141e: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-141e: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-a89f: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-a89f: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-a89f: sudo update-grub
+  spark-a89f: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-a89f: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+  spark-2fe7: sudo apt-get install linux-tools-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-image-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-headers-7.0.0-1019-nvidia-64k=7.0.0-1019.19~24.04.2 linux-modules-nvidia-580-open-7.0.0-1019-nvidia-64k
+  spark-2fe7: sudo dkms autoinstall -k 7.0.0-1019-nvidia-64k
+  spark-2fe7: sudo update-grub
+  spark-2fe7: restore the configured entry in /etc/default/grub.d/zz-spark-kernel-trial.cfg, then sudo update-grub
+  spark-2fe7: register the pinned source using docs/memory-profiles.md#install-memory-saver; then sudo dkms install -m dgx-spark-memory-saver -v 0.4.1 -k 7.0.0-1019-nvidia-64k. For a loaded-module mismatch, stop GPU clients and reboot into the configured kernel.
+fan curve: spark-eb1a not installed, spark-141e not installed, spark-a89f not installed, spark-2fe7 not installed
+WARN: spark-eb1a: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-141e: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-a89f: dgx-fan-control.service is not installed (see doctor --live)
+WARN: spark-2fe7: dgx-fan-control.service is not installed (see doctor --live)
+benchmarking http://192.168.2.23:8000 (experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json) with suite release-eb1a 4dd968266ceb; writing /home/colin/rt1201a/suites/sched-yield-qual/cand-again
+sonar suite release-eb1a: step model (model)
+{"summary": "sonar model", "label": "cand-again-model", "acceptance_length": 2.3595858055251124, "outputs_sha256": "e2066820ee29dc88f408eebff5eef61d2f902decefb188eeac9b6f84bfb717de", "rank1_fraction": null, "perplexity": null, "generate_s": 237.89, "score_s": 33.09, "failed": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/model.json.gz"}
+sonar: cooling before step:grid (< 60 C)
+cooling: spark-eb1a 77.3 C, spark-141e 71.4 C, spark-a89f 69.2 C, spark-2fe7 68.5 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.9 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.7 C after 85.2 s
+sonar suite release-eb1a: step grid (engine)
+decode 1x2 rows @4K                 13.664 ms ±0.38%
+decode 4x8 rows @4K                 15.559 ms ±0.34%
+decode 8x16 rows @4K                17.664 ms ±0.58%
+decode 16x32 rows @4K               23.721 ms ±0.49%
+decode 1x3 rows @4K                 14.056 ms ±0.62%
+decode 4x12 rows @4K                16.345 ms ±0.41%
+decode 8x24 rows @4K                20.252 ms ±0.29%
+decode 16x48 rows @4K               28.057 ms ±0.33%
+decode 1x6 rows @4K                 14.873 ms ±0.53%
+decode 2x12 rows @4K                16.401 ms ±0.63%
+decode 4x24 rows @4K                19.722 ms ±0.27%
+decode 8x48 rows @4K                26.884 ms ±0.34%
+decode 12x72 rows @4K               36.178 ms ±0.22%
+decode 16x96 rows @4K               40.942 ms ±0.29%
+decode 1x3 rows @64K                13.981 ms ±0.54%
+decode 8x24 rows @64K               20.276 ms ±0.25%
+decode 16x48 rows @64K              27.954 ms ±0.27%
+decode 1x3 rows @256K               13.940 ms ±0.47%
+decode 8x24 rows @256K              20.215 ms ±0.20%
+decode 1x3 rows @692K               14.213 ms ±0.71%
+{"summary": "sonar engine", "label": "cand-again-grid", "shapes": 20, "widest_ci95_pct": 0.7077521588849114, "prefix_cache_reset": true, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/grid.json"}
+sonar: cooling before step:c16 (< 60 C)
+cooling: spark-eb1a 80.6 C, spark-141e 85.4 C, spark-a89f 81.5 C, spark-2fe7 82.3 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.0 C after 60.1 s
+sonar suite release-eb1a: step c16 (run)
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "cand-again-c16", "mode": "closed", "concurrency": 16, "rate": null, "tps_mean": 275.0733333333333, "ci95_pct": 0.700832627945902, "windows": 10, "steps_per_s": 7.750001949773217, "tokens_per_step": 35.50628455313962, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.4120980149600655, "tpot_p50_ms": 57.50861029419135, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/c16.json"}
+sonar: cooling before step:c8 (< 60 C)
+cooling: spark-eb1a 81.2 C, spark-141e 84.3 C, spark-a89f 82.2 C, spark-2fe7 82.8 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.7 C after 105.3 s
+sonar suite release-eb1a: step c8 (run)
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "cand-again-c8", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 208.03333333333336, "ci95_pct": 0.9905566970803458, "windows": 10, "steps_per_s": 11.653330855367155, "tokens_per_step": 17.86430701261761, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.27938405598979443, "tpot_p50_ms": 37.65194024297171, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/c8.json"}
+sonar: cooling before step:poisson (< 60 C)
+cooling: spark-eb1a 78.3 C, spark-141e 83.3 C, spark-a89f 79.7 C, spark-2fe7 81.1 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.8 C after 95.2 s
+sonar suite release-eb1a: step poisson (run)
+sonar: poisson warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar poisson", "label": "cand-again-poisson", "mode": "poisson", "concurrency": null, "rate": 0.7, "tps_mean": 180.26333333333335, "ci95_pct": 15.061861833257275, "windows": 10, "steps_per_s": 16.42002363360168, "tokens_per_step": 12.617391747528092, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.24921454704599455, "tpot_p50_ms": 30.921053105974387, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/poisson.json"}
+sonar: cooling before step:stall-3 (< 60 C)
+cooling: spark-eb1a 78.5 C, spark-141e 82.9 C, spark-a89f 80.1 C, spark-2fe7 81.1 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.9 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.7 C after 100.3 s
+sonar suite release-eb1a: step stall-3 (stall)
+sonar: stall 131072 repeat 1/3: worst 1.23 s, decode mean 0.257 s, p90 0.596 s, p99 0.872 s, long 38%, admission 0.00 s (baseline 0.052 s), engine steps 109, overlapping gaps a stream 99.3, probe TTFT p50 0.66 s
+sonar: stall 131072 repeat 2/3: worst 0.67 s, decode mean 0.249 s, p90 0.593 s, p99 0.672 s, long 38%, admission 0.13 s (baseline 0.048 s), engine steps 100, overlapping gaps a stream 100.7, probe TTFT p50 0.62 s
+sonar: stall 131072 repeat 3/3: worst 0.61 s, decode mean 0.246 s, p90 0.595 s, p99 0.609 s, long 38%, admission 0.00 s (baseline 0.048 s), engine steps 102, overlapping gaps a stream 103.0, probe TTFT p50 0.58 s
+{"summary": "sonar stall", "label": "cand-again-stall-3", "stall_s": {"131072": 0.8374450316769071}, "during_mean_s": {"131072": 0.2506311832988501}, "long_share": {"131072": 0.3800102342377283}, "before_p50_s": {"131072": 0.049630936002358794}, "tps": {"131072": 5233.746177509319}, "skipped": [], "failed": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/stall-3.json"}
+sonar: cooling before step:stall-11 (< 60 C)
+cooling: spark-eb1a 80.7 C, spark-141e 85.3 C, spark-a89f 82.4 C, spark-2fe7 84.0 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.9 C, spark-a89f 57.8 C, spark-2fe7 57.8 C after 90.2 s
+sonar suite release-eb1a: step stall-11 (stall)
+sonar: stall 131072 repeat 1/3: worst 1.28 s, decode mean 0.306 s, p90 0.635 s, p99 0.666 s, long 39%, admission 0.11 s (baseline 0.101 s), engine steps 99, overlapping gaps a stream 98.5, probe TTFT p50 0.71 s
+sonar: stall 131072 repeat 2/3: worst 0.78 s, decode mean 0.305 s, p90 0.634 s, p99 0.697 s, long 38%, admission 0.16 s (baseline 0.105 s), engine steps 99, overlapping gaps a stream 98.9, probe TTFT p50 0.92 s
+sonar: stall 131072 repeat 3/3: worst 0.80 s, decode mean 0.303 s, p90 0.636 s, p99 0.650 s, long 38%, admission 0.13 s (baseline 0.104 s), engine steps 102, overlapping gaps a stream 102.0, probe TTFT p50 0.76 s
+{"summary": "sonar stall", "label": "cand-again-stall-11", "stall_s": {"131072": 0.9546708383131772}, "during_mean_s": {"131072": 0.3047843644474482}, "long_share": {"131072": 0.38299561647129937}, "before_p50_s": {"131072": 0.10357905435375869}, "tps": {"131072": 4378.844664511103}, "skipped": [], "failed": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/stall-11.json"}
+sonar: cooling before step:stall-15 (< 60 C)
+cooling: spark-eb1a 83.3 C, spark-141e 87.0 C, spark-a89f 84.9 C, spark-2fe7 83.7 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.8 C after 100.2 s
+sonar suite release-eb1a: step stall-15 (stall)
+sonar: stall 131072 repeat 1/3: worst 0.82 s, decode mean 0.324 s, p90 0.646 s, p99 0.680 s, long 36%, admission 0.17 s (baseline 0.123 s), engine steps 94, overlapping gaps a stream 93.2
+sonar: stall 131072 repeat 2/3: worst 0.80 s, decode mean 0.317 s, p90 0.641 s, p99 0.695 s, long 35%, admission 0.16 s (baseline 0.118 s), engine steps 94, overlapping gaps a stream 93.6
+sonar: stall 131072 repeat 3/3: worst 0.82 s, decode mean 0.312 s, p90 0.644 s, p99 0.660 s, long 35%, admission 0.15 s (baseline 0.122 s), engine steps 97, overlapping gaps a stream 96.8
+{"summary": "sonar stall", "label": "cand-again-stall-15", "stall_s": {"131072": 0.8142323113279417}, "during_mean_s": {"131072": 0.3176244602263134}, "long_share": {"131072": 0.3533504379925172}, "before_p50_s": {"131072": 0.12110624633108576}, "tps": {"131072": 4438.993446059116}, "skipped": [], "failed": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/stall-15.json"}
+sonar suite release-eb1a: step prefill (prefill)
+sonar: cooling before prefill:32768:r1 (< 60 C)
+cooling: spark-eb1a 83.5 C, spark-141e 86.3 C, spark-a89f 84.3 C, spark-2fe7 84.5 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.7 C after 95.3 s
+sonar: prefill 32768 repeat 1/3: 9227 tok/s
+sonar: cooling before prefill:131072:r1 (< 60 C)
+cooling: spark-eb1a 73.8 C, spark-141e 75.0 C, spark-a89f 70.6 C, spark-2fe7 71.7 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.7 C after 20.1 s
+sonar: prefill 131072 repeat 1/3: 9697 tok/s
+sonar: cooling before prefill:262144:r1 (< 60 C)
+cooling: spark-eb1a 80.9 C, spark-141e 81.8 C, spark-a89f 75.5 C, spark-2fe7 77.5 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.3 C after 40.1 s
+sonar: prefill 262144 repeat 1/3: 9664 tok/s
+sonar: cooling before prefill:32768:r2 (< 60 C)
+cooling: spark-eb1a 81.9 C, spark-141e 83.2 C, spark-a89f 79.1 C, spark-2fe7 80.3 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 57.0 C after 55.1 s
+sonar: prefill 32768 repeat 2/3: 9254 tok/s
+sonar: cooling before prefill:131072:r2 (< 60 C)
+cooling: spark-eb1a 76.4 C, spark-141e 76.5 C, spark-a89f 70.0 C, spark-2fe7 71.3 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.4 C, spark-141e 59.8 C, spark-a89f 57.7 C, spark-2fe7 56.8 C after 15 s
+sonar: prefill 131072 repeat 2/3: 9705 tok/s
+sonar: cooling before prefill:262144:r2 (< 60 C)
+cooling: spark-eb1a 80.9 C, spark-141e 81.1 C, spark-a89f 74.9 C, spark-2fe7 76.0 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 56.8 C after 30.1 s
+sonar: prefill 262144 repeat 2/3: 9663 tok/s
+sonar: cooling before prefill:32768:r3 (< 60 C)
+cooling: spark-eb1a 82.7 C, spark-141e 83.8 C, spark-a89f 78.0 C, spark-2fe7 80.1 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.5 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 56.8 C after 50.1 s
+sonar: prefill 32768 repeat 3/3: 9243 tok/s
+sonar: cooling before prefill:131072:r3 (< 60 C)
+cooling: spark-eb1a 75.8 C, spark-141e 76.3 C, spark-a89f 70.2 C, spark-2fe7 71.1 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.9 C, spark-a89f 57.8 C, spark-2fe7 56.8 C after 10 s
+sonar: prefill 131072 repeat 3/3: 9694 tok/s
+sonar: cooling before prefill:262144:r3 (< 60 C)
+cooling: spark-eb1a 81.4 C, spark-141e 81.6 C, spark-a89f 75.3 C, spark-2fe7 76.2 C; no fan control here, waiting until all are below 60 C
+cooling: spark-eb1a 55.8 C, spark-141e 59.8 C, spark-a89f 57.8 C, spark-2fe7 56.8 C after 35.1 s
+sonar: prefill 262144 repeat 3/3: 9668 tok/s
+{"summary": "sonar prefill", "label": "cand-again-prefill", "tps": {"32768": 9241.386918245635, "131072": 9698.28630064577, "262144": 9664.989307049042}, "ci95_pct": {"32768": 0.37397198473013177, "131072": 0.14808613291003828, "262144": 0.061781349653081644}, "skipped": [], "failed": 0, "output": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again/prefill.json"}
+{"summary": "sonar suite", "suite": "release-eb1a", "suite_sha256": "4dd968266ceb", "label": "cand-again", "out": "/home/colin/rt1201a/suites/sched-yield-qual/cand-again", "seconds": {"model": 275.6, "grid": 84.0, "c16": 368.3, "c8": 365.1, "poisson": 365.2, "stall-3": 141.8, "stall-11": 156.2, "stall-15": 155.1, "prefill": 495.9}, "failed": []}
+suite release-eb1a (4dd968266ceb): cand -> cand-again
+
+== model
+skipped: not kept: /home/colin/nvmodels/spark-ds41f/manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched/model.json.gz
+
+== grid
+metric                             cand   cand-again   change    ±95%  verdict
+decode 1x2 rows @4K              13.551       13.574   +0.17%   0.23%  same
+decode 4x8 rows @4K              15.493       15.457   -0.23%   0.20%  better
+decode 8x16 rows @4K             17.487       17.477   -0.06%   0.21%  same
+decode 16x32 rows @4K            23.686       23.659   -0.11%   0.68%  same
+decode 1x3 rows @4K              13.918       13.984   +0.47%   0.92%  same
+decode 4x12 rows @4K             16.377       16.267   -0.67%   0.77%  same
+decode 8x24 rows @4K             20.082       20.112   +0.15%   0.23%  same
+decode 16x48 rows @4K            28.079       28.057   -0.08%   0.69%  same
+decode 1x6 rows @4K              14.948       14.873   -0.50%   1.31%  same
+decode 2x12 rows @4K             16.458       16.401   -0.35%   1.41%  same
+decode 4x24 rows @4K             19.591       19.596   +0.03%   0.25%  same
+decode 8x48 rows @4K             26.759       26.788   +0.11%   0.33%  same
+decode 12x72 rows @4K            36.058       36.178   +0.33%   0.44%  same
+decode 16x96 rows @4K            40.866       40.904   +0.09%   0.45%  same
+decode 1x3 rows @64K             13.789       13.802   +0.09%   0.47%  same
+decode 8x24 rows @64K            20.053       20.122   +0.35%   0.12%  worse
+decode 16x48 rows @64K           27.965       27.954   -0.04%   0.55%  same
+decode 1x3 rows @256K            13.769       13.789   +0.14%   0.31%  same
+decode 8x24 rows @256K           20.049       20.112   +0.32%   0.11%  worse
+decode 1x3 rows @692K            14.141       14.213   +0.51%   1.54%  same
+decode geometric mean (20)                             +0.04%   0.10%  same
+intervals hold for all 20 shapes at once (95%, Bonferroni); slow outliers (median + 5 MAD) dropped first: 453
+
+== c16
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                264.163      275.073   +4.13%   0.82%  better
+decode tok/s, paired         16.676       17.071   +4.06%   0.33%  better
+engine steps/s                7.433        7.750   +4.26%   1.92%  better
+output tokens/step           35.552       35.506   -0.13%   2.15%  same
+accepted/draft                1.440        1.438   -0.13%   4.61%  same
+TTFT p50 s                    0.424        0.412   -2.74%          same (no interval)
+TTFT p99 s                    0.490        0.477   -2.59%          same (no interval)
+TTFT, paired                  0.424        0.412   -2.56%   0.63%  better
+TPOT p50 ms                  59.712       57.509   -3.69%          better (no interval)
+TPOT p99 ms                  78.747       74.833   -4.97%          better (no interval)
+per-user tok/s p50           16.747       17.389   +3.83%          better (no interval)
+paired: 308 requests in both windows, each the same prompt on both builds; 74 streamed in as many chunks on both
+speculative log-tps: total +4.13% (1+tau -0.08%, steps/s +4.26%, reqs/step -0.05%; rows/step -0.03%, row yield -0.10%)
+
+== c8
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                207.287      208.033   +0.36%   1.33%  same
+decode tok/s, paired         26.183       26.363   +0.31%   0.52%  same
+engine steps/s               11.583       11.653   +0.60%   2.17%  same
+output tokens/step           17.907       17.864   -0.24%   3.23%  same
+accepted/draft                1.407        1.405   -0.15%   6.22%  same
+TTFT p50 s                    0.288        0.279   -3.12%          better (no interval)
+TTFT p99 s                    0.334        0.344   +2.95%          same (no interval)
+TTFT, paired                  0.288        0.279   -2.99%   1.14%  better
+TPOT p50 ms                  38.107       37.652   -1.19%          same (no interval)
+TPOT p99 ms                  50.478       50.566   +0.17%          same (no interval)
+per-user tok/s p50           26.229       26.525   +1.13%          same (no interval)
+paired: 242 requests in both windows, each the same prompt on both builds; 37 streamed in as many chunks on both
+speculative log-tps: total +0.36% (1+tau -0.09%, steps/s +0.60%, reqs/step -0.15%; rows/step -0.34%, row yield +0.10%)
+
+== poisson
+metric                         cand   cand-again   change    ±95%  verdict
+output tok/s                180.357      180.263   -0.05%  19.23%  same
+decode tok/s, paired         31.317       32.039   +2.27%   0.72%  better
+engine steps/s               16.100       16.420   +1.99%  24.89%  same
+output tokens/step           13.063       12.617   -3.41%  57.15%  same
+accepted/draft                1.415        1.418   +0.23%   7.29%  same
+TTFT p50 s                    0.256        0.249   -2.65%          same (no interval)
+TTFT p99 s                    6.090        5.099  -16.27%          better (no interval)
+TTFT, paired                  0.256        0.251   -3.31%   2.42%  better
+TPOT p50 ms                  31.576       30.921   -2.07%          same (no interval)
+TPOT p99 ms                  74.034       69.653   -5.92%          better (no interval)
+per-user tok/s p50           31.501       31.987   +1.54%          same (no interval)
+goodput req/s                 0.653        0.677   +3.57%          better (no interval)
+paired: 212 requests in both windows, each the same prompt on both builds; 33 streamed in as many chunks on both
+speculative log-tps: total -1.49% (1+tau +0.13%, steps/s +1.99%, reqs/step -3.54%; rows/step -3.61%, row yield +0.21%)
+
+== stall-3
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.827        0.837  -54.16%  45.46%  better
+decode step p99 during 131,072 prefill (s)                       1.827        0.718  -60.72%  17.02%  better
+decode step mean during 131,072 prefill (s)                      0.577        0.251  -56.59%   9.90%  better
+decode before 131,072 prefill's first chunk (s)                  0.064        0.042  -33.78% 239.81%  same
+decode step p90 during 131,072 prefill (s)                       1.782        0.595  -66.61%   0.41%  better
+share of decode steps a chunk held during 131,072 prefill        0.609        0.380  -37.59%  27.46%  better
+prefill 131,072 tok/s under decode                            7506.127     5233.746  -30.27%   3.62%  worse
+short request TTFT p50 during 131,072 prefill (s)                1.435        0.623  -56.56%   7.34%  better
+short request TTFT max during 131,072 prefill (s)                2.207        0.909  -58.83%   6.42%  better
+
+== stall-11
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.977        0.955  -51.70%  34.90%  better
+decode step p99 during 131,072 prefill (s)                       1.837        0.671  -63.48%   3.22%  better
+decode step mean during 131,072 prefill (s)                      0.626        0.305  -51.28%   4.29%  better
+decode before 131,072 prefill's first chunk (s)                  0.155        0.133  -14.04%  33.11%  same
+decode step p90 during 131,072 prefill (s)                       1.832        0.635  -65.34%   0.26%  better
+share of decode steps a chunk held during 131,072 prefill        0.465        0.383  -17.60%   2.06%  better
+prefill 131,072 tok/s under decode                            6907.203     4378.845  -36.60%   2.09%  worse
+short request TTFT p50 during 131,072 prefill (s)                1.318        0.799  -39.34%  33.57%  better
+short request TTFT max during 131,072 prefill (s)                2.310        0.851  -63.16%  12.00%  better
+
+== stall-15
+metric                                                            cand   cand-again   change    ±95%  verdict
+worst decode wait during 131,072 prefill (s)                     1.968        0.814  -58.63%   2.52%  better
+decode step p99 during 131,072 prefill (s)                       1.833        0.679  -62.97%   2.21%  better
+decode step mean during 131,072 prefill (s)                      0.688        0.318  -53.86%   3.10%  better
+decode before 131,072 prefill's first chunk (s)                  0.161        0.161   +0.28%  28.06%  same
+decode step p90 during 131,072 prefill (s)                       1.821        0.644  -64.65%   0.83%  better
+share of decode steps a chunk held during 131,072 prefill        0.358        0.353   -1.22%   4.03%  same
+prefill 131,072 tok/s under decode                            7475.843     4438.993  -40.62%   1.46%  worse
+
+== prefill
+metric                         cand   cand-again   change    ±95%  verdict
+prefill 32,768 tok/s       9255.107     9241.387   -0.15%   0.53%  same
+prefill 131,072 tok/s      9697.293     9698.286   +0.01%   0.37%  same
+prefill 262,144 tok/s      9669.423     9664.989   -0.05%   0.17%  same
+reference: /home/colin/nvmodels/spark-ds41f/manifests/suites/2026-11-29-spark-ds41f-1129-tp4-switched

@@ -1,0 +1,11 @@
+{
+  "notes": "The dev arm at the 8,192-token tier: tp4-switched-dev.json with one variable, SPARK_DS41F_PREFILL_CHUNK_TIER=8192 in the top-level set.environment (set.environment merges into the base's, so VLLM_SERVER_DEV_MODE stays). 0873 reads the variable once when the Scheduler starts and logs one line a rank, 'prefill chunks beside decode streams: 8192-token tier below 512K'; the same image at 4,096 is the dev arm without it.",
+  "extends": {
+    "config": "experiments/2026-12-01-sched-yield-qual/tp4-switched-dev.json"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_PREFILL_CHUNK_TIER": "8192"
+    }
+  }
+}

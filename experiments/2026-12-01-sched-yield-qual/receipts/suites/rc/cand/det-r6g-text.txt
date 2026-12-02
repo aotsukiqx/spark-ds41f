@@ -1,0 +1,2 @@
+det-r6g-text start 02:13:10Z
+det-r6g-text rc=0 02:16:22Z

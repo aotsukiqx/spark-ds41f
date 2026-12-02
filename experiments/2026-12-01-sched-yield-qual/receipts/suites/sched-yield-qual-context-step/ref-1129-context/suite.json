@@ -1,0 +1,46 @@
+{
+ "schema": "sonar-suite/1",
+ "suite": {
+  "name": "sched-yield-context-131k",
+  "version": 1,
+  "description": "release-eb1a-context's c8-context-131k step, verbatim and alone: the bench's thermal guard halts it on spark-141e (80 C, within 5 C of the slowdown limit, during its eight 131K prefills), so it runs through Sonar's suite client without that guard, as the owner directs for temperature (2026-12-01). Judged against the same step of another arm with by_id_table.py.",
+  "steps": [
+   {
+    "id": "c8-context-131k",
+    "command": "run",
+    "args": {
+     "mode": "closed",
+     "concurrency": 8,
+     "context": 131072,
+     "warmup": 60,
+     "duration": 300,
+     "extra_body": {
+      "chat_template_kwargs": {
+       "thinking": false
+      }
+     }
+    }
+   }
+  ]
+ },
+ "suite_sha256": "6c7e84f20bffe1d7a701ce8d8bbc6b16bafc50f64cc3d1acd9a87bed277f8031",
+ "label": "ref-1129-context",
+ "corpus": null,
+ "started_utc": "2026-12-01T07:08:54+00:00",
+ "steps": [
+  {
+   "id": "c8-context-131k",
+   "command": "run",
+   "output": "c8-context-131k.json",
+   "exit": 0,
+   "seconds": 475.5
+  }
+ ],
+ "metadata": {
+  "image": "from the running container",
+  "arm": "experiments/2026-11-29-site-on-main/tp4-switched-dev.json",
+  "label": "ref-1129-context",
+  "note": "the one step run by hand; see experiments/2026-12-01-sched-yield-qual"
+ },
+ "finished_utc": "2026-12-01T07:16:50+00:00"
+}

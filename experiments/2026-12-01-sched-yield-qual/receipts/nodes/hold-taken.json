@@ -1,0 +1,11 @@
+{
+  "holder": "大都督 (Orca bot, on the owner's behalf) via worker ctx_2c0034160bde",
+  "since": "2026-11-30T22:22:20Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-01T00:25:59Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Window A (vLLM 0873 through the promotion gates: image build, release tests, determinism gate, release suites on two boots, the 4,096 and 8,192 tiers, the context row) stops production (config/cluster.json, image spark-ds41f:1129) and the holder restores it before its work ends; whoever closes the window removes this file.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-01-sched-yield-qual/ (window A: vLLM 0873 through the promotion gates, the 4,096 tier against the 8,192 tier); dispatch ctx_2c0034160bde task_dd47eb1091ab; scripts and raw outputs in ~/rt1201a/ on the head",
+  "current": "window A: hold taken; read-only checks, then stopping production",
+  "taken_over": "2026-12-01T00:25:59Z"
+}

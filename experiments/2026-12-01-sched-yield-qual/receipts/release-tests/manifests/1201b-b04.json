@@ -1,0 +1,54 @@
+{
+ "deselect": {
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStartIncludesTypeAndRole::test_message_start_contains_message_type_and_role": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_buffered_content_flushed_on_done_without_usage_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestMessageStreamConverterToolUseContentBuffering::test_tool_use_args_not_dropped_when_content_in_same_chunk": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_no_stop_string_emits_explicit_null_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStopSequenceReason::test_streaming_stop_string_maps_to_stop_sequence": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_cache_fields_absent_then_populated": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_cache_hit": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/entrypoints/anthropic/test_anthropic_messages_conversion.py::TestStreamingCacheUsageSemantics::test_streaming_no_prompt_tokens_details_at_all": "async def test: the serving image has no pytest-asyncio or anyio plugin, so pytest fails it unrun",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[False]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/core/test_scheduler.py::test_schedule_concurrent_partial_requests[True]": "expects a 224-token partial third chunk; DeepSeek V4.1 aligns prefill chunks to long_prefill_token_threshold (temperature-0 determinism), so it schedules two of the three 800-token prompts in the first step",
+  "tests/v1/executor/test_b12x_terminal.py::test_arrow_and_alt_sequences_do_not_cancel": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_between_stages_stays_cancelled": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_escape_without_enter_cancels_once_and_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/executor/test_b12x_terminal.py::test_exception_restores_terminal": "escape-to-cancel autotune: production disables autotune and runs without a terminal",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[0]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run",
+  "tests/v1/worker/test_workspace.py::test_dsv4_metadata_free_profile_does_not_reserve_split_attention[384]": "DeepSeek V4's (not V4.1's) B12X attention backend, vllm/models/deepseek_v4/nvidia/b12x.py: the test imports b12x.attention, and candidate-55's image has no B12X (#1096); the file's other tests run"
+ },
+ "files": {
+  "tests/kernels/test_deepseek_v41_tilelang_engram_hash.py": [
+   "TileLang Engram hash against DeepSeek's integer reference"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_front.py": [
+   "the attention front in one launch: every output byte against the five kernels it replaces at 1-65 rows (changed by the series)"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_glp.py": [
+   "GLP steering's TileLang projection against FP64 and the FP32 torch projection (rounding, batch independence, non-finite rows, declaration)"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_iket.py": [
+   "IKET debug mode: instrumented kernels record their phases, and with it off neither IKET module loads (changed by the series)"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_metadata.py": [
+   "TileLang attention metadata against the Triton kernels it replaced"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_mhc.py": [
+   "TileLang mHC pre, post and collapse against FP32; rank-order parts; NaN"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_pdl.py": [
+   "PDL along the decode chain: programmatic edges live in CUDA graphs, no read before the wait, one layer's chain bit-equal over poisoned replays"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_rope.py": [
+   "TileLang RoPE against TileKernels and FP64"
+  ],
+  "tests/kernels/test_deepseek_v41_tilelang_vision.py": [
+   "the TileLang vision tower: B12X's SIMT projection at few rows, torch's GELU, accuracy against FP64"
+  ],
+  "tests/model_executor/model_loader/test_direct_loader.py": [
+   "the direct loader (--load-format direct) without a GPU: its descriptors executed on host memory equal Torch's copies (TP shards, strided and padded destinations, BF16 expansion, scratch conversions), header checks, Engram file-source descriptors, the host-page-table refusal, the helper's build"
+  ]
+ },
+ "head": "18dafa86d8898e07b1914d1aa62722190d0f4f53",
+ "repo": "/home/colin/nvmodels/spark-ds41f/.work/build/vllm-19f2c20ed4d6-b45b564c/src/vllm"
+}

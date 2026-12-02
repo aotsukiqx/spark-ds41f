@@ -1,0 +1,4 @@
+-- spark-eb1a dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up 2 minutes; | running=0  | gpu=52 C | memavail=21.4GiB | procs=0
+-- spark-141e dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up 2 minutes; | running= | gpu=56 C | memavail=22.8GiB | procs=0
+-- spark-a89f dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up 2 minutes; | running= | gpu=55 C | memavail=22.8GiB | procs=0
+-- spark-2fe7 dcebc4d5b dirty=0 | spark-ds41f spark-ds41f:1129 Up 2 minutes; | running= | gpu=53 C | memavail=22.8GiB | procs=0

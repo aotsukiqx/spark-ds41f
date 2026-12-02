@@ -1,0 +1,5 @@
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1129, started from config/cluster.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard

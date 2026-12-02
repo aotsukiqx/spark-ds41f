@@ -1,0 +1,2 @@
+det-text-2 start 02:06:48Z
+det-text-2 rc=0 02:09:59Z
