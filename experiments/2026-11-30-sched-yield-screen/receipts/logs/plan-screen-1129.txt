@@ -1,0 +1,13 @@
+profile: experiments/2026-11-30-sched-yield/screen-1129.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1129, started from config/cluster.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1129
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+preflight: clean
+plan only; pass --apply to start the cluster (--verbose prints each docker command)

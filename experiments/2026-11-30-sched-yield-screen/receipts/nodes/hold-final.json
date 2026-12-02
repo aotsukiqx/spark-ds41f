@@ -1,0 +1,10 @@
+{
+  "holder": "大都督 (Orca bot, on the owner's behalf) via worker ctx_2e0d851c224f",
+  "since": "2026-11-30T10:52:24Z",
+  "expected_end": null,
+  "heartbeat": "2026-11-30T15:40:10Z",
+  "rule": "Maintenance window (the owner's): no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production (config/cluster.json, spark-ds41f:1129) is back since 15:24 UTC after the vLLM 0873 screening (a bind-mount arm on the 1129 image), four nodes at dcebc4d5b; the window stays open until the owner closes it.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-11-30-sched-yield-screen/ ; dispatch ctx_2e0d851c224f task_0b2f9971f036; vLLM 0873 (prefill chunks of 4,096 beside decode streams) screened by bind mount on spark-ds41f:1129; the worker restores production (config/cluster.json) before it reports",
+  "current": "sched-yield screen: done; production up since 15:24:29Z (c16/c8 control on it done 15:39Z, rc 0); receipt in experiments/2026-11-30-sched-yield-screen/ on site/on-main; the window stays the owner's to close"
+}

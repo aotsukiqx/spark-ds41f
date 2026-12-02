@@ -1,0 +1,37 @@
+{
+ "name": "sched-yield-c-only",
+ "version": 1,
+ "description": "Two steps of release-eb1a v4, c16 and c8, verbatim and in its order: a same-day control on the unpatched production container for the screening's two decode rows (experiments/2026-11-30-sched-yield-screen). A suite of its own, judged step by step against a release-eb1a run with receipts/scripts/by_id_table.py.",
+ "steps": [
+  {
+   "id": "c16",
+   "command": "run",
+   "args": {
+    "mode": "closed",
+    "concurrency": 16,
+    "warmup": 60,
+    "duration": 300,
+    "extra_body": {
+     "chat_template_kwargs": {
+      "thinking": false
+     }
+    }
+   }
+  },
+  {
+   "id": "c8",
+   "command": "run",
+   "args": {
+    "mode": "closed",
+    "concurrency": 8,
+    "warmup": 60,
+    "duration": 300,
+    "extra_body": {
+     "chat_template_kwargs": {
+      "thinking": false
+     }
+    }
+   }
+  }
+ ]
+}

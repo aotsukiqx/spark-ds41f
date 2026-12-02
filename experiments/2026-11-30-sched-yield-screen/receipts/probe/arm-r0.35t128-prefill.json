@@ -1,0 +1,64 @@
+{
+ "schema": "sonar-prefill/1",
+ "tool": {
+  "name": "sonar",
+  "version": "1.1.0"
+ },
+ "started_utc": "2026-11-30T15:11:38+00:00",
+ "label": "arm-r0.35t128-prefill",
+ "server": {
+  "url": "http://192.168.2.23:8000",
+  "model": "deepseek-v4.1-flash",
+  "max_model_len": 716800
+ },
+ "workload": {
+  "sizes": [131072],
+  "repeats": 3,
+  "skipped": [],
+  "extra_body": {},
+  "question": "Summarize the document above in one sentence."
+ },
+ "prefill": [
+  {
+   "size": 131072,
+   "prompt_tokens": 130490,
+   "tps": {
+    "n": 3,
+    "mean": 5300.938947703457,
+    "sd": 426.4103562339728,
+    "min": 4808.6267460581,
+    "max": 5553.973564856688,
+    "ci95": 1059.3475404166632,
+    "ci95_pct": 19.984149051096082
+   },
+   "samples": [5540.22, 5553.97, 4808.63],
+   "failed": 0
+  }
+ ],
+ "samples": [
+  {
+   "size": 131072,
+   "repeat": 0,
+   "prompt_tokens": 130490,
+   "ttft_s": 23.553231041005347,
+   "tps": 5540.216532195583,
+   "error": null
+  },
+  {
+   "size": 131072,
+   "repeat": 1,
+   "prompt_tokens": 130838,
+   "ttft_s": 23.557548207987566,
+   "tps": 5553.973564856688,
+   "error": null
+  },
+  {
+   "size": 131072,
+   "repeat": 2,
+   "prompt_tokens": 131234,
+   "ttft_s": 27.29136756301159,
+   "tps": 4808.6267460581,
+   "error": null
+  }
+ ]
+}

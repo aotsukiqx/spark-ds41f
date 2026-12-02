@@ -1,0 +1,30 @@
+{
+ "name": "sched-yield-proof-stall11",
+ "version": 1,
+ "description": "One step of release-eb1a v4, stall-11, verbatim: the behaviour proof of a scheduler change from the step-tokens histogram (vllm:iteration_tokens_total) around one stall-11 run. A suite of its own: one step, so that nothing else touches the histogram between the two snapshots.",
+ "steps": [
+  {
+   "id": "stall-11",
+   "command": "stall",
+   "args": {
+    "sizes": [
+     131072
+    ],
+    "streams": 11,
+    "max_tokens": 16384,
+    "warmup": 20,
+    "tail": 2,
+    "repeats": 3,
+    "probes": [
+     2,
+     5,
+     8,
+     11,
+     14
+    ],
+    "probe_tokens": 500,
+    "probe_max_tokens": 16
+   }
+  }
+ ]
+}

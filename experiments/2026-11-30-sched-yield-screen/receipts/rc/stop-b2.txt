@@ -1,0 +1,2 @@
+stop-b2 start 15:22:55Z
+stop-b2 rc=0 15:23:02Z

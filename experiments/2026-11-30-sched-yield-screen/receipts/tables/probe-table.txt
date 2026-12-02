@@ -1,0 +1,30 @@
+== base-l-r0.35t128: short stream 0.35 req/s x 128 tokens; 48 short turns, up to 13 in flight
+   short TTFT sent while a long prompt prefilled   n= 18  p50   1.21  p90   2.02  p99   2.06  max   2.06
+   short TTFT sent otherwise                       n= 30  p50   0.14  p90   0.23  p99   0.25  max   0.25
+   short TTFT every short turn                     n= 48  p50   0.20  p90   1.71  p99   2.06  max   2.06
+   short TPOT, a turn beside a long prompt (ms)    n= 18  p50 192.85  p90 266.86
+== arm-r0.35t128: short stream 0.35 req/s x 128 tokens; 48 short turns, up to 13 in flight
+   short TTFT sent while a long prompt prefilled   n= 34  p50   0.62  p90   0.88  p99   0.96  max   0.97
+   short TTFT sent otherwise                       n= 14  p50   0.12  p90   0.22  p99   0.27  max   0.27
+   short TTFT every short turn                     n= 48  p50   0.42  p90   0.86  p99   0.96  max   0.97
+   short TPOT, a turn beside a long prompt (ms)    n= 34  p50 106.81  p90 134.45
+== base-r0.7: short stream 0.7 req/s x 256 tokens; 92 short turns, up to 30 in flight
+   short TTFT sent while a long prompt prefilled   n= 64  p50   7.74  p90  17.52  p99  20.12  max  20.12
+   short TTFT sent otherwise                       n= 28  p50   0.37  p90  10.57  p99  11.44  max  11.51
+   short TTFT every short turn                     n= 92  p50   6.37  p90  16.35  p99  20.12  max  20.12
+   short TPOT, a turn beside a long prompt (ms)    n= 64  p50  84.62  p90 126.92
+== arm-r0.7t256: short stream 0.7 req/s x 256 tokens; 92 short turns, up to 29 in flight
+   short TTFT sent while a long prompt prefilled   n= 82  p50   7.89  p90  10.41  p99  10.82  max  10.87
+   short TTFT sent otherwise                       n= 10  p50   0.21  p90   0.25  p99   0.28  max   0.28
+   short TTFT every short turn                     n= 92  p50   6.32  p90  10.39  p99  10.81  max  10.87
+   short TPOT, a turn beside a long prompt (ms)    n= 82  p50  85.26  p90 118.24
+== base-r1.4: short stream 1.4 req/s x 256 tokens; 193 short turns, up to 97 in flight
+   short TTFT sent while a long prompt prefilled   n=175  p50  47.78  p90  86.38  p99  88.54  max  88.95
+   short TTFT sent otherwise                       n= 18  p50   0.35  p90   0.40  p99   0.41  max   0.41
+   short TTFT every short turn                     n=193  p50  46.11  p90  85.98  p99  88.49  max  88.95
+   short TPOT, a turn beside a long prompt (ms)    n=175  p50  60.17  p90 114.76
+== arm-r1.4t256: short stream 1.4 req/s x 256 tokens; 193 short turns, up to 104 in flight
+   short TTFT sent while a long prompt prefilled   n=175  p50  53.89  p90  78.55  p99  84.37  max  89.35
+   short TTFT sent otherwise                       n= 18  p50   0.32  p90   0.36  p99   0.41  max   0.42
+   short TTFT every short turn                     n=193  p50  51.63  p90  78.26  p99  84.06  max  89.35
+   short TPOT, a turn beside a long prompt (ms)    n=175  p50  63.27  p90 102.08
