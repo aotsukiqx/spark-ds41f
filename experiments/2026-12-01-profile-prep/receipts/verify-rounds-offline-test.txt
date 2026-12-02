@@ -1,0 +1,65 @@
+[00:00:00Z] API http://localhost:8000: deepseek-v4.1-flash
+[00:00:00Z] nodes [('spark-eb1a', None), ('spark-w1', '192.168.2.20')]; prompts {'k1.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl')}; output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp97r6toi8/rt1201
+[00:00:00Z] c16-k1: cooled to {'spark-eb1a': 55, 'spark-w1': 55}; MemAvailable GiB {'spark-eb1a': 18.5, 'spark-w1': 18.5}
+[00:00:00Z] c16-k1: warm-up run (15 s)
+[00:00:00Z] c16-k1: control run, not profiled (warm-up 30 s, window 180 s)
+[00:00:00Z] c16-k1: control rc=0 step 69.69 ms (recorded 69.7 ms)
+[00:00:00Z] c16-k1: profiled run: http://localhost:8000 --mode closed --concurrency 16 --prompts /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl --context 0 --warmup 30 --duration 20 --label c16-k1-profiled --output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp97r6toi8/rt1201/runs/c16-k1-profiled.json --extra-body '{"chat_template_kwargs": {"thinking": false}}'
+[00:00:00Z] c16-k1: decoding steadily at 13.0 s; profiler starts at 43.0 s
+[00:00:00Z] c16-k1: profiler started at 43.0 s
+[00:00:00Z] c16-k1: profiled rc=0 step 69.69 ms; waiting for the traces
+== c16-k1: streams 16, k1.jsonl, context 0, 85.0 s, 2026-11-30T16:57:18Z -> 2026-11-30T16:57:18Z
+   control  rc=0  steps 2583.0  step 69.69 ms (±13.984168699195807 %)  549.1 tok/s  recorded 69.7 ms  1.0 s
+   profiled rc=0  steps 287.0  step 69.69 ms (±13.984168699195807 %)  549.1 tok/s  window 20 s, profiler from 43.0 s
+   MemAvailable GiB before {'spark-eb1a': 18.5, 'spark-w1': 18.5}
+   MemAvailable GiB after  {'spark-eb1a': 18.5, 'spark-w1': 18.5}; lowest while profiling 18.5 GiB
+   temperatures after C {'spark-eb1a': 55, 'spark-w1': 55}
+   trace spark-eb1a: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank0.c16-k1.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank1.c16-k1.pt.trace.json.gz
+   trace spark-w1: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank0.c16-k1.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank1.c16-k1.pt.trace.json.gz
+   rank 0 trace: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank0.c16-k1.pt.trace.json.gz
+  ok  main rc 0
+  ok  Sonar runs in order: ['c16-k1-warmup', 'c16-k1-control', 'c16-k1-profiled']
+  ok  control rc 0, step 69.69 ms
+  ok  /start_profile x1, /stop_profile x1
+  ok  steady at 13.0 s, profiler started at 43.0 s (steady + warm-up)
+  ok  profiler stopped at [78.0] s after the run ended at 77.0
+  ok  profiled rc 0, window 20 s, step 69.69 ms
+  ok  memory watched while profiling
+  ok  traces moved into step-attr/c16-k1/ on every node: {'spark-eb1a': {'c16-k1'}, 'spark-w1': {'c16-k1'}}
+  ok  rank 0 trace ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/rank0.c16-k1.pt.trace.json.gz
+  ok  MemAvailable and temperatures of every node in the record
+  ok  rc.txt lines
+  ok  hold heartbeats 6
+  ok  the profiled run's log: 'sonar run profiled\n'
+[00:00:00Z] API http://localhost:8000: deepseek-v4.1-flash
+[00:00:00Z] nodes [('spark-eb1a', None), ('spark-w1', '192.168.2.20')]; prompts {'k1.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl')}; output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpbxx9m8_9/rt1201
+[00:00:00Z] c16-k1: stopped (rc 5): MemAvailable below 6.0 GiB on a node after 0 s: {'spark-eb1a': 18.5, 'spark-w1': 5.0}
+  ok  memory floor: rc 5, Sonar runs []
+[00:00:00Z] API http://localhost:8000: deepseek-v4.1-flash
+[00:00:00Z] nodes [('spark-eb1a', None), ('spark-w1', '192.168.2.20')]; prompts {'k1.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl')}; output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpbr0646q0/rt1201
+[00:00:00Z] c16-k1: cooled to {'spark-eb1a': 55, 'spark-w1': 55}; MemAvailable GiB {'spark-eb1a': 18.5, 'spark-w1': 18.5}
+[00:00:00Z] c16-k1: control run, not profiled (warm-up 30 s, window 180 s)
+[00:00:00Z] c16-k1: control rc=0 step 69.69 ms (recorded 69.7 ms)
+[00:00:00Z] c16-k1: profiled run: http://localhost:8000 --mode closed --concurrency 16 --prompts /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl --context 0 --warmup 30 --duration 20 --label c16-k1-profiled --output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpbr0646q0/rt1201/runs/c16-k1-profiled.json --extra-body '{"chat_template_kwargs": {"thinking": false}}'
+[00:00:00Z] c16-k1: decoding steadily at 13.0 s; profiler starts at 43.0 s
+[00:00:00Z] c16-k1: profiler started at 43.0 s
+[00:00:00Z] c16-k1: MemAvailable 3.50 GiB below 4.0 GiB: stopping the profiler early
+[00:00:00Z] c16-k1: profiled rc=None step None ms; waiting for the traces
+== c16-k1: streams 16, k1.jsonl, context 0, 59.0 s, 2026-11-30T16:57:18Z -> 2026-11-30T16:57:18Z
+   control  rc=0  steps 2583.0  step 69.69 ms (±13.984168699195807 %)  549.1 tok/s  recorded 69.7 ms  1.0 s
+   profiled {'label': 'c16-k1-profiled', 'duration_s': 20, 'min_mem_gib': None, 'steady_s': 13.0, 'start_profile': {'http': 200, 'body': ''}, 'started_s': 43.0, 'stopped_early': {'at_s': 43.0, 'mem_gib': {'spark-eb1a': 3.5, 'spark-w1': 3.5}}, 'stop_profile': {'http': 200, 'body': '', 'early': True}, 'rc': None, 'seconds': 44.0, 'min_mem_gib_while_profiling': 3.5, 'error': 'no result file'}
+  ok  early stop: rc 0, {'at_s': 43.0, 'mem_gib': {'spark-eb1a': 3.5, 'spark-w1': 3.5}}
+[00:00:00Z] API http://localhost:8000: deepseek-v4.1-flash
+[00:00:00Z] nodes [('spark-eb1a', None), ('spark-w1', '192.168.2.20')]; prompts {'k1.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl')}; output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpqwu0wum4/rt1201
+[00:00:00Z] c16-k1: stopped (rc 4): cooling timed out after 0 s below 60 C: {'spark-eb1a': 70, 'spark-w1': 70}
+  ok  cooling timeout: rc 4, Sonar runs []
+[00:00:00Z] API http://localhost:8000: deepseek-v4.1-flash
+[00:00:00Z] nodes [('spark-eb1a', None), ('spark-w1', '192.168.2.20')]; prompts {'k1.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl'), 'k16.jsonl': PosixPath('/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/profile-prep/experiments/2026-11-30-step-scaling/receipts/runs/k16.jsonl')}; output /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpcu4txwqr/rt1201
+[00:00:00Z] c16-k1: cooled to {'spark-eb1a': 55, 'spark-w1': 55}; MemAvailable GiB {'spark-eb1a': 18.5, 'spark-w1': 18.5}
+[00:00:00Z] c16-k1: warm-up run (15 s)
+[00:00:00Z] c16-k1: stopped (rc 7): c16-k1-warmup: sonar rc=97 (see /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmpcu4txwqr/rt1201/runs/c16-k1-warmup.log)
+== c16-k1: streams 16, k1.jsonl, context 0, 4.0 s, 2026-11-30T16:57:18Z -> 2026-11-30T16:57:18Z
+   control  {}
+   profiled {}
+  ok  Sonar failure stops the rounds and keeps the round's record: rc 7, warm-up rc 97
+  PASS

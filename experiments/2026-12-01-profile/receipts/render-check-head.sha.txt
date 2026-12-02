@@ -1,0 +1,8 @@
+tp4-switched-dev spark-eb1a rc=0 sha256 8daf8def7018db1b9b5c6a6c4b049355c2f41786175d826b7f17086a5bf0ab9f tokens 271 stderr 
+tp4-switched-dev spark-141e rc=0 sha256 c14f9b412e11c0e0ef8e31924d0f669306e0200578488a57274f8eec6783c746 tokens 272 stderr 
+tp4-switched-dev spark-a89f rc=0 sha256 9adb4acd31b85d8f698a287450626f3b18b8dcf3535b9953e45efeee9d80b763 tokens 272 stderr 
+tp4-switched-dev spark-2fe7 rc=0 sha256 c6e2d96b8b556f7f8f149ec8f3d49396f8ea4437d79700da9c7aba88f5228bfe tokens 272 stderr 
+tp4-switched-dev-profile spark-eb1a rc=0 sha256 3db7d27955ac72c5217933fb6e0b233aa62b0f537106d2de83056fea4ee7cc22 tokens 273 stderr 
+tp4-switched-dev-profile spark-141e rc=0 sha256 05440ca6e900d0fb6e7f6d040baf225ce1b04dcd395b198741d1615894964e36 tokens 274 stderr 
+tp4-switched-dev-profile spark-a89f rc=0 sha256 4678b2e87fed4624a9a7b848ebe93017e79e19098dff0005715d16e9f8d9d9ef tokens 274 stderr 
+tp4-switched-dev-profile spark-2fe7 rc=0 sha256 2055f34b28600aa380196e1287f7a449451e1f91536cd3478dc6238da21ef1ee tokens 274 stderr 

@@ -1,0 +1,9 @@
+{
+  "notes": "Step attribution V1: the site's dev arm (experiments/2026-11-29-site-on-main/tp4-switched-dev.json) with speculative decoding off. One variable: --speculative-config is removed (set.speculative false strips the flag and its value). Every other argument, mount, environment entry and the image (spark-ds41f:onmain-c77-1, the 1129 digest) is the dev arm's; the graph ladder stays at 96 rows, so the boot captures graphs the engine then fills to at most 16.",
+  "extends": {
+    "config": "experiments/2026-11-29-site-on-main/tp4-switched-dev.json"
+  },
+  "set": {
+    "speculative": false
+  }
+}

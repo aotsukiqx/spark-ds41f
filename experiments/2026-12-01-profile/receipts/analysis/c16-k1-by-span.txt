@@ -1,0 +1,61 @@
+trace: /tmp/rt1201b-mac/traces/c16-k1-rank0.pt.trace.json.gz
+decode steps of at least 16 generation requests: 165 (165 with kernels); buckets by step length: < 55 ms, < 70 ms, >= 70 ms
+
+steps per bucket, their own length and the kernel union:
+      bucket  steps   span ms     min     max   busy ms  launches
+     < 55 ms      1      49.8    49.8    49.8      48.3    1133.0
+     < 70 ms      4      65.5    61.0    68.9      65.4    1526.0
+    >= 70 ms    160      85.9    70.7   116.0      85.7    1514.8
+
+families by owned ms per step (each instant to the running kernel that started first):
+  family                               < 55 ms       < 70 ms      >= 70 ms
+  MoE grouped GEMM                      30.975        41.093        55.177
+  collectives                            7.964         9.099        12.387
+  dense GEMM                             4.539         5.786         6.054
+  L2 prefetch                            2.930         3.526         4.064
+  mhc                                    1.013         1.527         2.966
+  vocabulary head                        0.009         2.754         2.700
+  MoE activation/other                   0.176         0.281         0.651
+  attention                              0.281         0.409         0.539
+  speculative verification               0.000         0.121         0.376
+  drafter (dspark)                       0.017         0.182         0.262
+  MoE dispatch/combine                   0.149         0.183         0.198
+  scheduler/metadata                     0.112         0.205         0.185
+  engram                                 0.039         0.053         0.064
+  RoPE                                   0.025         0.033         0.038
+  norm/cast                              0.005         0.024         0.022
+  MLA compressed KV                      0.020         0.020         0.016
+  sampling (logit bias)                  0.000         0.005         0.005
+  aten/PyTorch                           0.000         0.004         0.004
+  MoE routing                            0.036         0.043         0.004
+  memcpy                                 0.012         0.010         0.004
+  indexer score                          0.000         0.000         0.004
+  indexer other                          0.003         0.000         0.001
+  indexer top-k                          0.000         0.000         0.000
+
+Δ per step, >= 70 ms minus < 55 ms (steps 160 against 1):
+   Δ ms/step       < 55 ms      >= 70 ms  family
+      24.202        30.975        55.177  MoE grouped GEMM
+       4.424         7.964        12.387  collectives
+       2.691         0.009         2.700  vocabulary head
+       1.953         1.013         2.966  mhc
+       1.515         4.539         6.054  dense GEMM
+       1.135         2.930         4.064  L2 prefetch
+       0.474         0.176         0.651  MoE activation/other
+       0.376         0.000         0.376  speculative verification
+       0.258         0.281         0.539  attention
+       0.244         0.017         0.262  drafter (dspark)
+       0.073         0.112         0.185  scheduler/metadata
+       0.049         0.149         0.198  MoE dispatch/combine
+       0.025         0.039         0.064  engram
+       0.017         0.005         0.022  norm/cast
+       0.014         0.025         0.038  RoPE
+       0.005         0.000         0.005  sampling (logit bias)
+       0.004         0.000         0.004  aten/PyTorch
+       0.004         0.000         0.004  indexer score
+       0.000         0.000         0.000  indexer top-k
+      -0.003         0.003         0.001  indexer other
+      -0.004         0.020         0.016  MLA compressed KV
+      -0.008         0.012         0.004  memcpy
+      -0.032         0.036         0.004  MoE routing
+  Σ kernel Δ +37.417 against the span Δ +36.134 ms per step

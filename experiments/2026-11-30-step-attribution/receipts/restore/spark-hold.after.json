@@ -1,0 +1,10 @@
+{
+  "holder": "\u5927\u90fd\u7763\uff08Orca bot\uff0c\u4ee3\u4e1a\u4e3b\uff09via worker ctx_42d3ee1fa4fb",
+  "since": "2026-11-30T10:52:24Z",
+  "expected_end": null,
+  "heartbeat": "2026-11-30T13:13:35Z",
+  "rule": "Maintenance window (the owner's): no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production (config/cluster.json, spark-ds41f:1129) is back since 13:12 UTC after the step-attribution ablations; the window stays open until the owner closes it.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-11-30-step-attribution/ ; dispatch ctx_0d6ff8c657d0 task_020e19d18c10; ablations finished, production (config/cluster.json) restored by the worker, four nodes at dcebc4d5b and clean; the window stays the owner's to close",
+  "current": "step-attribution: production up; doctor"
+}

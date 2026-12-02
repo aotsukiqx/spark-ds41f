@@ -1,0 +1,58 @@
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+profile: experiments/2026-11-30-step-attribution/v2-draft1.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1, started from experiments/2026-11-30-step-attribution/v1-nospec.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-eb1a: MemAvailable 116.8 GiB after the old engine stopped
+spark-141e: MemAvailable 116.9 GiB after the old engine stopped
+spark-a89f: MemAvailable 116.9 GiB after the old engine stopped
+spark-2fe7: MemAvailable 117.0 GiB after the old engine stopped
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 020721276e8fc089f583f4224f0634b26302e6fafc57331f6b94a49684e0fead (+6.5s)
+spark-2fe7: launched dfa1af2eb3c328d09b191a3cf7f6d90b1646392aa1b4672166699b14ce2ac89f (+6.5s)
+spark-141e: launched f6b82c3aab8911c31fa1119336fe07127c43f50998b59f478813a3eac03569cc (+6.5s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 1f8c1ed9f2330ee5157bfa6d75a0dabfd47bdb1f8283bdfa3f64897054e2f06a (+7.2s)
+waiting up to 3600s for spark-eb1a API readiness
+ERROR: spark-eb1a: spark-ds41f stopped before readiness (false exit=1 oom=false)
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=1)     return func(*args, **kwargs)
+(APIServer pid=1)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core_client.py", line 163, in make_async_mp_client
+(APIServer pid=1)     return AsyncMPClient(
+(APIServer pid=1)            ^^^^^^^^^^^^^^
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=1)     return func(*args, **kwargs)
+(APIServer pid=1)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core_client.py", line 1106, in __init__
+(APIServer pid=1)     super().__init__(
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core_client.py", line 681, in __init__
+(APIServer pid=1)     with launch_core_engines(
+(APIServer pid=1)   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=1)     next(self.gen)
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/utils.py", line 1253, in launch_core_engines
+(APIServer pid=1)     wait_for_engine_startup(
+(APIServer pid=1)   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/utils.py", line 1333, in wait_for_engine_startup
+(APIServer pid=1)     raise RuntimeError(
+(APIServer pid=1) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+preserved complete failed-start logs in experiments/2026-11-30-step-attribution/runs/failed-starts/20261130T124708Z-spark-ds41f
+rolling back containers started by this command
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)

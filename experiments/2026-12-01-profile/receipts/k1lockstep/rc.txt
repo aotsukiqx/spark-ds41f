@@ -1,0 +1,2 @@
+c16-k1-lockstep cool_to=59C control rc=0 step=45.87ms profiled rc=0 step=65.06ms 2026-11-30T22:53:55Z -> 2026-11-30T22:57:03Z
+c16-k1-lockstep cool_to=58C control rc=0 step=64.1ms profiled rc=0 step=84.75ms 2026-11-30T22:53:59Z -> 2026-11-30T23:00:42Z

@@ -1,0 +1,179 @@
+{
+ "trace": "/tmp/rt1201b-mac/traces/c16-k1-rank0.pt.trace.json.gz",
+ "streams": 16,
+ "window_ms": 17555.373791015623,
+ "steps": 205,
+ "kinds": [
+  {
+   "kind": "decode, full 16 streams",
+   "steps": 165,
+   "mean_ms": 85.23117202888258,
+   "median_ms": 83.05697265625,
+   "min_ms": 55.5319306640625,
+   "max_ms": 116.50249609375,
+   "share": 0.8010734235669064
+  },
+  {
+   "kind": "mixed (prefill of 1 request(s), 17 tokens) with 15 decoding",
+   "steps": 6,
+   "mean_ms": 107.61092626953125,
+   "median_ms": 106.30485791015624,
+   "min_ms": 88.6109384765625,
+   "max_ms": 134.2563681640625,
+   "share": 0.03677879863473041
+  },
+  {
+   "kind": "mixed (prefill of 1 request(s), 6 tokens) with 15 decoding",
+   "steps": 6,
+   "mean_ms": 97.82098307291668,
+   "median_ms": 97.32552197265625,
+   "min_ms": 86.3897109375,
+   "max_ms": 110.1531826171875,
+   "share": 0.03343283403842265
+  },
+  {
+   "kind": "decode, 4 stream(s)",
+   "steps": 4,
+   "mean_ms": 67.94863232421875,
+   "median_ms": 68.895033203125,
+   "min_ms": 63.416021484375,
+   "max_ms": 70.58844140625,
+   "share": 0.015482127155616148
+  },
+  {
+   "kind": "decode, 15 stream(s)",
+   "steps": 2,
+   "mean_ms": 113.85596240234375,
+   "median_ms": 113.85596240234375,
+   "min_ms": 112.0732568359375,
+   "max_ms": 115.63866796875,
+   "share": 0.012971066723809916
+  },
+  {
+   "kind": "decode, 5 stream(s)",
+   "steps": 3,
+   "mean_ms": 75.1855341796875,
+   "median_ms": 74.044876953125,
+   "min_ms": 73.917083984375,
+   "max_ms": 77.5946416015625,
+   "share": 0.01284829393120051
+  },
+  {
+   "kind": "decode, 3 stream(s)",
+   "steps": 3,
+   "mean_ms": 58.307438151041666,
+   "median_ms": 57.123875,
+   "min_ms": 56.8862890625,
+   "max_ms": 60.912150390625,
+   "share": 0.009964032468659005
+  },
+  {
+   "kind": "mixed (prefill of 5 request(s), 30 tokens) with 11 decoding",
+   "steps": 1,
+   "mean_ms": 155.340865234375,
+   "median_ms": 155.340865234375,
+   "min_ms": 155.340865234375,
+   "max_ms": 155.340865234375,
+   "share": 0.008848621913927823
+  },
+  {
+   "kind": "decode, 2 stream(s)",
+   "steps": 3,
+   "mean_ms": 50.67594108072917,
+   "median_ms": 50.44788671875,
+   "min_ms": 49.817931640625,
+   "max_ms": 51.7620048828125,
+   "share": 0.008659902378153367
+  },
+  {
+   "kind": "mixed (prefill of 5 request(s), 85 tokens) with 11 decoding",
+   "steps": 1,
+   "mean_ms": 144.0273642578125,
+   "median_ms": 144.0273642578125,
+   "min_ms": 144.0273642578125,
+   "max_ms": 144.0273642578125,
+   "share": 0.008204175312491603
+  },
+  {
+   "kind": "mixed (prefill of 3 request(s), 40 tokens) with 13 decoding",
+   "steps": 1,
+   "mean_ms": 138.2003408203125,
+   "median_ms": 138.2003408203125,
+   "min_ms": 138.2003408203125,
+   "max_ms": 138.2003408203125,
+   "share": 0.007872252819307089
+  },
+  {
+   "kind": "mixed (prefill of 3 request(s), 29 tokens) with 13 decoding",
+   "steps": 1,
+   "mean_ms": 136.80294140625,
+   "median_ms": 136.80294140625,
+   "min_ms": 136.80294140625,
+   "max_ms": 136.80294140625,
+   "share": 0.0077926532943583425
+  },
+  {
+   "kind": "mixed (prefill of 2 request(s), 34 tokens) with 14 decoding",
+   "steps": 1,
+   "mean_ms": 122.7588984375,
+   "median_ms": 122.7588984375,
+   "min_ms": 122.7588984375,
+   "max_ms": 122.7588984375,
+   "share": 0.006992667880436973
+  },
+  {
+   "kind": "mixed (prefill of 2 request(s), 12 tokens) with 14 decoding",
+   "steps": 1,
+   "mean_ms": 112.6593564453125,
+   "median_ms": 112.6593564453125,
+   "min_ms": 112.6593564453125,
+   "max_ms": 112.6593564453125,
+   "share": 0.006417371557361461
+  },
+  {
+   "kind": "decode, 1 stream(s)",
+   "steps": 3,
+   "mean_ms": 36.58245735677083,
+   "median_ms": 32.9284482421875,
+   "min_ms": 29.5569267578125,
+   "max_ms": 47.2619970703125,
+   "share": 0.006251497312263344
+  },
+  {
+   "kind": "decode, 12 stream(s)",
+   "steps": 1,
+   "mean_ms": 102.7884404296875,
+   "median_ms": 102.7884404296875,
+   "min_ms": 102.7884404296875,
+   "max_ms": 102.7884404296875,
+   "share": 0.00585509836778821
+  },
+  {
+   "kind": "decode, 9 stream(s)",
+   "steps": 1,
+   "mean_ms": 98.538671875,
+   "median_ms": 98.538671875,
+   "min_ms": 98.538671875,
+   "max_ms": 98.538671875,
+   "share": 0.005613020437390487
+  },
+  {
+   "kind": "decode, 8 stream(s)",
+   "steps": 1,
+   "mean_ms": 86.6039677734375,
+   "median_ms": 86.6039677734375,
+   "min_ms": 86.6039677734375,
+   "max_ms": 86.6039677734375,
+   "share": 0.004933188481452849
+  },
+  {
+   "kind": "prefill-only",
+   "steps": 1,
+   "mean_ms": 0.157537109375,
+   "median_ms": 0.157537109375,
+   "min_ms": 0.157537109375,
+   "max_ms": 0.157537109375,
+   "share": 8.973725723551575e-06
+  }
+ ]
+}

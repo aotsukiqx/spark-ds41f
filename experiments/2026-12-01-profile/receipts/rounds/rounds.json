@@ -1,0 +1,542 @@
+{
+ "rounds": [
+  {
+   "round": "c16-k1",
+   "concurrency": 16,
+   "prompts": "k1.jsonl",
+   "context": 0,
+   "prompts_file": "/home/colin/rt1130/runs/k1.jsonl",
+   "started_utc": "2026-11-30T22:25:21Z",
+   "cool_to_c": {
+    "spark-eb1a": 53,
+    "spark-141e": 54,
+    "spark-a89f": 52,
+    "spark-2fe7": 53
+   },
+   "mem_before_gib": {
+    "spark-eb1a": 21.51041030883789,
+    "spark-141e": 22.73584747314453,
+    "spark-a89f": 22.68932342529297,
+    "spark-2fe7": 22.828472137451172
+   },
+   "warmup": {
+    "label": "c16-k1-warmup",
+    "rc": 0,
+    "seconds": 23.3
+   },
+   "control": {
+    "label": "c16-k1-control",
+    "rc": 0,
+    "seconds": 215.4,
+    "recorded_step_ms": 69.7,
+    "step_ms": 71.12,
+    "step_ci_pct": 14.103203393137816,
+    "steps_per_s": 14.061,
+    "window_steps": 2531.0,
+    "out_tps": 544.2,
+    "requests": 480,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "000608d2e63e4b53b42f21c2aceea3cbee9c5a637c1f7d2c5498bd9081bc380e",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "cool_before_profiled_c": {
+    "spark-eb1a": 56,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 57
+   },
+   "mem_before_profiled_gib": {
+    "spark-eb1a": 21.002704620361328,
+    "spark-141e": 22.38077163696289,
+    "spark-a89f": 22.35938262939453,
+    "spark-2fe7": 22.36780548095703
+   },
+   "profiled": {
+    "label": "c16-k1-profiled",
+    "duration_s": 20,
+    "min_mem_gib": null,
+    "steady_s": 4.0,
+    "start_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "started_s": 34.2,
+    "rc": 0,
+    "seconds": 52.0,
+    "min_mem_gib_while_profiling": 21.11,
+    "stop_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "step_ms": 90.5,
+    "step_ci_pct": 8.690720457833086,
+    "steps_per_s": 11.05,
+    "window_steps": 221.0,
+    "out_tps": 433.2,
+    "requests": 96,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "000608d2e63e4b53b42f21c2aceea3cbee9c5a637c1f7d2c5498bd9081bc380e",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "traces": {
+    "spark-eb1a": {
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz": 17321369
+    },
+    "spark-141e": {
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796077864152115417.pt.trace.json.gz": 17477384
+    },
+    "spark-a89f": {
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796077864150263065.pt.trace.json.gz": 17467662
+    },
+    "spark-2fe7": {
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796077864158510011.pt.trace.json.gz": 17462279
+    }
+   },
+   "trace_files": {
+    "spark-eb1a": [
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz"
+    ],
+    "spark-141e": [
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796077864152115417.pt.trace.json.gz"
+    ],
+    "spark-a89f": [
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796077864150263065.pt.trace.json.gz"
+    ],
+    "spark-2fe7": [
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796077864158510011.pt.trace.json.gz"
+    ]
+   },
+   "rank0_trace": "~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz",
+   "state": {
+    "control": "done",
+    "profiled": "done"
+   },
+   "mem_after_gib": {
+    "spark-eb1a": 18.98044204711914,
+    "spark-141e": 20.357269287109375,
+    "spark-a89f": 20.33954620361328,
+    "spark-2fe7": 20.34331512451172
+   },
+   "temps_after_c": {
+    "spark-eb1a": 57,
+    "spark-141e": 61,
+    "spark-a89f": 58,
+    "spark-2fe7": 58
+   },
+   "elapsed_s": 373.2,
+   "ended_utc": "2026-11-30T22:31:34Z"
+  },
+  {
+   "round": "c16-k16",
+   "concurrency": 16,
+   "prompts": "k16.jsonl",
+   "context": 0,
+   "prompts_file": "/home/colin/rt1130/runs/k16.jsonl",
+   "started_utc": "2026-11-30T22:31:34Z",
+   "cool_to_c": {
+    "spark-eb1a": 55,
+    "spark-141e": 59,
+    "spark-a89f": 58,
+    "spark-2fe7": 56
+   },
+   "mem_before_gib": {
+    "spark-eb1a": 18.979049682617188,
+    "spark-141e": 20.348480224609375,
+    "spark-a89f": 20.364177703857422,
+    "spark-2fe7": 20.359580993652344
+   },
+   "warmup": {
+    "label": "c16-k16-warmup",
+    "rc": 0,
+    "seconds": 46.6
+   },
+   "control": {
+    "label": "c16-k16-control",
+    "rc": 0,
+    "seconds": 220.0,
+    "recorded_step_ms": 132.7,
+    "step_ms": 133.33,
+    "step_ci_pct": 1.0301229594505563,
+    "steps_per_s": 7.5,
+    "window_steps": 1350.0,
+    "out_tps": 268.3,
+    "requests": 228,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "ce2d8ed479d6cbf2f01e01de28faae01e311495472b2260b7c8bbf3c901a0961",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "cool_before_profiled_c": {
+    "spark-eb1a": 57,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "mem_before_profiled_gib": {
+    "spark-eb1a": 19.00015640258789,
+    "spark-141e": 20.427188873291016,
+    "spark-a89f": 20.41360855102539,
+    "spark-2fe7": 20.445281982421875
+   },
+   "profiled": {
+    "label": "c16-k16-profiled",
+    "duration_s": 20,
+    "min_mem_gib": null,
+    "steady_s": 5.0,
+    "start_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "started_s": 35.3,
+    "rc": 0,
+    "seconds": 61.8,
+    "min_mem_gib_while_profiling": 19.32,
+    "stop_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "step_ms": 136.99,
+    "step_ci_pct": 5.26684544524488,
+    "steps_per_s": 7.3,
+    "window_steps": 146.0,
+    "out_tps": 258.9,
+    "requests": 60,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "ce2d8ed479d6cbf2f01e01de28faae01e311495472b2260b7c8bbf3c901a0961",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "traces": {
+    "spark-eb1a": {
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796078323073658608.pt.trace.json.gz": 24036193
+    },
+    "spark-141e": {
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796078323103600532.pt.trace.json.gz": 24190364
+    },
+    "spark-a89f": {
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796078323094295242.pt.trace.json.gz": 24186503
+    },
+    "spark-2fe7": {
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796078323134848049.pt.trace.json.gz": 24170805
+    }
+   },
+   "trace_files": {
+    "spark-eb1a": [
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796078323073658608.pt.trace.json.gz"
+    ],
+    "spark-141e": [
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796078323103600532.pt.trace.json.gz"
+    ],
+    "spark-a89f": [
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796078323094295242.pt.trace.json.gz"
+    ],
+    "spark-2fe7": [
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796078323134848049.pt.trace.json.gz"
+    ]
+   },
+   "rank0_trace": "~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k16/dp0_pp0_tp0_dcp0_ep0_rank0.1796078323073658608.pt.trace.json.gz",
+   "state": {
+    "control": "done",
+    "profiled": "done"
+   },
+   "mem_after_gib": {
+    "spark-eb1a": 17.261428833007812,
+    "spark-141e": 18.65471649169922,
+    "spark-a89f": 18.647960662841797,
+    "spark-2fe7": 18.666114807128906
+   },
+   "temps_after_c": {
+    "spark-eb1a": 55,
+    "spark-141e": 60,
+    "spark-a89f": 57,
+    "spark-2fe7": 57
+   },
+   "elapsed_s": 471.7,
+   "ended_utc": "2026-11-30T22:39:26Z"
+  },
+  {
+   "round": "c8-ctx0",
+   "concurrency": 8,
+   "prompts": "k8.jsonl",
+   "context": 0,
+   "prompts_file": "/home/colin/rt1130/runs/k8.jsonl",
+   "started_utc": "2026-11-30T22:39:26Z",
+   "cool_to_c": {
+    "spark-eb1a": 54,
+    "spark-141e": 58,
+    "spark-a89f": 56,
+    "spark-2fe7": 55
+   },
+   "mem_before_gib": {
+    "spark-eb1a": 17.29257583618164,
+    "spark-141e": 18.699745178222656,
+    "spark-a89f": 18.71044921875,
+    "spark-2fe7": 18.733829498291016
+   },
+   "warmup": {
+    "label": "c8-ctx0-warmup",
+    "rc": 0,
+    "seconds": 38.1
+   },
+   "control": {
+    "label": "c8-ctx0-control",
+    "rc": 0,
+    "seconds": 216.2,
+    "recorded_step_ms": 88.9,
+    "step_ms": 89.15,
+    "step_ci_pct": 0.4246639082268347,
+    "steps_per_s": 11.217,
+    "window_steps": 2019.0,
+    "out_tps": 208.6,
+    "requests": 175,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "810f749bc9e0555504161118aa9f13bd609ce3bf1cea73282e4a585c873e0ddc",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "cool_before_profiled_c": {
+    "spark-eb1a": 55,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "mem_before_profiled_gib": {
+    "spark-eb1a": 17.748519897460938,
+    "spark-141e": 19.11782455444336,
+    "spark-a89f": 19.111785888671875,
+    "spark-2fe7": 19.123729705810547
+   },
+   "profiled": {
+    "label": "c8-ctx0-profiled",
+    "duration_s": 20,
+    "min_mem_gib": null,
+    "steady_s": 5.0,
+    "start_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "started_s": 35.3,
+    "rc": 0,
+    "seconds": 57.5,
+    "min_mem_gib_while_profiling": 17.89,
+    "stop_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "step_ms": 91.32,
+    "step_ci_pct": 7.131564501827827,
+    "steps_per_s": 10.95,
+    "window_steps": 219.0,
+    "out_tps": 203.6,
+    "requests": 43,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "810f749bc9e0555504161118aa9f13bd609ce3bf1cea73282e4a585c873e0ddc",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "traces": {
+    "spark-eb1a": {
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796078731467758705.pt.trace.json.gz": 27436917
+    },
+    "spark-141e": {
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796078731470115420.pt.trace.json.gz": 27456377
+    },
+    "spark-a89f": {
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796078731445451880.pt.trace.json.gz": 27442108
+    },
+    "spark-2fe7": {
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796078731497882057.pt.trace.json.gz": 27505850
+    }
+   },
+   "trace_files": {
+    "spark-eb1a": [
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796078731467758705.pt.trace.json.gz"
+    ],
+    "spark-141e": [
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796078731470115420.pt.trace.json.gz"
+    ],
+    "spark-a89f": [
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796078731445451880.pt.trace.json.gz"
+    ],
+    "spark-2fe7": [
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796078731497882057.pt.trace.json.gz"
+    ]
+   },
+   "rank0_trace": "~/nvmodels/spark-ds41f/cache/profiles/step-attr/c8-ctx0/dp0_pp0_tp0_dcp0_ep0_rank0.1796078731467758705.pt.trace.json.gz",
+   "state": {
+    "control": "done",
+    "profiled": "done"
+   },
+   "mem_after_gib": {
+    "spark-eb1a": 17.354568481445312,
+    "spark-141e": 18.72458267211914,
+    "spark-a89f": 18.701114654541016,
+    "spark-2fe7": 18.715885162353516
+   },
+   "temps_after_c": {
+    "spark-eb1a": 54,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "elapsed_s": 412.0,
+   "ended_utc": "2026-11-30T22:46:18Z"
+  },
+  {
+   "round": "c8-ctx32K",
+   "concurrency": 8,
+   "prompts": "k8.jsonl",
+   "context": 32768,
+   "prompts_file": "/home/colin/rt1130/runs/k8.jsonl",
+   "started_utc": "2026-11-30T22:46:18Z",
+   "cool_to_c": {
+    "spark-eb1a": 54,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "mem_before_gib": {
+    "spark-eb1a": 17.356304168701172,
+    "spark-141e": 18.722549438476562,
+    "spark-a89f": 18.707080841064453,
+    "spark-2fe7": 18.727954864501953
+   },
+   "warmup": {
+    "label": "c8-ctx32K-warmup",
+    "rc": 0,
+    "seconds": 59.8
+   },
+   "control": {
+    "label": "c8-ctx32K-control",
+    "rc": 0,
+    "seconds": 244.0,
+    "recorded_step_ms": 102.4,
+    "step_ms": 205.95,
+    "step_ci_pct": 5.513308194584366,
+    "steps_per_s": 4.856,
+    "window_steps": 874.0,
+    "out_tps": 91.7,
+    "requests": 80,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "810f749bc9e0555504161118aa9f13bd609ce3bf1cea73282e4a585c873e0ddc",
+    "context_tokens": 32768,
+    "documents": [
+     32721,
+     33175,
+     33795,
+     32746,
+     32746,
+     32885,
+     32653,
+     32788
+    ]
+   },
+   "cool_before_profiled_c": {
+    "spark-eb1a": 55,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "mem_before_profiled_gib": {
+    "spark-eb1a": 17.29974365234375,
+    "spark-141e": 18.727703094482422,
+    "spark-a89f": 18.702682495117188,
+    "spark-2fe7": 18.717296600341797
+   },
+   "profiled": {
+    "label": "c8-ctx32K-profiled",
+    "duration_s": 20,
+    "min_mem_gib": null,
+    "steady_s": 36.3,
+    "start_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "started_s": 66.5,
+    "rc": 0,
+    "seconds": 84.5,
+    "min_mem_gib_while_profiling": 17.11,
+    "stop_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "step_ms": 139.86,
+    "step_ci_pct": 35.6098839936185,
+    "steps_per_s": 7.15,
+    "window_steps": 143.0,
+    "out_tps": 132.1,
+    "requests": 25,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "810f749bc9e0555504161118aa9f13bd609ce3bf1cea73282e4a585c873e0ddc",
+    "context_tokens": 32768,
+    "documents": [
+     32721,
+     33175,
+     33795,
+     32746,
+     32746,
+     32885,
+     32653,
+     32788
+    ]
+   },
+   "traces": {
+    "spark-eb1a": {
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796079196756916967.pt.trace.json.gz": 21237709
+    },
+    "spark-141e": {
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796079196727489673.pt.trace.json.gz": 21290844
+    },
+    "spark-a89f": {
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796079196705466431.pt.trace.json.gz": 21249379
+    },
+    "spark-2fe7": {
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796079196768113516.pt.trace.json.gz": 21257547
+    }
+   },
+   "trace_files": {
+    "spark-eb1a": [
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796079196756916967.pt.trace.json.gz"
+    ],
+    "spark-141e": [
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796079196727489673.pt.trace.json.gz"
+    ],
+    "spark-a89f": [
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796079196705466431.pt.trace.json.gz"
+    ],
+    "spark-2fe7": [
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796079196768113516.pt.trace.json.gz"
+    ]
+   },
+   "rank0_trace": "~/nvmodels/spark-ds41f/cache/profiles/step-attr/c8-ctx32K/dp0_pp0_tp0_dcp0_ep0_rank0.1796079196756916967.pt.trace.json.gz",
+   "state": {
+    "control": "done",
+    "profiled": "done"
+   },
+   "mem_after_gib": {
+    "spark-eb1a": 17.064327239990234,
+    "spark-141e": 18.62712860107422,
+    "spark-a89f": 18.571147918701172,
+    "spark-2fe7": 18.603527069091797
+   },
+   "temps_after_c": {
+    "spark-eb1a": 54,
+    "spark-141e": 59,
+    "spark-a89f": 57,
+    "spark-2fe7": 56
+   },
+   "elapsed_s": 456.5,
+   "ended_utc": "2026-11-30T22:53:54Z"
+  }
+ ]
+}

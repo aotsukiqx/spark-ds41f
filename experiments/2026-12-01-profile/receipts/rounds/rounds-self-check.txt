@@ -1,0 +1,8 @@
+  ok  metrics parsing and steady detection
+  ok  sonar_result a-k1: step 69.69 ms, 2583.0 steps, 549.1 tok/s, failed 0
+  ok  sonar_result a-k16: step 132.74 ms, 1356.0 steps, 269.8 tok/s, failed 0
+  ok  sonar_result b-ctx0: step 88.89 ms, 2025.0 steps, 209.8 tok/s, failed 0
+  ok  sonar_result b-ctx32768: step 102.39 ms, 1758.0 steps, 182.2 tok/s, failed 0
+  ok  prompt file k1.jsonl: /home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-step-scaling/receipts/runs/k1.jsonl
+  ok  prompt file k16.jsonl: /home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-step-scaling/receipts/runs/k16.jsonl
+  ok  prompt file k8.jsonl: /home/colin/nvmodels/spark-ds41f/experiments/2026-11-30-step-scaling/receipts/runs/k8.jsonl

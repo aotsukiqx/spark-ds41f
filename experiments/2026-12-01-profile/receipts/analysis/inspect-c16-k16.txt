@@ -1,0 +1,33 @@
+trace: /tmp/rt1201b-mac/traces/c16-k16-rank0.pt.trace.json.gz
+  vllm ? on spark-eb1a, rank 0 of 4; trace name /tmp/tmpnu9n4xz6.json
+  X events by category: Trace=1, cpu_op=230305, cuda_driver=23273, cuda_runtime=102622, gpu_memcpy=3919, gpu_user_annotation=862, kernel=336887, overhead=46, user_annotation=223
+  336,887 kernels, 24894.1 ms window, streams [17, 20, 203, 204, 205, 207, 208, 209, 215, 216, 217, 223, 224, 225, 227, 228, 229, 231, 232, 233, 235, 236, 237, 247, 248, 249, 259, 260, 261, 271, 272, 273, 291, 292, 293, 323, 324, 325, 339, 340, 341, 375, 376, 377, 415, 416, 417, 431, 432, 433, 435, 436, 437, 455, 456, 457, 487, 488, 490, 491, 493, 494, 496, 497, 499, 500, 502, 503, 505, 506, 508, 509, 514, 515, 517, 518, 520, 521]
+  user annotations: 65 x execute_context_0(0)_generation_16(96), 17 x execute_context_0(0)_generation_8(48), 14 x execute_context_0(0)_generation_14(84), 12 x execute_context_0(0)_generation_13(78), 11 x execute_context_0(0)_generation_11(66), 9 x execute_context_1(6)_generation_15(90), 8 x execute_context_0(0)_generation_4(24), 7 x execute_context_0(0)_generation_9(54), 7 x execute_context_0(0)_generation_6(36), 5 x execute_context_0(0)_generation_15(90)
+  steps: 223 from step annotations under --decode-only: 195; {'decode': 195, 'mixed': 26, 'prefill_only': 2}; decode steps of at least 0 generation requests: 195
+  95 kernel names; the top 25 by summed time (row sums, overlaps counted):
+       18966.3 ms    19006 x  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+        2323.4 ms    28018 x  [L2 prefetch] l2_prefetch_kernel
+        2024.1 ms    19448 x  [collectives] oneshot_allreduce_kernel
+        1629.7 ms    19006 x  [mhc] mhc_project_streams_kernel
+        1495.0 ms    48242 x  [dense GEMM] gemm_mxfp8_kernel
+         565.5 ms     9503 x  [dense GEMM] gemm_fp8w_bf16_partials_kernel
+         550.6 ms     1329 x  [vocabulary head] vocab_packed_projection_kernel
+         476.2 ms     9943 x  [attention] sparse_mla_kernel
+         474.7 ms    12271 x  [collectives] oneshot_allgather_kernel
+         229.8 ms     9503 x  [MoE activation/other] activation_swiglu_clamp_cast_kernel
+         227.8 ms     9724 x  [attention] attention_front_kernel
+         217.1 ms    19006 x  [mhc] mhc_finalize_sinkhorn_kernel
+         183.5 ms    12123 x  [dense GEMM] gemm_bf16_partials_kernel
+         151.9 ms    19006 x  [mhc] mhc_finalize_norm_kernel
+         133.6 ms     9503 x  [MoE routing] router_partials_kernel
+         131.3 ms      160 x  [collectives] ncclDevKernel_AllGather_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+         123.5 ms     1704 x  [dense GEMM] gemm_mxfp8_rope_mxfp4_kernel
+         112.5 ms     9503 x  [dense GEMM] gemm_splitk_reduce_cast_kernel
+         110.8 ms     9503 x  [MoE dispatch/combine] moe_dispatch_kernel
+          87.3 ms     9503 x  [RoPE] rope_kernel
+          66.0 ms      884 x  [dense GEMM] gemm_bf16_splitk_kernel
+          61.3 ms     9503 x  [MoE activation/other] moe_swiglu_cast_kernel_kernel
+          56.8 ms     2758 x  [attention] sparse_mla_kernel_1
+          53.7 ms      663 x  [MLA compressed KV] compress_gather_partial_state_kernel
+          47.1 ms      442 x  [engram] engram_post_gate_blocked_kernel
+  0 names fall in 'other'
