@@ -1,0 +1,222 @@
+== chain start 23:19:54 (d2-b1's runs have exited)
+== boot-d2-b2 start 23:19:54
+arm=experiments/2026-12-01-draft-depth/d2.json running=experiments/2026-12-01-draft-depth/d2.json exec=0 2026-11-30T23:19:54Z
+spark-eb1a 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-141e 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-a89f 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-2fe7 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+running-before-stop=0
+hold heartbeat: 2026-11-30T23:19:57Z | draft-depth screen: stopping for d2-b2
+stop rc=0 23:20:04Z
+hold heartbeat: 2026-11-30T23:20:04Z | draft-depth screen: starting d2-b2 (experiments/2026-12-01-draft-depth/d2.json)
+start rc=0 23:21:31Z
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   new engine
+API ready at +75.8s
+cluster ready; memory guards are active on all nodes (+76.0s)
+models=200 23:21:31Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-12-01-draft-depth/d2.json started=2026-11-30T23:20:17.480599637Z
+cmd_spec=--speculative-config","{\"method\":\"dspark\",\"num_speculative_tokens\":2,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}","
+env_DEV=VLLM_SERVER_DEV_MODE=1 env_LSA=0
+hold heartbeat: 2026-11-30T23:21:34Z | draft-depth screen: d2-b2 booted
+rc=done
+== boot-d2-b2 rc=0 23:21:34
+== runs-d2-b2 start 23:21:34
+[23:21:34Z] API http://localhost:8000: deepseek-v4.1-flash
+[23:21:36Z] d2-b2-k16: http://localhost:8000 --mode closed --concurrency 16 --context 0 --warmup 30 --duration 180 --label d2-b2-k16 --output /home/colin/rt1201b/depth/runs/d2-b2-k16.json --prompts /home/colin/rt1130/runs/k16.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b2-k16", "mode": "closed", "concurrency": 16, "rate": null, "tps_mean": 255.78333333333336, "ci95_pct": 0.37167911408813165, "windows": 10, "steps_per_s": 8.17777884020325, "tokens_per_step": 31.278920189240715, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.38974437199067324, "tpot_p50_ms": 61.882270553021456, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b2-k16.json"}
+[23:25:16Z] d2-b2-k16: rc=0 step 122.28 ms (±0.5018619420802172 %) 255.783 tok/s tok/step 31.279 accepted/draft 1.058 draft tok/draft 1.688 survival [0.689, 0.369, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 65.0, 'spark-141e': 70.0, 'spark-a89f': 68.0, 'spark-2fe7': 66.0} C, zone {'spark-eb1a': 84.2, 'spark-141e': 87.0, 'spark-a89f': 86.4, 'spark-2fe7': 84.9} C, 221.1 s
+[23:25:17Z] cooling: {'spark-eb1a': 71.9, 'spark-141e': 74.6, 'spark-a89f': 70.5, 'spark-2fe7': 69.2} (target below 60.0 C, 0 s)
+[23:26:15Z] d2-b2-k8: http://localhost:8000 --mode closed --concurrency 8 --context 0 --warmup 30 --duration 180 --label d2-b2-k8 --output /home/colin/rt1201b/depth/runs/d2-b2-k8.json --prompts /home/colin/rt1130/runs/k8.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b2-k8", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 198.4111111111111, "ci95_pct": 0.6396812980712985, "windows": 10, "steps_per_s": 12.211114619798696, "tokens_per_step": 16.24828567150518, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.2641338399844244, "tpot_p50_ms": 38.91341089015352, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b2-k8.json"}
+[23:29:52Z] d2-b2-k8: rc=0 step 81.89 ms (±0.25682030090266383 %) 198.411 tok/s tok/step 16.248 accepted/draft 1.086 draft tok/draft 1.777 survival [0.685, 0.402, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 68.0, 'spark-a89f': 66.0, 'spark-2fe7': 65.0} C, zone {'spark-eb1a': 79.9, 'spark-141e': 86.1, 'spark-a89f': 81.1, 'spark-2fe7': 82.4} C, 274.8 s
+[23:29:53Z] cooling: {'spark-eb1a': 68.6, 'spark-141e': 72.1, 'spark-a89f': 67.8, 'spark-2fe7': 66.9} (target below 60.0 C, 0 s)
+[23:30:51Z] d2-b2-c1: http://localhost:8000 --mode closed --concurrency 1 --context 0 --warmup 60 --duration 300 --label d2-b2-c1 --output /home/colin/rt1201b/depth/runs/d2-b2-c1.json
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d2-b2-c1", "mode": "closed", "concurrency": 1, "rate": null, "tps_mean": 83.23666666666666, "ci95_pct": 2.2338789772167966, "windows": 10, "steps_per_s": 40.96339452214427, "tokens_per_step": 2.032525339683751, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.10381597699597478, "tpot_p50_ms": 11.84127134494666, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d2-b2-c1.json"}
+[23:36:53Z] d2-b2-c1: rc=0 step 24.41 ms (±0.64475901099306 %) 83.237 tok/s tok/step 2.033 accepted/draft 1.066 draft tok/draft 1.733 survival [0.681, 0.385, 0.0, 0.0, 0.0] max GPU {'spark-eb1a': 64.0, 'spark-141e': 68.0, 'spark-a89f': 65.0, 'spark-2fe7': 64.0} C, zone {'spark-eb1a': 81.6, 'spark-141e': 86.6, 'spark-a89f': 81.6, 'spark-2fe7': 83.0} C, 419.5 s
+== runs-d2-b2 rc=0 23:36:53
+== boot-d3-b1 start 23:36:53
+arm=experiments/2026-12-01-draft-depth/d3.json running=experiments/2026-12-01-draft-depth/d2.json exec=1 2026-11-30T23:36:53Z
+spark-eb1a 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-141e 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-a89f 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-2fe7 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+running-before-stop=0
+hold heartbeat: 2026-11-30T23:36:56Z | draft-depth screen: stopping for d3-b1
+stop rc=0 23:37:03Z
+hold heartbeat: 2026-11-30T23:37:03Z | draft-depth screen: starting d3-b1 (experiments/2026-12-01-draft-depth/d3.json)
+start rc=0 23:39:00Z
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   new engine
+API ready at +104.2s
+cluster ready; memory guards are active on all nodes (+104.4s)
+models=200 23:39:00Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-12-01-draft-depth/d3.json started=2026-11-30T23:37:17.920960641Z
+cmd_spec=--speculative-config","{\"method\":\"dspark\",\"num_speculative_tokens\":3,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}","
+env_DEV=VLLM_SERVER_DEV_MODE=1 env_LSA=0
+exec-sha256 16e13453e17fcce5b5e251abc625b050ea0ac6d173ee0360ffdbb046da723f41  /opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/confidence.py 23:39:00Z
+hold heartbeat: 2026-11-30T23:39:03Z | draft-depth screen: d3-b1 booted
+rc=done
+== boot-d3-b1 rc=0 23:39:03
+== runs-d3-b1 start 23:39:03
+[23:39:04Z] API http://localhost:8000: deepseek-v4.1-flash
+[23:39:05Z] d3-b1-k16: http://localhost:8000 --mode closed --concurrency 16 --context 0 --warmup 30 --duration 180 --label d3-b1-k16 --output /home/colin/rt1201b/depth/runs/d3-b1-k16.json --prompts /home/colin/rt1130/runs/k16.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b1-k16", "mode": "closed", "concurrency": 16, "rate": null, "tps_mean": 263.90555555555557, "ci95_pct": 0.49902105875722863, "windows": 10, "steps_per_s": 7.694444432448814, "tokens_per_step": 34.298454083810974, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.4104307449888438, "tpot_p50_ms": 60.35671704699851, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b1-k16.json"}
+[23:42:46Z] d3-b1-k16: rc=0 step 129.96 ms (±0.5018935370013069 %) 263.906 tok/s tok/step 34.298 accepted/draft 1.274 draft tok/draft 2.046 survival [0.693, 0.388, 0.192, 0.0, 0.0] max GPU {'spark-eb1a': 65.0, 'spark-141e': 70.0, 'spark-a89f': 68.0, 'spark-2fe7': 67.0} C, zone {'spark-eb1a': 85.1, 'spark-141e': 87.1, 'spark-a89f': 85.3, 'spark-2fe7': 84.9} C, 221.6 s
+[23:42:47Z] cooling: {'spark-eb1a': 72.3, 'spark-141e': 74.9, 'spark-a89f': 71.0, 'spark-2fe7': 69.6} (target below 60.0 C, 0 s)
+[23:43:45Z] d3-b1-k8: http://localhost:8000 --mode closed --concurrency 8 --context 0 --warmup 30 --duration 180 --label d3-b1-k8 --output /home/colin/rt1201b/depth/runs/d3-b1-k8.json --prompts /home/colin/rt1130/runs/k8.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b1-k8", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 204.23888888888888, "ci95_pct": 0.6427148830657086, "windows": 10, "steps_per_s": 11.716641630393152, "tokens_per_step": 17.439383779801823, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.27935365797020495, "tpot_p50_ms": 37.7359996116081, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b1-k8.json"}
+[23:47:23Z] d3-b1-k8: rc=0 step 85.35 ms (±0.25008309717383154 %) 204.239 tok/s tok/step 17.439 accepted/draft 1.3 draft tok/draft 2.096 survival [0.694, 0.408, 0.199, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 69.0, 'spark-a89f': 66.0, 'spark-2fe7': 65.0} C, zone {'spark-eb1a': 79.9, 'spark-141e': 86.1, 'spark-a89f': 81.3, 'spark-2fe7': 82.3} C, 276.0 s
+[23:47:24Z] cooling: {'spark-eb1a': 67.6, 'spark-141e': 72.0, 'spark-a89f': 67.7, 'spark-2fe7': 66.8} (target below 60.0 C, 0 s)
+[23:48:23Z] d3-b1-c1: http://localhost:8000 --mode closed --concurrency 1 --context 0 --warmup 60 --duration 300 --label d3-b1-c1 --output /home/colin/rt1201b/depth/runs/d3-b1-c1.json
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b1-c1", "mode": "closed", "concurrency": 1, "rate": null, "tps_mean": 86.22333333333333, "ci95_pct": 1.7223177175977844, "windows": 10, "steps_per_s": 38.6033647430868, "tokens_per_step": 2.2341500026219268, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.1067799809970893, "tpot_p50_ms": 11.286029486241294, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b1-c1.json"}
+[23:54:26Z] d3-b1-c1: rc=0 step 25.9 ms (±0.7038572464007107 %) 86.223 tok/s tok/step 2.234 accepted/draft 1.279 draft tok/draft 2.183 survival [0.682, 0.393, 0.204, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 68.0, 'spark-a89f': 65.0, 'spark-2fe7': 64.0} C, zone {'spark-eb1a': 80.7, 'spark-141e': 85.9, 'spark-a89f': 81.1, 'spark-2fe7': 82.2} C, 422.0 s
+== runs-d3-b1 rc=0 23:54:26
+== boot-d3-b2 start 23:54:26
+arm=experiments/2026-12-01-draft-depth/d3.json running=experiments/2026-12-01-draft-depth/d3.json exec=0 2026-11-30T23:54:26Z
+spark-eb1a 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-141e 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-a89f 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+spark-2fe7 068b1ebcf3c19b13dfddd37f4d70a9b92e7a4072 dirty=0
+running-before-stop=0
+hold heartbeat: 2026-11-30T23:54:29Z | draft-depth screen: stopping for d3-b2
+stop rc=0 23:54:36Z
+hold heartbeat: 2026-11-30T23:54:36Z | draft-depth screen: starting d3-b2 (experiments/2026-12-01-draft-depth/d3.json)
+start rc=0 23:56:02Z
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:onmain-c77-1
+shape:   new engine
+API ready at +74.3s
+cluster ready; memory guards are active on all nodes (+74.4s)
+models=200 23:56:02Z
+image=spark-ds41f:onmain-c77-1 sha256:e77f2d146d5ca5940e852b342a6d91e283c209a1d2ea7945afa4951e80bc2b75 started-from=experiments/2026-12-01-draft-depth/d3.json started=2026-11-30T23:54:49.744982405Z
+cmd_spec=--speculative-config","{\"method\":\"dspark\",\"num_speculative_tokens\":3,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}","
+env_DEV=VLLM_SERVER_DEV_MODE=1 env_LSA=0
+hold heartbeat: 2026-11-30T23:56:05Z | draft-depth screen: d3-b2 booted
+rc=done
+== boot-d3-b2 rc=0 23:56:05
+== runs-d3-b2 start 23:56:05
+[23:56:05Z] API http://localhost:8000: deepseek-v4.1-flash
+[23:56:06Z] cooling: {'spark-eb1a': 55.8, 'spark-141e': 60.0, 'spark-a89f': 57.7, 'spark-2fe7': 56.8} (target below 60.0 C, 0 s)
+[23:56:18Z] d3-b2-k16: http://localhost:8000 --mode closed --concurrency 16 --context 0 --warmup 30 --duration 180 --label d3-b2-k16 --output /home/colin/rt1201b/depth/runs/d3-b2-k16.json --prompts /home/colin/rt1130/runs/k16.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b2-k16", "mode": "closed", "concurrency": 16, "rate": null, "tps_mean": 263.91666666666663, "ci95_pct": 0.5619791148631058, "windows": 10, "steps_per_s": 7.694461231870197, "tokens_per_step": 34.29972713709161, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.41049575799843296, "tpot_p50_ms": 60.36900995691836, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b2-k16.json"}
+[23:59:58Z] d3-b2-k16: rc=0 step 129.96 ms (±0.43923462544535763 %) 263.917 tok/s tok/step 34.3 accepted/draft 1.274 draft tok/draft 2.046 survival [0.693, 0.388, 0.192, 0.0, 0.0] max GPU {'spark-eb1a': 65.0, 'spark-141e': 70.0, 'spark-a89f': 68.0, 'spark-2fe7': 67.0} C, zone {'spark-eb1a': 85.7, 'spark-141e': 87.6, 'spark-a89f': 85.7, 'spark-2fe7': 84.9} C, 232.0 s
+[23:59:59Z] cooling: {'spark-eb1a': 71.8, 'spark-141e': 74.8, 'spark-a89f': 70.4, 'spark-2fe7': 69.3} (target below 60.0 C, 0 s)
+[00:00:57Z] d3-b2-k8: http://localhost:8000 --mode closed --concurrency 8 --context 0 --warmup 30 --duration 180 --label d3-b2-k8 --output /home/colin/rt1201b/depth/runs/d3-b2-k8.json --prompts /home/colin/rt1130/runs/k8.jsonl
+sonar: closed warm-up 30 s, then 180 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b2-k8", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 204.45, "ci95_pct": 0.5169011736562331, "windows": 10, "steps_per_s": 11.70556253537657, "tokens_per_step": 17.460263644221886, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.27979734301334247, "tpot_p50_ms": 37.6665137333832, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b2-k8.json"}
+[00:04:38Z] d3-b2-k8: rc=0 step 85.43 ms (±0.2289353238641394 %) 204.45 tok/s tok/step 17.46 accepted/draft 1.301 draft tok/draft 2.098 survival [0.692, 0.41, 0.199, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 68.0, 'spark-a89f': 66.0, 'spark-2fe7': 65.0} C, zone {'spark-eb1a': 79.8, 'spark-141e': 85.9, 'spark-a89f': 81.3, 'spark-2fe7': 82.0} C, 279.0 s
+[00:04:39Z] cooling: {'spark-eb1a': 63.5, 'spark-141e': 68.4, 'spark-a89f': 65.5, 'spark-2fe7': 64.5} (target below 60.0 C, 0 s)
+[00:05:25Z] d3-b2-c1: http://localhost:8000 --mode closed --concurrency 1 --context 0 --warmup 60 --duration 300 --label d3-b2-c1 --output /home/colin/rt1201b/depth/runs/d3-b2-c1.json
+sonar: closed warm-up 60 s, then 300 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "d3-b2-c1", "mode": "closed", "concurrency": 1, "rate": null, "tps_mean": 86.29333333333332, "ci95_pct": 1.657584352112642, "windows": 10, "steps_per_s": 38.62663920062836, "tokens_per_step": 2.2346806845285747, "context_tokens": null, "prefix_cache_hit_rate": 0.0, "ttft_p50_s": 0.10675381502369419, "tpot_p50_ms": 11.298896556984925, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/depth/runs/d3-b2-c1.json"}
+[00:11:29Z] d3-b2-c1: rc=0 step 25.89 ms (±0.7620120254253154 %) 86.293 tok/s tok/step 2.235 accepted/draft 1.279 draft tok/draft 2.183 survival [0.682, 0.393, 0.204, 0.0, 0.0] max GPU {'spark-eb1a': 63.0, 'spark-141e': 68.0, 'spark-a89f': 65.0, 'spark-2fe7': 64.0} C, zone {'spark-eb1a': 80.7, 'spark-141e': 85.9, 'spark-a89f': 81.2, 'spark-2fe7': 82.0} C, 410.0 s
+== runs-d3-b2 rc=0 00:11:29
+== restore start 00:11:29
+hold heartbeat: 2026-12-01T00:11:29Z | window B: restoring production
+nodes back to dcebc4d5bcc8004636b488cc7339afe180eaf484 2026-12-01T00:11:37Z
+spark-eb1a dcebc4d5b dirty=0
+spark-141e dcebc4d5b dirty=0
+spark-a89f dcebc4d5b dirty=0
+spark-2fe7 dcebc4d5b dirty=0
+not every node is at dcebc4d5bcc8004636b488cc7339afe180eaf484 and clean
+== restore rc=95 00:11:39

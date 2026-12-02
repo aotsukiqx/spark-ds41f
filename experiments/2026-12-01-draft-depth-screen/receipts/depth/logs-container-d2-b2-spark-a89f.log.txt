@@ -1,0 +1,74 @@
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_MB
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_FFN_MB
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_GRID
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_NEXT_MB
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_L2_PREFETCH_KERNELS
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_CACHE_DIR
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_DS41_L2_PREFETCH_WO_BANDS
+WARNING 11-30 23:20:22 [envs.py:2770] Unknown vLLM environment variable detected: VLLM_NATIVE_CACHE_DIR
+INFO 11-30 23:20:22 [config.py:852] Detected quantization_config.scale_fmt=ue8m0; enabling UE8M0 for DeepGEMM.
+INFO 11-30 23:20:22 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+INFO 11-30 23:20:22 [model.py:2066] Using max model len 716800
+INFO 11-30 23:20:23 [arg_utils.py:2462] Inferred data_parallel_rank 0 from node_rank 1
+INFO 11-30 23:20:23 [model.py:693] Resolved architecture: DeepseekV41ForCausalLM
+INFO 11-30 23:20:23 [model.py:2066] Using max model len 1048576
+INFO 11-30 23:20:23 [speculative.py:1931] Overriding draft model max model len from 1048576 to 716800
+INFO 11-30 23:20:23 [scheduler.py:436] Chunked prefill is enabled with max_num_batched_tokens=16384.
+INFO 11-30 23:20:23 [vllm.py:1521] Resolved Engram configuration: EngramConfig(cpu_offload=True, embedding_across_dp=False, dp_shared_memory=False, table_memory='disk', projection_tp=True, disk_resident_scales=False)
+INFO 11-30 23:20:23 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+INFO 11-30 23:20:24 [deepseek_v41.py:1215] dsv41-structural-dsml-v1: structural DSML closers active
+INFO 11-30 23:20:24 [compilation.py:336] Enabled custom fusions: norm_quant, act_quant
+INFO 11-30 23:20:24 [serve.py:251] Launching vLLM (v0.29.1rc1.dev187+gaf1c01499) headless multiproc executor, with head node address 192.168.2.23:9999 for torch.distributed process group.
+(Worker pid=1) INFO 11-30 23:20:28 [parallel_state.py:1953] world_size=4 rank=1 local_rank=0 distributed_init_method=tcp://192.168.2.23:9999 backend=nccl
+(Worker pid=1) INFO 11-30 23:20:43 [parallel_state.py:2393] rank 1 in world size 4 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 1, ETP rank 1, EP rank 1, EPLB rank N/A
+(Worker pid=1) INFO 11-30 23:20:43 [gpu_worker.py:1110] Using V2 Model Runner
+(Worker pid=1) INFO 11-30 23:20:43 [speculator.py:314] DSpark pre-drafting Markov head truncation enabled
+(Worker_TP1 pid=1) INFO 11-30 23:20:43 [model_runner.py:525] Loading model from scratch...
+(Worker_TP1 pid=1) INFO 11-30 23:20:45 [sp_prefill.py:194] DeepSeek V4.1 prefill sequence parallelism from 205 tokens (capacity floor=2097152 bytes; independent of all-reduce dispatch)
+(Worker_TP1 pid=1) INFO 11-30 23:20:48 [mxfp4.py:464] Using 'TILELANG_MXFP4_MXFP8' Mxfp4 MoE backend.
+(Worker_TP1 pid=1) WARNING 11-30 23:20:49 [compilation.py:1361] Op 'quant_fp8' not present in model, enabling with '+quant_fp8' has no effect
+(Worker_TP1 pid=1) WARNING 11-30 23:20:49 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+(Worker_TP1 pid=1) INFO 11-30 23:20:49 [direct_loader.py:453] Buddy hugepage sponge soaked 4224.0 MiB (33 chunks) in 0.15 s so 73569.4 MiB of weights draw >= 2.0 MiB contiguous physical blocks (110554.0 MiB available)
+(Worker_TP1 pid=1) INFO 11-30 23:21:09 [default_loader.py:575] Loading weights took 17.37 seconds
+(Worker_TP1 pid=1) INFO 11-30 23:21:09 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:21:09 [mxfp4.py:2011] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP1 pid=1) INFO 11-30 23:21:09 [mxfp4.py:2012] Using TileLangExperts
+(Worker_TP1 pid=1) INFO 11-30 23:21:12 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 112..126, 25456 out-of-window values kept exactly per shard.
+(Worker_TP1 pid=1) INFO 11-30 23:21:12 [engram.py:791] Engram packed rows layer=1 tp=4 rank=1 layout=264-v1 bytes=26214809600 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank1.packed
+(Worker_TP1 pid=1) INFO 11-30 23:21:13 [engram.py:791] Engram packed rows layer=14 tp=4 rank=1 layout=264-v1 bytes=26215530496 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank1.packed
+(Worker_TP1 pid=1) INFO 11-30 23:21:13 [direct_loader.py:1043] Direct loader: weights loaded, 75.47 GB of checkpoint payload in 17.37 s (4.35 GB/s); 149.91 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+(Worker_TP1 pid=1) INFO 11-30 23:21:13 [eagle3_utils.py:27] Using Eagle3 auxiliary layers from config: (37, 38, 39)
+(Worker_TP1 pid=1) INFO 11-30 23:21:13 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(Worker_TP1 pid=1) WARNING 11-30 23:21:13 [vllm.py:3751] `torch.compile` is turned on, but the model /hub/DeepSeek-V4.1-Flash-1017 does not support it. Please open an issue on GitHub if you want it to be supported.
+(Worker_TP1 pid=1) INFO 11-30 23:21:13 [direct_loader.py:453] Buddy hugepage sponge soaked 384.0 MiB (3 chunks) in 0.02 s so 2822.2 MiB of weights draw >= 2.0 MiB contiguous physical blocks (37250.0 MiB available)
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [weight_utils.py:705] Safetensors index filter selected 3/48 checkpoint shards.
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [dspark.py:1203] DSpark draft model loaded: 97 params
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [default_loader.py:575] Loading weights took 0.45 seconds
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [prepare.py:508] TileLang warm index: 4 fast-loaded, 0 compiled/missed in 0.01 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [packed_bf16.py:152] Packed the BF16 LM head exactly into 12 bits per weight: exponents 114..128, 1847 out-of-window values kept exactly per shard.
+(Worker_TP1 pid=1) INFO 11-30 23:21:14 [direct_loader.py:1043] Direct loader: weights loaded, 2.07 GB of checkpoint payload in 0.45 s (4.57 GB/s); 4.00 GB read from disk, 0.00 GB BF16 expanded in the ring, 0.00 GB converted in the GPU scratch, 0.00 GB copied by Torch
+(Worker_TP1 pid=1) WARNING 11-30 23:21:14 [speculator.py:246] Draft model DSparkDeepseekV4ForCausalLM does not support external multimodal embeddings. Embeddings from the target model will not be passed to the drafter; using text-only draft inputs instead.
+(Worker_TP1 pid=1) INFO 11-30 23:21:15 [model_runner.py:576] Model loading took 71.63 GiB memory and 32.146429 seconds
+(Worker_TP1 pid=1) INFO 11-30 23:21:15 [model_runner.py:4013] Sink detector: residual column 2455, threshold 85000, rejection on (3 alternates per provisional token)
+(Worker_TP1 pid=1) INFO 11-30 23:21:16 [prepare.py:508] TileLang warm index: 324 fast-loaded, 0 compiled/missed in 0.43 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [l2_prefetch.py:300] [l2_prefetch] TileLang kernel ready (grid=2 block=32 chunk=65536)
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [model.py:517] [l2_prefetch] layer 0 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:2.3MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:7.7MB | ENGRAM 1 segs 12.0 MB: engram.wkv.weight[head]:12.0MB
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [model.py:517] [l2_prefetch] layer 39 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:3.9MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:0.2MB | NEXT - | ENGRAM -
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [model_runner.py:2952] Greedy verification from vocabulary shards: on
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [model_runner.py:2971] Sampled verification from vocabulary shards: on
+(Worker_TP1 pid=1) INFO 11-30 23:21:17 [prepare.py:508] TileLang warm index: 173 fast-loaded, 0 compiled/missed in 0.49 s (index=prepare-index-deadd088353bb40d.json)
+(Worker_TP1 pid=1) INFO 11-30 23:21:18 [gpu_worker.py:2188] Prepared 324 TileLang calls and the registry's other kernels in 2.6 s.
+(Worker_TP1 pid=1) INFO 11-30 23:21:18 [gpu_worker.py:1367] Initial free memory 114.55 GiB, reserved 10.5 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [adaptive_verification.py:172] DSpark dead verification rows below survival 0.2
+(Worker_TP1 pid=1) WARNING 11-30 23:21:19 [torch_utils.py:275] OMP_NUM_THREADS=8 is set; leaving Torch threads at 8 for serving. Multi-threaded torch CPU ops during serving can degrade performance through spin-wait contention and cgroup CPU-quota throttling.
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [kernel_warmup.py:174] JIT kernel warmup starting.
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [kernel_warmup.py:187] JIT kernel warmup finished in 0.00s.
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [kernel_warmup.py:252] Skipping FlashInfer autotune because it is disabled.
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [mhc.py:1526] [mhc] async Sinkhorn split active (max_rows=128)
+(Worker_TP1 pid=1) INFO 11-30 23:21:19 [l2_prefetch.py:574] [l2_prefetch] persisting L2 set-aside on cuda:0: L2 25 MB, max 19 MB, requested 0 MB, now 0 MB
+(Worker_TP1 pid=1) INFO 11-30 23:21:20 [model.py:517] [l2_prefetch] layer 40 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT 6 segs 12.0 MB: mhc.hc_attn_fn:2.0MB, mhc.hc_attn_base:0.0MB, attn_norm.weight:0.0MB, wqa_wkv.weight:9.2MB, wqa_wkv.tilelang_weight_sf:0.0MB, wq_b.weight[head]:0.8MB | ENGRAM -
+(Worker_TP1 pid=1) INFO 11-30 23:21:20 [model.py:517] [l2_prefetch] layer 42 WO 3 segs 15.0 MB: wo_a.weight:8.4MB, wo_a.tilelang_weight_sf:0.0MB, wo_b.weight[head]:6.6MB [17-32 rows: 10.0 MB] | COMP - | FFN 7 segs 12.0 MB: mhc.hc_ffn_fn:2.0MB, mhc.hc_ffn_base:0.0MB, ffn_norm.weight:0.0MB, gate.weight:1.3MB, gate_up_proj.weight:5.9MB, gate_up_proj.tilelang_weight_sf:0.0MB, down_proj.weight[head]:2.8MB | NEXT - | ENGRAM -
+(Worker_TP1 pid=1) INFO 11-30 23:21:20 [model_runner.py:3388] Using certified W_q screened greedy verification under sink rejection (top_k=4)
+(Worker_TP1 pid=1) INFO 11-30 23:21:24 [speculator.py:172] Capturing model for DSpark speculator...
+(Worker_TP1 pid=1) INFO 11-30 23:21:28 [model_runner.py:2200] Graph capturing finished in 8 secs, took 1.88 GiB
+(Worker_TP1 pid=1) INFO 11-30 23:21:29 [gpu_worker.py:2821] [memory_breakdown] rank=1 weights=71.63 GiB kv_cache=10.5 GiB workspace=2.45 GiB other_torch_allocated=2.13 GiB torch_allocated=86.71 GiB torch_reserved=87.14 GiB torch_allocator_slack=0.43 GiB peak_activation=0.0 GiB cudagraph=1.88 GiB non_torch_cuda=11.68 GiB free_memory=22.87 GiB

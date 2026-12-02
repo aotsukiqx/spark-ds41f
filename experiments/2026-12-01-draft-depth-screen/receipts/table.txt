@@ -1,0 +1,44 @@
+Draft-depth screen, depths 2 and 3 against the depth-5 controls (c16 k=16, c8 k=8 from 2026-11-30; c1 from 2026-11-29).
+
+| Depth | Boot | Run | Step ms | ±% | Tok/s | ±% | Tok/step | Tok/stream/step | Accepted/draft | Draft tok/draft | Survival 0-4 | TTFT p50/p99 ms | Step vs 5 | Tok/s vs 5 | Break-even step | Max GPU C |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 (control) | 11-30 | k16 | 132.74 | ±0.5 | 269.844 | ±0.4 | 35.821 | 2.239 | 1.468 | 2.285 | 0.716/0.399/0.189/0.107/0.056 | 419/485 | | | | |
+| 5 (control) | 11-30 | k8 | 88.89 | ±0.3 | 209.756 | ±0.5 | 18.645 | 2.331 | 1.515 | 2.44 | 0.714/0.416/0.204/0.126/0.055 | 286/331 | | | | |
+| 5 (control) | 11-30 | c1 | 27.58 | ±1.2 | 87.067 | ±2.1 | 2.402 | 2.402 | 1.452 | 2.602 | 0.678/0.389/0.207/0.112/0.066 | 111/132 | | | | |
+| 2 | 1 | k16 | 122.53 | ±0.5 | 256.078 | ±0.4 | 31.379 | 1.961 | 1.06 | 1.695 | 0.690/0.371/0.000/0.000/0.000 | 390.5/443.6 | -10.2 ms (-7.7 %) | -5.1 % | ≤ 114.1 ms: not met | 69.0 |
+| 2 | 1 | k8 | 82.0 | ±0.3 | 197.95 | ±0.6 | 16.233 | 2.029 | 1.083 | 1.778 | 0.682/0.401/0.000/0.000/0.000 | 266.3/307.9 | -6.9 ms (-7.8 %) | -5.6 % | ≤ 76.5 ms: not met | 68.0 |
+| 2 | 1 | c1 | 24.39 | ±0.6 | 83.307 | ±2.2 | 2.032 | 2.032 | 1.066 | 1.732 | 0.681/0.384/0.000/0.000/0.000 | 103.7/121.3 | -3.2 ms (-11.6 %) | -4.3 % | ≤ 22.4 ms: not met | 68.0 |
+| 2 | 2 | k16 | 122.28 | ±0.5 | 255.783 | ±0.4 | 31.279 | 1.955 | 1.058 | 1.688 | 0.689/0.369/0.000/0.000/0.000 | 389.7/444.2 | -10.5 ms (-7.9 %) | -5.2 % | ≤ 114.1 ms: not met | 70.0 |
+| 2 | 2 | k8 | 81.89 | ±0.3 | 198.411 | ±0.6 | 16.248 | 2.031 | 1.086 | 1.777 | 0.685/0.402/0.000/0.000/0.000 | 264.1/312.6 | -7.0 ms (-7.9 %) | -5.4 % | ≤ 76.5 ms: not met | 68.0 |
+| 2 | 2 | c1 | 24.41 | ±0.6 | 83.237 | ±2.2 | 2.033 | 2.033 | 1.066 | 1.733 | 0.681/0.385/0.000/0.000/0.000 | 103.8/121.4 | -3.2 ms (-11.5 %) | -4.4 % | ≤ 22.4 ms: not met | 68.0 |
+| 3 | 1 | k16 | 129.96 | ±0.5 | 263.906 | ±0.5 | 34.298 | 2.144 | 1.274 | 2.046 | 0.693/0.388/0.192/0.000/0.000 | 410.4/461.4 | -2.8 ms (-2.1 %) | -2.2 % | ≤ 124.6 ms: not met | 70.0 |
+| 3 | 1 | k8 | 85.35 | ±0.3 | 204.239 | ±0.6 | 17.439 | 2.18 | 1.3 | 2.096 | 0.694/0.408/0.199/0.000/0.000 | 279.4/311.3 | -3.5 ms (-4.0 %) | -2.6 % | ≤ 83.5 ms: not met | 69.0 |
+| 3 | 1 | c1 | 25.9 | ±0.7 | 86.223 | ±1.7 | 2.234 | 2.234 | 1.279 | 2.183 | 0.682/0.393/0.204/0.000/0.000 | 106.8/123.3 | -1.7 ms (-6.1 %) | -1.0 % | ≤ 24.5 ms: not met | 68.0 |
+| 3 | 2 | k16 | 129.96 | ±0.4 | 263.917 | ±0.6 | 34.3 | 2.144 | 1.274 | 2.046 | 0.693/0.388/0.192/0.000/0.000 | 410.5/461.6 | -2.8 ms (-2.1 %) | -2.2 % | ≤ 124.6 ms: not met | 70.0 |
+| 3 | 2 | k8 | 85.43 | ±0.2 | 204.45 | ±0.5 | 17.46 | 2.183 | 1.301 | 2.098 | 0.692/0.410/0.199/0.000/0.000 | 279.8/319.0 | -3.5 ms (-3.9 %) | -2.5 % | ≤ 83.5 ms: not met | 68.0 |
+| 3 | 2 | c1 | 25.89 | ±0.8 | 86.293 | ±1.7 | 2.235 | 2.235 | 1.279 | 2.183 | 0.682/0.393/0.204/0.000/0.000 | 106.8/123.8 | -1.7 ms (-6.1 %) | -0.9 % | ≤ 24.5 ms: not met | 68.0 |
+
+The engine's spec-decode counters over each run (deltas from before the warm-up to after the window; vllm:spec_decode_num_drafts_total counts one draft per request per step, num_draft_tokens the rows sent to verification, num_accepted the accepted ones): drafts per draft token, tokens per step:
+  d2-b1  k16: drafts 26051, draft tokens per draft 1.691, accepted per draft 1.062, accepted per draft token 0.628
+  d2-b1  k8: drafts 20233, draft tokens per draft 1.776, accepted per draft 1.084, accepted per draft token 0.610
+  d2-b1  c1: drafts 14273, draft tokens per draft 1.732, accepted per draft 1.062, accepted per draft token 0.613
+  d2-b2  k16: drafts 26000, draft tokens per draft 1.683, accepted per draft 1.059, accepted per draft token 0.630
+  d2-b2  k8: drafts 20210, draft tokens per draft 1.776, accepted per draft 1.086, accepted per draft token 0.611
+  d2-b2  c1: drafts 14277, draft tokens per draft 1.733, accepted per draft 1.062, accepted per draft token 0.613
+  d3-b1  k16: drafts 24401, draft tokens per draft 2.032, accepted per draft 1.267, accepted per draft token 0.623
+  d3-b1  k8: drafts 18566, draft tokens per draft 2.094, accepted per draft 1.299, accepted per draft token 0.620
+  d3-b1  c1: drafts 13509, draft tokens per draft 2.184, accepted per draft 1.274, accepted per draft token 0.583
+  d3-b2  k16: drafts 24401, draft tokens per draft 2.032, accepted per draft 1.267, accepted per draft token 0.623
+  d3-b2  k8: drafts 18706, draft tokens per draft 2.096, accepted per draft 1.298, accepted per draft token 0.619
+  d3-b2  c1: drafts 13509, draft tokens per draft 2.184, accepted per draft 1.274, accepted per draft token 0.583
+
+c16 k=16 break-even: the speculative path at depth 5 is 62.2 ms (132.74 - 70.5, the no-speculation floor v1-k16); the README's 62.2 used the recorded 132.7. Under the README's draft iterations I(5) 4.6, I(3) 2.8, I(2) 1.8 a step, a depth whose iterations take the share f of that path saves spec5 x f x (1 - I(d)/I(5)), so f = saved / (spec5 x (1 - I(d)/I(5))):
+  depth 2 boot 1: step 122.53 ms, saved +10.2 ms of 62.2; 1 - I(d)/I(5) = 0.61; f = +10.2 / (62.2 x 0.61) = +0.27 (the README needs f >= 0.33 at depth 3, >= 0.49 at depth 2)
+  depth 2 boot 2: step 122.28 ms, saved +10.5 ms of 62.2; 1 - I(d)/I(5) = 0.61; f = +10.5 / (62.2 x 0.61) = +0.28 (the README needs f >= 0.33 at depth 3, >= 0.49 at depth 2)
+  depth 3 boot 1: step 129.96 ms, saved +2.8 ms of 62.2; 1 - I(d)/I(5) = 0.39; f = +2.8 / (62.2 x 0.39) = +0.11 (the README needs f >= 0.33 at depth 3, >= 0.49 at depth 2)
+  depth 3 boot 2: step 129.96 ms, saved +2.8 ms of 62.2; 1 - I(d)/I(5) = 0.39; f = +2.8 / (62.2 x 0.39) = +0.11 (the README needs f >= 0.33 at depth 3, >= 0.49 at depth 2)
+Throughput break-even (tokens per step x steps per second): the depth must keep tokens per stream per step above control x step(d) / step(5):
+  depth 2 boot 1: tokens per stream per step 1.961 against the 2.067 needed at its step (122.53 ms): below
+  depth 2 boot 2: tokens per stream per step 1.955 against the 2.063 needed at its step (122.28 ms): below
+  depth 3 boot 1: tokens per stream per step 2.144 against the 2.192 needed at its step (129.96 ms): below
+  depth 3 boot 2: tokens per stream per step 2.144 against the 2.192 needed at its step (129.96 ms): below

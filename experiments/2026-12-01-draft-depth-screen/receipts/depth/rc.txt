@@ -1,0 +1,16 @@
+d2-b1-k16 cool_to=54.0C cooled=True rc=0 step=122.53ms tok/s=256.078 maxGPU=69.0C 2026-11-30T23:08:25Z
+d2-b1-k8 cool_to=58.8C cooled=True rc=0 step=82.0ms tok/s=197.95 maxGPU=68.0C 2026-11-30T23:13:01Z
+d2-b1-c1 cool_to=59.8C cooled=True rc=0 step=24.39ms tok/s=83.307 maxGPU=68.0C 2026-11-30T23:19:50Z
+done 2026-11-30T23:19:50Z d2-b1 ['k16', 'k8', 'c1']
+d2-b2-k16 cool_to=59.8C cooled=True rc=0 step=122.28ms tok/s=255.783 maxGPU=70.0C 2026-11-30T23:25:16Z
+d2-b2-k8 cool_to=59.8C cooled=True rc=0 step=81.89ms tok/s=198.411 maxGPU=68.0C 2026-11-30T23:29:52Z
+d2-b2-c1 cool_to=59.8C cooled=True rc=0 step=24.41ms tok/s=83.237 maxGPU=68.0C 2026-11-30T23:36:53Z
+done 2026-11-30T23:36:53Z d2-b2 ['k16', 'k8', 'c1']
+d3-b1-k16 cool_to=58.9C cooled=True rc=0 step=129.96ms tok/s=263.906 maxGPU=70.0C 2026-11-30T23:42:46Z
+d3-b1-k8 cool_to=59.8C cooled=True rc=0 step=85.35ms tok/s=204.239 maxGPU=69.0C 2026-11-30T23:47:23Z
+d3-b1-c1 cool_to=59.8C cooled=True rc=0 step=25.9ms tok/s=86.223 maxGPU=68.0C 2026-11-30T23:54:26Z
+done 2026-11-30T23:54:26Z d3-b1 ['k16', 'k8', 'c1']
+d3-b2-k16 cool_to=58.8C cooled=True rc=0 step=129.96ms tok/s=263.917 maxGPU=70.0C 2026-11-30T23:59:58Z
+d3-b2-k8 cool_to=59.8C cooled=True rc=0 step=85.43ms tok/s=204.45 maxGPU=68.0C 2026-12-01T00:04:38Z
+d3-b2-c1 cool_to=59.8C cooled=True rc=0 step=25.89ms tok/s=86.293 maxGPU=68.0C 2026-12-01T00:11:29Z
+done 2026-12-01T00:11:29Z d3-b2 ['k16', 'k8', 'c1']
