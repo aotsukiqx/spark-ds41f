@@ -13,10 +13,10 @@ All numbers are owned ms per step from the archived summaries of
 `tests/test_step_cost.py` pins them).
 
 | Load (16 streams, 96 rows a step, TP4) | Steps | Step ms | Grouped GEMM | Per launch | Collectives | Dense GEMM | L2 prefetch (owned / summed) | File |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | `c16-k1`, lockstep (every stream on the same token) | 201 | 47.27 | **18.43** | 0.21 ms | 10.92 | 6.39 | 3.64 / 10.74 | `c16-k1-lockstep-A-by-span.json` |
 | `c16-k1`, drift (same text, different positions) | 296 | 81.41 | **45.38** | 0.53 ms | 13.96 | 7.83 | 4.17 / 11.56 | idem |
-| `c16-k16` (sixteen prompts) | 79 | 130.52 | **101.10** | 1.18 ms | 12.24 | 5.53 | 4.17 / 11.5 | `c16-k16-steady.json`, `diff-c16-k1-vs-k16-steady16.json` |
+| `c16-k16` (sixteen prompts) | 79 | 130.52 | **101.10** | 1.18 ms | 12.24 | 5.53 | 4.17 / 11.47 | `c16-k16-steady.json`, `diff-c16-k1-vs-k16-steady16.json` |
 
 - Launches do not move: 85.9 a step at `k1`, 86.0 at `k16` (`diff-c16-k1-vs-k16-steady16.json`,
   `Δ launches +0.1`); the GPU is idle for 0.018 ms of the 130.5. The cost is inside the kernel,
@@ -28,35 +28,51 @@ All numbers are owned ms per step from the archived summaries of
   launch. Section 1 is the measurement that supplies the first two; it is cheap and it decides
   which direction pays.
 
-## 1. Measure first (no window for two of the three)
+## 1. Measure first (one reading is offline; two need a window)
 
 Let `G` be the number of live expert groups a GEMM serves (the tiles of `moe_dispatch_v41`
-with `TileExpert != -1`): at 96 rows of top-6 routing there are 576 routes, so `G` is 6 in
-lockstep (six experts, 96 routes each, six 16-row tiles apiece) and at most 384 at sixteen
-prompts; the groups then hold one or two rows.
+with `TileExpert != -1`). A stream's six rows a step are six positions of its text, the last
+accepted token and five drafts (the step annotations read `generation_16(96)` and
+`generation_8(48)`; without a drafter the engine fills 16 rows,
+`../2026-11-30-step-attribution/README.md`), so at 96 rows of top-6 routing there are 576
+routes in every regime, and the regimes differ in how many tokens they repeat. In lockstep the
+sixteen streams carry the same six tokens: `G` is between 6 and 36 (six tokens' top-6), every
+live expert's routes are a multiple of 16, and the step has exactly 36 full tiles. In drift and
+at sixteen prompts the rows are 96 different tokens: `G` is at most 384 and a group holds one
+or two rows, in as many tiles.
 
 - **`G` per GEMM per step, in the three regimes.** A debug counter (an env-gated kernel or a
   `torch.sum(expert_count > 0)` on the host per layer, replay-only) written for one step of each
   load; or the same from a dump of `topk_idx`. With `t` the family's ms a step and the two anchors
-  `(G = 6, 18.43)` and `(G = G16, 101.10)`, fit `t = a + b G`: `b (G16 - 6) = 82.7 ms` is the
-  diversity-dependent cost whatever `G16` is, `a` the fixed one. The weights bound `G16` from
-  above without a measurement: one expert is 4.42 MB a layer a rank at TP4 (gate/up 1,152 x 5,120
-  and down 5,120 x 576 in E2M1, `moe_intermediate_size` 2,304 / 4, hidden 5,120), 86 launches are
-  43 layer-passes a step, and 101.1 ms at 273 GB/s (`docs/fundamentals.md`) admits at most 145
-  distinct experts a layer-pass [INFERENCE: if the kernel were purely bandwidth-bound, which the
-  lockstep row denies: 6 experts are 1.1 GB a step, 4.2 ms at peak, and the kernel takes 18.4].
+  `(G1, 18.43)` and `(G16, 101.10)`, fit `t = a + b G`: `b (G16 - G1) = 82.7 ms` is the
+  diversity-dependent cost whatever the two counts are, `a` the fixed one. The weights bound each
+  count from above without a measurement. One expert is 4.42 MB a layer a rank at TP4 (gate/up
+  1,152 x 5,120 and down 5,120 x 576 in E2M1, `moe_intermediate_size` 2,304 / 4, hidden 5,120);
+  80 of the 86 launches a step are the target's, two a layer for its 40 layers
+  (`num_hidden_layers` 40, `docs/fundamentals.md`), and six more are not attributed by a count
+  alone, so a step's routed weights are `G x 177 MB` at the least. At 273 GB/s
+  (`docs/fundamentals.md`) 18.43 ms then admits at most 28 distinct experts a layer-pass in
+  lockstep and 101.10 ms at most 156 at sixteen prompts [INFERENCE: if the kernel were purely
+  bandwidth-bound]. The lockstep floor is therefore 3.9 ms (six experts) to 18.1 ms (28): between
+  0.3 and 14.5 ms of the lockstep family are not weights, and which it is decides how much
+  directions B and C can pay at `c16 k=1`. At sixteen prompts the floor is `0.648 x G16` ms, 65 ms
+  at `G16` = 100 and the whole 101 at 156.
 - **The gate/up against the down share.** The two GEMMs differ by grid: 9 column blocks of tiles
   (gate/up, N = 1,152) against 40 (down, N = 5,120). `scripts/step_cost.py --grids` on the six
   traces on the head (`~/traces-1201-step-attr/`, sha256 in `experiments/2026-12-01-profile/receipts/copy-traces.txt`)
   splits them; no node time, only the copies. The archived summaries cannot: the window's analyser
   kept names alone.
 - **A one-layer microbenchmark** of the current kernel at `G` in {6, 24, 48, 96, 145} with 1 and
-  16 rows a group, on one node in a side container (an hour, `scripts/lab.py kernel-local`), gives
-  the per-CTA cost and the bandwidth the kernel reaches at each `G`: the two numbers every bound
-  below is written in.
+  16 rows a group, as a kernel-lab bundle (`docs/lab.md`, "Kernel-lab bundles";
+  `scripts/lab.py kernel-local <bundle>` on the node), gives the per-CTA cost `f`, the resident
+  CTA count `R` and the bandwidth the kernel reaches at each `G`: the numbers every bound below
+  is written in.
 
-Budget: the trace reading is offline; the counter and the microbenchmark fit one hour of one node
-beside production (a side container touches no serving container).
+Budget: the trace reading is offline and needs no node time. The counter needs a boot of the
+dev arm with the counter in it. `kernel-local` refuses while the serving container runs on its
+node and takes the node's `/tmp/spark-lab-gpu.lock`, so it is a window's job too: count the
+counter, the microbenchmark and their restore as one hour of a window, not as time beside
+production.
 
 ## The kernel as it is (`vllm/models/deepseek_v4_1/tilelang/moe.py`)
 
@@ -66,15 +82,16 @@ beside production (a side container touches no serving container).
   `block_M = 16`.
 - `grouped_fp8_fp4_gemm` is one TIR kernel for both GEMMs: grid `(N / 128, tiles)`, one CTA of
   128 threads per 16-row tile per 128-column block; each CTA streams its expert's `[128, 128]`
-  E2M1 K-blocks by TMA (`evict_first` for decode, so they do not displace the prefetched dense
-  weights), gathers the tile's A rows and scale words by `cp.async`, walks K in a `num_stages = 3`
-  pipeline (40 blocks for gate/up; 4 blocks and a 64-wide tail for down), and writes its tile.
-  Empty tiles return early (the barrier init is deferred past that return). From 16 rows the
-  decode GEMMs trigger their dependent's launch after the K loop (`trigger_after_loop`,
-  `LATE_TRIGGER_ROWS`), and `down` uses 3 stages when `intermediate % 128 == 0` (0864).
-- `MoeExpertsV41Plan.kernels()` declares the variants (`gate_up`, `down`, `late_*`, `mid_*`,
-  `prefill_*`; `tile_height` keeps decode steps at `decode_block_M = 16`). The plan is built in
-  `vllm/model_executor/layers/fused_moe/tilelang.py`; the file is created by 0029
+  E2M1 K-blocks by TMA (`T.tma_copy` with its barrier alone: the file names no cache policy),
+  gathers the tile's A rows (E4M3) and scale words by `cp.async`, walks K in a staged pipeline
+  (40 blocks in 3 stages for gate/up; 4 blocks and a 64-wide tail in 2 stages for `down`: 0864
+  gives it 3 only when `intermediate % 128 == 0`, which TP4's 576 is not), and writes its tile.
+  The SwiGLU is another kernel (`moe_swiglu_cast`). Empty tiles return early (the barrier init is
+  deferred past that return). From 16 rows the decode GEMMs trigger their dependent's launch
+  after the K loop (`trigger_after_loop`, `LATE_TRIGGER_ROWS`).
+- `MoeExpertsV41Plan.kernels()` declares the variants (`gate_up`, `down`, `swiglu`, `late_*`,
+  `mid_*`, `prefill_*`; `tile_height` keeps decode steps at `decode_block_M = 16`). The plan is
+  built in `vllm/model_executor/layers/fused_moe/tilelang.py`; the file is created by 0029
   (`deepseek-v41-tilelang-kernels`) and last changed by 0864 and 0865 of the candidate series.
 - A new kernel variant enters as one patch after the series in force (a bind mount of `moe.py`
   screens it on the image without a build, as 0873 and 0874 were screened).
@@ -82,14 +99,16 @@ beside production (a side container touches no serving container).
 Two facts shape the directions. At few rows per group every live group costs its expert's whole
 weight slab: the gate/up CTA reads 327 KB, the down CTA 36.9 KB, whatever the tile's live rows,
 so the weights of `G` experts are the floor (`G x 4.42 MB` a layer a rank) and no tiling lowers
-it. And the down GEMM's K loop is five iterations long under a three-stage pipeline: most of each
-CTA's life is prologue, fill and drain, forty times per group.
+it. And every live tile of every column block is a CTA of its own, 49 a tile (9 gate/up, 40
+down): 1,764 a layer-pass at lockstep's 36 tiles and `49 x G16` at sixteen prompts, each paying
+barrier init, the A gather, `pdl.wait()`, a pipeline fill and a drain; the down CTA's K loop is
+five iterations long under a two-stage pipeline, forty times a tile.
 
 ## Direction A: one CTA walks several column blocks of a group, the pipeline unbroken across them
 
 Merge tiles in the column dimension, where the weights differ but the gathered rows do not: a
 down CTA takes `bx_per_cta` consecutive 128-column blocks of its tile (4: 40 blocks become 10
-CTAs a group), keeps the tile's A rows (16 x 576 in E2M1, 4.6 KB) and scale words in shared
+CTAs a tile), keeps the tile's A rows (16 x 576 in E4M3, 9.2 KB) and scale words in shared
 memory for all of them, and flattens the loop over `(bx, ko)` into one 20-iteration pipeline, so
 the fill and the drain are paid once per CTA and the TMA never idles between blocks. Each block's
 accumulator is finished and stored before the next begins, so registers stay as they are. For
@@ -98,59 +117,69 @@ re-gather only; it is optional.
 
 1. **Trace evidence.** The down GEMM's share of the 82.7 ms is the bound, and it is not in the
    archived summaries (section 1 reads it from the traces on the head). What is: 40 of the 49
-   column blocks a group are down's; 40 of 43 CTAs per tile at `block_M = 16`; the family's
-   per-launch cost rises from 0.21 to 1.18 ms with `G`.
-2. **Expected gain, from the trace.** `gain <= down's diversity-dependent cost = (82.7 ms) x
-   (down's share of the family's Δ)`. Lower bound 0 until the microbenchmark prices the
-   per-CTA fixed cost `f` (down, K = 576): then `gain ≈ f x 30 x (G - 6) x 43 layer-passes`
-   minus the bandwidth floor. If the split reads down at half the Δ and `f` at a quarter of a
-   down CTA's time, that is about 10 ms a step at `c16 k=16` [INFERENCE: an illustration of the
-   arithmetic, not a measurement]. The step would go 130.5 to about 120 ms (+8 % tok/s at
-   sixteen prompts).
+   column blocks a tile are down's (40 of its 49 CTAs at `block_M = 16`); a step's live tiles are
+   36 in lockstep and `G16` at sixteen prompts, so down's CTAs are 57,600 and `1,600 x G16` a
+   step; the family's per-launch cost rises from 0.21 to 1.18 ms with `G`.
+2. **Expected gain, from the trace.** Upper bound: down's share of what a regime spends over its
+   weight floor, `(t - 0.648 x G) x (down's share of the family's time)`, with `G` and the share
+   from section 1: 0 to 14.5 ms at lockstep, 0 to 36 ms at `c16 k=16` for `G16` between 100 and
+   156. After the microbenchmark prices the per-CTA fixed cost `f` (down, K = 576) and the
+   resident count `R`: `gain ≈ f x 30 x tiles x 40 / R`, with 30 down CTAs fewer a tile, `tiles`
+   36 in lockstep and `G16` at sixteen prompts. [INFERENCE: an illustration of the arithmetic,
+   not a measurement: at `f` = 4 µs, `G16` = 100 and `R` = 48 (one resident CTA a SM), 120,000
+   CTAs fewer a step and 10.0 ms, the step 130.5 to about 120 ms (+8 % tok/s) at sixteen prompts,
+   3.6 ms at lockstep.] Lower bound 0: the bytes do not change, and if `f` is a cost the longer
+   loop keeps (the gather, the store), nothing is saved.
 3. **Where.** `grouped_fp8_fp4_gemm`: the grid (`T.Kernel(T.ceildiv(N, block_N), tiles)`), the
    K loop and `load_weight_tile` / `tma_weight_tile`, the epilogue; a `bx_per_cta` parameter
    declared only for `down` in `MoeExpertsV41Plan.kernels()` (`late_down`, `down`), so the
    gate/up and the prefill tiles are untouched. Dispatch, layout and the consumers (`moe_swiglu_cast`,
    `moe_combine_v41`) read the same tiles; nothing else changes.
 4. **Risks.** Numerics: each row's K sum keeps its order (ko ascending, the tail last), so the
-   outputs stay bit-identical and batch-invariant; the fused SwiGLU epilogue is prefill-only.
+   outputs stay bit-identical and batch-invariant; the epilogue only stores its tile.
    Determinism: no atomics, a CTA still owns whole tiles. Memory: the stage ring is unchanged
-   (one `[128, 128]` block a stage); the A tile stays resident for the CTA's life (4.6 KB);
+   (one `[128, 128]` block a stage); the A tile stays resident for the CTA's life (9.2 KB);
    shared memory per block stays under the 99 KiB. PDL: the trigger stays after the first
    block's K loop. A regression risk at prefill tile heights is excluded by declaring the
    variant for decode tiles alone.
-5. **Verification.** Side container: the new `down` against the current one on synthetic layouts
-   at `G` in {6, 24, 48, 96, 145} and 1, 4, 16 rows a group, bit for bit, with the real
+5. **Verification.** Kernel-lab bundle: the new `down` against the current one on synthetic
+   layouts at `G` in {6, 24, 48, 96, 145} and 1, 4, 16 rows a group, bit for bit, with the real
    scale-code layout; then timing at the same points. On the dev arm by bind mount: temperature-0
    determinism gate (the four hashes of the base, two boots); `c16 k=1` (lockstep and drift by
    `--buckets`) against `c16 k=16`, `c8 k=8`, read with `scripts/step_cost.py --grids` (the
    down grid tells the new variant); the unprofiled controls on two boots; the engine grid and
    the bench's `c16` as must-not-regress rows (the lockstep regime), the release suite's `c16`
    and `c8` on distinct prompts as the target rows.
-6. **Window.** Side container 1 h; bind-mount screen 2 boots x (`k1`, `k16`, `k8`) about 1.5 h;
-   profile 0.5 h; restore. About 3.5 h, or 8 h with the promotion gates (release tests,
+6. **Window.** Kernel-lab bundle 1 h; bind-mount screen 2 boots x (`k1`, `k16`, `k8`) about
+   1.5 h; profile 0.5 h; restore. About 3.5 h, or 8 h with the promotion gates (release tests,
    determinism, the release suites on two boots).
 
 ## Direction B: a persistent CTA that walks the tiles, its pipeline warm from one group to the next
 
-Today every live tile of every column block is a CTA of its own: at `G = 6` the gate/up grid is
-54 CTAs on 48 SMs (`docs/fundamentals.md`), a second wave of six; at `G16` it is thousands, each
-paying barrier init, the A gather, the `pdl.wait()` and a pipeline fill before its first MMA and
-a drain after its last. A persistent grid of exactly the resident CTAs (`48 x` the occupancy the
-kernel's 99 KiB budget allows), each looping over the `(bx, t)` pairs with the stage ring kept
-full across pairs, pays those once per resident CTA instead of once per tile.
+Today every live tile of every column block is a CTA of its own: lockstep's 36 tiles are 324
+gate/up CTAs and 1,440 down CTAs a layer-pass on 48 SMs (`docs/fundamentals.md`), and at `G16`
+they are `9 x G16` and `40 x G16`, up to 3,456 and 15,360, each paying barrier init, the A
+gather, the `pdl.wait()` and a pipeline fill before its first MMA and a drain after its last. A
+persistent grid of exactly the resident CTAs (`R = 48 x` the occupancy the kernel's 99 KiB
+budget allows), each looping over the `(bx, t)` pairs with the stage ring kept full across
+pairs, pays those once per resident CTA instead of once per live CTA.
 
-1. **Trace evidence.** Lockstep is four times its bandwidth floor (18.4 ms against 4.2 for
-   1.1 GB): the cost that is not weights is largest where `G` is smallest. Between drift and
-   `k16` the family adds 55.7 ms for the extra groups at a per-launch cost that is already 2.5
-   times lockstep's: at large `G` the per-CTA overhead is a smaller share of each CTA's life.
-2. **Expected gain, from the trace.** Upper bound = the part of `a` (section 1's intercept) that
-   is per-CTA rather than per-launch: `a = 18.43 - 6 b`; with `G16` from the counter, `a` is
-   12-16 ms a step, and the persistent grid can claim the share of it that scales with the
-   CTA count, i.e. most of it at lockstep (wave quantization included) and little at `k16`.
-   Realistic: 4-8 ms a step at `c16 k=1` (the step 47.3 to about 41), 0-3 ms at `c16 k=16`
-   [INFERENCE]. Lower bound 0: if the microbenchmark shows the down CTA's fixed cost is the
-   drain (direction A's), B adds nothing to A at `k16`.
+1. **Trace evidence.** The live CTA count follows the tile count: 70,560 a step at lockstep
+   (36 tiles, sixteen live rows each) and `1,960 x G16` at sixteen prompts (196,000 at the 100
+   the bandwidth bound leaves room for, 305,760 at 156), each with one or two live rows there.
+   What a per-CTA cost can claim is what each regime spends over its weight floor: 0.3 to
+   14.5 ms at lockstep and 0 to 36 ms at `c16 k=16` (section 1). Between drift and `k16` the
+   family adds 55.7 ms for the extra groups at a per-launch cost that is already 2.5 times
+   lockstep's.
+2. **Expected gain, from the trace.** Upper bound: the whole of each regime's time over its
+   floor, 0.3 to 14.5 ms at lockstep and 0 to 36 ms at `c16 k=16`, since a per-CTA fixed cost is
+   one reading of what that time is. After the microbenchmark: `gain ≈ f x (49 x tiles - R) x 40 / R`
+   with `f` the per-CTA cost, 49 a tile, `tiles` 36 in lockstep and `G16` at sixteen prompts.
+   [INFERENCE: an illustration of the arithmetic, not a measurement: at `f` = 4 µs and `R` = 48,
+   5.9 ms at lockstep (inside its 0.3 to 14.5) and 16 ms at `G16` = 100 (inside its 36).]
+   Lower bound 0: if the microbenchmark shows the down CTA's fixed cost is the drain (direction
+   A's), B adds nothing to A at `k16`; if lockstep runs within a few tenths of its floor, B
+   adds nothing at `k1`.
 3. **Where.** `grouped_fp8_fp4_gemm`'s grid and the body around the K loop (a `for t in
    range(pid, tiles * n_blocks, grid)` walk over `TileExpert`, skipping `-1` without a drain);
    `MoeExpertsV41Plan.kernels()` declaring the persistent variants for `late_gate_up` and
@@ -164,13 +193,13 @@ full across pairs, pays those once per resident CTA instead of once per tile.
    the compiled variant (threads 128, the ring's shared memory), read once at declaration.
    Fairness: nothing else runs beside the step's kernels (the GPU is idle 0.02 ms a step), so
    a persistent grid does not starve a peer; the L2 prefetch kernel of the next layer is the
-   one that overlaps today and must still get its SMs (it runs on 132 launches a step).
+   one that overlaps today and must still get its SMs (it runs on 133 launches a step).
    PDL: the dependent's launch waits for the trigger; a persistent kernel must trigger early
    (after its first pair), not at its end.
 5. **Verification.** As A, plus the lockstep row as the primary target (`c16 k=1` read with
    `--buckets 55,70`: the `< 55 ms` bucket's grouped GEMM against 18.43) and a check that the
    L2 prefetch family's owned time (3.6-4.2 ms) does not grow.
-6. **Window.** Side container 1.5 h (the walk and the PDL trigger want their own bit-exactness
+6. **Window.** Kernel-lab bundle 1.5 h (the walk and the PDL trigger want their own bit-exactness
    and timing sweep); bind-mount screen 1.5 h; profile 0.5 h. About 3.5 h, 8 h with the gates.
 
 ## Direction C: prefetch the live groups' down weights while gate/up runs, and keep them in L2
@@ -183,45 +212,47 @@ dense linears (`vllm/models/deepseek_v4_1/l2_prefetch.py`: `linear_segments`, `p
 `make_plan`, `issue`), but its plans are static per layer; the live experts are known only on
 the device, after routing.
 
-1. **Trace evidence.** The L2 prefetch family is 3.6-4.2 ms owned and 10.7-11.9 ms summed a
-   step at 133 launches, the kernel the eviction policy protects (`evict_first` on the routed
-   weights "so single-use streamed expert weights do not displace prefetched weights"). The
-   lockstep row again: 18.4 ms against a 4.2 ms floor is latency a prefetch could hide when the
-   live set is small; at `k16` the live set (up to `G16 x 1.47 MB` a layer) is larger than L2
-   by an order of magnitude.
-2. **Expected gain, from the trace.** Upper bound at lockstep: down's DRAM time for six experts
-   (6 x 1.47 MB x 43 = 0.38 GB, 1.4 ms at peak) plus the latency it exposes; say 1-4 ms a step
-   at `c16 k=1`. At `c16 k=16` the step is bandwidth-bound (section 1 will say how far the
-   kernel is from 273 GB/s); prefetching moves reads, it does not remove them, so the bound is
+1. **Trace evidence.** The L2 prefetch family is 3.6-4.2 ms owned and 10.7-11.6 ms summed a
+   step at 133 launches (`c16-k16-steady.json`: 4.174 / 11.474 / 133.0); its windows prefetch
+   the dense projections and the shared expert, never the routed weights. The lockstep row:
+   18.4 ms against a floor of 3.9 to 18.1 ms is latency a prefetch could hide when the live set
+   is small; at `k16` the live set (`G16 x 1.47 MB` a layer: 147 to 229 MB) is six to nine times
+   the L2.
+2. **Expected gain, from the trace.** Upper bound at lockstep: down's DRAM time for the live
+   experts (`G1 x 1.47 MB x 40`, 1.3 ms at six and 6.0 ms at 28) plus the latency it exposes,
+   inside the 0.3 to 14.5 ms the regime spends over its floor; say 0 to 6 ms a step at
+   `c16 k=1`. At `c16 k=16` prefetching moves reads, it does not remove them, so the bound is
    the difference between the kernel's reached bandwidth and peak on down's share: 0 if the
    microbenchmark reads the kernel near peak [INFERENCE]. Lower bound 0; a negative is possible
    if the prefetches evict the dense weights the L2 prefetch family streamed.
 3. **Where.** The gate/up epilogue in `grouped_fp8_fp4_gemm` (`prefetch.global.L2` on the
    expert's down slabs, gated on `trigger_after_loop` so decode tiles alone do it), or a
    device-side plan in `l2_prefetch.py` keyed on `tile_expert` and issued between the two GEMMs
-   (43 launches a step more). The weight layout (`tile_expert_weights`: a `[block_N, 128]` slab
+   (40 launches a step more). The weight layout (`tile_expert_weights`: a `[block_N, 128]` slab
    per K block) makes an expert's down blocks forty contiguous ranges.
 4. **Risks.** No arithmetic changes: outputs and determinism untouched. Memory: none (a
    prefetch allocates nothing). The real risk is L2 contention with the dense L2 prefetch plans
-   (10.7-11.9 ms of streamed bytes a step) and with the gathered activations; `evict_first` on
-   the prefetches themselves keeps them from outliving `down`. PDL: a prefetch issued in the
-   epilogue races the dependent's launch only for resources, not for data.
+   (10.7-11.6 ms of streamed bytes a step) and with the gathered activations; a prefetch is a
+   hint, so the down GEMM's TMA loads (which name no cache policy) and the prefetches compete
+   for the same lines. PDL: a prefetch issued in the epilogue races the dependent's launch only
+   for resources, not for data.
 5. **Verification.** Bit-exactness is given (no arithmetic change); verify the determinism gate
    once all the same. Read `c16 k=1` with `--grids` (down's per-launch time against lockstep's
    share) and the L2 prefetch family's owned time before and after; then `c16 k=16` for the
    must-not-regress row.
-6. **Window.** Side container 1 h (an L2 hit-rate probe on the down GEMM at `G = 6` with and
+6. **Window.** Kernel-lab bundle 1 h (an L2 hit-rate probe on the down GEMM at `G = 6` with and
    without the prefetch); bind-mount screen 1.5 h; profile 0.5 h. About 3 h, 7.5 h with the gates.
 
 ## Order, and what would stop each
 
 1. Section 1's reading of the traces on the head (no window): the gate/up and down shares. If
    down carries less than a third of the 82.7 ms, A's bound is under 28 ms and B and C move up.
-2. The counter and the microbenchmark (one hour of one node): `G16` and `f`. They turn every
-   bound above into a number; if the kernel already runs within 15 % of 273 GB/s at `G16`, no
-   kernel-side direction recovers more than that 15 % at sixteen prompts, and the lever is then
-   the number of rows a step asks the target to verify (the draft depth, which the 2026-12-01
-   screen found negative) or the sharding of experts across ranks, which is a deployment change.
+2. The counter and the microbenchmark (one hour of a window): `G1`, `G16`, `f` and `R`. They
+   turn every bound above into a number; if the kernel already runs within 15 % of 273 GB/s at
+   `G16`, no kernel-side direction recovers more than that 15 % at sixteen prompts, and the
+   lever is then the number of rows a step asks the target to verify (the draft depth, which the
+   2026-12-01 screen found negative) or the sharding of experts across ranks, which is a
+   deployment change.
 3. A, then B on top of it (the same loop restructure serves both), C last.
 
 Each direction is one patch, one variable, screened by bind mount on the dev arm before any
@@ -231,10 +262,20 @@ gate are the two doors every variant passes before a timing is read.
 
 ## Only in a window
 
-- The gate/up and down split: needs the traces on the head (or a new profiled round).
-- `G` per GEMM per step in the three regimes: a counter in the engine, a boot.
-- The per-CTA cost and the reached bandwidth of the current kernel at each `G`: a side
-  container on one GB10.
+- The gate/up and down split: needs the traces on the head (or a new profiled round); no window
+  by itself.
+- `G` per GEMM per step in the three regimes: a counter in the engine, a boot of the dev arm.
+- The per-CTA cost `f`, the resident count `R` and the reached bandwidth of the current kernel
+  at each `G`: a kernel-lab bundle on one node (`scripts/lab.py kernel-local`, which refuses
+  beside a running serving container).
 - Every gain: a bind-mount screen on the dev arm, two boots, the loads of the 2026-12-01 profile
   (`k1` with the lockstep round, `k16`, `k8`), read with `scripts/step_cost.py`.
 - The determinism gate and the release suites of any variant that is kept.
+
+## Sources
+
+The kernel's description reads `vllm/models/deepseek_v4_1/tilelang/moe.py` as this repository's
+series leaves it (`patches/vllm/0029-deepseek-v41-tilelang-kernels.patch` creates the file;
+candidate-71's 0864 and 0865 are its last changes) and `l2_prefetch.py` beside it; the hardware
+numbers are `docs/fundamentals.md`; the step's six rows a stream are the step annotations of the
+archived summaries and the drafter-less arm of `../2026-11-30-step-attribution/`.
