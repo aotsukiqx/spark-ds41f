@@ -1,0 +1,6 @@
+stop start 22:22:22Z
+stop rc=0 22:22:29Z
+spark-eb1a containers: spark-ds41f Exited (0) 4 seconds ago;
+spark-141e containers: spark-ds41f Exited (0) 1 second ago;
+spark-a89f containers: spark-ds41f Exited (0) 2 seconds ago;
+spark-2fe7 containers: spark-ds41f Exited (0) 2 seconds ago;

@@ -1,0 +1,138 @@
+{
+ "rounds": [
+  {
+   "round": "c16-k1",
+   "concurrency": 16,
+   "prompts": "k1.jsonl",
+   "context": 0,
+   "max_tokens": 1024,
+   "prompts_file": "/home/colin/rt1130/runs/k1.jsonl",
+   "started_utc": "2026-11-30T22:53:59Z",
+   "cool_to_c": {
+    "spark-eb1a": 53,
+    "spark-141e": 58,
+    "spark-a89f": 55,
+    "spark-2fe7": 54
+   },
+   "mem_before_gib": {
+    "spark-eb1a": 13.36751937866211,
+    "spark-141e": 14.856552124023438,
+    "spark-a89f": 14.847946166992188,
+    "spark-2fe7": 14.858673095703125
+   },
+   "control": {
+    "label": "c16-k1-control",
+    "rc": 0,
+    "seconds": 31.9,
+    "recorded_step_ms": 69.7,
+    "step_ms": 64.1,
+    "step_ci_pct": 14.377543529550678,
+    "steps_per_s": 15.601,
+    "window_steps": 156.0,
+    "out_tps": 601.1,
+    "requests": 16,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "000608d2e63e4b53b42f21c2aceea3cbee9c5a637c1f7d2c5498bd9081bc380e",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "cool_before_profiled_c": {
+    "spark-eb1a": 53,
+    "spark-141e": 58,
+    "spark-a89f": 56,
+    "spark-2fe7": 55
+   },
+   "mem_before_profiled_gib": {
+    "spark-eb1a": 14.045886993408203,
+    "spark-141e": 15.537643432617188,
+    "spark-a89f": 15.526134490966797,
+    "spark-2fe7": 15.555362701416016
+   },
+   "profiled": {
+    "label": "c16-k1-profiled",
+    "duration_s": 35,
+    "min_mem_gib": null,
+    "steady_s": 6.1,
+    "start_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "started_s": 8.1,
+    "rc": 0,
+    "seconds": 69.5,
+    "min_mem_gib_while_profiling": 14.34,
+    "stop_profile": {
+     "http": 200,
+     "body": ""
+    },
+    "step_ms": 84.75,
+    "step_ci_pct": 22.678122479506712,
+    "steps_per_s": 11.8,
+    "window_steps": 413.0,
+    "out_tps": 479.9,
+    "requests": 32,
+    "failed": 0,
+    "foreign": 0,
+    "prompts_sha256": "000608d2e63e4b53b42f21c2aceea3cbee9c5a637c1f7d2c5498bd9081bc380e",
+    "context_tokens": 0,
+    "documents": null
+   },
+   "traces": {
+    "spark-eb1a": {
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796079567792411540.pt.trace.json.gz": 58236233
+    },
+    "spark-141e": {
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796079567795144900.pt.trace.json.gz": 58626228
+    },
+    "spark-a89f": {
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796079567795791927.pt.trace.json.gz": 58665823
+    },
+    "spark-2fe7": {
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796079567864047559.pt.trace.json.gz": 58604958
+    }
+   },
+   "trace_files": {
+    "spark-eb1a": [
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz",
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796079347879563395.pt.trace.json.gz",
+     "dp0_pp0_tp0_dcp0_ep0_rank0.1796079567792411540.pt.trace.json.gz"
+    ],
+    "spark-141e": [
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796077864152115417.pt.trace.json.gz",
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796079347906733867.pt.trace.json.gz",
+     "dp0_pp0_tp3_dcp0_ep3_rank3.1796079567795144900.pt.trace.json.gz"
+    ],
+    "spark-a89f": [
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796077864150263065.pt.trace.json.gz",
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796079347862765320.pt.trace.json.gz",
+     "dp0_pp0_tp1_dcp0_ep1_rank1.1796079567795791927.pt.trace.json.gz"
+    ],
+    "spark-2fe7": [
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796077864158510011.pt.trace.json.gz",
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796079347931542335.pt.trace.json.gz",
+     "dp0_pp0_tp2_dcp0_ep2_rank2.1796079567864047559.pt.trace.json.gz"
+    ]
+   },
+   "rank0_trace": "~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz",
+   "state": {
+    "control": "done",
+    "profiled": "done"
+   },
+   "mem_after_gib": {
+    "spark-eb1a": 13.480659484863281,
+    "spark-141e": 14.927425384521484,
+    "spark-a89f": 14.925960540771484,
+    "spark-2fe7": 14.956493377685547
+   },
+   "temps_after_c": {
+    "spark-eb1a": 52,
+    "spark-141e": 57,
+    "spark-a89f": 55,
+    "spark-2fe7": 54
+   },
+   "elapsed_s": 403.2,
+   "ended_utc": "2026-11-30T23:00:42Z"
+  }
+ ]
+}

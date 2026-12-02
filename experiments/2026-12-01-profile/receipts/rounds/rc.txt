@@ -1,0 +1,5 @@
+c16-k1 cool_to=54C control rc=0 step=71.12ms profiled rc=0 step=90.5ms 2026-11-30T22:25:21Z -> 2026-11-30T22:31:34Z
+c16-k16 cool_to=59C control rc=0 step=133.33ms profiled rc=0 step=136.99ms 2026-11-30T22:31:34Z -> 2026-11-30T22:39:26Z
+c8-ctx0 cool_to=58C control rc=0 step=89.15ms profiled rc=0 step=91.32ms 2026-11-30T22:39:26Z -> 2026-11-30T22:46:18Z
+c8-ctx32K cool_to=59C control rc=0 step=205.95ms profiled rc=0 step=139.86ms 2026-11-30T22:46:18Z -> 2026-11-30T22:53:54Z
+done 2026-11-30T22:53:54Z ['c16-k1', 'c16-k16', 'c8-ctx0', 'c8-ctx32K']

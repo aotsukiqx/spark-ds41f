@@ -1,0 +1,30 @@
+trace: /tmp/rt1201b-mac/traces/c8-ctx32K-rank0.pt.trace.json.gz
+steps 190 over 15802 ms; by kind (period = annotation start to the next step's start; GPU busy = kernel union inside it):
+  steps   period ms   median     min      max   GPU busy   GPU idle   share  kind
+     75        88.8     87.6    64.7    142.9      6.62s      0.04s   42.1%  decode, full 8 streams
+     15       322.3    172.1    94.1   2367.2      2.57s      2.27s   30.6%  mixed (a restart's prefill beside the decode)
+     49        27.7     26.9    22.9     33.4      1.35s      0.01s    8.6%  decode, 1 stream(s)
+     17        75.3     74.0    59.4     84.8      1.27s      0.01s    8.1%  decode, 6 stream(s)
+     13        46.3     45.9    40.7     53.0      0.60s      0.00s    3.8%  decode, 3 stream(s)
+     11        37.4     37.3    32.9     40.7      0.41s      0.00s    2.6%  decode, 2 stream(s)
+      5        80.6     78.6    76.2     86.2      0.40s      0.00s    2.5%  decode, 7 stream(s)
+      2        68.2     68.2    65.3     71.0      0.14s      0.00s    0.9%  decode, 5 stream(s)
+      2        58.5     58.5    55.0     62.1      0.12s      0.00s    0.7%  decode, 4 stream(s)
+      1         0.1      0.1     0.1      0.1      0.00s      0.00s    0.0%  prefill-only
+mixed steps one by one, longest first (top 15 of 15):
+   context  gen  span ms  GPU busy  GPU idle  step
+        12    6   2367.2     155.3    2211.9  mixed: prefill of 2 request(s), 12 tokens, beside 6 decoding
+       191    7    241.0     239.7       1.3  mixed: prefill of 1 request(s), 191 tokens, beside 7 decoding
+       101    7    236.8     235.3       1.5  mixed: prefill of 1 request(s), 101 tokens, beside 7 decoding
+       265    6    235.0     220.0      14.9  mixed: prefill of 2 request(s), 265 tokens, beside 6 decoding
+       233    6    230.5     229.2       1.3  mixed: prefill of 1 request(s), 233 tokens, beside 6 decoding
+       169    7    207.0     206.0       1.0  mixed: prefill of 1 request(s), 169 tokens, beside 7 decoding
+       135    7    207.0     206.3       0.7  mixed: prefill of 1 request(s), 135 tokens, beside 7 decoding
+         6    7    172.1     166.8       5.3  mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding
+         6    7    166.7     161.7       5.0  mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding
+         6    7    161.4     154.7       6.7  mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding
+         6    7    153.5     147.8       5.6  mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding
+         6    6    144.1     137.4       6.7  mixed: prefill of 1 request(s), 6 tokens, beside 6 decoding
+        64    6    112.3     111.5       0.8  mixed: prefill of 1 request(s), 64 tokens, beside 6 decoding
+        64    7    106.2     105.6       0.6  mixed: prefill of 1 request(s), 64 tokens, beside 7 decoding
+        64    7     94.1      88.4       5.6  mixed: prefill of 1 request(s), 64 tokens, beside 7 decoding

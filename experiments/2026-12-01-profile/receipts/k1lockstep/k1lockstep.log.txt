@@ -1,0 +1,36 @@
+[22:53:59Z] round c16-k1 lockstep: --max-tokens 1024, warm-up 2 s, profiled window 35 s; output /home/colin/rt1201b/k1lockstep
+[22:54:01Z] cooling: {'spark-eb1a': 60, 'spark-141e': 71, 'spark-a89f': 68, 'spark-2fe7': 71} (target below 60 C, 1 s)
+[22:54:12Z] cooling: {'spark-eb1a': 72, 'spark-141e': 81, 'spark-a89f': 74, 'spark-2fe7': 75} (target below 60 C, 13 s)
+[22:54:23Z] cooling: {'spark-eb1a': 58, 'spark-141e': 63, 'spark-a89f': 60, 'spark-2fe7': 59} (target below 60 C, 24 s)
+[22:54:34Z] cooling: {'spark-eb1a': 56, 'spark-141e': 60, 'spark-a89f': 58, 'spark-2fe7': 57} (target below 60 C, 35 s)
+[22:54:45Z] cooling: {'spark-eb1a': 55, 'spark-141e': 59, 'spark-a89f': 57, 'spark-2fe7': 60} (target below 60 C, 46 s)
+[22:54:56Z] cooling: {'spark-eb1a': 75, 'spark-141e': 81, 'spark-a89f': 74, 'spark-2fe7': 75} (target below 60 C, 57 s)
+[22:55:07Z] cooling: {'spark-eb1a': 79, 'spark-141e': 84, 'spark-a89f': 76, 'spark-2fe7': 78} (target below 60 C, 68 s)
+[22:55:18Z] cooling: {'spark-eb1a': 80, 'spark-141e': 84, 'spark-a89f': 77, 'spark-2fe7': 79} (target below 60 C, 79 s)
+[22:55:29Z] cooling: {'spark-eb1a': 78, 'spark-141e': 84, 'spark-a89f': 78, 'spark-2fe7': 80} (target below 60 C, 90 s)
+[22:55:40Z] cooling: {'spark-eb1a': 79, 'spark-141e': 85, 'spark-a89f': 79, '[22:56:51Z] c16-k1: profiled rc=0 step 65.06 ms; waiting for the traces
+== c16-k1: streams 16, k1.jsonl, context 0, 187.3 s, 2026-11-30T22:53:55Z -> 2026-11-30T22:57:03Z
+   control  rc=0  steps 218.0  step 45.87 ms (±7.704300323566142 %)  776.0 tok/s  recorded 69.7 ms  21.4 s
+   profiled rc=0  steps 538.0  step 65.06 ms (±13.023827696941517 %)  624.3 tok/s  window 35 s, profiler from 7.1 s
+   MemAvailable GiB before {'spark-eb1a': 17.070953369140625, 'spark-141e': 18.61492156982422, 'spark-a89f': 18.56285858154297, 'spark-2fe7': 18.595455169677734}
+   MemAvailable GiB after  {'spark-eb1a': 13.374679565429688, 'spark-141e': 14.860187530517578, 'spark-a89f': 14.85232162475586, 'spark-2fe7': 14.87301254272461}; lowest while profiling 17.67 GiB
+   temperatures after C {'spark-eb1a': 58, 'spark-141e': 63, 'spark-a89f': 63, 'spark-2fe7': 60}
+   trace spark-eb1a: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796079347879563395.pt.trac[22:57:33Z] c16-k1: control rc=0 step 64.1 ms (recorded 69.7 ms)
+[22:57:34Z] cooling: {'spark-eb1a': 75, 'spark-141e': 75, 'spark-a89f': 65, 'spark-2fe7': 63} (target below 60 C, 1 s)
+[22:57:46Z] cooling: {'spark-eb1a': 56, 'spark-141e': 61, 'spark-a89f': 58, 'spark-2fe7': 58} (target below 60 C, 13 s)
+[22:57:57Z] cooling: {'spark-eb1a': 55, 'spark-141e': 60, 'spark-a89f': 57, 'spark-2fe7': 56} (target below 60 C, 24 s)
+[22:58:12Z] c16-k1: profiled run: http://localhost:8000 --mode closed --concurrency 16 --prompts /home/colin/rt1130/runs/k1.jsonl --context 0 --warmup 2 --max-tokens 1024 --duration 35 --label c16-k1-profiled --output /home/colin/rt1201b/k1lockstep/runs/c16-k1-profiled.json --extra-body '{"chat_template_kwargs": {"thinking": false}}'
+[22:58:18Z] c16-k1: decoding steadily at 6.1 s; profiler starts at 8.1 s
+[22:58:21Z] c16-k1: profiler started at 8.1 s
+[23:00:30Z] c16-k1: profiled rc=0 step 84.75 ms; waiting for the traces
+== c16-k1: streams 16, k1.jsonl, context 0, 403.2 s, 2026-11-30T22:53:59Z -> 2026-11-30T23:00:42Z
+   control  rc=0  steps 156.0  step 64.1 ms (±14.377543529550678 %)  601.1 tok/s  recorded 69.7 ms  31.9 s
+   profiled rc=0  steps 413.0  step 84.75 ms (±22.678122479506712 %)  479.9 tok/s  window 35 s, profiler from 8.1 s
+   MemAvailable GiB before {'spark-eb1a': 13.36751937866211, 'spark-141e': 14.856552124023438, 'spark-a89f': 14.847946166992188, 'spark-2fe7': 14.858673095703125}
+   MemAvailable GiB after  {'spark-eb1a': 13.480659484863281, 'spark-141e': 14.927425384521484, 'spark-a89f': 14.925960540771484, 'spark-2fe7': 14.956493377685547}; lowest while profiling 14.34 GiB
+   temperatures after C {'spark-eb1a': 52, 'spark-141e': 57, 'spark-a89f': 55, 'spark-2fe7': 54}
+   trace spark-eb1a: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796079347879563395.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796079567792411540.pt.trace.json.gz
+   trace spark-141e: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp3_dcp0_ep3_rank3.1796077864152115417.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp3_dcp0_ep3_rank3.1796079347906733867.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp3_dcp0_ep3_rank3.1796079567795144900.pt.trace.json.gz
+   trace spark-a89f: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp1_dcp0_ep1_rank1.1796077864150263065.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp1_dcp0_ep1_rank1.1796079347862765320.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp1_dcp0_ep1_rank1.1796079567795791927.pt.trace.json.gz
+   trace spark-2fe7: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp2_dcp0_ep2_rank2.1796077864158510011.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp2_dcp0_ep2_rank2.1796079347931542335.pt.trace.json.gz, ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp2_dcp0_ep2_rank2.1796079567864047559.pt.trace.json.gz
+   rank 0 trace: ~/nvmodels/spark-ds41f/cache/profiles/step-attr/c16-k1/dp0_pp0_tp0_dcp0_ep0_rank0.1796077864139492916.pt.trace.json.gz

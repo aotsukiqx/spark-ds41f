@@ -1,0 +1,46 @@
+diff: A = kk-speed-tuning (experiments/2026-09-24-kk-speed-tuning/runs/profile-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790225815692942059.pt.trace.json.gz), steps 19 from step annotations
+      B = improvement-leads (experiments/2026-09-24-improvement-leads/runs/profile-engramtp-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790246473558524217.pt.trace.json.gz), steps 19 from step annotations
+per step:            A          B          Δ
+  window ms        54.184      51.284      -2.900
+  busy ms          47.863      45.161      -2.702
+  idle ms           6.321       6.123      -0.197
+  launches         1872.5      1862.9        -9.6
+families by owned ms per step, Δ sorted (B - A):
+   Δ ms/step    A owned    B owned  Δ launches      A sum      B sum  family
+       0.051      3.911      3.962        -0.1      4.206      4.282  aten/PyTorch
+      -0.000      0.015      0.015        -0.1      0.015      0.015  memcpy
+      -0.002      0.002      0.000        -0.3      0.444      0.454  indexer top-k
+      -0.005      0.170      0.164        -1.9      1.099      1.080  norm/cast
+      -0.008      0.176      0.167        -0.6      0.176      0.168  scheduler/metadata
+      -0.066      1.887      1.821        -2.9      1.887      1.822  mhc
+      -0.068      1.596      1.528         0.2      1.596      1.528  other
+      -0.071      1.103      1.032        -2.0      1.103      1.033  attention
+      -0.086      4.418      4.332         1.2      4.418      4.342  collectives
+      -1.043     15.260     14.217        -2.3     17.914     16.518  dense GEMM
+      -1.403     19.325     17.922        -0.8     19.378     17.964  MoE grouped GEMM
+kernels by owned ms per step, Δ sorted (top 8; the rest summed):
+   Δ ms/step    A owned    B owned    A/step    B/step  family / kernel
+      -1.124     19.046     17.922      41.2      40.8  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelssiluMoEDynamicKernelSilu_object_at__tensorptr
+      -0.883      1.330      0.446       1.9       1.9  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+      -0.185      0.185      0.000       0.3       0.0  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase1W4A8MaterializedPhase1Kernel_objec
+      -0.118      4.180      4.062      86.2      85.5  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptri32gmema
+      -0.094      0.094      0.000       0.3       0.0  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase2W4A8MaterializedPhase2Kernel_objec
+      -0.068      1.371      1.303       3.1       3.0  [other] _row_kernel
+       0.054      3.536      3.590       1.9       1.9  [aten/PyTorch] void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_alig
+      -0.047      1.420      1.373      44.2      43.7  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+      -0.237     16.702     16.465    1693.6    1686.1  the other 123 kernels
+idle gaps per step by the kernel that ran last before them, Δ sorted (top 12):
+   Δ ms/step     A idle     B idle    A gaps    B gaps  kernel before the gap
+       0.570      0.341      0.912     2.789     3.053  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::B
+       0.010      0.011      0.021     0.105     0.316  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrI
+       0.008      0.978      0.986     4.000     4.000  [aten/PyTorch] void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<a
+       0.004      0.014      0.018     0.421     0.684  [other] triton_red_fused_copy__sum_view_3
+       0.001      0.006      0.007     0.421     0.684  [other] triton_red_fused_arange_cumprod_ge_index_masked_fill_unsqueeze_0
+       0.001      0.002      0.003     0.368     0.526  [aten/PyTorch] void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<a
+       0.001      0.003      0.004     0.421     0.684  [aten/PyTorch] void at::native::sbtopk::gatherTopK<float, unsigned int, 1, false>(at::cuda::det
+       0.001      0.001      0.001     0.316     0.579  [aten/PyTorch] void at::native::bitonicSortKVInPlace<-2, -1, 16, 16, float, long, at::native::G
+       0.001      0.005      0.006     1.000     1.000  [scheduler/metadata] _gather_block_tables_kernel
+       0.001      0.001      0.001     0.316     0.526  [aten/PyTorch] void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std:
+       0.000      0.002      0.002     0.421     0.684  [other] triton_poi_fused_index_fill_zeros_like_2
+       0.000      0.001      0.002     0.421     0.684  [other] triton_poi_fused_zeros_like_1
+check: Σ kernel Δ -2.70 + idle Δ -0.20 = -2.90 against the window Δ -2.90 ms per step

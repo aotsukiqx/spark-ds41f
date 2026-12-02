@@ -1,0 +1,87 @@
+--- boot.sh	2026-12-01 07:13:27.933992615 +0800
++++ ../../../experiments/2026-12-01-profile/receipts/scripts/boot.sh	2026-12-01 07:09:01.971887547 +0800
+@@ -2,12 +2,12 @@
+ # boot.sh [RUNNING_CONFIG] : one boot of the profiled arm for the 2026-12-01 step-attribution profile.
+ # Stops what serves (started from RUNNING_CONFIG, default config/cluster.json) after confirming no
+ # request runs, starts experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json, then probes
+-# /v1/models and inspects the container. Records under ~/rt1201: boot.rc (every step's rc and the
++# /v1/models and inspects the container. Records under ~/rt1201b: boot.rc (every step's rc and the
+ # probes), boot.stop.log, boot.start.log, boot.env.txt, boot.cmd.json, production-commit.txt (the
+ # commit production ran from, which restore.sh puts the nodes back at). Run on the head from any
+ # directory; the checkout's bin/spark does the work. Exit 1 when the arm did not come up.
+ RUNNING=${1:-config/cluster.json}
+-M=$HOME/nvmodels/spark-ds41f; B=$HOME/rt1201
++M=$HOME/nvmodels/spark-ds41f; B=$HOME/rt1201b
+ ARM=experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json
+ R=$B/boot.rc
+ mkdir -p "$B"
+@@ -46,7 +46,7 @@
+ echo "env_DEV=$(grep '^VLLM_SERVER_DEV_MODE=' "$B/boot.env.txt") env_LSA=$(grep -c '^VLLM_DS41_LSA=' "$B/boot.env.txt")" >> "$R"
+ mkdir -p "$B/traces" && for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+   if [ "$n" = spark-eb1a ]; then docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr' </dev/null
+-  else ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$n" "docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr'" </dev/null 2>&1; fi | sed "s/^/$n: /" | head -4 >> "$B/traces/dir-$n.txt"
++  else ssh -n -o BatchMode=yes -o ConnectTimeout=10 "$n" "docker exec spark-ds41f sh -c 'mkdir -p /cache/profiles/step-attr && ls -la /cache/profiles/step-attr'" </dev/null 2>&1; fi | sed "s/^/$n: /" | head -4 >> "$R/traces/dir-$n.txt"
+ done
+ # The commit production ran from (the head's line above), for restore.sh; written once.
+ [ -s "$B/production-commit.txt" ] || grep -E '^spark-eb1a [0-9a-f]{40} ' "$R" | awk '{print $2}' > "$B/production-commit.txt"
+--- restore.sh	2026-12-01 08:16:03.922764644 +0800
++++ ../../../experiments/2026-12-01-profile/receipts/scripts/restore.sh	2026-12-01 07:09:01.972480671 +0800
+@@ -3,12 +3,12 @@
+ # experiments/2026-11-30-sched-yield-screen/receipts/scripts/restore.sh: keep every node's container
+ # log (the arm's containers are named by PREV, default the profiled arm's file name), stop and remove
+ # the arm's containers with the arm's profile, put every node back at the commit production ran from
+-# before the window (~/rt1201/production-commit.txt, which boot.sh writes; else the site's release
++# before the window (~/rt1201b/production-commit.txt, which boot.sh writes; else the site's release
+ # commit dcebc4d5b) and clean, start production from config/cluster.json, then doctor --live,
+-# /health, /v1/models and every node's docker ps. Records under ~/rt1201/restore: logs/,
++# /health, /v1/models and every node's docker ps. Records under ~/rt1201b/restore: logs/,
+ # rc/*.txt, nodes-back.txt, restore-health.txt, restore-docker-ps.txt. Stops at the first failure.
+ # The hold stays (heartbeat refreshed, note updated): the window is the owner's to close.
+-R="$HOME/rt1201"
++R="$HOME/rt1201b"
+ prev=${1:-tp4-switched-dev-profile}
+ site=$(cat "$R/production-commit.txt" 2>/dev/null || true)
+ site=${site:-dcebc4d5bcc8004636b488cc7339afe180eaf484}
+@@ -64,7 +64,7 @@
+   done
+ } > "$W/nodes-back.txt" 2>&1
+ cat "$W/nodes-back.txt"
+-[ "$(grep -c " $(git rev-parse --short "$site" </dev/null) dirty=0" "$W/nodes-back.txt")" = 4 ] || { echo "not every node is at $site and clean"; exit 95; }
++[ "$(grep -c "$(echo "$site" | cut -c1-8) dirty=0" "$W/nodes-back.txt")" = 4 ] || { echo "not every node is at $site and clean"; exit 95; }
+ beat "profile-prep: production starting"
+ run_step start-production ./bin/spark --cluster-config config/cluster.json cluster start --replace --apply || exit 1
+ beat "profile-prep: production up; doctor"
+--- rounds.sh	2026-12-01 06:18:46.851199618 +0800
++++ ../../../experiments/2026-12-01-profile/receipts/scripts/rounds.sh	2026-12-01 07:09:01.972302671 +0800
+@@ -2,14 +2,14 @@
+ # rounds.sh [rounds.py options] : the four profiled rounds on the head node (spark-eb1a), from the
+ # site's checkout, against the profiled arm experiments/2026-12-01-profile-prep/tp4-switched-dev-profile.json.
+ # Run it detached and watch the log:
+-#   nohup setsid bash experiments/2026-12-01-profile-prep/scripts/rounds.sh > ~/rt1201/rounds.log 2>&1 < /dev/null &
+-#   tail -f ~/rt1201/rounds.log
++#   nohup setsid bash experiments/2026-12-01-profile-prep/scripts/rounds.sh > ~/rt1201b/rounds.log 2>&1 < /dev/null &
++#   tail -f ~/rt1201b/rounds.log
+ # Options (python3 scripts/rounds.py --help): --rounds c16-k1,c16-k16,c8-ctx0,c8-ctx32K (default all,
+ # in this order), --profiled-duration 20, --control-duration 180, --skip-warmup, --no-profile,
+ # --keep-going, --dry-run. Exit code: rounds.py's (0 done; 4 cooling; 5 memory; 6 profiler; 7 Sonar).
+-# Every record is appended to ~/rt1201/rounds.json and ~/rt1201/rc.txt; the hold's heartbeat is
++# Every record is appended to ~/rt1201b/rounds.json and ~/rt1201b/rc.txt; the hold's heartbeat is
+ # refreshed at every phase while ~/spark-hold.json exists.
+ set -euo pipefail
+ cd "$HOME/nvmodels/spark-ds41f" || { echo "no checkout at ~/nvmodels/spark-ds41f" >&2; exit 97; }
+-mkdir -p "$HOME/rt1201"
++mkdir -p "$HOME/rt1201b"
+ exec python3 experiments/2026-12-01-profile-prep/scripts/rounds.py "$@"
+--- hold.sh	2026-12-01 06:18:46.850128953 +0800
++++ ../../../experiments/2026-12-01-profile/receipts/scripts/hold.sh	2026-12-01 07:09:01.972128463 +0800
+@@ -1,8 +1,8 @@
+ #!/bin/bash
+ # hold.sh [CURRENT] : refresh the maintenance hold's heartbeat on the head and set its "current"
+-# line (kept in ~/rt1201/current for later calls without an argument). The hold is never created or
++# line (kept in ~/rt1201b/current for later calls without an argument). The hold is never created or
+ # removed here: the window is the owner's. Exit 1 when there is no hold file.
+-R="$HOME/rt1201"
++R="$HOME/rt1201b"
+ mkdir -p "$R"
+ if [ -n "$*" ]; then printf '%s\n' "$*" > "$R/current"; fi
+ [ -f "$HOME/spark-hold.json" ] || { echo "no hold file: not writing one" >&2; exit 1; }

@@ -1,0 +1,270 @@
+{
+ "trace": "/tmp/rt1201b-mac/traces/c8-ctx32K-rank0.pt.trace.json.gz",
+ "streams": 8,
+ "window_ms": 15802.024723632812,
+ "steps": 190,
+ "kinds": [
+  {
+   "kind": "decode, full 8 streams",
+   "steps": 75,
+   "mean_ms": 88.807333203125,
+   "median_ms": 87.611392578125,
+   "min_ms": 64.6506328125,
+   "max_ms": 142.8941865234375,
+   "busy_ms": 6619.971078125,
+   "idle_ms": 40.57891210937496,
+   "share": 0.42149978289004636
+  },
+  {
+   "kind": "mixed (a restart's prefill beside the decode)",
+   "steps": 15,
+   "mean_ms": 322.32398938802083,
+   "median_ms": 172.117349609375,
+   "min_ms": 94.0734501953125,
+   "max_ms": 2367.22316015625,
+   "busy_ms": 2565.8309833984376,
+   "idle_ms": 2269.028857421875,
+   "share": 0.30596457893079415
+  },
+  {
+   "kind": "decode, 1 stream(s)",
+   "steps": 49,
+   "mean_ms": 27.720817223373725,
+   "median_ms": 26.8817998046875,
+   "min_ms": 22.8522744140625,
+   "max_ms": 33.4475087890625,
+   "busy_ms": 1348.6711220703125,
+   "idle_ms": 9.648921875000003,
+   "share": 0.08595860769119472
+  },
+  {
+   "kind": "decode, 6 stream(s)",
+   "steps": 17,
+   "mean_ms": 75.25675430836397,
+   "median_ms": 74.02354296875,
+   "min_ms": 59.3768330078125,
+   "max_ms": 84.803134765625,
+   "busy_ms": 1271.5143642578125,
+   "idle_ms": 7.85045898437501,
+   "share": 0.08096208211399807
+  },
+  {
+   "kind": "decode, 3 stream(s)",
+   "steps": 13,
+   "mean_ms": 46.286681490384616,
+   "median_ms": 45.9124765625,
+   "min_ms": 40.6736689453125,
+   "max_ms": 52.9851279296875,
+   "busy_ms": 598.2221005859375,
+   "idle_ms": 3.504758789062514,
+   "share": 0.0380790987167033
+  },
+  {
+   "kind": "decode, 2 stream(s)",
+   "steps": 11,
+   "mean_ms": 37.35393856534091,
+   "median_ms": 37.2953642578125,
+   "min_ms": 32.906197265625,
+   "max_ms": 40.69459765625,
+   "busy_ms": 408.3773642578125,
+   "idle_ms": 2.5159599609374936,
+   "share": 0.026002574442516597
+  },
+  {
+   "kind": "decode, 7 stream(s)",
+   "steps": 5,
+   "mean_ms": 80.55082890625,
+   "median_ms": 78.645548828125,
+   "min_ms": 76.2299912109375,
+   "max_ms": 86.227046875,
+   "busy_ms": 400.4336982421875,
+   "idle_ms": 2.3204462890625024,
+   "share": 0.025487502492570376
+  },
+  {
+   "kind": "decode, 5 stream(s)",
+   "steps": 2,
+   "mean_ms": 68.160333984375,
+   "median_ms": 68.160333984375,
+   "min_ms": 65.3471796875,
+   "max_ms": 70.97348828125,
+   "busy_ms": 135.28563671875,
+   "idle_ms": 1.035031250000003,
+   "share": 0.008626784880602978
+  },
+  {
+   "kind": "decode, 4 stream(s)",
+   "steps": 2,
+   "mean_ms": 58.5462646484375,
+   "median_ms": 58.5462646484375,
+   "min_ms": 55.0288349609375,
+   "max_ms": 62.0636943359375,
+   "busy_ms": 116.7319619140625,
+   "idle_ms": 0.3605673828125049,
+   "share": 0.007409970009840357
+  },
+  {
+   "kind": "prefill-only",
+   "steps": 1,
+   "mean_ms": 0.1425,
+   "median_ms": 0.1425,
+   "min_ms": 0.1425,
+   "max_ms": 0.1425,
+   "busy_ms": 0.13491796875,
+   "idle_ms": 0.007582031249999982,
+   "share": 9.017831733099574e-06
+  }
+ ],
+ "mixed": [
+  {
+   "period_ms": 2367.22316015625,
+   "context": 2,
+   "context_tokens": 12,
+   "generation": 6,
+   "generation_tokens": 35,
+   "kind": "mixed: prefill of 2 request(s), 12 tokens, beside 6 decoding",
+   "busy_ms": 155.295396484375,
+   "idle_ms": 2211.927763671875
+  },
+  {
+   "period_ms": 240.98922265625,
+   "context": 1,
+   "context_tokens": 191,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 191 tokens, beside 7 decoding",
+   "busy_ms": 239.6667353515625,
+   "idle_ms": 1.3224873046875132
+  },
+  {
+   "period_ms": 236.7639658203125,
+   "context": 1,
+   "context_tokens": 101,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 101 tokens, beside 7 decoding",
+   "busy_ms": 235.3018154296875,
+   "idle_ms": 1.4621503906249984
+  },
+  {
+   "period_ms": 234.959400390625,
+   "context": 2,
+   "context_tokens": 265,
+   "generation": 6,
+   "generation_tokens": 36,
+   "kind": "mixed: prefill of 2 request(s), 265 tokens, beside 6 decoding",
+   "busy_ms": 220.032462890625,
+   "idle_ms": 14.926937500000008
+  },
+  {
+   "period_ms": 230.546521484375,
+   "context": 1,
+   "context_tokens": 233,
+   "generation": 6,
+   "generation_tokens": 36,
+   "kind": "mixed: prefill of 1 request(s), 233 tokens, beside 6 decoding",
+   "busy_ms": 229.2242412109375,
+   "idle_ms": 1.3222802734375136
+  },
+  {
+   "period_ms": 206.9785458984375,
+   "context": 1,
+   "context_tokens": 169,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 169 tokens, beside 7 decoding",
+   "busy_ms": 206.01053125,
+   "idle_ms": 0.9680146484374745
+  },
+  {
+   "period_ms": 206.9594736328125,
+   "context": 1,
+   "context_tokens": 135,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 135 tokens, beside 7 decoding",
+   "busy_ms": 206.295376953125,
+   "idle_ms": 0.6640966796875034
+  },
+  {
+   "period_ms": 172.117349609375,
+   "context": 1,
+   "context_tokens": 6,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding",
+   "busy_ms": 166.81431640625,
+   "idle_ms": 5.303033203125011
+  },
+  {
+   "period_ms": 166.6879599609375,
+   "context": 1,
+   "context_tokens": 6,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding",
+   "busy_ms": 161.6539091796875,
+   "idle_ms": 5.034050781249988
+  },
+  {
+   "period_ms": 161.417822265625,
+   "context": 1,
+   "context_tokens": 6,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding",
+   "busy_ms": 154.721900390625,
+   "idle_ms": 6.6959218750000105
+  },
+  {
+   "period_ms": 153.4873232421875,
+   "context": 1,
+   "context_tokens": 6,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 6 tokens, beside 7 decoding",
+   "busy_ms": 147.8418310546875,
+   "idle_ms": 5.645492187499997
+  },
+  {
+   "period_ms": 144.147052734375,
+   "context": 1,
+   "context_tokens": 6,
+   "generation": 6,
+   "generation_tokens": 36,
+   "kind": "mixed: prefill of 1 request(s), 6 tokens, beside 6 decoding",
+   "busy_ms": 137.4411572265625,
+   "idle_ms": 6.7058955078124995
+  },
+  {
+   "period_ms": 112.3012568359375,
+   "context": 1,
+   "context_tokens": 64,
+   "generation": 6,
+   "generation_tokens": 36,
+   "kind": "mixed: prefill of 1 request(s), 64 tokens, beside 6 decoding",
+   "busy_ms": 111.494796875,
+   "idle_ms": 0.8064599609374881
+  },
+  {
+   "period_ms": 106.2073359375,
+   "context": 1,
+   "context_tokens": 64,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 64 tokens, beside 7 decoding",
+   "busy_ms": 105.6029853515625,
+   "idle_ms": 0.6043505859375102
+  },
+  {
+   "period_ms": 94.0734501953125,
+   "context": 1,
+   "context_tokens": 64,
+   "generation": 7,
+   "generation_tokens": 42,
+   "kind": "mixed: prefill of 1 request(s), 64 tokens, beside 7 decoding",
+   "busy_ms": 88.43352734375,
+   "idle_ms": 5.639922851562503
+  }
+ ]
+}

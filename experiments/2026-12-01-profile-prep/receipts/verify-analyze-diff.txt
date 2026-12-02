@@ -1,0 +1,50 @@
+diff: A = kk-speed-tuning (experiments/2026-09-24-kk-speed-tuning/runs/profile-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790225815692942059.pt.trace.json.gz), steps 20 from step annotations
+      B = improvement-leads (experiments/2026-09-24-improvement-leads/runs/profile-engramtp-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790246473558524217.pt.trace.json.gz), steps 20 from step annotations
+per step:            A          B          Δ
+  window ms        65.642      62.297      -3.345
+  busy ms          59.141      48.393     -10.748
+  idle ms           6.501      13.904       7.403
+  launches         1959.5      1965.8         6.3
+families by owned ms per step, Δ sorted (B - A):
+   Δ ms/step    A owned    B owned  Δ launches      A sum      B sum  family
+       0.057      3.937      3.994         3.4      4.249      4.339  aten/PyTorch
+       0.029      1.599      1.627         1.0      1.599      1.628  other
+       0.001      0.005      0.006         0.0      0.477      0.462  indexer top-k
+      -0.000      0.015      0.015         0.0      0.015      0.015  memcpy
+      -0.007      0.181      0.174         0.0      0.181      0.174  scheduler/metadata
+      -0.007      0.180      0.173         0.0      1.127      1.151  norm/cast
+      -0.035      2.164      2.129         0.0      2.164      2.130  mhc
+      -0.058      1.194      1.135         0.0      1.194      1.135  attention
+      -1.077     16.045     14.968         0.0     18.756     17.435  dense GEMM
+      -1.288     21.124     19.836         0.0     21.231     19.924  MoE grouped GEMM
+      -8.361     12.697      4.336         2.0     12.697      4.346  collectives
+kernels by owned ms per step, Δ sorted (top 12; the rest summed):
+   Δ ms/step    A owned    B owned    A/step    B/step  family / kernel
+      -8.402     12.460      4.059      90.0      90.0  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptri32gmema
+      -1.349     19.275     17.926      43.0      43.0  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelssiluMoEDynamicKernelSilu_object_at__tensorptr
+      -0.932      1.405      0.472       2.0       2.0  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+       0.086      1.228      1.315       2.0       2.0  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase1W4A8MaterializedPhase1Kernel_objec
+      -0.075      0.078      0.003       2.0       2.0  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+       0.052      3.538      3.590       2.0       2.0  [aten/PyTorch] void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_alig
+      -0.050      1.479      1.429      46.0      46.0  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+       0.039      0.225      0.264       2.0       4.0  [collectives] kernel_cutlass_kernel_b12xcommroce_allgather_cute_RoceAllGatherLaunch_object_at__ptri32g
+      -0.029      2.510      2.481      41.0      41.0  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+       0.027      1.365      1.393       3.0       3.0  [other] _row_kernel
+       0.027      3.206      3.233      41.0      41.0  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLa
+      -0.026      0.621      0.595       2.0       2.0  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase2W4A8MaterializedPhase2Kernel_objec
+      -0.117     11.750     11.633    1683.4    1687.8  the other 127 kernels
+idle gaps per step by the kernel that ran last before them, Δ sorted (top 12):
+   Δ ms/step     A idle     B idle    A gaps    B gaps  kernel before the gap
+       2.456      0.000      2.456     0.000     2.000  [indexer top-k] _dsv4_topk_kernel
+       1.142      0.064      1.207    88.000    91.500  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, 
+       0.542      0.324      0.866     2.750     3.100  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::B
+       0.527      0.008      0.535     3.800     3.800  [attention] kernel_cutlass_kernel_dual_b12xattention_sharedmlaprefill_mgUnifiedPrefillMGKern
+       0.435      0.053      0.489    90.000    88.200  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptr
+       0.394      0.022      0.416    38.000    37.850  [other] kernel_cutlass__map_indexed_pages_kernel_tensorptri32gmemo1_tensorptri32gmemo1_t
+       0.328      0.053      0.381    86.000    85.800  [mhc] kernel_cutlass_kernel_b12xnormmhc_kernelsMHCFinalizeGramKernel_object_at__tensor
+       0.289      0.059      0.349    89.000    90.650  [aten/PyTorch] void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<a
+       0.236      0.058      0.294    95.950    94.650  [mhc] kernel_cutlass_kernel_b12xnormhyperconnection_cute_GroupedRmsNorm_object_at__ptr
+       0.211      0.028      0.238    46.000    45.850  [other] _pages
+       0.180      0.062      0.242   105.000   104.500  [attention] kernel_cutlass_kernel_b12xattentioncompressed_sparse_mlarotary_Rotate_object_at_
+       0.177      0.004      0.180     6.300     7.950  [dense GEMM] kernel_cutlass_kernel_b12xgemmbf16_gemv_kernelSmallNGemvKernel_object_at__tensor
+check: Σ kernel Δ -10.75 + idle Δ +7.40 = -3.34 against the window Δ -3.34 ms per step

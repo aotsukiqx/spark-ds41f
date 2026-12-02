@@ -1,0 +1,76 @@
+diff: A = c8-ctx0 (/tmp/rt1201b-mac/traces/c8-ctx0-rank0.pt.trace.json.gz), steps 281 from step annotations
+      B = c8-ctx32K (/tmp/rt1201b-mac/traces/c8-ctx32K-rank0.pt.trace.json.gz), steps 190 from step annotations
+per step:            A          B          Δ
+  window ms        72.107      83.175      11.068
+  busy ms          71.941      71.082      -0.858
+  idle ms           0.167      12.093      11.926
+  launches         1534.3      1543.4         9.1
+families by owned ms per step, Δ sorted (B - A):
+   Δ ms/step    A owned    B owned  Δ launches      A sum      B sum  family
+       0.825      4.520      5.345         0.5     10.442     10.958  dense GEMM
+       0.693      6.603      7.296        -0.3      8.240      8.946  collectives
+       0.450      0.343      0.793         1.8      2.925      3.965  attention
+       0.183      4.654      4.836        -2.6      9.674      9.496  L2 prefetch
+       0.158      0.799      0.957        -1.4      7.128      7.129  mhc
+       0.126      0.006      0.132         0.2      0.144      0.512  indexer score
+       0.091      0.003      0.094         0.4      0.115      0.246  indexer top-k
+       0.048      0.165      0.213         3.6      0.564      0.644  MoE dispatch/combine
+       0.036      0.024      0.060         0.0      0.181      0.207  engram
+       0.006      0.149      0.155         0.7      0.329      0.344  scheduler/metadata
+       0.003      0.000      0.003           -      0.000      0.026  other
+       0.003      0.032      0.034         0.1      0.432      0.418  RoPE
+       0.003      0.052      0.054        -0.0      0.466      0.476  MoE routing
+       0.002      0.000      0.002         0.3      0.031      0.030  indexer other
+       0.001      0.019      0.020         0.1      0.172      0.102  norm/cast
+       0.000      0.018      0.018         0.0      0.313      0.286  MLA compressed KV
+       0.000      0.004      0.004         0.0      0.004      0.004  aten/PyTorch
+       0.000      0.357      0.357         0.3      1.403      1.561  MoE activation/other
+      -0.000      0.005      0.005        -0.5      0.006      0.005  memcpy
+      -0.000      0.005      0.004         0.0      0.005      0.004  sampling (logit bias)
+      -0.001      0.032      0.031         0.0      0.032      0.031  speculative verification
+      -0.002      0.086      0.084        -0.4      0.092      0.089  drafter (dspark)
+      -0.072      2.333      2.261         4.8      2.338      2.302  vocabulary head
+      -3.410     51.732     48.322         0.2     52.339     49.051  MoE grouped GEMM
+kernels by owned ms per step, Δ sorted (top 25; the rest summed):
+   Δ ms/step    A owned    B owned    A/step    B/step  family / kernel
+      -3.410     51.732     48.322      85.4      85.5  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+       0.526      3.478      4.004     216.4     218.2  [dense GEMM] gemm_mxfp8_kernel
+       0.518      5.228      5.747      87.4      86.7  [collectives] oneshot_allreduce_kernel
+       0.424      0.173      0.597      43.7      44.7  [attention] sparse_mla_kernel
+      -0.275      2.236      1.961       5.9       4.7  [vocabulary head] vocab_packed_projection_kernel
+       0.183      4.654      4.836     128.9     126.4  [L2 prefetch] l2_prefetch_kernel
+       0.179      0.328      0.506      42.7      41.5  [dense GEMM] gemm_fp8w_bf16_partials_kernel
+       0.149      0.021      0.170       0.0       0.3  [vocabulary head] vocab_screen_greedy_partials_kernel
+       0.144      0.545      0.689      85.4      85.5  [mhc] mhc_project_streams_kernel
+       0.112      0.006      0.118       8.1       8.3  [indexer score] indexer_score_kernel
+       0.106      0.000      0.106       0.0       1.3  [dense GEMM] gemm_fp8w_bf16_cast_kernel
+       0.097      0.002      0.099       0.0       1.1  [collectives] ncclDevKernel_AllGather_RING_LL(ncclDevKernelArgsStorage<4096ul>)
+       0.087      0.000      0.087       0.0       1.0  [collectives] oneshot_exchange_kernel
+       0.078      0.003      0.081       9.2       9.4  [indexer top-k] indexer_topk_segment_kernel
+      -0.058      1.372      1.314      55.2      53.3  [collectives] oneshot_allgather_kernel
+       0.050      0.000      0.050       0.0       0.2  [collectives] oneshot_reducescatter_kernel
+       0.043      0.124      0.167      42.7      43.7  [MoE dispatch/combine] moe_combine_kernel
+       0.033      0.010      0.043       2.0       2.0  [engram] engram_rows_step_kernel
+       0.030      0.004      0.034       0.2       1.3  [vocabulary head] vocab_packed_markov_screen_partials_kernel
+       0.028      0.167      0.196      54.6      54.4  [dense GEMM] gemm_bf16_partials_kernel
+       0.026      0.000      0.026       0.0       1.9  [mhc] mhc_finalize_kernel
+       0.022      0.003      0.024       0.2       1.3  [vocabulary head] vocab_packed_markov_refine_partials_kernel
+       0.021      0.014      0.036      35.8      36.6  [attention] sparse_mla_kernel_1
+      -0.016      0.234      0.218      85.4      83.7  [mhc] mhc_finalize_sinkhorn_kernel
+      -0.015      0.229      0.214       4.0       3.9  [dense GEMM] gemm_bf16_splitk_kernel
+       0.060      1.376      1.436     541.1     546.7  the other 95 kernels
+idle gaps per step by the kernel that ran last before them, Δ sorted (top 12):
+   Δ ms/step     A idle     B idle    A gaps    B gaps  kernel before the gap
+      11.780      0.022     11.802     2.975     2.979  [scheduler/metadata] scatter_rows_kernel
+       0.028      0.018      0.045     0.993     0.995  [engram] engram_hash_kernel
+       0.022      0.000      0.022     0.000     0.016  [scheduler/metadata] ced_indices_kernel
+       0.016      0.001      0.017     1.708     1.895  [scheduler/metadata] metadata_builder_kernel
+       0.014      0.001      0.015     0.288     0.253  [scheduler/metadata] apply_write_kernel
+       0.013      0.015      0.027     1.046     1.053  [scheduler/metadata] padding_rows_kernel
+       0.009      0.000      0.009     0.000     1.053  [scheduler/metadata] ced_token_metadata_kernel
+       0.008      0.001      0.009     0.993     0.995  [scheduler/metadata] compute_slot_mappings_kernel
+       0.006      0.000      0.006     0.007     4.816  [dense GEMM] gemm_mxfp8_kernel
+       0.004      0.002      0.006     0.996     2.637  [attention] attention_front_kernel
+       0.004      0.001      0.005     0.744     0.726  [vocabulary head] vocab_packed_embedding_kernel
+       0.003      0.001      0.004     0.993     0.995  [scheduler/metadata] prepare_pos_seq_lens_kernel
+check: Σ kernel Δ -0.86 + idle Δ +11.93 = +11.07 against the window Δ +11.07 ms per step

@@ -1,0 +1,20 @@
+sonar: document 1/8 (32721 tokens) primed in 4 s
+sonar: document 2/8 (33175 tokens) primed in 4 s
+sonar: document 3/8 (33795 tokens) primed in 4 s
+sonar: document 4/8 (32746 tokens) primed in 4 s
+sonar: document 5/8 (32746 tokens) primed in 4 s
+sonar: document 6/8 (32885 tokens) primed in 4 s
+sonar: document 7/8 (32653 tokens) primed in 4 s
+sonar: document 8/8 (32788 tokens) primed in 4 s
+sonar: closed warm-up 30 s, then 20 s in 10 windows
+sonar: window 1/10 done
+sonar: window 2/10 done
+sonar: window 3/10 done
+sonar: window 4/10 done
+sonar: window 5/10 done
+sonar: window 6/10 done
+sonar: window 7/10 done
+sonar: window 8/10 done
+sonar: window 9/10 done
+sonar: window 10/10 done
+{"summary": "sonar closed", "label": "c8-ctx32K-profiled", "mode": "closed", "concurrency": 8, "rate": null, "tps_mean": 132.05, "ci95_pct": 38.33429133888307, "windows": 10, "steps_per_s": 7.150005914426181, "tokens_per_step": 17.876808425492634, "context_tokens": 32768, "prefix_cache_hit_rate": 0.993605873537821, "ttft_p50_s": 0.9675423369626515, "tpot_p50_ms": 36.17078424705302, "failed": 0, "foreign_requests": 0, "output": "/home/colin/rt1201b/runs/c8-ctx32K-profiled.json"}

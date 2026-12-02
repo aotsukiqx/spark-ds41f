@@ -1,0 +1,56 @@
+trace: /tmp/rt1201b-mac/traces/c8-ctx32K-rank0.pt.trace.json.gz
+  vllm ? on spark-eb1a, rank 0 of 4; events: Trace=1, cpu_op=213509, cuda_driver=20422, cuda_runtime=84851, gpu_memcpy=3371, gpu_user_annotation=741, kernel=293242, overhead=52, user_annotation=190
+  step annotations: 67 x execute_context_0(0)_generation_8(48), 47 x execute_context_0(0)_generation_1(6), 16 x execute_context_0(0)_generation_6(36), 12 x execute_context_0(0)_generation_3(18), 10 x execute_context_0(0)_generation_2(12), 4 x execute_context_0(0)_generation_8(44)
+window: 15803.3 ms from the first kernel to the last; GPU busy (kernel union) 13505.6 ms, idle 2297.7 ms (14.54 %); 293,242 launches on 70 streams
+steps: 190 from step annotations (decode 174, mixed 15, prefill-only 1)
+per step: window 83.18 ms, busy 71.08 ms, idle 12.09 ms, 1543.4 launches; memcpy 0.033 ms over 17.7 copies (not in the union)
+families per step (owned: each instant to the kernel that started first, so owned adds up to busy; sum: row sums; alone: no other family running):
+   owned ms     sum ms   alone ms  launches    busy  family
+     48.322     49.051     46.181      85.5   68.0 %  MoE grouped GEMM
+      7.296      8.946      1.990     142.3   10.3 %  collectives
+      5.345     10.958      2.757     378.7    7.5 %  dense GEMM
+      4.836      9.496      0.014     126.4    6.8 %  L2 prefetch
+      2.261      2.302      2.213      14.4    3.2 %  vocabulary head
+      0.957      7.129      0.516     256.7    1.3 %  mhc
+      0.793      3.965      0.409     132.9    1.1 %  attention
+      0.357      1.561      0.119      85.7    0.5 %  MoE activation/other
+      0.213      0.644      0.104      89.0    0.3 %  MoE dispatch/combine
+      0.155      0.344      0.105      78.3    0.2 %  scheduler/metadata
+      0.132      0.512      0.115       8.3    0.2 %  indexer score
+      0.094      0.246      0.012      13.6    0.1 %  indexer top-k
+      0.084      0.089      0.081      10.4    0.1 %  drafter (dspark)
+      0.060      0.207      0.054       5.0    0.1 %  engram
+      0.054      0.476      0.000      42.7    0.1 %  MoE routing
+      0.034      0.418      0.013      42.8    0.0 %  RoPE
+      0.031      0.031      0.031       5.0    0.0 %  speculative verification
+      0.020      0.102      0.018       5.0    0.0 %  norm/cast
+      0.018      0.286      0.002       7.0    0.0 %  MLA compressed KV
+      0.005      0.005      0.005       4.0    0.0 %  memcpy
+      0.004      0.004      0.004       1.0    0.0 %  sampling (logit bias)
+      0.004      0.004      0.004       3.0    0.0 %  aten/PyTorch
+      0.003      0.026      0.003       1.4    0.0 %  other
+      0.002      0.030      0.001       4.3    0.0 %  indexer other
+kernels per step by owned time (top 8):
+   owned ms     sum ms  launches  family / kernel
+     48.322     49.051      85.5  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+      5.747      6.616      86.7  [collectives] oneshot_allreduce_kernel
+      4.836      9.496     126.4  [L2 prefetch] l2_prefetch_kernel
+      4.004      7.231     218.2  [dense GEMM] gemm_mxfp8_kernel
+      1.961      1.961       4.7  [vocabulary head] vocab_packed_projection_kernel
+      1.314      2.033      53.3  [collectives] oneshot_allgather_kernel
+      0.689      5.360      85.5  [mhc] mhc_project_streams_kernel
+      0.597      2.178      44.7  [attention] sparse_mla_kernel
+idle gaps of at least 0.05 ms, by the kernel that ran last before the gap (top 12):
+    idle ms  gaps/step   mean us  kernel before the gap
+     11.802      2.979      20.9  [scheduler/metadata] scatter_rows_kernel
+      0.045      0.995       0.2  [engram] engram_hash_kernel
+      0.031     52.705       0.0  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+      0.027      1.053       0.1  [scheduler/metadata] padding_rows_kernel
+      0.022      0.016       7.4  [scheduler/metadata] ced_indices_kernel
+      0.017      1.895       0.0  [scheduler/metadata] metadata_builder_kernel
+      0.015      0.253       0.3  [scheduler/metadata] apply_write_kernel
+      0.010      2.589       0.0  [collectives] oneshot_allreduce_kernel
+      0.009      0.995       0.0  [scheduler/metadata] compute_slot_mappings_kernel
+      0.009      0.737       0.1  [drafter (dspark)] assign_draft_budget_kernel
+      0.009      1.053       0.0  [scheduler/metadata] ced_token_metadata_kernel
+      0.006      2.637       0.0  [attention] attention_front_kernel

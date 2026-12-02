@@ -1,0 +1,33 @@
+trace: experiments/2026-09-24-kk-speed-tuning/runs/profile-c1/dp0_pp0_tp0_dcp0_ep0_rank0.1790225815692942059.pt.trace.json.gz
+  vllm 0.29.1rc1.dev187+gaf1c01499 on dgx1, rank 0 of 3; trace name /tmp/tmp3_4d44a9.json
+  X events by category: Trace=1, cpu_op=40901, cuda_driver=1839, cuda_runtime=8256, gpu_memcpy=340, gpu_user_annotation=60, kernel=39189, overhead=12, user_annotation=137
+  39,189 kernels, 1312.8 ms window, streams [17, 29, 171, 177, 181, 199]
+  user annotations: 40 x tp_moe.flatten_routing_ids, 40 x tp_moe.flatten_routing_weights, 20 x nccl:broadcast, 19 x execute_context_0(0)_generation_1(4), 4 x StaticAutotunerFuture.warm_precompile_data: compile_id=0/1, 1 x execute_context_1(10)_generation_0(0), 1 x dynamo_data: compile_id=0/1, 1 x entire_frame_compile_data: fn_name=_compile.compile_inner, compile_id=, 1 x compile_attempt_0_data: compile_id=0/1, 1 x bytecode_tracing_data: compile_id=0/1
+  steps: 20 from step annotations under --decode-only: 19; {'decode': 19, 'mixed': 0, 'prefill_only': 1}
+  139 kernel names; the top 25 by summed time (row sums, overlaps counted):
+         386.3 ms      860 x  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelssiluMoEDynamicKernelSilu_object_at__tensorptrbf
+         249.2 ms     1800 x  [collectives] kernel_cutlass_kernel_b12xcommroce_oneshot_cute_RoceOneshotLaunch_object_at__ptri32gmemali
+          70.8 ms       40 x  [aten/PyTorch] void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8
+          64.1 ms      820 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          63.4 ms      972 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          50.2 ms      820 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          45.5 ms      820 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          38.3 ms      920 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          37.7 ms      820 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          28.1 ms       40 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+          27.3 ms       61 x  [other] _row_kernel
+          26.0 ms      980 x  [dense GEMM] kernel_cutlass_kernel_b12xgemmbf16_gemv_kernelSmallNGemvKernel_object_at__tensorptrbf16gme
+          25.9 ms       40 x  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase1W4A8MaterializedPhase1Kernel_object_
+          22.4 ms     1703 x  [mhc] kernel_cutlass_kernel_b12xnormmhc_kernelsMHCPostPrePartialKernel_object_at__tensorptrbf16g
+          12.4 ms       40 x  [MoE grouped GEMM] kernel_cutlass_kernel_b12xmoe_sharedkernelsw4a8_phase2W4A8MaterializedPhase2Kernel_object_
+          11.4 ms     1780 x  [norm/cast] kernel_cutlass_kernel_b12x_libquantmxfp8_rows_MXFP8RowsQuantLaunch_object_at__tensorptrbf1
+           9.5 ms      800 x  [indexer top-k] _dsv4_topk_kernel
+           9.5 ms     1720 x  [mhc] kernel_cutlass_kernel_b12xnormmhc_kernelsMHCFinalizeGramKernel_object_at__tensorptrbf16gme
+           8.6 ms      860 x  [norm/cast] kernel_cutlass_kernel_b12x_libquantmxfp8_rows_MXFP8RowsQuantLaunch_object_at__tensorptrbf1
+           7.5 ms      722 x  [attention] kernel_cutlass_kernel_extra_pertok_b12xattention_sharedmlakernelUnifiedDecodeKernel_object
+           7.3 ms       19 x  [dense GEMM] kernel_cutlass_kernel_b12x_libdense_gemmDenseGemmKernel_object_at__CopyAtom_ThrID10_TVLayo
+           5.3 ms     3480 x  [aten/PyTorch] void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array
+           5.2 ms     1920 x  [mhc] kernel_cutlass_kernel_b12xnormhyperconnection_cute_GroupedRmsNorm_object_at__ptrbf16gmem_p
+           4.6 ms       79 x  [mhc] kernel_cutlass_kernel_b12xnormmhc_kernelsMHCPrefillTf32ProjectTmaKernel_object_at__tensor0
+           4.5 ms       40 x  [collectives] kernel_cutlass_kernel_b12xcommroce_allgather_cute_RoceAllGatherLaunch_object_at__ptri32gme
+  29 names fall in 'other': _combine_sampled_and_draft_tokens_kernel, _compress, _compute_local_logits_stats_kernel, _decoder_requests, _expand_idx_mapping_kernel, _gather_lookback_kernel, _get_num_sampled_and_rejected_kernel, _gumbel_sample_kernel, _hash, _insert_resampled_kernel, _load_partial_state, _pages

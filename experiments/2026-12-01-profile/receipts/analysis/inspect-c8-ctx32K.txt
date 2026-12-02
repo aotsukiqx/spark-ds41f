@@ -1,0 +1,33 @@
+trace: /tmp/rt1201b-mac/traces/c8-ctx32K-rank0.pt.trace.json.gz
+  vllm ? on spark-eb1a, rank 0 of 4; trace name /tmp/tmp54ijbkkd.json
+  X events by category: Trace=1, cpu_op=213509, cuda_driver=20422, cuda_runtime=84851, gpu_memcpy=3371, gpu_user_annotation=741, kernel=293242, overhead=52, user_annotation=190
+  293,242 kernels, 15803.3 ms window, streams [17, 20, 33, 231, 232, 233, 247, 248, 249, 259, 260, 261, 271, 272, 273, 291, 292, 293, 311, 312, 313, 323, 324, 325, 339, 340, 341, 375, 376, 377, 411, 412, 413, 415, 416, 417, 423, 424, 425, 431, 432, 433, 435, 436, 437, 439, 440, 441, 447, 448, 449, 471, 472, 473, 502, 503, 505, 506, 508, 509, 511, 512, 514, 515, 517, 518, 520, 521, 523, 524]
+  user annotations: 67 x execute_context_0(0)_generation_8(48), 47 x execute_context_0(0)_generation_1(6), 16 x execute_context_0(0)_generation_6(36), 12 x execute_context_0(0)_generation_3(18), 10 x execute_context_0(0)_generation_2(12), 4 x execute_context_0(0)_generation_8(44), 4 x execute_context_1(6)_generation_7(42), 2 x execute_context_1(64)_generation_7(42), 2 x execute_context_0(0)_generation_7(42), 2 x execute_context_0(0)_generation_4(24)
+  steps: 190 from step annotations under --decode-only: 174; {'decode': 174, 'mixed': 15, 'prefill_only': 1}; decode steps of at least 0 generation requests: 174
+  120 kernel names; the top 25 by summed time (row sums, overlaps counted):
+        9319.8 ms    16254 x  [MoE grouped GEMM] moe_grouped_fp8_fp4_gemm_kernel
+        1804.2 ms    24012 x  [L2 prefetch] l2_prefetch_kernel
+        1373.9 ms    41462 x  [dense GEMM] gemm_mxfp8_kernel
+        1257.1 ms    16469 x  [collectives] oneshot_allreduce_kernel
+        1018.5 ms    16254 x  [mhc] mhc_project_streams_kernel
+         413.8 ms     8487 x  [attention] sparse_mla_kernel
+         386.3 ms    10131 x  [collectives] oneshot_allgather_kernel
+         372.7 ms      900 x  [vocabulary head] vocab_packed_projection_kernel
+         295.0 ms     7887 x  [dense GEMM] gemm_fp8w_bf16_partials_kernel
+         187.0 ms     8127 x  [MoE activation/other] activation_swiglu_clamp_cast_kernel
+         176.9 ms    15894 x  [mhc] mhc_finalize_sinkhorn_kernel
+         169.3 ms     8316 x  [attention] attention_front_kernel
+         161.9 ms     6953 x  [attention] sparse_mla_kernel_1
+         138.8 ms    10339 x  [dense GEMM] gemm_bf16_partials_kernel
+         128.9 ms    15894 x  [mhc] mhc_finalize_norm_kernel
+         109.5 ms     8127 x  [MoE activation/other] moe_swiglu_cast_kernel_kernel
+          94.7 ms     1569 x  [indexer score] indexer_score_kernel
+          90.5 ms     8107 x  [MoE routing] router_partials_kernel
+          89.8 ms     1456 x  [dense GEMM] gemm_mxfp8_rope_mxfp4_kernel
+          85.9 ms     8607 x  [MoE dispatch/combine] moe_dispatch_kernel
+          79.5 ms     8127 x  [RoPE] rope_kernel
+          72.9 ms     7887 x  [dense GEMM] gemm_splitk_reduce_cast_kernel
+          47.1 ms      732 x  [dense GEMM] gemm_bf16_splitk_kernel
+          36.5 ms     8307 x  [MoE dispatch/combine] moe_combine_kernel
+          34.3 ms     1782 x  [indexer top-k] indexer_topk_segment_kernel
+  4 names fall in 'other': cache_writer_kernel, collectives_rank_order_sum_kernel, routing_masks_kernel, zero_packs_kernel
