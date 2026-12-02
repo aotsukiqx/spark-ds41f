@@ -1,0 +1,10 @@
+{
+  "holder": "\u5927\u90fd\u7763\uff08Orca bot\uff0c\u4ee3\u4e1a\u4e3b\uff09via worker ctx_42d3ee1fa4fb",
+  "since": "2026-11-30T10:52:24Z",
+  "expected_end": null,
+  "heartbeat": "2026-11-30T12:20:48Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for a decode step-scaling scan; the holder restores config/cluster.json before leaving.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-11-30-step-scaling/ ; dispatch ctx_42d3ee1fa4fb task_13d08d1aedcb; scan finished, production (config/cluster.json) restored by the worker; the window stays the owner's to close",
+  "current": "step-scaling: production up; doctor"
+}

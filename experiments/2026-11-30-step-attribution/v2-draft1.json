@@ -1,0 +1,11 @@
+{
+  "notes": "Step attribution V2: the site's dev arm (experiments/2026-11-29-site-on-main/tp4-switched-dev.json) with the draft depth at 1. One variable: num_speculative_tokens inside --speculative-config goes from 5 to 1 (set.speculative overrides that key); adaptive verification and every other key stay. Every other argument, mount, environment entry and the image (spark-ds41f:onmain-c77-1, the 1129 digest) is the dev arm's; the graph ladder stays at 96 rows.",
+  "extends": {
+    "config": "experiments/2026-11-29-site-on-main/tp4-switched-dev.json"
+  },
+  "set": {
+    "speculative": {
+      "num_speculative_tokens": 1
+    }
+  }
+}

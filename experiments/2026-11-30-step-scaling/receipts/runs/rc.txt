@@ -1,0 +1,26 @@
+a-k1 cool_to=53C
+a-k1 start=1796036110 end=1796036322 rc=0 10:58:42Z
+a-k2 cool_to=59C
+a-k2 start=1796036360 end=1796036580 rc=0 11:03:00Z
+a-k4 cool_to=59C
+a-k4 start=1796036629 end=1796036850 rc=0 11:07:30Z
+a-k8 cool_to=59C
+a-k8 start=1796036899 end=1796037119 rc=0 11:11:58Z
+a-k16 cool_to=59C
+a-k16 start=1796037168 end=1796037386 rc=0 11:16:26Z
+a-k32 cool_to=59C
+a-k32 start=1796037435 end=1796037653 rc=0 11:20:53Z
+a-k64 cool_to=59C
+a-k64 start=1796037702 end=1796037923 rc=0 11:25:22Z
+a-k256 cool_to=59C
+a-k256 start=1796037972 end=1796038193 rc=0 11:29:53Z
+c-c16 cool_to=59C
+c-c16 cool_to=52C
+c-c16 start=1796039840 end=1796040209 rc=0 12:03:28Z
+b-ctx0 cool_to=58C
+b-ctx0 start=1796040258 end=1796040472 rc=0 12:07:52Z
+b-ctx32768 cool_to=59C
+b-ctx32768 start=1796040509 end=1796040753 rc=0 12:12:33Z
+b-ctx131072 cool_to=59C
+b-ctx131072 start=1796040803 end=1796041125 rc=0 12:18:44Z
+done
