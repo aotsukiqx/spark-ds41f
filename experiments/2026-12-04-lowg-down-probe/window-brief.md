@@ -8,7 +8,15 @@
 **跑什么**：bundle `bundles/lowg-down`，臂 (a) down 单独冷权重、(b) gate/up + SwiGLU 接 stock 的 down。
 **没有臂 (c)**（协调员裁定：(c) 冻结为不做；设计说明在 README 的 Gaps 一节）。每个点在「下一窗口的
 L2 prefetch 填充」关和开两种状态下各测（填充由镜像自带的 prefetch kernel 发出，`VLLM_L2_PREFETCH_GRID=2`）。
-跑两次（两个独立进程）给出离散度。只在 head（`spark-eb1a`）跑。预期停产约 25 到 30 分钟。
+跑两次（两个独立进程）给出离散度。只在 head（`spark-eb1a`）跑。预期停产约 29 到 34 分钟。
+
+**对照轮**（业主经大都督裁定，第 4.6 节）：正式探针之后、恢复之前，再跑一轮 `cae77d473` 的 bundle，就是同一个探针
+不带 breaker 的那一版（只有 `lowg_down.py` 不同，`candidate.json`、`judge.py` 相同）。它把「breaker 切掉多少重叠」
+变成实测数：不带 breaker 的 (b) 也明显快于 (a)，重叠的贡献就小；两者差得多，breaker 的必要性就被定量证实。
+只跑一次，只读 G = 6 和 G = 36 的 16 行两个点；它只是对照，失败不是即停。
+
+执行顺序：预检 → hold → 停产 → relay 分支 tip → 正式探针（tip 的 bundle，全矩阵，两次重复，prefetch 开和关）→
+对照轮（`cae77d473` 的 bundle）→ 判读 → 取回 → 恢复 → 核对。全程上限仍是 60 分钟，超即停即恢复。
 
 **breaker**（第三轮加的）：图里每条 SwiGLU→down 边上有一个不带 PDL 启动属性的小 kernel，把程序化依赖边变成
 完全依赖，消掉 (b) 里 down 藏在 SwiGLU 尾声后面的重叠混杂；两条臂的图都带（(a) 的 A 和 R 里 down 之前是同一个
@@ -41,6 +49,9 @@ heredoc 送不过去），远端循环里的 ssh 加 `-n` 并以 `</dev/null` �
   4. 恢复失败：直接走第 6.3 节的回滚（1129）。
 - 探针的退出码 3（镜像的 prefetch kernel 在 lab 容器里编不出来）不是即停：它说明今晚只有「关」状态，
   照常跑第二次、照常恢复，并在汇报里写明。
+- 对照轮（4.6，`cae77d473` 的 bundle）不是即停条件：它失败（`ctl rc` 不为 0、它的 `bits` 行 `differs_at` 非空、
+  `Traceback`、异常）只把输出记进汇报，不触发即停，正式探针的结论不受影响；照常判读、取回、恢复。它只跑一次，
+  不重跑。上面的第 1 条只看正式探针的 run1、run2。它拖过自己的超时线就不再等，按第 2 条直接去第 6 步。
 
 ## 1. 开工前的只读检查（T+0 到 T+5，预计 5 分钟）
 
@@ -192,16 +203,22 @@ echo "head $(git rev-parse --short HEAD) dirty=$(git status --porcelain | wc -l)
 git log --oneline -1
 ls experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/
 for n in spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse --short HEAD) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l)"' </dev/null; done
+git cat-file -t cae77d473a4160985707085a9bb281c784d77c8e || echo "control commit missing: skip 4.6"
 EOF
 ```
 
 预期：`git bundle verify` 通过；head 的 `git log -1` 是这条分支的 tip、`dirty=0`；目录里有 `candidate.json`、
 `lowg_down.py`、`judge.py`；三个 worker 仍在 `3b6d47277`。`+` 前缀必须带（`refs/heads/site/*` 可能留着旧
 提交，不带会被拒而 `-q` 把错误吞掉）。
+最后一行应是 `commit`：对照轮（4.6）要的 `cae77d473` 是分支 tip 的祖先，随这个 bundle 一起到了 head 的对象库，
+不用再中继。打印的是 `control commit missing` 就跳过 4.6，在汇报里写明。
 
-## 4. 探针（T+12 到 T+26，预计 14 分钟；都在 head 上）
+## 4. 探针（T+12 到 T+30，预计 18 分钟；都在 head 上）
 
-结果目录在 checkout 之外：`~/rt1204/run1`、`~/rt1204/run2`（checkout 必须保持干净）。
+本节的执行顺序：4.1 → 4.2 → 4.3 → 4.6 → 4.4 → 4.5，然后第 6 步。4.6 的编号排在 4.5 之后、位置放在 4.3 之后：
+对照轮一跑完就判读，取回放最后（恢复更急就先恢复）。
+
+结果目录在 checkout 之外：`~/rt1204/run1`、`~/rt1204/run2`、对照的 `~/rt1204/ctl1`（checkout 必须保持干净）。
 
 ### 4.1 预演（1 分钟）
 
@@ -255,6 +272,67 @@ EOF
 
 同 4.2，把 `run1` 换成 `run2`，输出到 `~/rt1204/4-run2.txt`。
 
+### 4.6 对照轮（T+23 到 T+27，预计 3 到 4 分钟；编号排在 4.5 之后，执行排在 4.3 之后）
+
+跑 `cae77d473` 的 bundle（`cae77d473a4160985707085a9bb281c784d77c8e`），就是同一个探针不带 breaker 的那一版。它的
+文件一个都不改，也不缩点：它的 `lowg_down.py` 只从命令行读 `--groups`、`--series`、`--states`，没有环境变量；
+`candidate.json` 的 `argv` 只有脚本名，`kernel-local` 也不转发额外的参数或环境，缩点就得改它的 `candidate.json`。
+所以跑全矩阵（编译缓存已热），只读 G = 6 和 G = 36 的 16 行两个点。只跑一次，不重复；失败不是即停（第 0 节）。
+第 3 步打印过 `control commit missing` 的，跳过本节。
+
+bundle 从 head 的对象库用 `git archive` 取到 checkout 之外（`~/rt1204/ctl/`）。`kernel-local` 接受 checkout 之外的
+bundle 目录：挂载源先找 bundle 目录自己的文件，dry-run 打印的挂载路径就是传入的路径；输出到 `~/rt1204/ctl1`，
+checkout 保持干净。对照的 `candidate.json`、`judge.py` 和 tip 的相同，只有 `lowg_down.py` 不同。
+
+```sh
+ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1204/4-ctl.txt
+cd ~/nvmodels/spark-ds41f
+B=~/rt1204/ctl/experiments/2026-12-04-lowg-down-probe/bundles/lowg-down
+date -u +%FT%TZ
+mkdir -p ~/rt1204/ctl
+git archive cae77d473a4160985707085a9bb281c784d77c8e experiments/2026-12-04-lowg-down-probe/bundles/lowg-down | tar -x -C ~/rt1204/ctl
+ls $B
+sha256sum $B/lowg_down.py experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py
+echo "checkout dirty=$(git status --porcelain | wc -l)"
+python3 scripts/lab.py kernel-local $B --dry-run </dev/null; echo "dry-run rc=$?"
+pgrep -af "[s]cripts/lab.py|[d]ocker run" || echo "no probe process"
+python3 scripts/lab.py kernel-local $B --out ~/rt1204/ctl1 </dev/null; echo "ctl rc=$?"
+date -u +%FT%TZ
+python3 -c "import json; v=json.load(open(\"$HOME/rt1204/ctl1/verdict.json\")); print({k: v[k] for k in (\"node\",\"image\",\"exit\",\"seconds\")})"
+grep -c '"case": "point"' ~/rt1204/ctl1/output.txt
+grep '"case": "bits"' ~/rt1204/ctl1/output.txt | grep -v '"differs_at": \[\]' || echo "bits: all equal"
+grep '"case": "error"\|Traceback' ~/rt1204/ctl1/output.txt || echo "no error lines"
+grep -o '"timing": "[a-z]*"' ~/rt1204/ctl1/output.txt | sort | uniq -c
+tail -1 ~/rt1204/ctl1/output.txt
+python3 -c "
+import json, os, sys
+for path in sys.argv[1:]:
+    if not os.path.exists(path):
+        print(path, 'missing'); continue
+    for line in open(path):
+        r = json.loads(line) if line.startswith('{') else {}
+        if r.get('case') == 'point' and r['series'] == 16 and r['experts'] in (6, 36):
+            d = {s: {k: r[s]['derived'][k] for k in ('down_a_us', 'down_b_us')} for s in ('off', 'on') if s in r}
+            print(path.split('/')[-2], 'G', r['experts'], d)
+" ~/rt1204/run1/output.txt ~/rt1204/run2/output.txt ~/rt1204/ctl1/output.txt </dev/null
+pgrep -af "[s]cripts/lab.py|[d]ocker run" || echo "no probe process"
+EOF
+```
+
+预期（对不上都只记录，然后照常做 4.4 和第 6 步；`status` 3 和正式探针一样只记录）：
+
+- `ls` 是 `candidate.json  judge.py  lowg_down.py`。两个 `sha256sum`：第一行是对照的
+  `e8c010e524b0aa96fc24523dc7c54dc404a8a5285440bad590aa196d825ccf69`，第二行是 tip 的
+  `c4f32551cd8639e7ec39ee20e319f50ee738b7648c77ba61894aeee269bc6468`；`checkout dirty=0`。
+- dry-run 的 `docker run` 和 4.1 的只差挂载源，应是
+  `/home/colin/rt1204/ctl/experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py:/b/lowg_down.py:ro`；`dry-run rc=0`。
+- 第一个 `pgrep` 是 `no probe process`（正式探针没有残留）。列着别的进程就不跑对照：直接做 4.4，去第 6 步。
+- `ctl rc=0`；12 条 `"case": "point"`；`bits: all equal`；`no error lines`；`timing` 全是 `replay`（13 行：`setup` 一行，
+  每个点一行）；最后一行是 {"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}。
+- 最后一段打印 6 行：`run1`、`run2`、`ctl1` 各两行（G 6 和 G 36），每行是 `off`、`on` 的 `down_a_us`、`down_b_us`。
+  `ctl rc` 不为 0 或 `output.txt` 没写出来时，`ctl1` 的行会不全、没有，或只有一行 `missing`。照抄进汇报，怎么读见第 5 节。
+- 最后一个 `pgrep` 是 `no probe process`。
+
 ### 4.4 判读（10 秒；纯 Python，不需要 GPU）
 
 ```sh
@@ -263,14 +341,14 @@ ssh -n spark-eb1a 'cd ~/nvmodels/spark-ds41f/experiments/2026-12-04-lowg-down-pr
 
 预期：一张表（每行一个点的一种状态）和一段 JSON，`verdict` 是下面三条之一。
 
-### 4.5 取回（本机）
+### 4.5 取回（本机；在 4.6 之后）
 
 ```sh
 R=/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-04-lowg-down-probe/runs
-mkdir -p $R && cp ~/rt1204/*.txt $R/ && scp -r spark-eb1a:~/rt1204/run1 spark-eb1a:~/rt1204/run2 spark-eb1a:~/rt1204/hb.log $R/
+mkdir -p $R && cp ~/rt1204/*.txt $R/ && scp -r spark-eb1a:~/rt1204/run1 spark-eb1a:~/rt1204/run2 spark-eb1a:~/rt1204/ctl1 spark-eb1a:~/rt1204/hb.log $R/
 ```
 
-恢复更急就先恢复，恢复后再取回。
+恢复更急就先恢复，恢复后再取回。对照轮没跑（跳过，或没到）就没有 `ctl1`：把它从 `scp` 里去掉。
 
 ## 5. 怎么读（细节在记录的 README）
 
@@ -287,7 +365,12 @@ breaker（不带 PDL 属性的小 kernel，把程序化依赖边变成完全依�
 - (b) 明显快于 (a)（至少一半的比较超出界）：权重留在 L2 有真实收益，(c) 的预取值得立项。
 - 介于两者之间：mixed，读表。
 
-## 6. 恢复（T+26 到 T+35，预计 9 分钟）
+**对照轮**（`cae77d473` 的 bundle，没有 breaker；4.6）：行格式相同。读 G = 6 和 G = 36 的 16 行两个点
+（`"series": 16`，`"experts"` 是 6 和 36），`off`、`on` 各一个。正式探针同一行的 `down_b_us` 减去对照的，就是 breaker
+切掉的重叠，只记录，不设阈值：对照里 (b) 也明显快于 (a)，重叠的贡献小；两者的 `down_b_us` 差得多，breaker 的必要性
+就被定量证实。它只跑一次，没有离散度，不进 `judge.py` 的裁定。
+
+## 6. 恢复（T+30 到 T+39，预计 9 分钟）
 
 ### 6.1 head 回到生产提交（1 分钟）
 
@@ -363,11 +446,11 @@ head 的日志有 `8192-token tier` 那一行（worker 的日志没有这一行�
 - 改 bundle 脚本或 `candidate.json` 里的路径、参数笔误（记下改了什么、为什么）。
 - 对一次瞬时错误（ssh 断、docker 启动失败一次）重跑同一步一次。
 - 缩短点：`candidate.json` 的 `argv` 加 `"--groups", "6,12,24,36"`（先保 16 行的 G ∈ {6, 12, 24, 36}），或
-  `"--series", "16"` 只跑 16 行的系列；仍要跑两次。
-- 超时就跳过第二次、跳过取回，直接恢复。
+  `"--series", "16"` 只跑 16 行的系列；仍要跑两次。不适用于对照轮：对照的 bundle 一个文件都不改（4.6）。
+- 超时就跳过第二次、跳过对照轮、跳过取回，直接恢复。
 - 不允许：改 kernel、补丁内容、生产配置、镜像 tag；`--change-shape`；rsync 脏工作树；对生产容器发任何请求。
 
-## 8. 时间表（T+0 是开始第 1 步的时刻；停产约 25 到 30 分钟，全程上限 60 分钟）
+## 8. 时间表（T+0 是开始第 1 步的时刻；停产约 29 到 34 分钟，全程上限 60 分钟）
 
 | 步 | 起止 | 预计 | 超时线（两倍） |
 | --- | --- | --- | --- |
@@ -376,16 +459,20 @@ head 的日志有 `8192-token tier` 那一行（worker 的日志没有这一行�
 | 3 中继到 head | T+9 到 T+12 | 3 min | 6 min |
 | 4.1–4.2 预演 + 第一次 | T+12 到 T+19 | 7 min | 14 min |
 | 4.3 第二次 | T+19 到 T+23 | 4 min | 8 min |
-| 4.4–4.5 判读 + 取回 | T+23 到 T+26 | 3 min | 可跳过取回 |
-| 6.1–6.2 回到 3b6d47277 + 启动 | T+26 到 T+31 | 5 min | 10 min |
-| 6.4 核对 | T+31 到 T+35 | 4 min | 8 min |
+| 4.6 对照轮 | T+23 到 T+27 | 3 到 4 min | 8 min |
+| 4.4–4.5 判读 + 取回 | T+27 到 T+30 | 3 min | 可跳过取回 |
+| 6.1–6.2 回到 3b6d47277 + 启动 | T+30 到 T+35 | 5 min | 10 min |
+| 6.4 核对 | T+35 到 T+39 | 4 min | 8 min |
 
-停产从 2.3 的 `cluster stop` 起，到 6.2 的 `cluster ready` 止，预计 22 到 27 分钟。T+45 还没开始的步骤一律跳过，
+停产从 2.3 的 `cluster stop` 起，到 6.2 的 `cluster ready` 止，预计 26 到 31 分钟。T+45 还没开始的步骤一律跳过，
 直接恢复；T+60 之前生产必须回来（回滚也算回来）。
 
 ## 9. 要带回来的证据
 
-- 本机 `~/rt1204/*.txt`：`1-precheck`、`2-idle`、`2-stop`、`3-relay`、`4-dry-run`、`4-run1`、`4-run2`、`5-judge`、
-  `6-restore`、`7-verify`；head 的 `~/rt1204/`：`hb.log`，以及 `run1/`、`run2/` 的 `output.txt` 和 `verdict.json`。
+- 本机 `~/rt1204/*.txt`：`1-precheck`、`2-idle`、`2-stop`、`3-relay`、`4-dry-run`、`4-run1`、`4-run2`、`4-ctl`、
+  `5-judge`、`6-restore`、`7-verify`；head 的 `~/rt1204/`：`hb.log`，以及 `run1/`、`run2/`、`ctl1/` 的 `output.txt`
+  和 `verdict.json`。
+- 对照轮（没跑也要写明为什么）：`4-ctl.txt` 里的两个 `sha256sum`、dry-run 的挂载路径、`ctl rc`，和 4.6 最后一段
+  打印的 run1、run2、ctl1 两个点的 `down_a_us`、`down_b_us`，原样照抄。
 - 停机前后和恢复后的：四节点镜像 tag 与摘要、health、`vllm:num_requests_*`、`doctor --live` 的整段输出。
 - 每一步的实际起止时间（各文件的 `date -u` 行），每步的 rc，偏离和原因，没做的步骤，`judge.py` 的整段输出。

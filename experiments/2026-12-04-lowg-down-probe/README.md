@@ -142,6 +142,11 @@ Three limits of the readings:
   launch a call. Whether it cuts the overlap is a window's reading: `down_b_us` against the same
   point without it, recorded with no threshold. A difference under the noise still comes out
   negative (its GB/s is then absurd).
+  The window takes that reading as a control round ([window-brief.md](window-brief.md), 4.6): the
+  second revision's bundle (`cae77d473`, no breaker), taken from the commit and run once beside this
+  one, at G = 6 and G = 36 with 16 rows. This bundle's `down_b_us` less the control's is the overlap
+  the breaker cuts; and if (b) without the breaker is also clearly faster than (a), the overlap
+  contributes little to (b)'s gain over (a).
 
 ## Criterion
 
@@ -247,9 +252,13 @@ its own. The `bits` line now says which: the first differing element's row, rout
    recorded with no threshold. The first window left no point reading (it stopped at its first
    point), so the number without the breaker does not exist yet: comparing needs a run of the
    second revision's bundle (`cae77d473`) beside it.
-6. Every number: down's time in the two arms in both states, the cost of the fill to the chain,
-   the eviction reading, the two repeats' spread.
-7. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled
+6. The control round: the second revision's bundle without the breaker (`cae77d473`), unedited and
+   outside the checkout, run once (the brief's 4.6). Its `down_b_us` at G = 6 and G = 36, 16 rows,
+   beside this bundle's is how much overlap the breaker cuts. A control only: its failure, any of
+   them, stops nothing.
+7. Every number: down's time in the two arms in both states, the cost of the fill to the chain,
+   the two repeats' spread.
+8. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled
    boot).
 
 ## Source this was read from
