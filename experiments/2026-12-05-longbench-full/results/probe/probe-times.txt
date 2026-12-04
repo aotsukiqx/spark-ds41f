@@ -1,0 +1,9 @@
+2026-12-05 01:30:22 CST
+health 200 0.004357
+version 200 0.003669
+v1/models 200 0.003259
+metrics 200 0.007008 75107
+direct_stream_probe_start=2026-12-05 01:57:15 CST
+http=200 time_first_byte=0.013176s time_total=0.364237s size=2502
+probe_request_start=2026-12-05 02:08:40 CST
+http=200 time_first_byte=0.006362s time_total=0.216828s
