@@ -279,10 +279,22 @@ def _parse_stall_step(path: Path) -> dict[str, Any] | None:
     }
 
 
-def _parse_verdicts_text(path: Path) -> list[dict[str, str]]:
-    if not path.is_file():
-        return []
-    lines = path.read_text().splitlines()
+# A row of a verdict block: metric, change, ±95%, repeat, an optional floor and margin, verdict.
+_VERDICT_BLOCK_ROW = re.compile(
+    r"^(.+?)\s+([+-]\d+\.\d+%)\s+(\d+\.\d+%)\s+([+-]\d+\.\d+%)\s+(?:(\S+)\s+(\d+\.\d+%)\s+)?((?:better|same|worse).*)$"
+)
+# A row of one comparison ("######## base -> candidate"): the metric, the two arms' values
+# (the engine grid's geometric mean prints none), the change, the ±95% where the table prints
+# one, and the verdict, which ends the line.
+_COMPARISON_ROW = re.compile(
+    r"^(?P<metric>\S.*?)\s{2,}(?:\d[\d,]*(?:\.\d+)?\s+\d[\d,]*(?:\.\d+)?\s+)?"
+    r"(?P<change>[+-]\d+\.\d+%)\s+(?:(?P<ci95>\d+\.\d+%)\s+)?"
+    r"(?P<verdict>better|same|worse)(?: (?P<no_interval>\(no interval\)))?$"
+)
+
+
+def _verdict_block_rows(lines: list[str]) -> list[dict[str, str]]:
+    """The rows of a table's ``verdicts:`` block: one per headline metric, over the boots averaged."""
     verdicts = []
     in_verdicts = False
     for line in lines:
@@ -294,10 +306,7 @@ def _parse_verdicts_text(path: Path) -> list[dict[str, str]]:
                 break
             if line.lstrip().startswith("metric"):
                 continue
-            m = re.match(
-                r"^(.+?)\s+([+-]\d+\.\d+%)\s+(\d+\.\d+%)\s+([+-]\d+\.\d+%)\s+(?:(\S+)\s+(\d+\.\d+%)\s+)?((?:better|same|worse).*)$",
-                line.strip(),
-            )
+            m = _VERDICT_BLOCK_ROW.match(line.strip())
             if m:
                 verdicts.append(
                     {
@@ -309,6 +318,61 @@ def _parse_verdicts_text(path: Path) -> list[dict[str, str]]:
                     }
                 )
     return verdicts
+
+
+def _comparison_rows(lines: list[str]) -> list[dict[str, str | None]]:
+    """The rows of a table's comparison sections: under each ``== step`` heading, the metric
+    with its step's name before it, the change, the ±95% the table prints (None where it prints
+    none) and the verdict. No repeat: one boot against another has none."""
+    rows = []
+    step = None
+    in_comparison = False
+    for line in lines:
+        if line.startswith("########"):
+            in_comparison, step = True, None
+        elif in_comparison and line.startswith("== "):
+            step = line[3:].strip()
+        elif in_comparison and step is not None:
+            m = _COMPARISON_ROW.match(line)
+            if m:
+                rows.append(
+                    {
+                        "metric": f"{step}: {m['metric']}",
+                        "change": m["change"],
+                        "ci95": m["ci95"],
+                        "repeat": None,
+                        "verdict": m["verdict"] + (" (no interval)" if m["no_interval"] else ""),
+                    }
+                )
+    return rows
+
+
+def _parse_verdicts_text(
+    path: Path, where: str = "release-table.txt"
+) -> tuple[list[dict[str, str | None]], str | None]:
+    """A release table's verdict rows, and a sentence wherever they are not a verdict block's.
+
+    A run with a candidate repeat prints a ``verdicts:`` block, and its rows are the verdicts.
+    A run without one prints no block and states its comparison row by row (``######## base ->
+    candidate``, then one ``== step`` section after another): a table holding exactly one
+    comparison has those rows read, each one pair with no repeat and no ±95% where the table
+    prints none. A table of several comparisons without a block states no one set of verdicts,
+    so none of its rows is read. The sentence names ``where`` the table is."""
+    if not path.is_file():
+        return [], None
+    lines = path.read_text().splitlines()
+    if any(line.startswith("verdicts:") for line in lines):
+        return _verdict_block_rows(lines), None
+    comparisons = [line[len("######## "):].strip() for line in lines if line.startswith("########")]
+    if len(comparisons) != 1:
+        return [], (
+            f"{where} prints no verdicts block and holds {len(comparisons)} comparisons: "
+            "none of its rows is read as a verdict"
+        )
+    return _comparison_rows(lines), (
+        f"{where} prints no verdicts block (no candidate repeat): each row is one pair of "
+        f"{comparisons[0]}, with no repeat and the ±95% the table prints where it prints one"
+    )
 
 
 def load_suite_directory(suite_dir: Path) -> dict[str, Any]:
@@ -343,11 +407,15 @@ def load_suite_directory(suite_dir: Path) -> dict[str, Any]:
         if parsed_stall:
             stalls[stall_id] = parsed_stall
 
-    verdicts = _parse_verdicts_text(suite_dir / "release-table.txt")
+    verdicts, note = _parse_verdicts_text(suite_dir / "release-table.txt")
     if (single_dir / "release-table.txt").is_file():
-        verdicts.extend(_parse_verdicts_text(single_dir / "release-table.txt"))
+        single_rows, single_note = _parse_verdicts_text(
+            single_dir / "release-table.txt", "the single-stream suite's release-table.txt"
+        )
+        verdicts.extend(single_rows)
+        note = "; ".join(part for part in (note, single_note) if part)
 
-    return {
+    suite = {
         "id": stem,
         "path": f"manifests/suites/{stem}",
         "date": date_str,
@@ -364,6 +432,9 @@ def load_suite_directory(suite_dir: Path) -> dict[str, Any]:
         "stalls": stalls,
         "verdicts": verdicts,
     }
+    if note:
+        suite["verdicts_note"] = note
+    return suite
 
 
 def _stat_mean(obj: Any) -> float | None:
@@ -518,22 +589,47 @@ def load_benchmark_file(path: Path) -> dict[str, Any]:
     }
 
 
-def _load_shape_memory(bench_ref: str | None, override_raw: dict[str, Any] | None = None) -> dict[str, Any] | None:
-    if not bench_ref:
+def _reference_memory(ref_path: Path) -> tuple[Any, list[dict[str, Any]]] | None:
+    """A benchmark reference's memory records by node, and the node map its identity recorded
+    (each node's name, rank and whether it is the head). A suite keeps them in conditions.json
+    and suite.json, a benchmark file in its own ``memory`` and ``identity``."""
+    if ref_path.is_dir():
+        cond_path = ref_path / "conditions.json"
+        if not cond_path.is_file():
+            return None
+        memory = json.loads(cond_path.read_text()).get("memory")
+        identity = json.loads((ref_path / "suite.json").read_text()).get("metadata", {}).get("identity") or {}
+    elif ref_path.is_file():
+        data = json.loads(ref_path.read_text())
+        memory, identity = data.get("memory"), data.get("identity") or {}
+    else:
+        return None
+    return memory, (identity.get("topology") or {}).get("nodes") or []
+
+
+def _head_node(per_node: dict[str, dict[str, float]], nodes: list[dict[str, Any]]) -> str:
+    """The head among the nodes with a memory record: the one the reference's node map marks
+    as head, else dgx1 when it is among them, else the first in name order."""
+    for node in nodes:
+        if node.get("head") is True and node.get("name") in per_node:
+            return node["name"]
+    if "dgx1" in per_node:
+        return "dgx1"
+    return next(iter(per_node))
+
+
+def _load_shape_memory(ref_path: Path | None, override_raw: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """One shape's memory record: the promoted manifest's own when it carries one, else its
+    benchmark reference's, whose node map names the head."""
+    if ref_path is None:
         return None
     if isinstance(override_raw, dict) and override_raw:
-        mem_raw: Any = override_raw
+        mem_raw, nodes = override_raw, []
     else:
-        ref_path = ROOT / bench_ref
-        if ref_path.is_dir():
-            cond_path = ref_path / "conditions.json"
-            if not cond_path.is_file():
-                return None
-            mem_raw = json.loads(cond_path.read_text()).get("memory")
-        elif ref_path.is_file():
-            mem_raw = json.loads(ref_path.read_text()).get("memory")
-        else:
+        found = _reference_memory(ref_path)
+        if found is None:
             return None
+        mem_raw, nodes = found
     if not isinstance(mem_raw, dict) or not mem_raw:
         return None
     per_node: dict[str, dict[str, float]] = {}
@@ -545,7 +641,7 @@ def _load_shape_memory(bench_ref: str | None, override_raw: dict[str, Any] | Non
             }
     if not per_node:
         return None
-    head_key = "dgx1" if "dgx1" in per_node else next(iter(per_node))
+    head_key = _head_node(per_node, nodes)
     head_min = per_node[head_key]["min_available_gib"]
     worker_mins = [v["min_available_gib"] for k, v in per_node.items() if k != head_key]
     worker_min = min(worker_mins) if worker_mins else head_min
@@ -632,7 +728,7 @@ def collect_manifest_data() -> dict[str, Any]:
                 "prefix_cache_retention_interval": int(entry["sizing"]["prefix_cache_retention_interval"]),
                 "kv_capacity": kv,
                 "memory": _load_shape_memory(
-                    bench_ref,
+                    ROOT / bench_ref if bench_ref else None,
                     (promoted_manifest.get("capacity", {}).get(shape_name) or {}).get("memory"),
                 ),
                 "benchmark_reference": bench_ref,

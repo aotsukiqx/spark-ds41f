@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://switchle.ss/">
   <meta property="og:site_name" content="switchless">
-  <meta property="og:image" content="https://switchle.ss/og.png?v=cf5bbc2ce2">
+  <meta property="og:image" content="https://switchle.ss/og.png?v=b87b5fc00b">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="switchless* · DeepSeek V4.1 Flash on DGX Spark">
   <meta name="twitter:description" content="Native weights, a million tokens of context, correctness first, then speed. No switch required.*">
-  <meta name="twitter:image" content="https://switchle.ss/og.png?v=cf5bbc2ce2">
+  <meta name="twitter:image" content="https://switchle.ss/og.png?v=b87b5fc00b">
   <meta name="theme-color" content="#0f0d0b">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9864,7 +9864,7 @@ bin/spark --cluster-config config/cluster.json \
       "max_num_seqs": 16,
       "memory": {
         "cluster_min_available_gib": 18.91,
-        "head_min_available_gib": 20.58,
+        "head_min_available_gib": 18.91,
         "headroom_above_startup_guard_gib": 13.91,
         "headroom_above_steady_guard_gib": 15.91,
         "max_swap_growth_gib": 0.0,
@@ -9887,7 +9887,7 @@ bin/spark --cluster-config config/cluster.json \
           }
         },
         "worker_max_available_gib": 20.6,
-        "worker_min_available_gib": 18.91
+        "worker_min_available_gib": 20.57
       },
       "memory_saver_required": false,
       "name": "tp4-switched-eb1a",
@@ -11864,7 +11864,345 @@ bin/spark --cluster-config config/cluster.json \
       "suite_version": 1,
       "topology": "TP3",
       "transport": "oneshot-direct",
-      "verdicts": []
+      "verdicts": [
+        {
+          "change": "-1.32%",
+          "ci95": "0.81%",
+          "metric": "grid: decode 1x2 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.98%",
+          "ci95": "0.72%",
+          "metric": "grid: decode 4x8 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.69%",
+          "ci95": "0.68%",
+          "metric": "grid: decode 8x16 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.29%",
+          "ci95": "0.86%",
+          "metric": "grid: decode 1x3 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.76%",
+          "ci95": "0.70%",
+          "metric": "grid: decode 4x12 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.53%",
+          "ci95": "0.78%",
+          "metric": "grid: decode 8x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.87%",
+          "ci95": "0.71%",
+          "metric": "grid: decode 1x6 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.75%",
+          "ci95": "0.75%",
+          "metric": "grid: decode 2x12 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.85%",
+          "ci95": "0.69%",
+          "metric": "grid: decode 4x24 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.88%",
+          "ci95": "0.74%",
+          "metric": "grid: decode 8x48 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.20%",
+          "ci95": "0.93%",
+          "metric": "grid: decode 1x3 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.70%",
+          "ci95": "0.63%",
+          "metric": "grid: decode 8x24 rows @64K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.99%",
+          "ci95": "0.99%",
+          "metric": "grid: decode 1x3 rows @256K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.69%",
+          "ci95": "0.63%",
+          "metric": "grid: decode 8x24 rows @256K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.05%",
+          "ci95": "0.83%",
+          "metric": "grid: decode 1x3 rows @504K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.97%",
+          "ci95": "0.13%",
+          "metric": "grid: decode geometric mean (15)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.69%",
+          "ci95": "1.29%",
+          "metric": "c8: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.34%",
+          "ci95": "3.89%",
+          "metric": "c8: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.04%",
+          "ci95": "4.56%",
+          "metric": "c8: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.95%",
+          "ci95": "6.79%",
+          "metric": "c8: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.25%",
+          "ci95": null,
+          "metric": "c8: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-4.65%",
+          "ci95": null,
+          "metric": "c8: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "+0.23%",
+          "ci95": null,
+          "metric": "c8: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.42%",
+          "ci95": null,
+          "metric": "c8: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.18%",
+          "ci95": null,
+          "metric": "c8: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.05%",
+          "ci95": "1.44%",
+          "metric": "c4: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.13%",
+          "ci95": "1.99%",
+          "metric": "c4: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.87%",
+          "ci95": "2.94%",
+          "metric": "c4: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.91%",
+          "ci95": "5.19%",
+          "metric": "c4: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.11%",
+          "ci95": null,
+          "metric": "c4: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-3.32%",
+          "ci95": null,
+          "metric": "c4: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "+0.09%",
+          "ci95": null,
+          "metric": "c4: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.00%",
+          "ci95": null,
+          "metric": "c4: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.03%",
+          "ci95": null,
+          "metric": "c4: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.33%",
+          "ci95": "21.03%",
+          "metric": "poisson: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.46%",
+          "ci95": "27.48%",
+          "metric": "poisson: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.35%",
+          "ci95": "41.61%",
+          "metric": "poisson: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.49%",
+          "ci95": "6.14%",
+          "metric": "poisson: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.37%",
+          "ci95": null,
+          "metric": "poisson: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.87%",
+          "ci95": null,
+          "metric": "poisson: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-2.20%",
+          "ci95": null,
+          "metric": "poisson: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+6.15%",
+          "ci95": null,
+          "metric": "poisson: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "worse (no interval)"
+        },
+        {
+          "change": "+1.12%",
+          "ci95": null,
+          "metric": "poisson: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.06%",
+          "ci95": null,
+          "metric": "poisson: goodput req/s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.22%",
+          "ci95": "1.17%",
+          "metric": "prefill: prefill 32,768 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.08%",
+          "ci95": "0.59%",
+          "metric": "prefill: prefill 131,072 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.00%",
+          "ci95": "0.52%",
+          "metric": "prefill: prefill 262,144 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.01%",
+          "ci95": "0.16%",
+          "metric": "prefill: prefill 500,000 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        }
+      ],
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of r6s-1017 -> r6u-wo-1017, with no repeat and the \u00b195% the table prints where it prints one"
     },
     {
       "date": "2026-10-17",
@@ -12162,7 +12500,387 @@ bin/spark --cluster-config config/cluster.json \
       "suite_version": 2,
       "topology": "TP4",
       "transport": "oneshot-ring4",
-      "verdicts": []
+      "verdicts": [
+        {
+          "change": "-0.05%",
+          "ci95": "0.30%",
+          "metric": "grid: decode 1x2 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.14%",
+          "ci95": "0.91%",
+          "metric": "grid: decode 4x8 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.07%",
+          "ci95": "0.92%",
+          "metric": "grid: decode 8x16 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.78%",
+          "ci95": "1.06%",
+          "metric": "grid: decode 16x32 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.08%",
+          "ci95": "1.12%",
+          "metric": "grid: decode 1x3 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.40%",
+          "ci95": "1.05%",
+          "metric": "grid: decode 4x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.53%",
+          "ci95": "0.86%",
+          "metric": "grid: decode 8x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.19%",
+          "ci95": "0.91%",
+          "metric": "grid: decode 16x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.61%",
+          "ci95": "1.24%",
+          "metric": "grid: decode 1x6 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.07%",
+          "ci95": "1.16%",
+          "metric": "grid: decode 2x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.50%",
+          "ci95": "0.92%",
+          "metric": "grid: decode 4x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.30%",
+          "ci95": "0.94%",
+          "metric": "grid: decode 8x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.07%",
+          "ci95": "0.79%",
+          "metric": "grid: decode 12x72 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.60%",
+          "ci95": "0.71%",
+          "metric": "grid: decode 16x96 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.48%",
+          "ci95": "1.38%",
+          "metric": "grid: decode 1x3 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.12%",
+          "ci95": "1.00%",
+          "metric": "grid: decode 8x24 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.53%",
+          "ci95": "0.98%",
+          "metric": "grid: decode 16x48 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.10%",
+          "ci95": "1.27%",
+          "metric": "grid: decode 1x3 rows @256K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.19%",
+          "ci95": "0.88%",
+          "metric": "grid: decode 8x24 rows @256K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.44%",
+          "ci95": "0.90%",
+          "metric": "grid: decode 1x3 rows @1016K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.05%",
+          "ci95": "0.14%",
+          "metric": "grid: decode geometric mean (20)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.11%",
+          "ci95": "0.95%",
+          "metric": "c16: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.96%",
+          "ci95": "2.11%",
+          "metric": "c16: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.82%",
+          "ci95": "2.12%",
+          "metric": "c16: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.17%",
+          "ci95": "4.17%",
+          "metric": "c16: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.90%",
+          "ci95": null,
+          "metric": "c16: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+1.94%",
+          "ci95": null,
+          "metric": "c16: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.92%",
+          "ci95": null,
+          "metric": "c16: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.32%",
+          "ci95": null,
+          "metric": "c16: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.89%",
+          "ci95": null,
+          "metric": "c16: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.03%",
+          "ci95": "1.13%",
+          "metric": "c8: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+2.78%",
+          "ci95": "3.98%",
+          "metric": "c8: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.67%",
+          "ci95": "4.72%",
+          "metric": "c8: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.63%",
+          "ci95": "7.07%",
+          "metric": "c8: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-3.10%",
+          "ci95": null,
+          "metric": "c8: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-0.92%",
+          "ci95": null,
+          "metric": "c8: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.56%",
+          "ci95": null,
+          "metric": "c8: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.53%",
+          "ci95": null,
+          "metric": "c8: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.56%",
+          "ci95": null,
+          "metric": "c8: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.11%",
+          "ci95": "16.87%",
+          "metric": "poisson: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.75%",
+          "ci95": "21.42%",
+          "metric": "poisson: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.92%",
+          "ci95": "41.30%",
+          "metric": "poisson: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.18%",
+          "ci95": "6.50%",
+          "metric": "poisson: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.92%",
+          "ci95": null,
+          "metric": "poisson: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.79%",
+          "ci95": null,
+          "metric": "poisson: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.21%",
+          "ci95": null,
+          "metric": "poisson: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-2.54%",
+          "ci95": null,
+          "metric": "poisson: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.21%",
+          "ci95": null,
+          "metric": "poisson: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.53%",
+          "ci95": null,
+          "metric": "poisson: goodput req/s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+3.82%",
+          "ci95": "0.64%",
+          "metric": "prefill: prefill 32,768 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+4.21%",
+          "ci95": "1.08%",
+          "metric": "prefill: prefill 131,072 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+3.83%",
+          "ci95": "0.56%",
+          "metric": "prefill: prefill 262,144 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+3.66%",
+          "ci95": "0.19%",
+          "metric": "prefill: prefill 524,288 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+3.19%",
+          "ci95": "0.45%",
+          "metric": "prefill: prefill 1,000,000 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        }
+      ],
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of r6n-tp4-1017 -> r6v-tp4-1017, with no repeat and the \u00b195% the table prints where it prints one"
     },
     {
       "date": "2026-10-19",
@@ -13166,7 +13884,8 @@ bin/spark --cluster-config config/cluster.json \
       "suite_version": 1,
       "topology": "TP3",
       "transport": "oneshot-direct",
-      "verdicts": []
+      "verdicts": [],
+      "verdicts_note": "release-table.txt prints no verdicts block and holds 3 comparisons: none of its rows is read as a verdict"
     },
     {
       "date": "2026-10-22",
@@ -13756,7 +14475,408 @@ bin/spark --cluster-config config/cluster.json \
       "suite_version": 1,
       "topology": "TP3",
       "transport": "oneshot-direct",
-      "verdicts": []
+      "verdicts": [
+        {
+          "change": "-1.80%",
+          "ci95": "0.82%",
+          "metric": "grid: decode 1x2 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.74%",
+          "ci95": "0.78%",
+          "metric": "grid: decode 4x8 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.53%",
+          "ci95": "0.78%",
+          "metric": "grid: decode 8x16 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.95%",
+          "ci95": "1.03%",
+          "metric": "grid: decode 1x3 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.81%",
+          "ci95": "0.96%",
+          "metric": "grid: decode 4x12 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.31%",
+          "ci95": "0.69%",
+          "metric": "grid: decode 8x24 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.17%",
+          "ci95": "0.98%",
+          "metric": "grid: decode 1x6 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.11%",
+          "ci95": "0.97%",
+          "metric": "grid: decode 2x12 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.07%",
+          "ci95": "0.81%",
+          "metric": "grid: decode 4x24 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.51%",
+          "ci95": "0.78%",
+          "metric": "grid: decode 8x48 rows @4K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.84%",
+          "ci95": "1.35%",
+          "metric": "grid: decode 1x3 rows @64K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.62%",
+          "ci95": "0.79%",
+          "metric": "grid: decode 8x24 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.14%",
+          "ci95": "1.19%",
+          "metric": "grid: decode 1x3 rows @256K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.41%",
+          "ci95": "0.73%",
+          "metric": "grid: decode 8x24 rows @256K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.80%",
+          "ci95": "1.04%",
+          "metric": "grid: decode 1x3 rows @1016K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.65%",
+          "ci95": "0.16%",
+          "metric": "grid: decode geometric mean (15)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+0.22%",
+          "ci95": "1.34%",
+          "metric": "c8: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.00%",
+          "ci95": "2.65%",
+          "metric": "c8: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.23%",
+          "ci95": "3.41%",
+          "metric": "c8: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.05%",
+          "ci95": "6.31%",
+          "metric": "c8: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.01%",
+          "ci95": null,
+          "metric": "c8: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+3.03%",
+          "ci95": null,
+          "metric": "c8: TTFT p99 s",
+          "repeat": null,
+          "verdict": "worse (no interval)"
+        },
+        {
+          "change": "-0.91%",
+          "ci95": null,
+          "metric": "c8: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.00%",
+          "ci95": null,
+          "metric": "c8: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.14%",
+          "ci95": null,
+          "metric": "c8: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.59%",
+          "ci95": "1.99%",
+          "metric": "c4: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.64%",
+          "ci95": "2.46%",
+          "metric": "c4: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.02%",
+          "ci95": "4.12%",
+          "metric": "c4: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.04%",
+          "ci95": "7.66%",
+          "metric": "c4: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.35%",
+          "ci95": null,
+          "metric": "c4: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-4.69%",
+          "ci95": null,
+          "metric": "c4: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-0.68%",
+          "ci95": null,
+          "metric": "c4: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.62%",
+          "ci95": null,
+          "metric": "c4: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.59%",
+          "ci95": null,
+          "metric": "c4: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.03%",
+          "ci95": "22.29%",
+          "metric": "poisson: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.76%",
+          "ci95": "25.91%",
+          "metric": "poisson: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.48%",
+          "ci95": "43.71%",
+          "metric": "poisson: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.53%",
+          "ci95": "7.02%",
+          "metric": "poisson: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.95%",
+          "ci95": null,
+          "metric": "poisson: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.09%",
+          "ci95": null,
+          "metric": "poisson: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.80%",
+          "ci95": null,
+          "metric": "poisson: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.66%",
+          "ci95": null,
+          "metric": "poisson: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.81%",
+          "ci95": null,
+          "metric": "poisson: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.99%",
+          "ci95": null,
+          "metric": "poisson: goodput req/s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+26.14%",
+          "ci95": "0.74%",
+          "metric": "prefill: prefill 32,768 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+28.22%",
+          "ci95": "0.67%",
+          "metric": "prefill: prefill 131,072 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+26.84%",
+          "ci95": "0.49%",
+          "metric": "prefill: prefill 262,144 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+25.50%",
+          "ci95": "0.34%",
+          "metric": "prefill: prefill 500,000 tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+1.85%",
+          "ci95": "7.06%",
+          "metric": "c1: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.61%",
+          "ci95": "2.86%",
+          "metric": "c1: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.23%",
+          "ci95": "9.90%",
+          "metric": "c1: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.42%",
+          "ci95": "17.76%",
+          "metric": "c1: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-3.41%",
+          "ci95": null,
+          "metric": "c1: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-3.63%",
+          "ci95": null,
+          "metric": "c1: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-1.26%",
+          "ci95": null,
+          "metric": "c1: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-2.37%",
+          "ci95": null,
+          "metric": "c1: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+1.70%",
+          "ci95": null,
+          "metric": "c1: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        }
+      ],
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of spark-ds41f-1022 -> candidate-6, with no repeat and the \u00b195% the table prints where it prints one; the single-stream suite's release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of spark-ds41f-1022 -> candidate-6, with no repeat and the \u00b195% the table prints where it prints one"
     },
     {
       "date": "2026-10-25",
@@ -23836,6 +24956,587 @@ bin/spark --cluster-config config/cluster.json \
       "transport": "oneshot-switched",
       "verdicts": [
         {
+          "change": "+0.23%",
+          "ci95": "0.30%",
+          "metric": "grid: decode 1x2 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.15%",
+          "ci95": "0.21%",
+          "metric": "grid: decode 4x8 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.05%",
+          "ci95": "0.22%",
+          "metric": "grid: decode 8x16 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.31%",
+          "ci95": "0.71%",
+          "metric": "grid: decode 16x32 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.37%",
+          "ci95": "0.78%",
+          "metric": "grid: decode 1x3 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.74%",
+          "ci95": "0.77%",
+          "metric": "grid: decode 4x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.05%",
+          "ci95": "0.26%",
+          "metric": "grid: decode 8x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.23%",
+          "ci95": "0.67%",
+          "metric": "grid: decode 16x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.44%",
+          "ci95": "1.31%",
+          "metric": "grid: decode 1x6 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.76%",
+          "ci95": "1.39%",
+          "metric": "grid: decode 2x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.14%",
+          "ci95": "0.25%",
+          "metric": "grid: decode 4x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.10%",
+          "ci95": "0.32%",
+          "metric": "grid: decode 8x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.22%",
+          "ci95": "0.42%",
+          "metric": "grid: decode 12x72 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.15%",
+          "ci95": "0.45%",
+          "metric": "grid: decode 16x96 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.20%",
+          "ci95": "0.47%",
+          "metric": "grid: decode 1x3 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.13%",
+          "ci95": "0.11%",
+          "metric": "grid: decode 8x24 rows @64K",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "+0.26%",
+          "ci95": "0.62%",
+          "metric": "grid: decode 16x48 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.29%",
+          "ci95": "0.34%",
+          "metric": "grid: decode 1x3 rows @256K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.13%",
+          "ci95": "0.11%",
+          "metric": "grid: decode 8x24 rows @256K",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-1.00%",
+          "ci95": "1.31%",
+          "metric": "grid: decode 1x3 rows @692K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.07%",
+          "ci95": "0.10%",
+          "metric": "grid: decode geometric mean (20)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+4.08%",
+          "ci95": "0.87%",
+          "metric": "c16: output tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+3.98%",
+          "ci95": "0.33%",
+          "metric": "c16: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+4.22%",
+          "ci95": "1.83%",
+          "metric": "c16: engine steps/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.14%",
+          "ci95": "2.14%",
+          "metric": "c16: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.08%",
+          "ci95": "4.58%",
+          "metric": "c16: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.46%",
+          "ci95": null,
+          "metric": "c16: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-5.05%",
+          "ci95": null,
+          "metric": "c16: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-2.59%",
+          "ci95": "0.71%",
+          "metric": "c16: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.95%",
+          "ci95": null,
+          "metric": "c16: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-3.66%",
+          "ci95": null,
+          "metric": "c16: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "+2.70%",
+          "ci95": null,
+          "metric": "c16: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.40%",
+          "ci95": "1.33%",
+          "metric": "c8: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.20%",
+          "ci95": "0.56%",
+          "metric": "c8: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.43%",
+          "ci95": "2.10%",
+          "metric": "c8: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.04%",
+          "ci95": "3.08%",
+          "metric": "c8: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.01%",
+          "ci95": "6.00%",
+          "metric": "c8: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.18%",
+          "ci95": null,
+          "metric": "c8: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.12%",
+          "ci95": null,
+          "metric": "c8: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-2.71%",
+          "ci95": "1.07%",
+          "metric": "c8: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.15%",
+          "ci95": null,
+          "metric": "c8: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+1.02%",
+          "ci95": null,
+          "metric": "c8: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.16%",
+          "ci95": null,
+          "metric": "c8: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.04%",
+          "ci95": "19.20%",
+          "metric": "poisson: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+2.27%",
+          "ci95": "0.93%",
+          "metric": "poisson: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+2.05%",
+          "ci95": "24.97%",
+          "metric": "poisson: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-3.39%",
+          "ci95": "57.14%",
+          "metric": "poisson: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.25%",
+          "ci95": "7.44%",
+          "metric": "poisson: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.51%",
+          "ci95": null,
+          "metric": "poisson: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-20.49%",
+          "ci95": null,
+          "metric": "poisson: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-4.19%",
+          "ci95": "1.73%",
+          "metric": "poisson: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.66%",
+          "ci95": null,
+          "metric": "poisson: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-6.06%",
+          "ci95": null,
+          "metric": "poisson: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "+1.55%",
+          "ci95": null,
+          "metric": "poisson: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+3.57%",
+          "ci95": null,
+          "metric": "poisson: goodput req/s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-42.44%",
+          "ci95": "5.08%",
+          "metric": "stall-3: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-42.63%",
+          "ci95": "5.01%",
+          "metric": "stall-3: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-33.87%",
+          "ci95": "8.64%",
+          "metric": "stall-3: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+91.19%",
+          "ci95": "185.89%",
+          "metric": "stall-3: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-44.19%",
+          "ci95": "0.43%",
+          "metric": "stall-3: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-31.72%",
+          "ci95": "25.68%",
+          "metric": "stall-3: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-11.91%",
+          "ci95": "1.74%",
+          "metric": "stall-3: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-36.84%",
+          "ci95": "8.38%",
+          "metric": "stall-3: short request TTFT p50 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-38.80%",
+          "ci95": "4.06%",
+          "metric": "stall-3: short request TTFT max during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-40.69%",
+          "ci95": "2.91%",
+          "metric": "stall-11: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-42.08%",
+          "ci95": "3.44%",
+          "metric": "stall-11: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-31.48%",
+          "ci95": "3.79%",
+          "metric": "stall-11: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.72%",
+          "ci95": "61.71%",
+          "metric": "stall-11: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-43.43%",
+          "ci95": "0.27%",
+          "metric": "stall-11: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-11.18%",
+          "ci95": "2.63%",
+          "metric": "stall-11: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-15.42%",
+          "ci95": "2.47%",
+          "metric": "stall-11: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-37.55%",
+          "ci95": "33.96%",
+          "metric": "stall-11: short request TTFT p50 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-55.81%",
+          "ci95": "12.72%",
+          "metric": "stall-11: short request TTFT max during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-38.78%",
+          "ci95": "2.47%",
+          "metric": "stall-15: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-41.77%",
+          "ci95": "2.63%",
+          "metric": "stall-15: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-35.22%",
+          "ci95": "3.26%",
+          "metric": "stall-15: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-56.63%",
+          "ci95": "83.92%",
+          "metric": "stall-15: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-43.15%",
+          "ci95": "0.83%",
+          "metric": "stall-15: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.22%",
+          "ci95": "3.60%",
+          "metric": "stall-15: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-18.10%",
+          "ci95": "4.98%",
+          "metric": "stall-15: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-0.58%",
+          "ci95": "1.00%",
+          "metric": "prefill: prefill 32,768 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.30%",
+          "ci95": "0.35%",
+          "metric": "prefill: prefill 131,072 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.98%",
+          "ci95": "2.70%",
+          "metric": "prefill: prefill 262,144 tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
           "change": "+0.01%",
           "ci95": "0.31%",
           "metric": "c1: decode tok/s, paired",
@@ -23849,7 +25550,8 @@ bin/spark --cluster-config config/cluster.json \
           "repeat": "+0.17%",
           "verdict": "same (both boots of each, reference repeat -1.42%)"
         }
-      ]
+      ],
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-11-29-spark-ds41f-1129-tp4-switched (recorded) -> 1201-8192, with no repeat and the \u00b195% the table prints where it prints one"
     }
   ],
   "timeline": [

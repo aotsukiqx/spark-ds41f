@@ -27,11 +27,12 @@ paired `c16 +3.98%` `better`, `c8 +0.40%`, `poisson -0.04%` and the solo prefill
 `8x24` at 64K and 256K, read `+0.13%` ±0.11% `worse` by the table's letter, as the 4,096 record read them);
 the single-stream and sampled records are the 4,096 boots'. `single-stream c1 +0.01%` (`same`);
 sampled `c16 +3.77%` (`better`, the day), `c8` and `c1` `same`. The long-context row (`c8-context-131k`) stops
-on the bench's thermal guard on `spark-141e` (80 C); run by hand through Sonar's client it is `same` (183.5
-against 183.7 tok/s). Lowest `MemAvailable` `18.86 GiB` on the head, `0.0 GiB` swap growth, `spark-141e`'s GPU
-at most `77 C` in the bench's watch with `0 ms` in thermal slowdown, warm boot `+74 s`. Rollback is
-`site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. The paragraphs below describe the upstream repository's
-releases; every other shape keeps their references.
+on the bench's thermal guard on `spark-141e` (80 C); run by hand through Sonar's client at 4,096 it is `same`
+(183.7 against 183.5 tok/s), and the 8,192 tier did not run it. In the 8,192 boot's watch (`conditions.json`)
+the lowest `MemAvailable` is `18.91 GiB` on the head with `0.0 GiB` swap growth, and `spark-141e`'s GPU at
+most `78 C` with `0 ms` in thermal slowdown; API ready at `+78.3 s`, the memory guards on every node at
+`+78.6 s`. Rollback is `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. The paragraphs below describe the
+upstream repository's releases; every other shape keeps their references.
 
 Before `spark-ds41f-1201`, this site's production was **spark-ds41f-1129** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1129](../releases/spark-ds41f-1129/)), serving DeepSeek-V4.1-Flash-1017 from node-local
