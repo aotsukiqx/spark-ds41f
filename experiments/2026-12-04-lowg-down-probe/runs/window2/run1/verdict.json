@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "summary": "",
+  "failed": [],
+  "batch_variant": [],
+  "bits_unequal": [],
+  "errors": [],
+  "groups": [],
+  "bits": [],
+  "timings": [],
+  "node": "spark-eb1a",
+  "image": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+  "exit": 0,
+  "seconds": 41.6,
+  "inputs_sha256": {
+    "candidate.json": "8e99b8abd92a8a484e8c3149d3a55314c88008ce4722c7c2cd612da252a325c7",
+    "judge.py": "fbd79921d16eb6e85b56f2f934ef0a481a31f88612152ba584d92e677eac69e9",
+    "lowg_down.py": "c4f32551cd8639e7ec39ee20e319f50ee738b7648c77ba61894aeee269bc6468"
+  }
+}

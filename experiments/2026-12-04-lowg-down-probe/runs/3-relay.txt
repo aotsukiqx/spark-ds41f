@@ -1,0 +1,16 @@
+2026-12-04T13:15:44Z
+/tmp/lowg.bundle is okay
+The bundle contains this ref:
+89b8473f4b6a6513737f1455744cba5146e521dc refs/heads/aotsukiqx/lowg-down-probe
+The bundle requires this ref:
+3b6d4727775487669019d6c3d74c008cd61b75c0 
+The bundle uses this hash algorithm: sha1
+head 89b8473f4 dirty=0
+89b8473f4 experiments(spark-eb1a): low-G down probe prepared offline: a kernel-lab bundle timing the routed down GEMM cold and after gate/up at G 6-96 with the next L2 window's fill off and on, with the window brief, a judge and a CPU mock; nothing measured
+candidate.json
+judge.py
+lowg_down.py
+spark-141e 3b6d47277 dirty=0
+spark-a89f 3b6d47277 dirty=0
+spark-2fe7 3b6d47277 dirty=0
+2026-12-04T13:15:46Z

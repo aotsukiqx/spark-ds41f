@@ -1,0 +1,9 @@
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_58a4fd079b78",
+  "since": "2026-12-04T13:14:20Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-04T13:22:20Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is up again: restored at 2026-12-04T13:19:36Z from config/cluster.json (spark-ds41f:1201, nodes at 3b6d47277); the holder closes the window after the receipts.",
+  "production_config": "config/cluster.json",
+  "note": "production restored at 2026-12-04T13:19:36Z; receipts then close (experiments/2026-12-04-lowg-down-probe/; window brief .work/lowg-window-brief.md; owner opened the window)"
+}

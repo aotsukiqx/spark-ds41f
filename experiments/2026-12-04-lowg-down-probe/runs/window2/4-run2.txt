@@ -1,0 +1,10 @@
+2026-12-04T14:36:45Z
+2026-12-04T14:37:25Z kernel lowg-down: pass in 40 s
+run2 rc=0
+2026-12-04T14:37:25Z
+{'node': 'spark-eb1a', 'image': 'sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f', 'exit': 0, 'seconds': 39.5}
+12
+bits: all equal
+no error lines
+     14 "timing": "replay"
+{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}

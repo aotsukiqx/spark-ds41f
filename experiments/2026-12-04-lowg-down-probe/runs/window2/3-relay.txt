@@ -1,0 +1,22 @@
+2026-12-04T14:34:34Z
+The bundle contains this ref:
+90771bb0211b627466dae39a472ec84c6a36dbff refs/heads/aotsukiqx/lowg-down-probe
+The bundle requires this ref:
+3b6d4727775487669019d6c3d74c008cd61b75c0 
+The bundle uses this hash algorithm: sha1
+/tmp/lowg.bundle is okay
+4b1c842f76d859a2e752125b6e44890bacaf6c6c6211cc5ac39c6c2af9b21c68  /tmp/lowg.bundle
+head 90771bb02 dirty=0
+90771bb02 experiments(spark-eb1a): the low-G down probe's window brief adds the control round: the second revision's bundle without the breaker (cae77d473), taken from the commit outside the checkout and run once after the formal probe, read at G 6 and G 36 with 16 rows; nothing measured
+candidate.json
+judge.py
+lowg_down.py
+spark-141e 3b6d47277 dirty=0
+spark-a89f 3b6d47277 dirty=0
+spark-2fe7 3b6d47277 dirty=0
+commit
+c4f32551cd8639e7ec39ee20e319f50ee738b7648c77ba61894aeee269bc6468  experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py
+8e99b8abd92a8a484e8c3149d3a55314c88008ce4722c7c2cd612da252a325c7  experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/candidate.json
+fbd79921d16eb6e85b56f2f934ef0a481a31f88612152ba584d92e677eac69e9  experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/judge.py
+2026-12-04T14:34:37Z
+relay gate ok

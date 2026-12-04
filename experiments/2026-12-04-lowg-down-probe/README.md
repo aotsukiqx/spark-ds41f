@@ -1,11 +1,14 @@
 # The down GEMM at low G: cold, and after gate/up (2026-12-04)
 
-Status: **run once, nothing measured.** The first window (2026-12-04) stopped at its first point:
-its `bits` line flagged three pools and the script then crashed in the subtraction branch of
-`derived()` (`runs/report.md`). Both were faults of the bundle's glue, repaired in the second
-revision (the section "The first window's stop, read offline"). A third revision puts a
-breaker on every SwiGLU-to-down edge. Every number below is arithmetic
-from the source or a quotation of a record.
+Status: **measured in two windows on 2026-12-04; `judge.py` says `mixed`, and read from the whole
+table direction C is closed and direction A is not set up** (the section "Results"). The first
+window stopped at its first point and left no reading: its `bits` line flagged three pools and the
+script then crashed in the subtraction branch of `derived()`, faults of the bundle's glue
+([runs/report.md](runs/report.md); the section "The first window's stop, read offline"). The second
+window measured two runs of the third revision's bundle, which puts a breaker on every
+SwiGLU-to-down edge, and the control round ([runs/window2/report.md](runs/window2/report.md)).
+Nothing in the image changes. Every number below is arithmetic from the source or a quotation of a
+record; under "Results" each is a window's reading, with the file it is in.
 
 ## Question
 
@@ -233,6 +236,141 @@ not twenty-four (the garbage of three allocations), and whether a route row diff
 one did, the kernel's output depends on its launch context (the programmatic edge), a finding of
 its own. The `bits` line now says which: the first differing element's row, route and patterns.
 
+## Results (two windows, 2026-12-04)
+
+`judge.py` says **`mixed`**: (b) differs from (a) beyond the spread in some points only
+(`runs/window2/5-judge.txt`, line 84). Read from the whole table, on this site: **direction C is
+closed, and direction A is not set up** (below). The receipts of both windows are under `runs/`;
+the two reports say "not committed" because they were written before this commit.
+
+- **The first window** (the first revision's bundle, `89b8473f4`) left no reading: run 1 exited 1
+  after 28.3 s, at its first point's `bits` line, and production was down 4 min 44 s
+  (`runs/report.md`: "Outcome", "Timeline" and "What run 1 said").
+- **The second window** (this bundle at `90771bb02`) measured run 1 (41.6 s), run 2 (39.5 s) and
+  the control round (39.1 s), each `exit` 0 with 12 points; production was down 8 min 54 s and is
+  back on `spark-ds41f:1201`, four nodes at `3b6d47277` (`runs/window2/report.md`: "Outcome" and
+  "Timeline"; `runs/window2/run1/verdict.json`, `run2/verdict.json`, `ctl1/verdict.json`). In all
+  three runs every `bits` line is `"differs_at": []` and every `done` line
+  `{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}` (`runs/window2/report.md`,
+  "What the runs said", items 2 and 4).
+
+The eight comparisons the criterion judges, at G <= 16 (`runs/window2/5-judge.txt`, lines 4-7 and
+16-19; the whole table of 24 is there and in `runs/window2/report.md`, "`judge.py` over run 1 and
+run 2"). Microseconds a launch are the mean of run 1 and run 2; the GB/s are run 1's. `faster` and
+`slow` are beyond the two runs' spread, `=` within it.
+
+| series | G | rows | state | `down_a_us` | `down_b_us` | (b) against (a) | difference | `down_a_gbs` | `down_b_gbs` | line |
+| --- | --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| 2 | 6 | 2 | off | 40.13 | 39.80 | `=` | +0.8 % | 227.0 | 230.5 | 4 |
+| 2 | 6 | 2 | on | 37.76 | 40.20 | `=` | -6.5 % | 234.3 | 227.8 | 5 |
+| 2 | 12 | 4 | off | 76.95 | 78.74 | `slow` | -2.3 % | 239.1 | 230.8 | 6 |
+| 2 | 12 | 4 | on | 84.49 | 96.61 | `=` | -14.3 % | 236.4 | 235.4 | 7 |
+| 16 | 6 | 16 | off | 55.10 | 57.41 | `slow` | -4.2 % | 166.7 | 158.2 | 16 |
+| 16 | 6 | 16 | on | 43.92 | 49.32 | `slow` | -12.3 % | 209.3 | 186.1 | 17 |
+| 16 | 12 | 32 | off | 110.57 | 106.76 | `faster` | +3.4 % | 165.8 | 173.1 | 18 |
+| 16 | 12 | 32 | on | 106.61 | 102.07 | `faster` | +4.3 % | 172.4 | 179.9 | 19 |
+
+### Direction C is closed
+
+**1. (a) against (b) has no consistent direction where the criterion judges.** Of the eight
+comparisons at G <= 16, (b) is clearly faster in 2, clearly slower in 3 and `=` in 3
+(`runs/window2/5-judge.txt`, lines 31-33: `"comparisons": 8`, `"clearly_faster": 2`,
+`"clearly_slower": 3`). The sign turns with the point: slower at G 6 with 16 rows in both states
+(-4.2 % and -12.3 %, lines 16-17) and at G 12 with 2 rows and the fill off (-2.3 %, line 6);
+faster at G 12 with 16 rows in both states (+3.4 % and +4.3 %, lines 18-19); `=` in the other
+three (lines 4, 5 and 7). The largest difference beyond the spread is 5.40 µs (`down_b_us` less
+`down_a_us` at 16 rows, G 6, fill on: 49.32 against 43.92, line 17), and at three points of the
+same two runs the runs differ from each other by more: `down_b_us` ±18.83 µs on 96.61 µs and
+`down_a_us` ±7.05 µs on 84.49 µs at 2 rows, G 12, fill on, and `down_a_us` ±20.63 µs on 646.41 µs
+at 2 rows, G 96, fill on (`runs/window2/report.md`, "Readings", the rows `2 | 12 | 4 | on` and
+`2 | 96 | 32 | on`). The control round adds one movement that is not the arm's: (a) at 16 rows,
+G 6, fill on reads 43.92 ±0.18 µs here and 57.14 µs in the control, 13.22 µs (23.1 %), while (b)
+reads 49.32 and 49.33 µs (`runs/window2/report.md`, "The control round (4.6)", the rows
+`G 6 | on`). So the L2's state that gate/up leaves behind does not move `down`'s time in one
+direction.
+
+**2. The room C needs is not there in the shape the review describes.** The review reads `down` at
+75-163 GB/s for G = 6-36 ("Question"). Here, in the `a GB/s` and `b GB/s` columns of
+`runs/window2/5-judge.txt`:
+
+- with 2 rows a group, `down` reads 227.0-241.3 GB/s at every point from G 6 to G 96 (lines 4-15):
+  94-100 % of the review's ceiling of 240.6 GB/s, with no prefetch;
+- with 16 rows a group, 158.2-209.3 GB/s over G = 6-36 (lines 16-23): 66-87 % of the ceiling, its
+  lowest reading 158.2 GB/s being (b) at G 6 with the fill off (line 16).
+
+Nothing here reads under 158 GB/s. With 16 rows a group `down` is 13-34 % under the ceiling at
+every G (196.7-204.2 GB/s at G 96, lines 26-27), and reading 1 says the L2's state does not move
+its time in one direction. **C is closed on this site.** It closes on (a) against (b) and on these
+rates; arm (c), the prefetch itself, was never built ("Gaps").
+
+### Direction A: not set up, closed within a bound
+
+Direction A pays a down CTA's pipeline fill and drain once over several column blocks, so what it
+can recover is part of the time a launch spends over the weight floor (the plan this probe serves,
+`christopherowen/spark-ds41f` #1354, "Direction A"). The table bounds that time:
+
+- with 2 rows a group, close to none at any G: 94-100 % of the ceiling (direction C, reading 2);
+- with 16 rows a group, tens of microseconds a launch. At G 6 with the fill off `down` reads
+  55.10 µs in (a) and 57.41 µs in (b), against 38.0 µs for 9.15 MB at 240.6 GB/s: 17.1 and 19.4 µs
+  over (`runs/window2/5-judge.txt`, line 16; `fc2_mb` 9.15 in `runs/window2/run1/output.txt`,
+  line 11). At G 24 with the fill off, 216.44 and 206.47 µs against 152.2 µs for 36.62 MB: 64.2
+  and 54.3 µs over (line 20; `fc2_mb` 36.62, line 15 of the same `output.txt`).
+
+That is lockstep's shape, 16 rows a group. Production does not run it, as far as the archived
+records say: its step read 102-135 ms at 6-9 streams (`TODO.md`, the site backlog: 851 requests of
+2026-11-30), where the one-prompt load at 16 streams reads 70 ms over a window and 47 ms in
+lockstep (the same section). So production's 36-54 rows are different tokens and its `G` is not
+held under 36. [INFERENCE: from step lengths; no counter has read a production step's `G` or its
+rows a group, and the archive bounds that `G` from above only (the plan, #1354, "Where this site's
+production falls").] The nearer shape is the series with few rows a group, and there `down` is
+within 6 % of the ceiling at every G. **A is not set up:** on the production path this record
+leaves it nothing it can point to, and in the shape where it has room the room is tens of
+microseconds a launch. It reopens on a reading that finds a production step in the 16-row shape
+below the ceiling, or on a lockstep load worth a window of its own.
+
+### The control round: the breaker isolates (b)'s `down`, and grounds nothing
+
+The second revision's bundle (`cae77d473`, no breaker) ran once beside this one, at G 6 and G 36
+with 16 rows (`runs/window2/4-ctl.txt`, lines 37-38). This bundle's `down_b_us` less the control's
+is **+8.43 µs (+17.2 %) at G 6 with the fill off**, and about nothing at the other three readings:
+-0.01 µs at G 6 with the fill on, +0.05 and +2.06 µs at G 36 with the fill off and on
+(`runs/window2/report.md`, "The control round (4.6)", its table). Without the breaker (b) reads
+faster than (a) at G 6 in both states (+8.4 % off, +13.7 % on); with it, slower in both (-4.2 %,
+-12.3 %). At G 36 the two bundles agree. The sign flip at G 6 with the fill on is (a)'s doing,
+not (b)'s: 43.92 µs here against the control's 57.14 µs, while (b) reads 49.32 and 49.33 µs; one
+control run cannot say whether that is the `on` state's run-to-run variation or the breaker's
+(the same section, "Read with care").
+
+So the breaker does at one of the four readings what it was put in for: it cuts the overlap behind
+the SwiGLU's epilogue, and the (a)-against-(b) table above is of an isolated `down`. It is a
+control: it is in no verdict, and it is a ground for neither direction.
+
+### What the results do not say
+
+- **Nothing against the review's numbers.** Its stack is `spark-ds41f:1126`, its A/B live on
+  `tp4-ring` and its sweep offline on one GB10 node; this record is `spark-ds41f:1201` on the head
+  of `tp4-switched-eb1a`, in a lab container with serving stopped, timed by the subtraction of
+  captured graphs' replay times, with a breaker that makes each arm's `down` pay its launch in the
+  open. The limits under "How to read" stand: the arms compare with each other, and the absolute
+  times are not production's. Every comparison here is inside one session, (a) against (b), two
+  runs of one bundle on one node. The review's 240.6 GB/s is quoted as the reference rate and was
+  not measured here; the judge's "ceiling" label compares (b) with 85 % of this node's plain read
+  of a 12 MB stand-in, 185.7-201.5 GB/s (`bundles/lowg-down/judge.py`, `UNDER_CEILING`; the
+  `read GB/s` column). That 75-163 GB/s did not recur under these conditions does not make it
+  wrong under theirs.
+- **`G` is aligned at the kernel level only**, the live expert groups a GEMM serves. The review
+  ties its bands to concurrency; that pairing is not applied here (the plan, #1354, "`G` here and
+  `G` in the comment").
+- **(c) was never run**, so C's closure is by (a) against (b) and the rates, not by a prefetch that
+  lost.
+- **Outside the judged band the table has a pattern this record does not explain:** with 16 rows,
+  (b) reads 2.0-4.6 % faster than (a) at G 24 in both states, at G 36 with the fill off and at G 48
+  with the fill off (`runs/window2/5-judge.txt`, lines 20, 21, 22 and 24). In (a) `down` follows
+  another down GEMM and in (b) the SwiGLU, so a difference there is the L2's state and whatever
+  else the preceding kernel leaves ("How to read"); separating them would be another bundle's
+  reading.
+- **Production's regime is an inference** from step lengths, as marked under direction A.
+
 ## Only a window can verify
 
 1. Verified by the first window: the image's L2 prefetch kernel compiles and launches in the lab
@@ -260,6 +398,9 @@ its own. The `bits` line now says which: the first differing element's row, rout
    the two repeats' spread.
 8. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled
    boot).
+
+Items 3 to 7 are answered by the second window, each reading under "Results"
+(`runs/window2/report.md`); item 8 is open.
 
 ## Source this was read from
 

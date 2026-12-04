@@ -1,0 +1,35 @@
+2026-12-04T14:43:03Z
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_736752f29b13",
+  "since": "2026-12-04T14:30:40Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-04T14:43:03Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is up again: restored at 2026-12-04T14:41:17Z from config/cluster.json (spark-ds41f:1201, nodes at 3b6d47277); the holder closes the window after the receipts.",
+  "production_config": "config/cluster.json",
+  "note": "production restored at 2026-12-04T14:41:17Z; receipts then close. Two windows of 2026-12-04 on this hold: window1 (the low-G down probe, first revision) restored 2026-12-04T13:19:36Z; window2 (the low-G down probe with the breaker, tip 90771bb02, plus the control round cae77d473) restored 2026-12-04T14:41:17Z. Record experiments/2026-12-04-lowg-down-probe/ (window2 receipts under runs/window2/); window brief .work/lowg-window-brief.md; owner opened the window"
+}
+3540619 python3 /home/colin/rt1204/hold.py
+hb.log bytes: 0
+inactive
+health 200
+2026-12-04T14:43:03Z
+== hold read back after at least one more heartbeat of hold.py
+2026-12-04T14:44:21Z
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_736752f29b13",
+  "since": "2026-12-04T14:30:40Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-04T14:44:21Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is up again: restored at 2026-12-04T14:41:17Z from config/cluster.json (spark-ds41f:1201, nodes at 3b6d47277); the holder closes the window after the receipts.",
+  "production_config": "config/cluster.json",
+  "note": "production restored at 2026-12-04T14:41:17Z; receipts then close. Two windows of 2026-12-04 on this hold: window1 (the low-G down probe, first revision) restored 2026-12-04T13:19:36Z; window2 (the low-G down probe with the breaker, tip 90771bb02, plus the control round cae77d473) restored 2026-12-04T14:41:17Z. Record experiments/2026-12-04-lowg-down-probe/ (window2 receipts under runs/window2/); window brief .work/lowg-window-brief.md; owner opened the window"
+}
+3540619 python3 /home/colin/rt1204/hold.py
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+health 200
+spark-eb1a 3b6d47277 dirty=0 containers=spark-ds41f spark-ds41f:1201;
+spark-141e 3b6d47277 dirty=0 containers=spark-ds41f spark-ds41f:1201;
+spark-a89f 3b6d47277 dirty=0 containers=spark-ds41f spark-ds41f:1201;
+spark-2fe7 3b6d47277 dirty=0 containers=spark-ds41f spark-ds41f:1201;
+2026-12-04T14:44:23Z

@@ -1,0 +1,28 @@
+2026-12-04T13:10:49Z
+metrics http 200 bytes 80756
+--- lines with num_requests
+145:# HELP vllm:num_requests_running Number of requests in model execution batches.
+146:# TYPE vllm:num_requests_running gauge
+147:vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+148:# HELP vllm:num_requests_waiting Number of requests waiting to be processed.
+149:# TYPE vllm:num_requests_waiting gauge
+150:vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+169:# HELP vllm:num_requests_waiting_by_reason Number of waiting requests by reason. Reason labels: 'capacity' = waiting for scheduling capacity; 'deferred' = deferred by transient constraints (LoRA budget, KV transfer, blocked status). Sum of all reasons equals vllm:num_requests_waiting.
+170:# TYPE vllm:num_requests_waiting_by_reason gauge
+171:vllm:num_requests_waiting_by_reason{engine="0",model_name="deepseek-v4.1-flash",reason="capacity"} 0.0
+172:vllm:num_requests_waiting_by_reason{engine="0",model_name="deepseek-v4.1-flash",reason="deferred"} 0.0
+--- count of vllm: lines
+509
+--- sample of vllm: gauge lines
+vllm:spec_decode_num_drafts_total{engine="0",model_name="deepseek-v4.1-flash"} 3.67175e+06
+vllm:spec_decode_num_drafts_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7961222411236596e+09
+vllm:spec_decode_num_draft_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 1.3215818e+07
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7961222411236715e+09
+vllm:spec_decode_num_accepted_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 8.801391e+06
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7961222411236792e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="0"} 2.788405e+06
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="1"} 2.010343e+06
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="2"} 1.451338e+06
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="3"} 1.057253e+06
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="4"} 797067.0
+vllm:spec_decode_num_accepted_tokens_per_pos_total{engine="0",model_name="deepseek-v4.1-flash",position="5"} 87998.0

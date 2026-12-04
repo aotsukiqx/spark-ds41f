@@ -1,0 +1,20 @@
+2026-12-04T14:32:23Z
+plan:
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1201, started from config/cluster.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+plan only; pass --apply to stop the cluster
+2026-12-04T14:32:23Z
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1201, started from config/cluster.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+2026-12-04T14:32:30Z
+spark-eb1a containers=0 apps=0
+spark-141e containers=0 apps=0
+spark-a89f containers=0 apps=0
+spark-2fe7 containers=0 apps=0

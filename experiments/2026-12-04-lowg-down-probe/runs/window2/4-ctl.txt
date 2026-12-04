@@ -1,0 +1,40 @@
+2026-12-04T14:37:25Z
+candidate.json
+judge.py
+lowg_down.py
+e8c010e524b0aa96fc24523dc7c54dc404a8a5285440bad590aa196d825ccf69  /home/colin/rt1204/ctl/experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py
+c4f32551cd8639e7ec39ee20e319f50ee738b7648c77ba61894aeee269bc6468  experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py
+checkout dirty=0
+docker run --rm --gpus all --ipc=host --ulimit=core=0 -e HF_HUB_OFFLINE=1 -e PYTHONPATH=/b:/opt/spark-ds41f/candidate/vllm:/opt/spark-ds41f/candidate/b12x -e TILELANG_CACHE_DIR=/c/tilelang-lowg-down-1201 -e VLLM_DS41_KERNEL_BACKEND=tilelang -e VLLM_L2_PREFETCH_GRID=2 -e VLLM_L2_PREFETCH_KERNELS=tilelang -v /home/colin/rt1204/ctl/experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py:/b/lowg_down.py:ro -v /home/colin/.cache/spark-lab/compile:/c -w /opt/spark-ds41f/candidate/vllm --entrypoint python3 spark-ds41f:1201 /b/lowg_down.py
+dry-run rc=0
+no probe process
+the control's dry-run does not mount the archived bundle: not running the control
+run1 G 6 {'off': {'down_a_us': 54.91, 'down_b_us': 57.86}, 'on': {'down_a_us': 43.74, 'down_b_us': 49.19}}
+run1 G 36 {'off': {'down_a_us': 302.03, 'down_b_us': 291.84}, 'on': {'down_a_us': 318.3, 'down_b_us': 314.93}}
+run2 G 6 {'off': {'down_a_us': 55.3, 'down_b_us': 56.96}, 'on': {'down_a_us': 44.1, 'down_b_us': 49.45}}
+run2 G 36 {'off': {'down_a_us': 305.45, 'down_b_us': 290.51}, 'on': {'down_a_us': 318.77, 'down_b_us': 315.54}}
+/home/colin/rt1204/ctl1/output.txt missing
+no probe process
+containers=0
+== control round, run: the gate above checked dry-run rc in ctl-dry-run.txt, where the rc line is never written; sha256, dry-run mount and the probe-process reading above all matched
+2026-12-04T14:37:56Z
+e8c010e524b0aa96fc24523dc7c54dc404a8a5285440bad590aa196d825ccf69  /home/colin/rt1204/ctl/experiments/2026-12-04-lowg-down-probe/bundles/lowg-down/lowg_down.py
+checkout dirty=0
+no probe process
+2026-12-04T14:38:35Z kernel lowg-down: pass in 39 s
+ctl rc=0
+2026-12-04T14:38:35Z
+{'node': 'spark-eb1a', 'image': 'sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f', 'exit': 0, 'seconds': 39.1}
+12
+bits: all equal
+no error lines
+     14 "timing": "replay"
+{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}
+run1 G 6 {'off': {'down_a_us': 54.91, 'down_b_us': 57.86}, 'on': {'down_a_us': 43.74, 'down_b_us': 49.19}}
+run1 G 36 {'off': {'down_a_us': 302.03, 'down_b_us': 291.84}, 'on': {'down_a_us': 318.3, 'down_b_us': 314.93}}
+run2 G 6 {'off': {'down_a_us': 55.3, 'down_b_us': 56.96}, 'on': {'down_a_us': 44.1, 'down_b_us': 49.45}}
+run2 G 36 {'off': {'down_a_us': 305.45, 'down_b_us': 290.51}, 'on': {'down_a_us': 318.77, 'down_b_us': 315.54}}
+ctl1 G 6 {'off': {'down_a_us': 53.5, 'down_b_us': 48.98}, 'on': {'down_a_us': 57.14, 'down_b_us': 49.33}}
+ctl1 G 36 {'off': {'down_a_us': 302.69, 'down_b_us': 291.12}, 'on': {'down_a_us': 304.23, 'down_b_us': 313.18}}
+no probe process
+containers=0

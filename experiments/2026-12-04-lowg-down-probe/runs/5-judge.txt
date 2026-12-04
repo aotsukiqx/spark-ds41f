@@ -1,0 +1,14 @@
+# judge.py run on the Mac at 2026-12-04T13:22:46Z over the single failed run twice: no second run exists (stop condition 1), so there is nothing to judge; recorded only for completeness
+/Users/colin/rt1204/run1/output.txt: 0 points; setup {"case": "setup", "device": "NVIDIA GB10", "l2_bytes": 25165824, "torch": "2.13.0+cu130", "events": false, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done null
+/Users/colin/rt1204/run1/output.txt: 0 points; setup {"case": "setup", "device": "NVIDIA GB10", "l2_bytes": 25165824, "torch": "2.13.0+cu130", "events": false, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done null
+series  G rows state |      a_us      b_us  b-vs-a     % |  a GB/s  b GB/s  read GB/s |
+{
+ "fit_g": 16,
+ "floor": 0.02,
+ "comparisons": 0,
+ "clearly_faster": 0,
+ "clearly_slower": 0,
+ "points": [],
+ "verdict": "no point with G <= 16 in both runs"
+}
+judge rc=0

@@ -1,0 +1,11 @@
+T0 2026-12-04T13:14:20Z
+3540619 python3 /home/colin/rt1204/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_58a4fd079b78",
+  "since": "2026-12-04T13:14:20Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-04T13:14:20Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the low-G down probe (kernel-local, head only); the holder restores it before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-04-lowg-down-probe/; window brief .work/lowg-window-brief.md; owner opened the window"
+}

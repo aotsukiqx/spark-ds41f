@@ -1,0 +1,52 @@
+2026-12-04T13:19:59Z
+== spark-141e 3b6d47277 dirty=0
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+ps spark-ds41f spark-ds41f:1201 Up About a minute
+== spark-a89f 3b6d47277 dirty=0
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+ps spark-ds41f spark-ds41f:1201 Up About a minute
+== spark-2fe7 3b6d47277 dirty=0
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+ps spark-ds41f spark-ds41f:1201 Up About a minute
+== spark-eb1a 3b6d47277 dirty=0
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+ps spark-ds41f spark-ds41f:1201 Up About a minute
+(EngineCore pid=100) INFO 12-04 13:19:36 [scheduler.py:544] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token
+== health
+health 200
+models 200
+== in flight
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+== doctor --live
+WARN: recommend: install 64kb page kernel (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo scripts/install-64k-kernel
+WARN: recommend: install memory-saver (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-memory-saver
+WARN: recommend: management port off wireless (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo nmcli radio wifi off
+WARN: recommend: install fan-control (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-fan-control
+WARN: recommend: disable idle desktop services and boot splash (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/host-recovery apply
+WARN: recommend: defragment model weight shards (spark-eb1a) -> run: bin/spark doctor --fragmentation-commands
+configuration OK; live cluster matches with 6 warnings
+doctor rc=0
+3450077 zsh -c pgrep -af "sonar|bin/spark|scripts/lab.py" || echo "$(hostname) no probe process"
+3145927 zsh -c pgrep -af "sonar|bin/spark|scripts/lab.py" || echo "$(hostname) no probe process"
+3150487 zsh -c pgrep -af "sonar|bin/spark|scripts/lab.py" || echo "$(hostname) no probe process"
+spark-eb1a no probe process
+gpu apps=1 containers=1
+2026-12-04T13:20:14Z
+== probe processes, pattern written so the calling shell cannot match itself 2026-12-04T13:21:22Z
+spark-eb1a no probe process
+spark-141e no probe process
+spark-a89f no probe process
+spark-2fe7 no probe process
+spark-eb1a 3b6d47277 dirty=0 spark-ds41f spark-ds41f:1201 
+spark-141e 3b6d47277 dirty=0 spark-ds41f spark-ds41f:1201 
+spark-a89f 3b6d47277 dirty=0 spark-ds41f spark-ds41f:1201 
+spark-2fe7 3b6d47277 dirty=0 spark-ds41f spark-ds41f:1201 
