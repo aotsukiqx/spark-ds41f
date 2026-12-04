@@ -1,0 +1,9 @@
+# The per-request responses (reasoning included) stay in the worktree, as the 12-01 receipts did.
+results/private/
+# The proxy's and the slow-down rule's console output; their record is proxy.jsonl and traffic.log.
+results/proxy.stdout
+results/traffic.stdout
+# Evidence the root *.log rule would hide: the supervisor's log, the slow-down rule's log, the runner's transcript.
+!results/chain.log
+!results/traffic.log
+!results/driver.log

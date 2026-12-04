@@ -1,0 +1,1313 @@
+{
+  "scope": {
+    "dataset": 503,
+    "in_scope": 462,
+    "out_of_scope": 41,
+    "out_of_scope_tokens": {
+      "min": 664215,
+      "max": 4643808
+    },
+    "out_of_scope_by_length": {
+      "long": 41
+    },
+    "rule": "every question of the dataset whose rendered prompt, the chat template and the protocol's max tokens fit max_model_len; no truncation; the dataset's own order",
+    "max_model_len": 716800,
+    "max_tokens": 65536,
+    "template_tokens": 30,
+    "artifact": {
+      "path": ".work/longbench-full/full-requests.jsonl",
+      "sha256": "8ebe0f989c6223d2c08e0baba6c151cbb7a6ddd4482fa5f78b2f44bf4cbec89c",
+      "bytes": 232790199,
+      "rows": 462
+    }
+  },
+  "score": {
+    "answered": 462,
+    "correct": 300,
+    "accuracy": 0.6494,
+    "statuses": {
+      "complete": 446,
+      "truncated": 13,
+      "incomplete": 1,
+      "unparsed-final": 2
+    },
+    "not_complete": [
+      {
+        "id": "67286634bb02136c067d91f0",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 147825,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66ec3aff821e116aacb1c52e",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 83266,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "670fbae0bb02136c067d2c79",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 100383,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "670fbb1fbb02136c067d2ca4",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 100391,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f2a46d821e116aacb2a41a",
+        "domain": "Long Structured Data Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 420231,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f95e11bb02136c067c5370",
+        "domain": "Long Structured Data Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 123439,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "670fbfa4bb02136c067d2dcb",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 96905,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f1ae08821e116aacb27c9c",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 365900,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f793f4bb02136c067c306e",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 87496,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "671b3d9fbb02136c067d52b2",
+        "domain": "Long-dialogue History Understanding",
+        "status": "incomplete",
+        "attempt": 1,
+        "prompt_tokens": 30294,
+        "completion_tokens": 264
+      },
+      {
+        "id": "671b5d49bb02136c067d55fb",
+        "domain": "Long-dialogue History Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 118733,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "6704a442bb02136c067cdd91",
+        "domain": "Single-Document QA",
+        "status": "unparsed-final",
+        "attempt": 1,
+        "prompt_tokens": 16323,
+        "completion_tokens": 1818
+      },
+      {
+        "id": "6725dda1bb02136c067d8654",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 127744,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66ec542b821e116aacb1cc87",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 104561,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66ec3644821e116aacb1c312",
+        "domain": "Code Repository Understanding",
+        "status": "unparsed-final",
+        "attempt": 1,
+        "prompt_tokens": 101910,
+        "completion_tokens": 3686
+      },
+      {
+        "id": "67286795bb02136c067d92ab",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 92096,
+        "completion_tokens": 65536
+      }
+    ],
+    "by_domain": {
+      "Code Repository Understanding": {
+        "n": 26,
+        "correct": 18,
+        "not_complete": 1,
+        "accuracy": 0.6923
+      },
+      "Long In-context Learning": {
+        "n": 72,
+        "correct": 50,
+        "not_complete": 4,
+        "accuracy": 0.6944
+      },
+      "Long Structured Data Understanding": {
+        "n": 29,
+        "correct": 19,
+        "not_complete": 2,
+        "accuracy": 0.6552
+      },
+      "Long-dialogue History Understanding": {
+        "n": 39,
+        "correct": 25,
+        "not_complete": 2,
+        "accuracy": 0.641
+      },
+      "Multi-Document QA": {
+        "n": 123,
+        "correct": 77,
+        "not_complete": 0,
+        "accuracy": 0.626
+      },
+      "Single-Document QA": {
+        "n": 173,
+        "correct": 111,
+        "not_complete": 7,
+        "accuracy": 0.6416
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "n": 179,
+        "correct": 134,
+        "not_complete": 7,
+        "accuracy": 0.7486
+      },
+      "hard": {
+        "n": 283,
+        "correct": 166,
+        "not_complete": 9,
+        "accuracy": 0.5866
+      }
+    },
+    "by_length": {
+      "short": {
+        "n": 180,
+        "correct": 118,
+        "not_complete": 3,
+        "accuracy": 0.6556
+      },
+      "medium": {
+        "n": 215,
+        "correct": 135,
+        "not_complete": 11,
+        "accuracy": 0.6279
+      },
+      "long": {
+        "n": 67,
+        "correct": 47,
+        "not_complete": 2,
+        "accuracy": 0.7015
+      }
+    },
+    "by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "correct": 123,
+        "not_complete": 2,
+        "accuracy": 0.6474
+      },
+      "64K-128K": {
+        "n": 126,
+        "correct": 75,
+        "not_complete": 11,
+        "accuracy": 0.5952
+      },
+      "128K-256K": {
+        "n": 91,
+        "correct": 63,
+        "not_complete": 1,
+        "accuracy": 0.6923
+      },
+      "256K-384K": {
+        "n": 31,
+        "correct": 20,
+        "not_complete": 1,
+        "accuracy": 0.6452
+      },
+      "384K-512K": {
+        "n": 17,
+        "correct": 13,
+        "not_complete": 1,
+        "accuracy": 0.7647
+      },
+      "512K-651K": {
+        "n": 7,
+        "correct": 6,
+        "not_complete": 0,
+        "accuracy": 0.8571
+      }
+    },
+    "by_split": {
+      "pilot": {
+        "n": 12,
+        "correct": 9,
+        "not_complete": 0,
+        "accuracy": 0.75
+      },
+      "heldout": {
+        "n": 45,
+        "correct": 26,
+        "not_complete": 2,
+        "accuracy": 0.5778
+      },
+      "other": {
+        "n": 405,
+        "correct": 265,
+        "not_complete": 14,
+        "accuracy": 0.6543
+      }
+    },
+    "by_domain_and_difficulty": {
+      "Code Repository Understanding / easy": {
+        "n": 10,
+        "correct": 7,
+        "not_complete": 0,
+        "accuracy": 0.7
+      },
+      "Code Repository Understanding / hard": {
+        "n": 16,
+        "correct": 11,
+        "not_complete": 1,
+        "accuracy": 0.6875
+      },
+      "Long In-context Learning / easy": {
+        "n": 33,
+        "correct": 24,
+        "not_complete": 2,
+        "accuracy": 0.7273
+      },
+      "Long In-context Learning / hard": {
+        "n": 39,
+        "correct": 26,
+        "not_complete": 2,
+        "accuracy": 0.6667
+      },
+      "Long Structured Data Understanding / easy": {
+        "n": 18,
+        "correct": 14,
+        "not_complete": 0,
+        "accuracy": 0.7778
+      },
+      "Long Structured Data Understanding / hard": {
+        "n": 11,
+        "correct": 5,
+        "not_complete": 2,
+        "accuracy": 0.4545
+      },
+      "Long-dialogue History Understanding / easy": {
+        "n": 20,
+        "correct": 13,
+        "not_complete": 2,
+        "accuracy": 0.65
+      },
+      "Long-dialogue History Understanding / hard": {
+        "n": 19,
+        "correct": 12,
+        "not_complete": 0,
+        "accuracy": 0.6316
+      },
+      "Multi-Document QA / easy": {
+        "n": 34,
+        "correct": 26,
+        "not_complete": 0,
+        "accuracy": 0.7647
+      },
+      "Multi-Document QA / hard": {
+        "n": 89,
+        "correct": 51,
+        "not_complete": 0,
+        "accuracy": 0.573
+      },
+      "Single-Document QA / easy": {
+        "n": 64,
+        "correct": 50,
+        "not_complete": 3,
+        "accuracy": 0.7812
+      },
+      "Single-Document QA / hard": {
+        "n": 109,
+        "correct": 61,
+        "not_complete": 4,
+        "accuracy": 0.5596
+      }
+    }
+  },
+  "not_answered": [],
+  "pilot": {
+    "per_question": [
+      {
+        "id": "66f61d7dbb02136c067c1802",
+        "domain": "Multi-Document QA",
+        "difficulty": "easy",
+        "prompt_tokens": 256245,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66eefe85821e116aacb228dc",
+        "domain": "Multi-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 29220,
+        "1107": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "A"
+      },
+      {
+        "id": "6725e2febb02136c067d8717",
+        "domain": "Single-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 32898,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66ed2c87821e116aacb1f149",
+        "domain": "Long Structured Data Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 16369,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "A"
+      },
+      {
+        "id": "67095b87bb02136c067d1bad",
+        "domain": "Single-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 210993,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66f39ac5821e116aacb2da81",
+        "domain": "Code Repository Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 99799,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "B"
+      },
+      {
+        "id": "6719185cbb02136c067d40ab",
+        "domain": "Long-dialogue History Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 119736,
+        "1107": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      },
+      {
+        "id": "6708a096bb02136c067d1789",
+        "domain": "Code Repository Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 25957,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66f3a311821e116aacb2de19",
+        "domain": "Long Structured Data Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 185411,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      },
+      {
+        "id": "66f6a14dbb02136c067c2453",
+        "domain": "Long In-context Learning",
+        "difficulty": "easy",
+        "prompt_tokens": 34248,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "67041f08bb02136c067cdb52",
+        "domain": "Long In-context Learning",
+        "difficulty": "easy",
+        "prompt_tokens": 232041,
+        "1107": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "C"
+      },
+      {
+        "id": "671b080abb02136c067d4dde",
+        "domain": "Long-dialogue History Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 39061,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      }
+    ],
+    "correct": {
+      "1107": "8/12",
+      "1201": "9/12",
+      "this": "9/12"
+    },
+    "same_answer_as_1201": 12,
+    "compared": 12
+  },
+  "timing": {
+    "requests": 462,
+    "seconds": {
+      "n": 462,
+      "min": 3.5,
+      "mean": 43.3,
+      "p50": 22.9,
+      "p90": 96.1,
+      "p99": 334.1,
+      "max": 506.4
+    },
+    "ttft_client_s": {
+      "n": 462,
+      "min": 1.33,
+      "mean": 12.87,
+      "p50": 9.69,
+      "p90": 28.74,
+      "p99": 60.17,
+      "max": 69.57
+    },
+    "first_event_client_s": {
+      "n": 462,
+      "min": 1.33,
+      "mean": 12.87,
+      "p50": 9.69,
+      "p90": 28.74,
+      "p99": 60.17,
+      "max": 69.57
+    },
+    "ttft_server_s": {
+      "n": 462,
+      "min": 1.32,
+      "mean": 12.85,
+      "p50": 9.68,
+      "p90": 28.52,
+      "p99": 60.15,
+      "max": 69.55
+    },
+    "completion_tokens": {
+      "n": 462,
+      "min": 60,
+      "mean": 4272.0,
+      "p50": 778.0,
+      "p90": 9223.0,
+      "p99": 65536.0,
+      "max": 65536
+    },
+    "completion_tokens_total": 1973549,
+    "prompt_tokens_total": 56131094,
+    "reasoning_tokens_total": 1968510,
+    "decode_tok_s": {
+      "n": 462,
+      "min": 81.0,
+      "mean": 111.4,
+      "p50": 107.3,
+      "p90": 123.8,
+      "p99": 240.6,
+      "max": 282.9
+    },
+    "prefill_tok_s": {
+      "n": 462,
+      "min": 7921.0,
+      "mean": 9349.0,
+      "p50": 9573.0,
+      "p90": 9711.0,
+      "p99": 9764.0,
+      "max": 9823.0
+    },
+    "ttft_client_s_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 1.3,
+        "mean": 3.4,
+        "p50": 2.9,
+        "p90": 5.7,
+        "p99": 6.8,
+        "max": 6.8
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 7.0,
+        "mean": 10.6,
+        "p50": 10.6,
+        "p90": 13.0,
+        "p99": 13.5,
+        "max": 13.6
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 13.9,
+        "mean": 18.7,
+        "p50": 18.0,
+        "p90": 23.6,
+        "p99": 26.8,
+        "max": 27.0
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 28.1,
+        "mean": 32.8,
+        "p50": 32.2,
+        "p90": 38.2,
+        "p99": 39.1,
+        "max": 39.3
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 41.9,
+        "mean": 47.1,
+        "p50": 46.5,
+        "p90": 52.4,
+        "p99": 55.0,
+        "max": 55.2
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 58.4,
+        "mean": 63.0,
+        "p50": 62.7,
+        "p90": 66.8,
+        "p99": 69.3,
+        "max": 69.6
+      }
+    },
+    "seconds_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 3.5,
+        "mean": 20.3,
+        "p50": 10.2,
+        "p90": 47.2,
+        "p99": 134.0,
+        "max": 144.9
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 8.3,
+        "mean": 68.3,
+        "p50": 25.9,
+        "p90": 196.2,
+        "p99": 387.4,
+        "max": 473.3
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 15.1,
+        "mean": 40.1,
+        "p50": 25.7,
+        "p90": 71.6,
+        "p99": 265.8,
+        "max": 292.6
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 32.2,
+        "mean": 60.6,
+        "p50": 43.1,
+        "p90": 90.0,
+        "p99": 255.4,
+        "max": 314.5
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 43.8,
+        "mean": 86.3,
+        "p50": 54.0,
+        "p90": 101.1,
+        "p99": 442.7,
+        "max": 506.4
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 63.5,
+        "mean": 79.3,
+        "p50": 81.7,
+        "p90": 91.5,
+        "p99": 98.8,
+        "max": 99.6
+      }
+    },
+    "completion_tokens_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 60,
+        "mean": 1931.0,
+        "p50": 686.0,
+        "p90": 5060.0,
+        "p99": 16072.0,
+        "max": 17751
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 99,
+        "mean": 8871.0,
+        "p50": 1730.0,
+        "p90": 21352.0,
+        "p99": 65536.0,
+        "max": 65536
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 92,
+        "mean": 2857.0,
+        "p50": 598.0,
+        "p90": 5345.0,
+        "p99": 42282.0,
+        "max": 65536
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 81,
+        "mean": 4144.0,
+        "p50": 836.0,
+        "p90": 6101.0,
+        "p99": 48989.0,
+        "max": 65536
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 94,
+        "mean": 5195.0,
+        "p50": 289.0,
+        "p90": 6334.0,
+        "p99": 56207.0,
+        "max": 65536
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 194,
+        "mean": 1738.0,
+        "p50": 2068.0,
+        "p90": 3357.0,
+        "p99": 3490.0,
+        "max": 3505
+      }
+    },
+    "accepted_per_draft": 3.5920153436493307,
+    "server_attribution": {
+      "own": 462
+    },
+    "template_tokens": {
+      "30": 462
+    },
+    "during": {
+      "requests_with_another_running": 0,
+      "requests_with_a_queue": 0,
+      "polls": 3973,
+      "poll_errors": 0
+    },
+    "proxy_waited_s": {
+      "n": 462,
+      "min": 0.0,
+      "mean": 0.01,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p99": 0.0,
+      "max": 2.53
+    },
+    "ttft_client_less_proxy_wait_s": {
+      "n": 462,
+      "min": 1.33,
+      "mean": 12.86,
+      "p50": 9.69,
+      "p90": 28.55,
+      "p99": 60.17,
+      "max": 69.57
+    }
+  },
+  "accounting": {
+    "runner": {
+      "attempts": 462,
+      "finished": 462,
+      "not_finished": {}
+    },
+    "proxy": {
+      "inference_posts": 462,
+      "status": {
+        "200": 462
+      },
+      "errors": 0,
+      "posts_before_the_run": [
+        {
+          "at": "2026-12-05T02:08:41.044+08:00",
+          "status": 200
+        }
+      ]
+    },
+    "api_segments": {
+      "requests": 462.0,
+      "finished_reason": {
+        "stop": 448.0,
+        "length": 13.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 1.0
+      },
+      "segments_with_coverage": 22,
+      "segments": 22
+    },
+    "api_sampler": {
+      "window": "2026-12-05T02:08:39+08:00 to 2026-12-05T07:43:58+08:00",
+      "requests_completed": 462.0,
+      "finished_reason": {
+        "stop": 448.0,
+        "length": 13.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 1.0
+      },
+      "inference_posts_by_status": {
+        "2xx": 462.0
+      },
+      "preemptions": 0.0
+    },
+    "rate": {
+      "inference_posts": 462,
+      "span_s": 20103.0,
+      "requests_per_s": 0.0229,
+      "requests_per_hour": 82.6,
+      "min_gap_s": 3.52,
+      "gaps_under_3_5_s": 0,
+      "paced_posts": 1,
+      "waited_s_total": 2.5,
+      "intervals_s": [
+        3.5
+      ]
+    }
+  },
+  "watch": {
+    "window": "2026-12-05T02:08:39+08:00 to 2026-12-05T07:43:58+08:00",
+    "polls": 4019,
+    "poll_errors": 0,
+    "peak_running": 1.0,
+    "peak_waiting": 0.0,
+    "polls_waiting_above_0": 0,
+    "polls_running_above_1": 0,
+    "preemptions": 0.0,
+    "kv_peak": 0.12426741037144817,
+    "finished_reason": {
+      "stop": 448.0,
+      "length": 13.0,
+      "error": 0.0,
+      "abort": 0.0,
+      "repetition": 1.0
+    }
+  },
+  "sampler": {
+    "polls": 4329,
+    "poll_errors": 0,
+    "first": "2026-12-05T01:43:18+08:00",
+    "last": "2026-12-05T07:44:23+08:00"
+  },
+  "baselines": {
+    "baseline.json": {
+      "window_start": "2026-12-05T01:58:44+08:00",
+      "window_end": "2026-12-05T02:08:39+08:00",
+      "seconds": 595.5,
+      "polls": 120,
+      "poll_errors": 0,
+      "peak_running": 0.0,
+      "peak_waiting": 0.0,
+      "requests_completed": 0.0,
+      "finished_reason": {
+        "stop": 0.0,
+        "length": 0.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 0.0
+      },
+      "ttft_count": 0.0,
+      "ttft_mean_s": null,
+      "ttft_sum_s": 0.0,
+      "preemptions_end": 0.0,
+      "kv_peak": 0.0,
+      "max_ttft": 15
+    }
+  },
+  "traffic_rule": [
+    {
+      "at": "2026-12-05T02:08:40+08:00",
+      "interval_s": 3.5,
+      "why": "start"
+    }
+  ],
+  "timeline": {
+    "segments": [
+      {
+        "segment": 1,
+        "start": "2026-12-05T02:08:41.759+08:00",
+        "end": "2026-12-05T02:21:33.071+08:00",
+        "wall_s": 771,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.6
+      },
+      {
+        "segment": 2,
+        "start": "2026-12-05T02:21:34.653+08:00",
+        "end": "2026-12-05T02:36:52.499+08:00",
+        "wall_s": 918,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.7,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 3,
+        "start": "2026-12-05T02:36:58.214+08:00",
+        "end": "2026-12-05T02:55:19.805+08:00",
+        "wall_s": 1102,
+        "requests": 21,
+        "correct": 14,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.9,
+        "gap_before_s": 6
+      },
+      {
+        "segment": 4,
+        "start": "2026-12-05T02:55:22.327+08:00",
+        "end": "2026-12-05T03:14:36.348+08:00",
+        "wall_s": 1154,
+        "requests": 21,
+        "correct": 14,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.5,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 5,
+        "start": "2026-12-05T03:14:41.583+08:00",
+        "end": "2026-12-05T03:25:53.180+08:00",
+        "wall_s": 672,
+        "requests": 21,
+        "correct": 14,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.5,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 6,
+        "start": "2026-12-05T03:25:54.082+08:00",
+        "end": "2026-12-05T03:37:50.083+08:00",
+        "wall_s": 716,
+        "requests": 21,
+        "correct": 14,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 19.4,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 7,
+        "start": "2026-12-05T03:37:51.771+08:00",
+        "end": "2026-12-05T03:52:46.062+08:00",
+        "wall_s": 894,
+        "requests": 21,
+        "correct": 17,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.2,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 8,
+        "start": "2026-12-05T03:52:50.087+08:00",
+        "end": "2026-12-05T04:11:50.140+08:00",
+        "wall_s": 1140,
+        "requests": 21,
+        "correct": 10,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 15.1,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 9,
+        "start": "2026-12-05T04:11:54.429+08:00",
+        "end": "2026-12-05T04:41:58.523+08:00",
+        "wall_s": 1804,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.5,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 10,
+        "start": "2026-12-05T04:42:00.922+08:00",
+        "end": "2026-12-05T05:04:40.780+08:00",
+        "wall_s": 1360,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.7,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 11,
+        "start": "2026-12-05T05:04:45.947+08:00",
+        "end": "2026-12-05T05:13:39.897+08:00",
+        "wall_s": 534,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.6,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 12,
+        "start": "2026-12-05T05:13:43.039+08:00",
+        "end": "2026-12-05T05:27:04.853+08:00",
+        "wall_s": 802,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 9.4,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 13,
+        "start": "2026-12-05T05:27:06.073+08:00",
+        "end": "2026-12-05T05:39:54.711+08:00",
+        "wall_s": 769,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 14.7,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 14,
+        "start": "2026-12-05T05:39:58.905+08:00",
+        "end": "2026-12-05T05:58:18.719+08:00",
+        "wall_s": 1100,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 9.0,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 15,
+        "start": "2026-12-05T05:58:23.080+08:00",
+        "end": "2026-12-05T06:06:38.170+08:00",
+        "wall_s": 495,
+        "requests": 21,
+        "correct": 17,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 8.0,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 16,
+        "start": "2026-12-05T06:06:40.034+08:00",
+        "end": "2026-12-05T06:24:50.905+08:00",
+        "wall_s": 1091,
+        "requests": 21,
+        "correct": 14,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 9.3,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 17,
+        "start": "2026-12-05T06:24:53.644+08:00",
+        "end": "2026-12-05T06:37:40.892+08:00",
+        "wall_s": 767,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.5,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 18,
+        "start": "2026-12-05T06:37:46.302+08:00",
+        "end": "2026-12-05T06:49:54.385+08:00",
+        "wall_s": 728,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.6,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 19,
+        "start": "2026-12-05T06:49:58.940+08:00",
+        "end": "2026-12-05T07:02:07.810+08:00",
+        "wall_s": 729,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.7,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 20,
+        "start": "2026-12-05T07:02:11.303+08:00",
+        "end": "2026-12-05T07:11:41.834+08:00",
+        "wall_s": 571,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.4,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 21,
+        "start": "2026-12-05T07:11:43.078+08:00",
+        "end": "2026-12-05T07:31:41.037+08:00",
+        "wall_s": 1198,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 14.8,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 22,
+        "start": "2026-12-05T07:31:41.775+08:00",
+        "end": "2026-12-05T07:43:59.219+08:00",
+        "wall_s": 737,
+        "requests": 21,
+        "correct": 16,
+        "exit": 10,
+        "reason": null,
+        "mean_ttft_s": 12.9,
+        "gap_before_s": 1
+      }
+    ],
+    "elapsed_s": 20117,
+    "segment_wall_s": 20051,
+    "paused_s": 0,
+    "active_s": 20117
+  },
+  "events": [],
+  "final_metrics": {
+    "vllm:num_preemptions_total:": 0.0,
+    "vllm:prompt_tokens_total:": 56131170.0,
+    "vllm:generation_tokens_total:": 1973580.0,
+    "vllm:request_success_total:stop": 449.0,
+    "vllm:request_success_total:length": 14.0,
+    "vllm:request_success_total:abort": 0.0,
+    "vllm:request_success_total:error": 0.0,
+    "vllm:request_success_total:repetition": 1.0,
+    "http_requests_total:/v1/models:GET:2xx": 3.0,
+    "http_requests_total:/v1/chat/completions:POST:2xx": 464.0
+  }
+}

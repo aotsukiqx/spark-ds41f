@@ -1,0 +1,209 @@
+{
+  "at": "2026-12-05T02:00:42+08:00",
+  "python": "3.12.16",
+  "checks": [
+    {
+      "check": "a segment of three: exit 0, three complete receipts graded as the committed client grades them",
+      "pass": true,
+      "exit": 0,
+      "statuses": [
+        "complete",
+        "complete",
+        "complete"
+      ],
+      "output": "SEGMENT 1 start: 3 questions, 0 answered before, 7 pending\nREQ 1 1/3 q1 other Single-Document QA 20000 tokens, 6 out, ttft 0.41 s, 0.5 s, complete, expected B predicted B\nREQ 1 2/3 q2 other Single-Document QA 70000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected D predicted D\nREQ 1 3/3 q3 other Single-Document QA 140000 tokens, 6 out, ttft 3.37 s, 3.5 s, complete, expected A predicted B\nSEGMENT 1 end: exit 0, 3 requests, 2 right, clean\n"
+    },
+    {
+      "check": "the segment record: coverage, counters and times",
+      "pass": true
+    },
+    {
+      "check": "the rest of the set: exit 10, seven finished receipts, one per question",
+      "pass": true,
+      "exit": 10,
+      "statuses": {
+        "complete": 5,
+        "unparsed-final": 1,
+        "truncated": 1
+      },
+      "output": ": 4 questions, 3 answered before, 4 pending\nREQ 2 1/4 q4 other Single-Document QA 280000 tokens, 6 out, ttft 3.28 s, 3.4 s, unparsed-final, expected C predicted None\nREQ 2 2/4 q5 other Single-Document QA 400000 tokens, 6 out, ttft 3.37 s, 3.5 s, truncated, expected B predicted B\nREQ 2 3/4 q6 other Single-Document QA 530000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected A predicted A\nREQ 2 4/4 q7 other Single-Document QA 640000 tokens, 6 out, ttft 3.37 s, 3.5 s, complete, expected D predicted D\nSEGMENT 2 end: exit 10, 4 requests, 2 right, clean\nDONE every question in scope has a receipt\n"
+    },
+    {
+      "check": "a final content is kept per receipt, the reasoning only privately",
+      "pass": true
+    },
+    {
+      "check": "through the proxy: seven inference POSTs, at least 3.5 s apart at the API, the stream passed chunk by chunk",
+      "pass": true,
+      "gaps_s": [
+        3.5,
+        3.5,
+        3.51,
+        3.51,
+        3.5,
+        3.5
+      ],
+      "waited_s": [
+        0.0,
+        2.966,
+        2.957,
+        2.869,
+        2.96,
+        2.965,
+        2.956
+      ]
+    },
+    {
+      "check": "nothing pending: exit 10 and no request",
+      "pass": true,
+      "exit": 10
+    },
+    {
+      "check": "HTTP 500 on the second request: exit 4 after a request-error receipt, nothing retried in the segment",
+      "pass": true,
+      "exit": 4,
+      "output": "SEGMENT 1 start: 3 questions, 0 answered before, 7 pending\nREQ 1 1/3 q1 other Single-Document QA 20000 tokens, 6 out, ttft 3.23 s, 3.3 s, complete, expected B predicted B\nREQ 1 2/3 q2 other Single-Document QA 70000 tokens, None out, ttft None s, 3.4 s, request-error, expected D predicted None\nPAUSE segment 1: question 2 (q2): HTTP 500 {\"object\": \"error\", \"error\": {\"message\": \"scripted\", \"type\": \"ServerError\", \"code\": 500}}\nSEGMENT 1 end: exit 4, 2 requests, 1 right, question 2 (q2): HTTP 500 {\"object\": \"error\", \"error\": {\"message\": \"scripted\", \"type\": \"ServerError\", \"code\": 500}}\n"
+    },
+    {
+      "check": "resume after the fault: the question is asked again as attempt 2 and answered",
+      "pass": true,
+      "exit": 0,
+      "output": "SEGMENT 2 start: 3 questions, 1 answered before, 6 pending\nREQ 2 1/3 q2 other Single-Document QA 70000 tokens, 6 out, ttft 3.4 s, 3.5 s, complete, expected D predicted D\nREQ 2 2/3 q3 other Single-Document QA 140000 tokens, 6 out, ttft 3.37 s, 3.5 s, complete, expected A predicted B\nREQ 2 3/3 q4 other Single-Document QA 280000 tokens, 6 out, ttft 3.37 s, 3.5 s, unparsed-final, expected C predicted None\nSEGMENT 2 end: exit 0, 3 requests, 1 right, clean\n"
+    },
+    {
+      "check": "a request not this run's in flight: exit 3 after that request, its receipt shows running peak 2",
+      "pass": true,
+      "exit": 3,
+      "during": {
+        "polls": 21,
+        "errors": 0,
+        "max_running": 2.0,
+        "max_waiting": 0,
+        "preemptions": 0.0
+      },
+      "output": "SEGMENT 3 start: 3 questions, 4 answered before, 3 pending\nREQ 3 1/3 q5 other Single-Document QA 400000 tokens, 13 out, ttft 3.28 s, 4.5 s, truncated, expected B predicted B\nPAUSE segment 3: a request other than this run's at the API during question 1 (q5): running peak 2.0, waiting peak 0, requests the API completed in its window 1.0\nSEGMENT 3 end: exit 3, 1 requests, 0 right, a request other than this run's at the API during question 1 (q5): running peak 2.0, waiting peak 0, requests the API completed in its window 1.0\n"
+    },
+    {
+      "check": "resume after that pause: the set finishes (exit 10), eight receipts, seven questions",
+      "pass": true,
+      "exit": 10,
+      "output": "SEGMENT 4 start: 2 questions, 5 answered before, 2 pending\nREQ 4 1/2 q6 other Single-Document QA 530000 tokens, 6 out, ttft 2.15 s, 2.3 s, complete, expected A predicted A\nREQ 4 2/2 q7 other Single-Document QA 640000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected D predicted D\nSEGMENT 4 end: exit 10, 2 requests, 2 right, clean\nDONE every question in scope has a receipt\n"
+    },
+    {
+      "check": "SIGINT with a request in flight: exit 5, one interrupted receipt, the API aborted the request",
+      "pass": true,
+      "exit": 5,
+      "error": "stopped by signal 2 with the request in flight",
+      "output": "SEGMENT 1 start: 3 questions, 0 answered before, 7 pending\nREQ 1 1/3 q1 other Single-Document QA 20000 tokens, None out, ttft 3.39 s, 4.4 s, interrupted, expected B predicted None\nPAUSE segment 1: question 1 (q1) stopped by signal 2 with the request in flight\nSEGMENT 1 end: exit 5, 1 requests, 0 right, question 1 (q1) stopped by signal 2 with the request in flight\n"
+    },
+    {
+      "check": "resume after the stop: the interrupted question is asked again as attempt 2",
+      "pass": true,
+      "exit": 0,
+      "since_previous": {
+        "requests": 1.0,
+        "finished_reason": {
+          "stop": 0.0,
+          "length": 0.0,
+          "error": 0.0,
+          "abort": 1.0,
+          "repetition": 0.0
+        },
+        "preemptions": 0.0,
+        "counters_reset": false,
+        "ttft_s": 0.5,
+        "queue_s": 0.0,
+        "prefill_s": 0.5,
+        "decode_s": 2.035888416983653,
+        "inference_s": 2.535888416983653,
+        "e2e_s": 2.535888416983653,
+        "prompt_tokens": 11.0,
+        "generation_tokens": 0.0,
+        "accepted_per_draft": 3.0,
+        "http": {
+          "2xx:/metrics": 1.0
+        },
+        "own_abandoned_attempts": 0,
+        "other_requests": 1.0
+      },
+      "output": "SEGMENT 2 start: 3 questions, 0 answered before, 7 pending\nREQ 2 1/3 q1 other Single-Document QA 20000 tokens, 6 out, ttft 1.24 s, 1.4 s, complete, expected B predicted B\nREQ 2 2/3 q2 other Single-Document QA 70000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected D predicted D\nREQ 2 3/3 q3 other Single-Document QA 140000 tokens, 6 out, ttft 3.37 s, 3.5 s, complete, expected A predicted B\nSEGMENT 2 end: exit 0, 3 requests, 2 right, clean\n"
+    },
+    {
+      "check": "the API busy before the segment: exit 3 after the idle wait, nothing sent",
+      "pass": true,
+      "exit": 3,
+      "output": "PAUSE segment 3: the API is not idle 2 s before the segment (running 1.0, waiting 0.0)\nSEGMENT 3 end: exit 3, 0 requests, 0 right, the API is not idle 2 s before the segment (running 1.0, waiting 0.0)\n"
+    },
+    {
+      "check": "resume when the API is idle again: the set finishes (eight receipts, the interrupted attempt among them)",
+      "pass": true,
+      "exit": 10,
+      "output": ": 4 questions, 3 answered before, 4 pending\nREQ 4 1/4 q4 other Single-Document QA 280000 tokens, 6 out, ttft 1.17 s, 1.3 s, unparsed-final, expected C predicted None\nREQ 4 2/4 q5 other Single-Document QA 400000 tokens, 6 out, ttft 3.38 s, 3.5 s, truncated, expected B predicted B\nREQ 4 3/4 q6 other Single-Document QA 530000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected A predicted A\nREQ 4 4/4 q7 other Single-Document QA 640000 tokens, 6 out, ttft 3.38 s, 3.5 s, complete, expected D predicted D\nSEGMENT 4 end: exit 10, 4 requests, 2 right, clean\nDONE every question in scope has a receipt\n"
+    },
+    {
+      "check": "a request not this run's completed between two clean segments: exit 3 before anything is sent",
+      "pass": true,
+      "exit": 3,
+      "output": "PAUSE segment 2: since the last segment the API completed 1 request(s) not this run's, 0 preemption(s), 0 error(s)\nSEGMENT 2 end: exit 3, 0 requests, 0 right, since the last segment the API completed 1 request(s) not this run's, 0 preemption(s), 0 error(s)\n"
+    },
+    {
+      "check": "resume after that pause: proceeds (the pause's numbers are information only)",
+      "pass": true,
+      "exit": 0,
+      "output": "SEGMENT 3 start: 2 questions, 2 answered before, 5 pending\nREQ 3 1/2 q3 other Single-Document QA 140000 tokens, 6 out, ttft 3.21 s, 3.3 s, complete, expected A predicted B\nREQ 3 2/2 q4 other Single-Document QA 280000 tokens, 6 out, ttft 3.37 s, 3.5 s, unparsed-final, expected C predicted None\nSEGMENT 3 end: exit 0, 2 requests, 0 right, clean\n"
+    },
+    {
+      "check": "the API process restarted: exit 3 before anything is sent",
+      "pass": true,
+      "exit": 3,
+      "output": "PAUSE segment 4: the API process restarted since the last segment (created 1796407224.119246, was 1796407131.839391)\nSEGMENT 4 end: exit 3, 0 requests, 0 right, the API process restarted since the last segment (created 1796407224.119246, was 1796407131.839391)\n"
+    },
+    {
+      "check": "--accept-restart: continues over the restart to the end of the set",
+      "pass": true,
+      "exit": 10,
+      "output": "SEGMENT 5 start: 3 questions, 4 answered before, 3 pending\nREQ 5 1/3 q5 other Single-Document QA 400000 tokens, 6 out, ttft 3.22 s, 3.3 s, truncated, expected B predicted B\nREQ 5 2/3 q6 other Single-Document QA 530000 tokens, 6 out, ttft 3.36 s, 3.5 s, complete, expected A predicted A\nREQ 5 3/3 q7 other Single-Document QA 640000 tokens, 6 out, ttft 3.36 s, 3.5 s, complete, expected D predicted D\nSEGMENT 5 end: exit 10, 3 requests, 2 right, clean\nDONE every question in scope has a receipt\n"
+    },
+    {
+      "check": "a request not this run's completing inside a request's window: exit 3, the receipt says mixed",
+      "pass": true,
+      "exit": 3,
+      "server": {
+        "requests": 2.0,
+        "finished_reason": {
+          "stop": 2.0,
+          "length": 0.0,
+          "error": 0.0,
+          "abort": 0.0,
+          "repetition": 0.0
+        },
+        "preemptions": 0.0,
+        "counters_reset": false,
+        "ttft_s": 0.19999999999999996,
+        "queue_s": 0.0,
+        "prefill_s": 0.19999999999999996,
+        "decode_s": 0.05939506251597776,
+        "inference_s": 0.25939506251597777,
+        "e2e_s": 0.25939506251597777,
+        "prompt_tokens": 5.5,
+        "generation_tokens": 3.0,
+        "accepted_per_draft": 3.0,
+        "http": {
+          "2xx:/metrics": 18.0,
+          "2xx:/v1/chat/completions": 1.0
+        },
+        "attribution": "mixed",
+        "settled": true
+      },
+      "output": "ered before, 7 pending\nREQ 1 1/3 q1 other Single-Document QA 20000 tokens, 6 out, ttft 3.28 s, 3.4 s, complete, expected B predicted B\nREQ 1 2/3 q2 other Single-Document QA 70000 tokens, 6 out, ttft 3.37 s, 3.5 s, complete, expected D predicted D\nPAUSE segment 1: a request other than this run's at the API during question 2 (q2): running peak 1.0, waiting peak 0, requests the API completed in its window 2.0\nSEGMENT 1 end: exit 3, 2 requests, 2 right, a request other than this run's at the API during question 2 (q2): running peak 1.0, waiting peak 0, requests the API completed in its window 2.0\n"
+    },
+    {
+      "check": "every pause is one line in events.jsonl: 7",
+      "pass": true,
+      "pauses": 7
+    }
+  ],
+  "pass": true,
+  "scripted_api_requests": 32,
+  "proxy_min_interval_s": 3.5
+}
