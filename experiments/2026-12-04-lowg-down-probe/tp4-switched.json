@@ -1,0 +1,7 @@
+{
+  "notes": "The production arm of spark-eb1a (spark-ds41f:1201 at the 8,192 tier), unchanged: this record boots nothing. The bundle runs on the image's own source trees through scripts/lab.py kernel-local, with the serving container stopped. Listed so the record names the stack its numbers belong to.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  }
+}

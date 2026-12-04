@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-12-04",
+  "candidate": "lowg-down-probe",
+  "base": "spark-ds41f-1201's source, unchanged (upstreams.lock.json of this record is the repository's, at 3b6d47277)",
+  "added_patches": [],
+  "vllm": {
+    "base_revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
+    "patch_series": "experiments/2026-11-30-sched-yield/vllm/series",
+    "patch_count": 746
+  },
+  "what_runs": {
+    "image": "spark-ds41f:1201",
+    "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+    "kernels": "the image's moe_grouped_fp8_fp4_gemm, moe_swiglu_cast and moe_dispatch_v41, and the image's TileLang L2 prefetch kernel (vllm/models/glm5next/nvidia/tilelang/l2_prefetch.py) with its plan table (vllm/models/glm5next/nvidia/l2_prefetch.py)",
+    "overlay": "none: bundles/lowg-down mounts one script, lowg_down.py, read-only"
+  }
+}

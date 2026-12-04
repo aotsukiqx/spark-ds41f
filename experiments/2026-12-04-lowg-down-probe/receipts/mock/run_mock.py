@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Mock end-to-end run of bundles/lowg-down/lowg_down.py on this Mac: real torch tensors on
+CPU, fake CUDA graph/events/streams, fake vLLM plan and kernels, and the REAL plan-table code
+(glm5next/nvidia/l2_prefetch.py reconstructed from the production patch chain) with its
+is_cuda check lifted. It exercises the bundle's glue: make_point, down_segments, one, timed,
+derived, main, the judge. It proves nothing about CUDA or the real kernels."""
+import contextlib
+import json
+import pathlib
+import runpy
+import sys
+import time
+import types
+
+import torch
+
+BUNDLE = pathlib.Path(sys.argv[1]).resolve()
+REAL_PF = pathlib.Path(sys.argv[2]).resolve()  # reconstructed vllm/models/glm5next/nvidia/l2_prefetch.py
+OUT = pathlib.Path(sys.argv[3]).resolve()
+OUT.mkdir(parents=True, exist_ok=True)
+sys.argv = [str(BUNDLE / "lowg_down.py"), "--series", "16,2", "--groups", "6,12"]
+
+LAUNCHES = {"prefetch": 0, "kernels": 0}
+
+
+class FakeStream:
+    def __init__(self, device=None, **_):
+        self.cuda_stream = 4242
+
+    def wait_stream(self, other):
+        pass
+
+
+class FakeEvent:
+    def __init__(self, enable_timing=False, **_):
+        self.t = None
+
+    def record(self, stream=None):
+        if Graph.current is not None:
+            Graph.current.calls.append(self._mark)
+        else:
+            self._mark()
+
+    def _mark(self):
+        self.t = time.perf_counter_ns()
+
+    def elapsed_time(self, other):
+        assert self.t is not None and other.t is not None, "an event read before it fired"
+        return max(0.0, (other.t - self.t) / 1e6)
+
+
+class Graph:
+    current = None
+
+    def __init__(self):
+        self.calls = []
+
+    def replay(self):
+        for call in self.calls:
+            call()
+
+
+class graph_capture:
+    def __init__(self, graph, *args, **kwargs):
+        assert isinstance(graph, Graph), graph
+        self.graph = graph
+
+    def __enter__(self):
+        assert Graph.current is None, "nested capture"
+        Graph.current = self.graph
+
+    def __exit__(self, *exc):
+        Graph.current = None
+
+
+def launch_later(function):
+    """A kernel: recorded while a graph captures, run at its replay, else run now."""
+
+    def wrapper(*args, **kwargs):
+        LAUNCHES["kernels"] += 1
+        if Graph.current is None:
+            return function(*args, **kwargs)
+        Graph.current.calls.append(lambda: function(*args, **kwargs))
+
+    return wrapper
+
+
+cuda = torch.cuda
+cuda.set_device = lambda index: None
+cuda.synchronize = lambda *args, **kwargs: None
+cuda.Stream = FakeStream
+cuda.ExternalStream = FakeStream
+cuda.current_stream = lambda *args, **kwargs: FakeStream()
+cuda.stream = lambda stream: contextlib.nullcontext()
+cuda.Event = FakeEvent
+cuda.CUDAGraph = Graph
+cuda.graph = graph_capture
+cuda.get_device_name = lambda index: "mock"
+cuda.get_device_properties = lambda index: types.SimpleNamespace(L2_cache_size=25_165_824)
+
+E, TOPK, HIDDEN, INTER, BLOCK = 384, 6, 64, 16, 16
+
+
+def kernel_gate_up(xq, xw, *args):
+    *weights, order, tile_expert, h = args
+    assert len(weights) == 6, len(weights)
+    h.view(-1)[:order.numel()].copy_(order.view(-1).to(h.dtype).clamp(-2, 2))
+
+
+def kernel_swiglu(h, hq, h_sf, order, lw, tile_expert):
+    hq.view(-1)[:hq.shape[0]].copy_(h.view(h.shape[0], -1)[:, 0].to(hq.dtype).view(-1))
+    h_sf.zero_()
+
+
+def kernel_down(hq, hw, *args):
+    *weights, order, tile_expert, y = args
+    assert len(weights) == 6, len(weights)
+    y.zero_()
+    y[:, :INTER].copy_(hq.view(torch.uint8).to(y.dtype))
+
+
+class Dispatch:
+    block_M = BLOCK
+
+    def __init__(self, experts):
+        self.experts = experts
+
+    def tiles(self, rows):
+        return (rows * TOPK + self.block_M - 1) // self.block_M
+
+    def workspace_specs(self, rows):
+        n = self.tiles(rows) * self.block_M
+        return (((n,), torch.int64), ((n,), torch.float32))
+
+    def dispatch(self, ids, weights, buffers):
+        order, lw = buffers
+        order.copy_(torch.arange(order.numel(), dtype=torch.int64).reshape(order.shape) % (ids.max() + 1))
+        lw.fill_(0.5)
+        return {"order": order, "tile_expert": None, "layout_weights": lw}
+
+
+class Plan:
+    def __init__(self, experts, topk, hidden, inter, **kwargs):
+        assert (experts, topk, hidden, inter) == (E, TOPK, HIDDEN, INTER), (experts, topk, hidden, inter)
+        self.experts, self.topk, self.hidden, self.inter = experts, topk, hidden, inter
+
+    def declare_kernels(self):
+        pass
+
+    def _dispatch_for(self, rows, dtype):
+        return Dispatch(self.experts)
+
+    def _kernels_for(self, rows):
+        return launch_later(kernel_gate_up), launch_later(kernel_swiglu), launch_later(kernel_down)
+
+    def workspace_specs(self, rows, idx_dtype=torch.int64):
+        d = self._dispatch_for(rows, idx_dtype)
+        n = d.tiles(rows) * d.block_M
+        return (*d.workspace_specs(rows), ((n, 2 * self.inter), torch.bfloat16), ((n, self.inter), torch.uint8),
+                ((n, 16), torch.uint8), ((n, self.hidden), torch.bfloat16))
+
+    def prepare_weights(self, w13, w13_sf, w2, w2_sf):
+        # (tiles, tails, codes, codes_2bit, narrow, base) as prepare_weights documents them
+        def gemm(n_out, k):
+            n_blocks, k_full = n_out // 128, k // 128
+            tiles = torch.zeros((E * n_blocks * max(k_full, 1), 128, 64), dtype=torch.uint8)
+            tails = torch.zeros((E * n_blocks, 128, 32), dtype=torch.uint8)
+            units = 3 * E  # three units an expert: narrow ones take one, wide ones two
+            compact = torch.zeros((units * (n_blocks * (max(k_full, 1) + 1)), 128), dtype=torch.uint8)
+            narrow = torch.zeros((E,), dtype=torch.uint16)
+            gen = torch.Generator().manual_seed(7)
+            narrow.copy_(torch.randint(0, 2, (E,), generator=gen).to(torch.uint16))
+            base_units = torch.zeros((E,), dtype=torch.int64)
+            used = 0
+            for e in range(E):
+                base_units[e] = used
+                used += 1 if int(narrow[e]) & 1 else 2
+            assert used <= units, used
+            narrow = ((base_units << 1) | narrow.to(torch.int64)).to(torch.uint16)
+            base = torch.zeros((E, n_out), dtype=torch.uint8)
+            return tiles, tails, compact.view(torch.uint16), compact, narrow, base
+
+        down_n_blocks, down_k = HIDDEN // 128 or 1, INTER
+        return gemm(256, HIDDEN), gemm(max(HIDDEN, 128), INTER)
+
+
+def carve(scratch, specs):
+    offset, out = 0, []
+    for shape, dtype in specs:
+        n = dtype.itemsize
+        for dim in shape:
+            n *= dim
+        out.append(scratch[offset:offset + n].view(dtype).view(*shape))
+        offset += (n + 255) // 256 * 256
+    return out
+
+
+def workspace_bytes(specs):
+    total = 0
+    for shape, dtype in specs:
+        n = dtype.itemsize
+        for dim in shape:
+            n *= dim
+        total += (n + 255) // 256 * 256
+    return total
+
+
+def _present(weights):
+    return tuple(w for w in weights if w is not None)
+
+
+class Tokens(types.SimpleNamespace):
+    pass
+
+
+def cast_mxfp8(x):
+    return Tokens(values=x.to(torch.int8), scales=torch.zeros((x.shape[0], 32), dtype=torch.uint8))
+
+
+def modules():
+    vllm = types.ModuleType("vllm")
+    config = types.ModuleType("vllm.config")
+    config.VllmConfig = lambda *a, **k: None
+    config.set_current_vllm_config = lambda cfg, *a, **k: contextlib.nullcontext()
+    logger = types.ModuleType("vllm.logger")
+    logger.init_logger = lambda name: types.SimpleNamespace(info=print, warning=print)
+    models = types.ModuleType("vllm.models")
+    glm = types.ModuleType("vllm.models.glm5next")
+    nvidia = types.ModuleType("vllm.models.glm5next.nvidia")
+    ds = types.ModuleType("vllm.models.deepseek_v4_1")
+    tilelang_pkg = types.ModuleType("vllm.models.deepseek_v4_1.tilelang")
+    linear = types.ModuleType("vllm.models.deepseek_v4_1.tilelang.linear")
+    moe = types.ModuleType("vllm.models.deepseek_v4_1.tilelang.moe")
+    owner = types.ModuleType("vllm.models.deepseek_v4_1.l2_prefetch")
+    prepare = types.ModuleType("vllm.models.deepseek_v4_1.tilelang.prepare")
+    owner.kernel_calls = lambda: []
+    prepared = []
+    prepare.declare = lambda calls: prepared.append(list(calls()))
+    prepare.prepared = prepared
+    linear.cast_mxfp8 = cast_mxfp8
+    moe.MoeExpertsV41Plan = Plan
+    moe._present, moe.carve, moe.workspace_bytes = _present, carve, workspace_bytes
+    tl = types.ModuleType("vllm.models.glm5next.nvidia.tilelang")
+    tl_l2 = types.ModuleType("vllm.models.glm5next.nvidia.tilelang.l2_prefetch")
+    tl_l2.compile_launcher = lambda grid, block, chunk: None
+    sys.modules.update({
+        "vllm": vllm, "vllm.config": config, "vllm.logger": logger, "vllm.models": models,
+        "vllm.models.glm5next": glm, "vllm.models.glm5next.nvidia": nvidia,
+        "vllm.models.deepseek_v4_1": ds, "vllm.models.deepseek_v4_1.tilelang": tilelang_pkg,
+        "vllm.models.deepseek_v4_1.tilelang.linear": linear,
+        "vllm.models.deepseek_v4_1.tilelang.moe": moe,
+        "vllm.models.deepseek_v4_1.l2_prefetch": owner,
+        "vllm.models.deepseek_v4_1.tilelang.prepare": prepare,
+        "vllm.models.glm5next.nvidia.tilelang": tl,
+        "vllm.models.glm5next.nvidia.tilelang.l2_prefetch": tl_l2,
+    })
+    source = REAL_PF.read_text().replace("tensor.is_cuda", "True")
+    pf = types.ModuleType("vllm.models.glm5next.nvidia.l2_prefetch")
+    assert 'raw != "0"' in source and "def make_plan" in source
+    exec(compile(source, str(REAL_PF), "exec"), pf.__dict__)
+
+    def get_launcher():
+        def launch(segs, stream_handle):
+            LAUNCHES["prefetch"] += 1
+            assert segs.dtype == torch.int64 and segs.dim() == 1 and segs.numel() % 2 == 0, segs
+            pairs = segs.view(-1, 2).tolist()
+            assert all(ptr % 16 == 0 and nbytes >= 16 for ptr, nbytes in pairs), pairs[:4]
+            if Graph.current is not None:
+                Graph.current.calls.append(lambda: None)
+
+        pf._compiled = launch
+        return launch
+
+    pf._get_launcher = get_launcher
+    sys.modules["vllm.models.glm5next.nvidia.l2_prefetch"] = pf
+    return pf, prepare
+
+
+def main():
+    import os
+
+    os.environ["VLLM_L2_PREFETCH_KERNELS"] = "tilelang"
+    os.environ["VLLM_L2_PREFETCH_GRID"] = "2"
+    pf, prepare = modules()
+    source = (BUNDLE / "lowg_down.py").read_text()
+    for old, new in (('DEVICE = "cuda"', 'DEVICE = "cpu"'),
+                     ("E, TOPK, HIDDEN, INTER = 384, 6, 5120, 576", f"E, TOPK, HIDDEN, INTER = {E}, {TOPK}, {HIDDEN}, {INTER}"),
+                     ("NEXT_BYTES = 12_000_000", "NEXT_BYTES = 12_000")):
+        assert old in source, old
+        source = source.replace(old, new)
+    namespace = {"__name__": "lowg_down", "__file__": str(BUNDLE / "lowg_down.py")}
+    exec(compile(source, str(BUNDLE / "lowg_down.py"), "exec"), namespace)
+    out_path = OUT / "output.txt"
+    sys.stdout = open(out_path, "w")
+    try:
+        status = namespace["main"]()
+    finally:
+        sys.stdout.close()
+        sys.stdout = sys.__stdout__
+    print("status", status, "launches", LAUNCHES, "prefetch declared calls", len(prepare.prepared))
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

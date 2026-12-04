@@ -1,0 +1,10 @@
+WARN: qualified config drift for tp4-switched: environment['SPARKNET_ROCE_COLLECTIVE_BLOCKS']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_ONESHOT_MAX_BYTES']='4194304', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_CHUNK_TIER']='8192', expected None
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_ALPHA']=None, expected '2.0'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_GENERATION_DEFAULTS']=None, expected '{"temperature":0.3,"top_p":0.95}'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_MODEL']=None, expected 'deepseek-v4.1-flash-weightless'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_PATH']=None, expected '/glp/vector.gguf'
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+configuration OK with 8 warnings
+doctor rc=0

@@ -1,0 +1,69 @@
+/tmp/lowg-mock/r1/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+/tmp/lowg-mock/r2/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+series  G rows state |      a_us      b_us  b-vs-a     % |  a GB/s  b GB/s  read GB/s |
+     2   6    2 off  |     0.00     0.00       =     0.0 | 915456.0 915456.0     1200.0 | near the ceiling
+     2   6    2 on   |     0.00     0.00       =     0.0 | 915456.0 915456.0     1200.0 | near the ceiling
+     2  12    4 off  |     0.00     0.01       =     0.0 | 1830912.0 1830912.0     1200.0 | near the ceiling
+     2  12    4 on   |     0.01     0.00       =   100.0 | 1830912.0 1830912.0     1200.0 | near the ceiling
+    16   6   16 off  |     0.01     0.01       =     0.0 | 915456.0 915456.0     1200.0 | near the ceiling
+    16   6   16 on   |     0.01     0.01       =     0.0 | 915456.0 915456.0     1200.0 | near the ceiling
+    16  12   32 off  |     0.01     0.01       =     0.0 | 1830912.0 1830912.0     1200.0 | near the ceiling
+    16  12   32 on   |     0.01     0.01       =     0.0 | 1830912.0 1830912.0     1200.0 | near the ceiling
+{
+ "fit_g": 16,
+ "floor": 0.02,
+ "comparisons": 8,
+ "clearly_faster": 0,
+ "clearly_slower": 0,
+ "points": [
+  [
+   2,
+   6,
+   "off",
+   "="
+  ],
+  [
+   2,
+   6,
+   "on",
+   "="
+  ],
+  [
+   2,
+   12,
+   "off",
+   "="
+  ],
+  [
+   2,
+   12,
+   "on",
+   "="
+  ],
+  [
+   16,
+   6,
+   "off",
+   "="
+  ],
+  [
+   16,
+   6,
+   "on",
+   "="
+  ],
+  [
+   16,
+   12,
+   "off",
+   "="
+  ],
+  [
+   16,
+   12,
+   "on",
+   "="
+  ]
+ ],
+ "verdict": "(b) = (a): the L2's state does not change down's time; the room is the pipeline's fill and drain, direction A takes it, a prefetch is not set up"
+}
