@@ -24,16 +24,23 @@ Per call, a graph of CALLS launches on as many disjoint pools of G experts as
 the 384 experts allow, the L2 flushed (two 64 MiB writes) before every replay,
 seven replays a graph. One JSON line a point holds every arm's per-launch time:
 the graph's replay time a launch, and spans timed by events recorded inside the
-graph (gate/up with SwiGLU, down, the closing read). The event between SwiGLU
-and down makes their programmatic edge a full dependency, so each arm's down
-pays its launch in the open, both alike.
+graph (gate/up with SwiGLU, down, the closing read).
+
+A breaker stands on every SwiGLU-to-down edge: one small torch kernel on the
+stream, launched without the programmatic-dependent-launch attribute, reading
+the first bytes of the SwiGLU's output (down's input) into a scratch word. It
+makes the edge a full dependency, so (b)'s down no longer reads as the time it
+is exposed behind the SwiGLU's epilogue. Arm (a)'s graphs carry the same breaker
+before the down (R too), so both arms' down follows it alike. Every difference
+of two graphs cancels it but the cold read, R, which holds one breaker launch a
+call. The side stream's fill is untouched.
 
 The timing is probed once. When an event does not record inside a captured graph
 (an ``AcceleratorError`` on the first window's stack), every reading is the
 difference of two graphs' replay times that differ in one kernel, and the
 ``setup`` line says ``"timing": "replay"`` with the reason. Both give the same
-keys; by subtraction (b)'s down keeps the programmatic SwiGLU-to-down edge that
-the event turns into a full dependency.
+keys. By events each span opens after the breaker; by subtraction the breaker
+cancels as above.
 
 judge.py reads two runs of output.txt and applies the record's criteria.
 """
@@ -59,13 +66,15 @@ NEXT_BYTES = 12_000_000  # VLLM_DS41_L2_PREFETCH_NEXT_MB of the production recip
 REPEATS = 7
 SERIES = (16, 2)
 GROUPS = (6, 12, 24, 36, 48, 96)
-# Per arm: the event slots a call records, and the spans read from them.
+BREAK_BYTES = 16  # what the breaker reads of the SwiGLU's output
+# Per arm: the event slots a call records, and the spans read from them. The
+# breaker stands outside every span: the span after it opens past it.
 SPANS = {
-    "R": ([("read", 0, 1)], 2),
-    "A": ([("down", 0, 1), ("read", 1, 2)], 3),
-    "B": ([("gu", 0, 1), ("down", 1, 2), ("read", 2, 3)], 4),
-    "B0": ([("gu", 0, 1), ("read", 1, 2)], 3),
-    "B1": ([("gu", 0, 1), ("down", 1, 2)], 3),
+    "R": ([("read", 1, 2)], 3),
+    "A": ([("down", 1, 2), ("read", 2, 3)], 4),
+    "B": ([("gu", 0, 1), ("down", 2, 3), ("read", 3, 4)], 5),
+    "B0": ([("gu", 0, 1), ("read", 2, 3)], 4),
+    "B1": ([("gu", 0, 1), ("down", 2, 3)], 4),
 }
 ARMS = ("R", "A", "B", "B0")
 # By subtraction only: (b)'s chain without the closing read. B less B1 is the
@@ -239,11 +248,21 @@ def timed(calls, timer, flush):
     return out
 
 
+def breaker(hq, dep):
+    """The SwiGLU-to-down edge made a full dependency: one small torch kernel on the
+    stream with no programmatic launch attribute, summing the first ``BREAK_BYTES``
+    bytes of the SwiGLU's output (down's input) into ``dep``. It reads what the
+    SwiGLU wrote, so it waits for the SwiGLU; down, launched behind it, waits for
+    it. It writes nothing a kernel reads, and eager torch launches it as it is
+    (the closing read's op, which the first window captured)."""
+    torch.sum(hq.view(torch.uint8).view(-1)[:BREAK_BYTES], dim=0, out=dep)
+
+
 class Call:
     """One launch site: a pool's routes, its layout, the three kernels' closures, the
     next window's buffer and its prefetch plan."""
 
-    __slots__ = ("pool", "gu", "mid", "down", "read", "y", "nplan", "order")
+    __slots__ = ("pool", "gu", "mid", "brk", "down", "read", "y", "nplan", "order")
 
 
 def make_point(plan, gate_up, down, pf, x, rows, n, seed):
@@ -272,6 +291,8 @@ def make_point(plan, gate_up, down, pf, x, rows, n, seed):
         c.mid = lambda a=(h, hq, h_sf, order, lw, tile_expert): swiglu_kernel(*a)
         c.down = lambda a=(hq, hw, order, tile_expert, y): down_kernel(
             a[0], a[1], *_present(down), a[2], a[3], a[4])
+        dep = torch.zeros((), dtype=torch.int64, device=DEVICE)
+        c.brk = lambda a=(hq, dep): breaker(a[0], a[1])
         c.gu()
         c.mid()
         # The next window's stand-in: one cold 12 MB weight, filled whole.
@@ -289,34 +310,25 @@ def make_point(plan, gate_up, down, pf, x, rows, n, seed):
 
 
 def one(i, c, arm, on, side, timer):
-    """The call ``i`` of arm ``arm``'s graph: the kernels of one pool, the side stream's
-    fill (``on``) and the event marks of ``SPANS[arm]``. In A and B the fill overlaps
-    the GEMM and the chain joins it after; in B0 the chain joins it before the read;
-    B1 is B without the closing read (subtraction only)."""
+    """The call ``i`` of arm ``arm``'s graph: the kernels of one pool, the breaker
+    before every down, the side stream's fill (``on``) and the event marks of
+    ``SPANS[arm]``. In A and B the fill overlaps the GEMM and the chain joins it
+    after; in B0 the chain joins it before the read; B1 is B without the closing
+    read (subtraction only)."""
     hit = lambda k: timer.hit(i, k)
 
     def R():
         hit(0)
-        c.read()
+        c.brk()
         hit(1)
+        c.read()
+        hit(2)
 
     def A():
         if on:
             side.issue(c.nplan)
         hit(0)
-        c.down()
-        hit(1)
-        if on:
-            side.join()
-        c.read()
-        hit(2)
-
-    def B():
-        if on:
-            side.issue(c.nplan)
-        hit(0)
-        c.gu()
-        c.mid()
+        c.brk()
         hit(1)
         c.down()
         hit(2)
@@ -325,6 +337,22 @@ def one(i, c, arm, on, side, timer):
         c.read()
         hit(3)
 
+    def B():
+        if on:
+            side.issue(c.nplan)
+        hit(0)
+        c.gu()
+        c.mid()
+        hit(1)
+        c.brk()
+        hit(2)
+        c.down()
+        hit(3)
+        if on:
+            side.join()
+        c.read()
+        hit(4)
+
     def B0():
         if on:
             side.issue(c.nplan)
@@ -332,10 +360,12 @@ def one(i, c, arm, on, side, timer):
         c.gu()
         c.mid()
         hit(1)
+        c.brk()
+        hit(2)
         if on:
             side.join()
         c.read()
-        hit(2)
+        hit(3)
 
     def B1():
         if on:
@@ -344,8 +374,10 @@ def one(i, c, arm, on, side, timer):
         c.gu()
         c.mid()
         hit(1)
-        c.down()
+        c.brk()
         hit(2)
+        c.down()
+        hit(3)
         if on:
             side.join()
 
@@ -439,7 +471,8 @@ def derived(res, n, events):
     gate/up with SwiGLU's time in (b), the closing read's rate. By the event spans,
     else by the difference of two graphs' replay times that differ in one kernel:
     A less R is (a)'s down, B less B0 (b)'s, B0 less R gate/up with the SwiGLU and
-    B less B1 the read after (b); R is the read alone. Both give the same keys."""
+    B less B1 the read after (b); R is the breaker and the read, the breaker
+    cancelling in every difference but that one. Both give the same keys."""
     r, a, b, b0 = res["R"], res["A"], res["B"], res["B0"]
     fc2_mb = n * FC2_BYTES / 1e6
     rate = lambda megabytes, us: round(megabytes / max(us, 0.01) * 1e3, 1)

@@ -5,6 +5,11 @@ CPU, fake CUDA graph/events/streams, fake vLLM plan and kernels, and the REAL pl
 is_cuda check lifted. It exercises the bundle's glue: make_point, bits_check, one, timed,
 derived, main, the judge. It proves nothing about CUDA or the real kernels.
 
+The bundle's breaker (a ``torch.sum`` of a few bytes of the SwiGLU's output) and its
+closing read are graph nodes like the kernels, and every captured graph's kernel order
+is checked against its arm's chain: one breaker on each SwiGLU-to-down edge, in (a)'s
+graphs too.
+
 Like the deployed kernels, the mock's store only the routes' rows of the used tiles, and the
 mock's layout is sized like the deployed ``layout_tiles`` (a tile a route plus a partial one
 an expert), so most of the workspace is memory no kernel wrote.
@@ -34,7 +39,9 @@ sys.argv = [str(BUNDLE / "lowg_down.py"), "--series", "16,2", "--groups", "6,12"
 EVENTS = os.environ.get("LOWG_MOCK_EVENTS", "on") != "off"
 GARBAGE = os.environ.get("LOWG_MOCK_GARBAGE", "random")
 
-LAUNCHES = {"prefetch": 0, "kernels": 0}
+LAUNCHES = {"prefetch": 0, "kernels": 0, "breaker": 0, "read": 0}
+GRAPHS = {}  # the graphs whose kernel order was checked, by arm
+CAPTURE = {"arm": None, "on": False, "breaker": False}  # of the graph being captured
 
 
 class FakeStream:
@@ -72,6 +79,7 @@ class Graph:
 
     def __init__(self):
         self.calls = []
+        self.trace = []  # its kernels in launch order, by name
 
     def replay(self):
         for call in self.calls:
@@ -89,18 +97,64 @@ class graph_capture:
 
     def __exit__(self, *exc):
         Graph.current = None
+        check(self.graph)
 
 
-def launch_later(function):
-    """A kernel: recorded while a graph captures, run at its replay, else run now."""
+def launch_later(function, name):
+    """A kernel: recorded while a graph captures (its name into the graph's trace), run
+    at its replay, else run now."""
 
     def wrapper(*args, **kwargs):
         LAUNCHES["kernels"] += 1
         if Graph.current is None:
             return function(*args, **kwargs)
         Graph.current.calls.append(lambda: function(*args, **kwargs))
+        Graph.current.trace.append(name)
 
     return wrapper
+
+
+real_sum = torch.sum
+
+
+def traced_sum(tensor, *args, **kwargs):
+    """``torch.sum`` with an ``out``: the bundle's breaker (a few bytes of the SwiGLU's
+    output, uint8) and its closing read (the stand-in, float32). Like a kernel: run at
+    the graph's replay while a graph captures, else now. Any other sum is torch's."""
+
+    def run():
+        return real_sum(tensor, *args, **kwargs)
+
+    name = {torch.uint8: "breaker", torch.float32: "read"}.get(tensor.dtype) if "out" in kwargs else None
+    if name is None or Graph.current is None:
+        return run()
+    LAUNCHES[name] += 1
+    Graph.current.calls.append(run)
+    Graph.current.trace.append(name)
+    return kwargs["out"]
+
+
+torch.sum = traced_sum
+
+# A call's kernels in launch order by arm, the breaker on every SwiGLU-to-down edge and in
+# (a)'s graphs too: R is A without the down, B0 is B without it, B1 is B without the read.
+CHAIN = {"R": ["breaker", "read"], "A": ["breaker", "down", "read"],
+         "B": ["gu", "mid", "breaker", "down", "read"], "B0": ["gu", "mid", "breaker", "read"],
+         "B1": ["gu", "mid", "breaker", "down"]}
+
+
+def check(graph):
+    """A captured graph of arm ``CAPTURE["arm"]`` is its chain a call, the fill's launch
+    first when on. So no SwiGLU is followed by a down directly: a breaker stands between
+    them, and (a)'s graphs carry it before the down (R: once a call)."""
+    arm = CAPTURE["arm"]
+    if arm is None or not CAPTURE["breaker"]:
+        return
+    chain = (["prefetch"] if CAPTURE["on"] and arm != "R" else []) + CHAIN[arm]
+    trace = graph.trace
+    assert len(trace) % len(chain) == 0 and trace == chain * (len(trace) // len(chain)), \
+        (arm, CAPTURE["on"], trace[:16])
+    GRAPHS[arm] = GRAPHS.get(arm, 0) + 1
 
 
 cuda = torch.cuda
@@ -199,7 +253,8 @@ class Plan:
         return Dispatch(self.experts)
 
     def _kernels_for(self, rows):
-        return launch_later(kernel_gate_up), launch_later(kernel_swiglu), launch_later(kernel_down)
+        return (launch_later(kernel_gate_up, "gu"), launch_later(kernel_swiglu, "mid"),
+                launch_later(kernel_down, "down"))
 
     def workspace_specs(self, rows, idx_dtype=torch.int64):
         d = self._dispatch_for(rows, idx_dtype)
@@ -319,6 +374,7 @@ def modules():
             assert all(ptr % 16 == 0 and nbytes >= 16 for ptr, nbytes in pairs), pairs[:4]
             if Graph.current is not None:
                 Graph.current.calls.append(lambda: None)
+                Graph.current.trace.append("prefetch")
 
         pf._compiled = launch
         return launch
@@ -340,6 +396,17 @@ def main():
         source = source.replace(old, new)
     namespace = {"__name__": "lowg_down", "__file__": str(BUNDLE / "lowg_down.py")}
     exec(compile(source, str(BUNDLE / "lowg_down.py"), "exec"), namespace)
+    # The breaker is a graph node like the kernels (``traced_sum``); each captured graph's
+    # kernel order is then checked against its arm's chain when the bundle has one (the
+    # first window's bundle has none).
+    CAPTURE["breaker"] = "BREAK_BYTES" in namespace
+    real_one = namespace["one"]
+
+    def one(i, c, arm, on, side, timer):
+        CAPTURE["arm"], CAPTURE["on"] = arm, on
+        return real_one(i, c, arm, on, side, timer)
+
+    namespace["one"] = one
     out_path = OUT / "output.txt"
     sys.stdout = open(out_path, "w")
     try:
@@ -348,7 +415,8 @@ def main():
         sys.stdout.close()
         sys.stdout = sys.__stdout__
     print("status", status, "events", EVENTS, "garbage", GARBAGE, "launches", LAUNCHES,
-          "prefetch declared calls", len(prepare.prepared))
+          "prefetch declared calls", len(prepare.prepared), "graphs checked", GRAPHS,
+          "breaker in the bundle", CAPTURE["breaker"])
     return status
 
 

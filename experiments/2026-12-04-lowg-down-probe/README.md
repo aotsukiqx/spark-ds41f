@@ -3,7 +3,8 @@
 Status: **run once, nothing measured.** The first window (2026-12-04) stopped at its first point:
 its `bits` line flagged three pools and the script then crashed in the subtraction branch of
 `derived()` (`runs/report.md`). Both were faults of the bundle's glue, repaired in the second
-revision (the section "The first window's stop, read offline"). Every number below is arithmetic
+revision (the section "The first window's stop, read offline"). A third revision puts a
+breaker on every SwiGLU-to-down edge. Every number below is arithmetic
 from the source or a quotation of a record.
 
 ## Question
@@ -123,7 +124,8 @@ records inside a captured graph (`replay` carries the error as `timing_reason`).
 `method` is `events`. By subtraction, `method` is `subtraction` and each reading is the
 difference of two graphs' replay times: A less R is (a)'s down, B less B0 (b)'s, B0 less R
 gate/up with the SwiGLU, B less B1 the read after (b) (`B1`, (b)'s chain without the closing
-read, is captured by subtraction only), and R is the cold read. Both timings give the same keys.
+read, is captured by subtraction only), and R is the breaker and the cold read (the breaker
+cancels in every difference but that one). Both timings give the same keys.
 
 Three limits of the readings:
 
@@ -132,10 +134,14 @@ Three limits of the readings:
   `down_*_us` are not production's exposed time.
 - In (a) the down GEMM follows another down GEMM; in (b) it follows the SwiGLU. A difference beyond
   the spread is theirs together: the L2's state, and whatever else a preceding kernel leaves.
-- By subtraction the SwiGLU-to-down edge stays programmatic (no event between them), so (b)'s down
-  is its exposed time behind the SwiGLU's epilogue and reads smaller than (a)'s, which follows a
-  plain read. Part of a "(b) faster than (a)" by subtraction may be that overlap, not the L2's
-  state; a difference under the noise comes out negative (its GB/s is then absurd).
+- A breaker stands on every SwiGLU-to-down edge: one small torch kernel without the programmatic
+  launch attribute, reading the first bytes of the SwiGLU's output into a scratch word. It turns
+  the programmatic edge into a full dependency, so (b)'s down no longer reads as its exposed time
+  behind the SwiGLU's epilogue, the confound of the second revision. Both arms carry it (A and R
+  before the down) and it cancels in every difference but the cold read, which holds one breaker
+  launch a call. Whether it cuts the overlap is a window's reading: `down_b_us` against the same
+  point without it, recorded with no threshold. A difference under the noise still comes out
+  negative (its GB/s is then absurd).
 
 ## Criterion
 
@@ -186,7 +192,9 @@ row also says whether `(b)` reads under 85 % of the cold read's rate (the review
   the deployed one, the workspace holding random bytes, and the real plan-table code
   reconstructed from the production patch chain (`glm5next/nvidia/l2_prefetch.py`). Four points,
   both states: exit 0, every `max_abs_diff` 0.0, the same nine `derived` keys in both timings,
-  and the judge over each pair and over one run of each (`run.txt`). The same mock over the first
+  the breaker a graph node like the kernels and every captured graph's kernel order checked (one
+  breaker on each SwiGLU-to-down edge, in (a)'s graphs too), and the judge over each pair and
+  over one run of each (`run.txt`). The same mock over the first
   revision's bundle flags the pools and, without events, crashes with `KeyError: 'read_us'`: the
   first window, both of them. It proves nothing about CUDA or the real kernels.
 
@@ -234,7 +242,11 @@ its own. The `bits` line now says which: the first differing element's row, rout
    `outside_routes` only is a stray write.
 5. That the subtraction's readings are usable: `down_b_us` positive and of `down_a_us`'s size,
    `read_b_us` positive and of the cold read's size. A negative or absurd value means the
-   difference is under the graph time's noise or hidden by the programmatic edge (above).
+   difference is under the graph time's noise.
+   And whether the breaker cut the overlap: `down_b_us` against the same point without it,
+   recorded with no threshold. The first window left no point reading (it stopped at its first
+   point), so the number without the breaker does not exist yet: comparing needs a run of the
+   second revision's bundle (`cae77d473`) beside it.
 6. Every number: down's time in the two arms in both states, the cost of the fill to the chain,
    the eviction reading, the two repeats' spread.
 7. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled

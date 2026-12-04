@@ -10,6 +10,10 @@
 L2 prefetch 填充」关和开两种状态下各测（填充由镜像自带的 prefetch kernel 发出，`VLLM_L2_PREFETCH_GRID=2`）。
 跑两次（两个独立进程）给出离散度。只在 head（`spark-eb1a`）跑。预期停产约 25 到 30 分钟。
 
+**breaker**（第三轮加的）：图里每条 SwiGLU→down 边上有一个不带 PDL 启动属性的小 kernel，把程序化依赖边变成
+完全依赖，消掉 (b) 里 down 藏在 SwiGLU 尾声后面的重叠混杂；两条臂的图都带（(a) 的 A 和 R 里 down 之前是同一个
+breaker），相减时抵消。每个 call 的图因此多一个节点；`on` 状态的旁路填充流不受影响；减法定义不变。
+
 **散热**：按业主规则，DGX Spark 的固件负责散热。本任务书没有温度阈值、没有降温等待、没有温度中止条件；
 `kernel-local` 自己也不做冷却。
 
@@ -230,12 +234,22 @@ EOF
 
 预期：12 条 `"case": "point"`；每条 `"bits"` 都是 `"differs_at": []`；最后一行是
 {"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}`；`run1 rc=0`。
-`setup` 和每条 `point` 的 `"timing"` 是 `events` 或 `replay` 都可以（第一轮是 `replay`）：`replay` 时前面有一条
+`setup` 和每条 `point` 的 `"timing"` 应是 `replay`（第一轮的事实）：`replay` 时前面有一条
 `"what": "events"` 的 `note` 行写明原因，它不是错误。每条 `bits` 行的 `max_abs_diff` 里每个 `down`、`filled` 都是 `0.0`，
 `non_route_differs_at` 是 `[]`；`differs_at` 非空时同行的 `differs` 写明哪次调用、哪条链、首个不同元素的位置和两边的值，
 照抄进汇报。
 `status` 3 且有 `"what": "prefetch"` 的 error 行 = 镜像的 prefetch kernel 不可用：照常跑第二次并恢复，汇报里写明。
 `status` 1 或 rc 1 = 逐位一致不过：即停，去第 6 步。
+
+**第一个点先看，按顺序**：
+
+1. 第一个点的 `bits` 行：`differs_at: []`、每个 `down`、`filled` 都是 `0.0`。不过 = 即停。
+2. `setup` 行的 `"timing"`：应为 `replay`。是 `events` 就停下回报（事件在图里到底能不能记，要先想清楚）。
+3. 第一个点的 `down_b_us` 和 `read_b_us` 为正，且和 (a) 侧同量级（`down_a_us`、`read_cold_us`）。为负或荒唐 = 停下回报，
+   不要往下跑 11 个点。
+4. 第一个点的 `down_b_us` 和加 breaker 之前的同一个数比，是否变大：变大的方向说明重叠被切掉了。只记录，不设阈值。
+   第一轮没有留下任何点的读数（第一个点就崩了），所以现在没有「之前」的数可比；汇报里照抄这个数并写明「无基线」。
+5. `on` 状态的四张图加 `B1` 能否采集和回放（第一轮只到 `off`）。
 
 ### 4.3 第二次（重复，约 2–4 分钟）
 
@@ -262,8 +276,10 @@ mkdir -p $R && cp ~/rt1204/*.txt $R/ && scp -r spark-eb1a:~/rt1204/run1 spark-eb
 
 每条 `"case": "point"` 一行是一个点，`off`/`on` 各一组，`derived` 里是每次启动的微秒：`down_a_us`、
 `down_b_gbs`、`gu_b_us`、`read_cold_gbs`、`read_b_us`；两种计时键相同（`setup` 和每条 `point` 的 `timing`：`events` 或 `replay`）。
-`replay` 时 `derived.method` 是 `subtraction`：每个读数是两张只差一个 kernel 的图的 replay 时间之差，(b) 的 down 因此保留
-SwiGLU→down 的程序化依赖边，读数比 `events` 的偏小，噪声下可以为负（GB/s 一栏会是荒唐的大数）；两次运行同一 `timing` 才可比。
+`replay` 时 `derived.method` 是 `subtraction`：每个读数是两张只差一个 kernel 的图的 replay 时间之差。图里每条 SwiGLU→down 边上有一个
+breaker（不带 PDL 属性的小 kernel，把程序化依赖边变成完全依赖，消掉 (b) 的重叠混杂；两条臂都带，相减时抵消），(b) 的 down 不再是
+藏在 SwiGLU 尾声后面的暴露时间；只有冷读 `read_cold_us`（R 图的整个 replay 时间）多含一个 call 一次 breaker 的启动时间。差值在噪声下
+仍可以为负（GB/s 一栏会是荒唐的大数）；两次运行同一 `timing` 才可比。
 `judge.py` 给出表和结论。
 判据（数值界：两次重复之差和 2% 取大者；只在 G ≤ 16 的点上判，关和开各算各的）：
 
