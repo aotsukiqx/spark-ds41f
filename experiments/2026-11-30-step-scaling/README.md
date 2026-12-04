@@ -75,7 +75,12 @@ Accepted / verified are per draft. TTFT is p50 / p99 in ms.
   16 streams write the same text at drifting offsets (sub-window step rates
   21.1, 16.8, then 12.3-15.7 steps/s), not in lockstep as in the matrix's
   burst (47 ms). Its first sub-window, 758 tok/s and 47 ms, is the lockstep
-  part.
+  part. Both are this run's own receipt (`receipts/runs/a-k1.json`:
+  `summary.output_tps.batches[0]` 758.22, `summary.server_batches.steps_per_s[0]`
+  21.11, so 47 ms); the 2026-12-01 profile's control of the same load, on
+  another boot, read 767 tok/s and 49 ms in the first sub-window of its own
+  run (`experiments/2026-12-01-profile/receipts/rounds/runs/c16-k1-control.json`),
+  so the two records quote two runs, not one reading.
 
 ## What this does not say
 

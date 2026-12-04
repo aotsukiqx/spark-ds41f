@@ -146,6 +146,12 @@ The `c16-k1` control's wide interval (±14 %) is two kinds of step: the first re
 is lockstep (sixteen streams on the same token of the same text; its first sub-window read 767
 tok/s, 49 ms on 2026-11-30 and 776 tok/s, 45.87 ms in round 5's 10 s control), the later ones
 drift apart as the streams restart at different steps (twelve to sixteen steps/s, 63-85 ms).
+The 767 tok/s and 49 ms are round 1's own control on this boot
+(`receipts/rounds/runs/c16-k1-control.json`, started 22:25:44 UTC: `summary.output_tps.batches[0]`
+767.11, `summary.server_batches.steps_per_s[0]` 20.39, so 49 ms); the 2026-11-30 scan's `a-k1` read
+758 tok/s and 47 ms in the first sub-window of its own run on that day's boot
+(`experiments/2026-11-30-step-scaling/receipts/runs/a-k1.json`), so the two records quote two runs
+of the same load, not one reading.
 Round 1's profiled window fell wholly in the drift phase (84.9 ms a steady step), which is why
 table 1's k1 side is the drift step. Round 5 (`--max-tokens 1024`, instance A, rank 0 trace
 `rank0.1796079347879563395`, 709 steps) holds both: `steps_by_span.py --min-requests 16 --buckets 55,70`
@@ -153,10 +159,15 @@ table 1's k1 side is the drift step. Round 5 (`--max-tokens 1024`, instance A, r
 
 | steps | own length ms | MoE grouped GEMM | collectives | dense GEMM | mhc | L2 prefetch | vocabulary head | attention | drafter + verification | launches |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 201 (< 55 ms, lockstep) | 47.3 | **18.43** | 10.92 | 6.39 | 2.41 | 3.64 | 2.64 | 1.12 | 0.51 | 1,517 |
+| 201 (< 55 ms, lockstep) | 47.3 | **18.43** | 10.92 | 6.39 | 2.41 | 3.64 | 2.64 | 1.12 | 0.50 | 1,517 |
 | 188 (55-70 ms) | 63.1 | 30.99 | 12.35 | 6.81 | 3.07 | 3.99 | 2.71 | 1.19 | 0.64 | 1,516 |
 | 296 (≥ 70 ms, drift) | 81.4 | **45.38** | 13.96 | 7.83 | 3.64 | 4.17 | 2.74 | 1.42 | 0.78 | 1,512 |
 | Δ drift − lockstep | +34.1 | **+26.95** | +3.05 | +1.44 | +1.24 | +0.53 | +0.10 | +0.30 | +0.28 | |
+
+`drafter + verification` is the bucket's `speculative verification` plus `drafter (dspark)`, summed in
+`receipts/analysis/c16-k1-lockstep-A-by-span.json` before rounding (0.279834 + 0.224704 = 0.5045 in
+the lockstep row, 0.6383 and 0.7820 in the other two, +0.2775 for the Δ row); the text receipt's
+three-decimal 0.280 + 0.225 is 0.505, where the 0.51 this table once printed came from.
 
 Σ kernel Δ +34.14 against the span Δ +34.14 ms per step. Instance B's trace (3 lockstep steps,
 558 drift steps at 84.7 ms, grouped GEMM 51.0) and round 1's (149 steps at 83.1 ms, 53.1) agree
