@@ -1,0 +1,20 @@
+2026-12-04T14:34:37Z
+2026-12-04T14:35:19Z kernel lowg-down: pass in 42 s
+run1 rc=0
+2026-12-04T14:35:19Z
+{'node': 'spark-eb1a', 'image': 'sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f', 'exit': 0, 'seconds': 41.6}
+12
+bits: all equal
+no error lines
+     14 "timing": "replay"
+{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}
+== digest of the first point (extra receipt)
+setup {"case": "setup", "device": "NVIDIA GB10", "l2_bytes": 25165824, "torch": "2.13.0+cu130", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument\nSearch for `cudaErrorInvalidValue' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nFor more detailed error information, run with CUDA_LOG_FILE=stderr\n", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}
+points 12 done {"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}
+bits first point: series 16 experts 6 differs_at [] calls 24 max over down/filled 0.0 non_route_differs_at [] differs []
+first point: series 16 experts 6 rows 16 calls 24 timing replay
+off derived {"method": "subtraction", "down_a_us": 54.91, "down_b_us": 57.86, "down_a_gbs": 166.7, "down_b_gbs": 158.2, "gu_b_us": 90.83, "read_cold_us": 60.5, "read_cold_gbs": 198.3, "read_b_us": 65.37}
+off arms replay_us (median, min) {'R': (60.5, None), 'A': (115.41, None), 'B': (209.19, None), 'B0': (151.33, None), 'B1': (143.82, None)}
+on derived {"method": "subtraction", "down_a_us": 43.74, "down_b_us": 49.19, "down_a_gbs": 209.3, "down_b_gbs": 186.1, "gu_b_us": 82.66, "read_cold_us": 62.02, "read_cold_gbs": 193.5, "read_b_us": 14.26}
+on arms replay_us (median, min) {'R': (62.02, None), 'A': (105.76, None), 'B': (193.87, None), 'B0': (144.68, None), 'B1': (179.61, None)}
+containers=0

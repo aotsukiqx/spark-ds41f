@@ -1,0 +1,10 @@
+2026-12-04T13:16:15Z
+2026-12-04T13:16:43Z kernel lowg-down: FAIL in 28 s
+run1 rc=1
+2026-12-04T13:16:43Z
+{'node': 'spark-eb1a', 'image': 'sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f', 'exit': 1, 'seconds': 28.3}
+0
+{"case": "bits", "series": 16, "experts": 6, "differs_at": [0, 1, 2]}
+{"case": "note", "what": "events", "error": "AcceleratorError: CUDA error: invalid argument\nSearch for `cudaErrorInvalidValue' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nFor more detailed error information, run with CUDA_LOG_FILE=stderr\n"}
+Traceback (most recent call last):
+KeyError: 'read_us'

@@ -1,0 +1,7 @@
+{
+  "repository_commit": "0a6839903 (branch aotsukiqx/lowg-down-probe; the window's commit is in the kit list)",
+  "promoted_baseline": "2026-12-01-spark-ds41f-1201",
+  "image_digest": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+  "upstream_lock_sha256": "see receipts/upstreams.lock.sha256",
+  "cluster_state_receipt": "runs/lowg-down (to be filled by the window)"
+}

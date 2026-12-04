@@ -1,0 +1,11 @@
+2026-12-04T14:52:07Z
+health 200
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_736752f29b13",
+  "heartbeat": "2026-12-04T14:51:21Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is up again: restored at 2026-12-04T14:41:17Z from config/cluster.json (spark-ds41f:1201, nodes at 3b6d47277); the holder closes the window after the receipts.",
+3540619 python3 /home/colin/rt1204/hold.py
+3665220 zsh -c date -u +%FT%TZ; curl -s -o /dev/null -w "health %{http_code}\n" localhost:8000/health; curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting)[{ ]"; grep -E "holder|heartbeat" ~/spark-hold.json; pgrep -af "[h]old.py" || echo "no hold.py process"; systemctl --user is-active dsv41-watchdog.service 2>&1; ls /tmp/spark-lab-gpu.lock 2>&1
+inactive
+/tmp/spark-lab-gpu.lock

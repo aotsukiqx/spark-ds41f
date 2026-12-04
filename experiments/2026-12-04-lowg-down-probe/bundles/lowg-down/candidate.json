@@ -1,0 +1,24 @@
+{
+ "description": "The routed experts' down GEMM at G in {6, 12, 24, 36, 48, 96}, 16 and 2 rows a group, on cold weights: alone, and after gate/up and the routed SwiGLU; each with a next window's 12 MB fill (the image's own L2 prefetch kernel) off and on. A timing bundle: its exit status is the verdict (0 complete, 1 a bit mismatch, 3 the prefetch kernel unavailable, so (a) and (b) with the fill off only).",
+ "image": "spark-ds41f:1201",
+ "source_root": "/opt/spark-ds41f/candidate",
+ "env": {
+  "HF_HUB_OFFLINE": "1",
+  "TILELANG_CACHE_DIR": "/c/tilelang-lowg-down-1201",
+  "VLLM_DS41_KERNEL_BACKEND": "tilelang",
+  "VLLM_L2_PREFETCH_KERNELS": "tilelang",
+  "VLLM_L2_PREFETCH_GRID": "2",
+  "PYTHONPATH": "/b:/opt/spark-ds41f/candidate/vllm:/opt/spark-ds41f/candidate/b12x"
+ },
+ "workdir": "vllm",
+ "argv": [
+  "/b/lowg_down.py"
+ ],
+ "verdict": "status",
+ "mounts": [
+  [
+   "lowg_down.py",
+   "/b/lowg_down.py"
+  ]
+ ]
+}

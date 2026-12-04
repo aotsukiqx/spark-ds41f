@@ -640,6 +640,22 @@ committed token, step time and serving tok/s alongside the kernel timings.
    (`-1.1` to `-0.7 us` at `live=1..3`, `+4.4 us` at `live=4` vs `pm3+08`) because
    `fuse_swiglu` mandates `trigger_after_loop=True`. Full FC1->SwiGLU->FC2
    persistence remains open.
+   *Probe at low `G`, 2026-12-04 (spark-eb1a, this fork; `judge.py` `mixed`):* the down GEMM
+   timed cold, (a), and after gate/up, (b), at `G` 6-96 on the `spark-ds41f:1201` image's head
+   node with serving stopped. **Direction C**, a prefetch of the live experts' down weights while
+   gate/up runs, is closed: (a) against (b) has no consistent direction at `G <= 16` (2 faster,
+   3 slower, 3 equal; -12.3 % to +4.3 % beyond the spread), and the `down` at 75-163 GB/s for
+   `G` 6-36 measured on `spark-ds41f:1126` (`christopherowen/spark-ds41f` #1354) did not recur
+   here (`down` 227.0-241.3 GB/s with 2 rows a group at every `G`, 158.2-209.3 GB/s with 16 rows
+   over `G` 6-36). **Direction A**, one CTA walking several column blocks with its fill and drain
+   paid once, is not set up, closed within a bound: its room is the 16-row shape's, 17.1 and
+   19.4 µs a launch at `G` 6 with the fill off (55.10 and 57.41 µs against 38.0 µs at 240.6 GB/s),
+   which production's diverse rows do not present [INFERENCE]; with 2 rows a group `down` is
+   within 6 % of the ceiling at every `G`. Another stack and method than that sweep's (`1126`
+   live on `tp4-ring`): the numbers compare (a) with (b) only. Sources: the record's
+   `runs/window2/5-judge.txt` lines 4-27, `runs/window2/run1/output.txt` line 11 and
+   `runs/window2/report.md`
+   ([`experiments/2026-12-04-lowg-down-probe`](experiments/2026-12-04-lowg-down-probe/README.md), "Results").
 2. **Direct producer writes (`WO-B` / `moe_combine`) into registered `sparknet`
    RoCE send buffers** — **superseded / measured negative on GB10** (live
    4-node CUPTI confirms `sparknet 0.5.0` already has `0` pre-AR

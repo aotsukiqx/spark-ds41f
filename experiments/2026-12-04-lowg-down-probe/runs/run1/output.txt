@@ -1,0 +1,82 @@
+INFO 12-04 13:16:24 [scheduler.py:436] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 12-04 13:16:24 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_swiglu_cast_kernel` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_swiglu_cast_kernel` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_combine` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_combine` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-04 13:16:26  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_combine`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_combine`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.cache.kernel_cache:WARNING] (kernel_cache.py:536): Found kernel 'moe_dispatch' in memory cache. For better performance, consider using `@tilelang.jit` instead of direct kernel caching.
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.cache.kernel_cache:WARNING] (kernel_cache.py:536): Found kernel 'moe_dispatch' in memory cache. For better performance, consider using `@tilelang.jit` instead of direct kernel caching.
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.cache.kernel_cache:WARNING] (kernel_cache.py:536): Found kernel 'moe_dispatch' in memory cache. For better performance, consider using `@tilelang.jit` instead of direct kernel caching.
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_swiglu_cast_kernel`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_swiglu_cast_kernel`
+2026-12-04 13:16:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-04 13:16:28  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+{"case": "note", "what": "events", "error": "AcceleratorError: CUDA error: invalid argument\nSearch for `cudaErrorInvalidValue' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.\nFor more detailed error information, run with CUDA_LOG_FILE=stderr\n"}
+2026-12-04 13:16:37  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `l2_prefetch` with `out_idx=None`
+2026-12-04 13:16:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `l2_prefetch`
+INFO 12-04 13:16:38 [l2_prefetch.py:300] [l2_prefetch] TileLang kernel ready (grid=2 block=32 chunk=65536)
+{"case": "setup", "device": "NVIDIA GB10", "l2_bytes": 25165824, "torch": "2.13.0+cu130", "events": false, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}
+2026-12-04 13:16:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `per_token_cast_kernel` with `out_idx=None`
+2026-12-04 13:16:39  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `per_token_cast_kernel`
+{"case": "bits", "series": 16, "experts": 6, "differs_at": [0, 1, 2]}
+Traceback (most recent call last):
+  File "/b/lowg_down.py", line 458, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/b/lowg_down.py", line 445, in main
+    line[state] = {"arms": res, "derived": derived(res, n, events)}
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/b/lowg_down.py", line 377, in derived
+    "read_cold_us": r["read_us"],
+                    ~^^^^^^^^^^^
+KeyError: 'read_us'

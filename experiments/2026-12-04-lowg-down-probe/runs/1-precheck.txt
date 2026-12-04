@@ -1,0 +1,32 @@
+2026-12-04T13:10:22Z
+NO HOLD
+NO REQUEST
+== spark-eb1a up up 1 week, 15 hours, 34 minutes
+3b6d47277
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 3 days
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f started 2026-12-01T10:49:30.705234935Z
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+== spark-141e up up 1 week, 15 hours, 34 minutes
+3b6d47277
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 3 days
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f started 2026-12-01T10:49:29.902624381Z
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+== spark-a89f up up 1 week, 15 hours, 34 minutes
+3b6d47277
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 3 days
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f started 2026-12-01T10:49:29.860283355Z
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+== spark-2fe7 up up 1 week, 15 hours, 33 minutes
+3b6d47277
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 3 days
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f started 2026-12-01T10:49:30.01527756Z
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+health 200
+models 200
+inactive
+no probe processes
+/dev/nvme0n1p2  3.7T  2.7T  881G  76% /
