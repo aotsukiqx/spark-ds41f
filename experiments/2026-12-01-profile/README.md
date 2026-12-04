@@ -146,6 +146,12 @@ The `c16-k1` control's wide interval (±14 %) is two kinds of step: the first re
 is lockstep (sixteen streams on the same token of the same text; its first sub-window read 767
 tok/s, 49 ms on 2026-11-30 and 776 tok/s, 45.87 ms in round 5's 10 s control), the later ones
 drift apart as the streams restart at different steps (twelve to sixteen steps/s, 63-85 ms).
+The 767 tok/s and 49 ms are round 1's own control on this boot
+(`receipts/rounds/runs/c16-k1-control.json`, started 22:25:44 UTC: `summary.output_tps.batches[0]`
+767.11, `summary.server_batches.steps_per_s[0]` 20.39, so 49 ms); the 2026-11-30 scan's `a-k1` read
+758 tok/s and 47 ms in the first sub-window of its own run on that day's boot
+(`experiments/2026-11-30-step-scaling/receipts/runs/a-k1.json`), so the two records quote two runs
+of the same load, not one reading.
 Round 1's profiled window fell wholly in the drift phase (84.9 ms a steady step), which is why
 table 1's k1 side is the drift step. Round 5 (`--max-tokens 1024`, instance A, rank 0 trace
 `rank0.1796079347879563395`, 709 steps) holds both: `steps_by_span.py --min-requests 16 --buckets 55,70`
