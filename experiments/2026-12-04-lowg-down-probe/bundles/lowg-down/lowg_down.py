@@ -28,6 +28,13 @@ graph (gate/up with SwiGLU, down, the closing read). The event between SwiGLU
 and down makes their programmatic edge a full dependency, so each arm's down
 pays its launch in the open, both alike.
 
+The timing is probed once. When an event does not record inside a captured graph
+(an ``AcceleratorError`` on the first window's stack), every reading is the
+difference of two graphs' replay times that differ in one kernel, and the
+``setup`` line says ``"timing": "replay"`` with the reason. Both give the same
+keys; by subtraction (b)'s down keeps the programmatic SwiGLU-to-down edge that
+the event turns into a full dependency.
+
 judge.py reads two runs of output.txt and applies the record's criteria.
 """
 import argparse
@@ -58,8 +65,12 @@ SPANS = {
     "A": ([("down", 0, 1), ("read", 1, 2)], 3),
     "B": ([("gu", 0, 1), ("down", 1, 2), ("read", 2, 3)], 4),
     "B0": ([("gu", 0, 1), ("read", 1, 2)], 3),
+    "B1": ([("gu", 0, 1), ("down", 1, 2)], 3),
 }
 ARMS = ("R", "A", "B", "B0")
+# By subtraction only: (b)'s chain without the closing read. B less B1 is the
+# read's time after (b).
+REPLAY_ONLY = ("B1",)
 DEVICE = "cuda"
 
 
@@ -175,7 +186,8 @@ class Timer:
 
 
 def events_supported(flush):
-    """Whether an event records inside a captured graph on this stack."""
+    """Whether an event records inside a captured graph on this stack, and when
+    not, the error that says so (the readings then come from the graph times)."""
     try:
         first, last = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
         graph = torch.cuda.CUDAGraph()
@@ -187,11 +199,12 @@ def events_supported(flush):
         flush.zero_()
         graph.replay()
         torch.cuda.synchronize()
-        return first.elapsed_time(last) >= 0
+        return first.elapsed_time(last) >= 0, None
     except Exception as exc:  # noqa: BLE001 - spans then come from the graph times
-        print(json.dumps({"case": "note", "what": "events", "error": f"{type(exc).__name__}: {exc}"[:300]}),
+        error = f"{type(exc).__name__}: {exc}"[:300]
+        print(json.dumps({"case": "note", "what": "events", "timing": "replay", "error": error}),
               flush=True)
-        return False
+        return False, error
 
 
 def timed(calls, timer, flush):
@@ -230,7 +243,7 @@ class Call:
     """One launch site: a pool's routes, its layout, the three kernels' closures, the
     next window's buffer and its prefetch plan."""
 
-    __slots__ = ("pool", "gu", "mid", "down", "read", "y", "nplan")
+    __slots__ = ("pool", "gu", "mid", "down", "read", "y", "nplan", "order")
 
 
 def make_point(plan, gate_up, down, pf, x, rows, n, seed):
@@ -253,7 +266,7 @@ def make_point(plan, gate_up, down, pf, x, rows, n, seed):
         order, tile_expert, lw = layout["order"], layout["tile_expert"], layout["layout_weights"]
         hw = h_sf.view(torch.uint32)
         c = Call()
-        c.pool, c.y = pool, y
+        c.pool, c.y, c.order = pool, y, order
         c.gu = lambda a=(order, tile_expert, h): gate_up_kernel(
             xq, xw, *_present(gate_up), a[0], a[1], a[2])
         c.mid = lambda a=(h, hq, h_sf, order, lw, tile_expert): swiglu_kernel(*a)
@@ -278,7 +291,8 @@ def make_point(plan, gate_up, down, pf, x, rows, n, seed):
 def one(i, c, arm, on, side, timer):
     """The call ``i`` of arm ``arm``'s graph: the kernels of one pool, the side stream's
     fill (``on``) and the event marks of ``SPANS[arm]``. In A and B the fill overlaps
-    the GEMM and the chain joins it after; in B0 the chain joins it before the read."""
+    the GEMM and the chain joins it after; in B0 the chain joins it before the read;
+    B1 is B without the closing read (subtraction only)."""
     hit = lambda k: timer.hit(i, k)
 
     def R():
@@ -323,14 +337,70 @@ def one(i, c, arm, on, side, timer):
         c.read()
         hit(2)
 
-    return {"R": R, "A": A, "B": B, "B0": B0}[arm]
+    def B1():
+        if on:
+            side.issue(c.nplan)
+        hit(0)
+        c.gu()
+        c.mid()
+        hit(1)
+        c.down()
+        hit(2)
+        if on:
+            side.join()
+
+    return {"R": R, "A": A, "B": B, "B0": B0, "B1": B1}[arm]
+
+
+def number(value):
+    """A float for a JSON line; a NaN or an infinity as its name."""
+    value = float(value)
+    return value if value == value and abs(value) != float("inf") else str(value)
+
+
+def compared(y, reference, c):
+    """One chain's down output against the stock chain's: the largest absolute
+    difference over the routes' rows (0.0 when their bits are equal), the first
+    differing element there (None when none is), and the count of differing
+    elements outside the routes' rows. The rows are compared as the 16-bit
+    patterns they are: ``torch.equal`` on floats calls a NaN unequal to itself."""
+    routes = torch.nonzero(c.order >= 0).flatten()
+    a, b = y[routes], reference[routes]
+    bits_a, bits_b = a.view(torch.int16), b.view(torch.int16)
+    delta = (a.float() - b.float()).abs()
+    # equal bits are no difference, whatever their floats do when subtracted
+    largest = float(torch.where((bits_a == bits_b) & ~torch.isfinite(delta),
+                                torch.zeros_like(delta), delta).max())
+    unequal = bits_a != bits_b
+    first = None
+    if bool(unequal.any()):
+        r, col = divmod(int(unequal.flatten().nonzero()[0]), y.shape[1])
+        row = int(routes[r])
+        first = {"row": row, "col": col, "route": int(c.order[row]),
+                 "reference": number(b[r, col]), "arm": number(a[r, col]),
+                 "reference_bits": hex(int(bits_b[r, col]) & 0xFFFF),
+                 "arm_bits": hex(int(bits_a[r, col]) & 0xFFFF),
+                 "differing": int(unequal.sum()), "rows": int(unequal.any(dim=1).sum())}
+    whole = int((y.view(torch.int16) != reference.view(torch.int16)).sum())
+    return largest, first, whole - int(unequal.sum())
 
 
 def bits_check(calls, side, flush):
-    """The down output of each arm's chain against the stock chain's, call by call."""
-    bad = []
+    """The down output of each chain against the stock chain's, call by call: the
+    stock chain (gate/up, SwiGLU, down) is the reference; ``down`` alone runs on
+    what the SwiGLU left, ``filled`` is the stock chain with the fill in flight.
+
+    The gate is the routes' rows (``order >= 0``), bit for bit: the kernels store
+    no other row (a tile's padding rows stay untouched, and an unused tile's CTAs
+    return), and the layout is sized for a tile a route plus a partial one an
+    expert, so most of ``y`` is memory no kernel wrote. Returns the calls whose
+    routes' rows differ, and per call and chain the largest absolute difference
+    (0.0 when equal) with, on a difference, its first differing element. A
+    difference outside the routes' rows is reported and does not stop the run.
+    """
+    bad, outside, largest, differs = [], [], [], []
     for i, c in enumerate(calls):
-        chains = [lambda: c.down()]
+        chains = [("down", lambda: c.down())]
         if side is not None:
             def filled():
                 side.issue(c.nplan)
@@ -338,8 +408,9 @@ def bits_check(calls, side, flush):
                 c.mid()
                 c.down()
                 side.join()
-            chains.append(filled)
-        for chain in chains:
+            chains.append(("filled", filled))
+        line, flagged = {"call": i}, False
+        for name, chain in chains:
             flush.zero_()
             c.gu()
             c.mid()
@@ -349,37 +420,47 @@ def bits_check(calls, side, flush):
             flush.zero_()
             chain()
             torch.cuda.synchronize()
-            if not torch.equal(c.y, reference):
-                bad.append(i)
-                break
-    return bad
+            value, first, other = compared(c.y, reference, c)
+            line[name] = number(value)
+            if first is not None or other:
+                differs.append({"call": i, "chain": name, "max_abs_diff": number(value),
+                                "first": first, "outside_routes": other})
+            if other and i not in outside:
+                outside.append(i)
+            flagged = flagged or first is not None
+        largest.append(line)
+        if flagged:
+            bad.append(i)
+    return bad, {"max_abs_diff": largest, "non_route_differs_at": outside, "differs": differs}
 
 
 def derived(res, n, events):
     """The readings a point is judged on, per launch: down's time in (a) and (b),
     gate/up with SwiGLU's time in (b), the closing read's rate. By the event spans,
-    else by the difference of two graphs that differ in one kernel."""
+    else by the difference of two graphs' replay times that differ in one kernel:
+    A less R is (a)'s down, B less B0 (b)'s, B0 less R gate/up with the SwiGLU and
+    B less B1 the read after (b); R is the read alone. Both give the same keys."""
     r, a, b, b0 = res["R"], res["A"], res["B"], res["B0"]
     fc2_mb = n * FC2_BYTES / 1e6
     rate = lambda megabytes, us: round(megabytes / max(us, 0.01) * 1e3, 1)
     if events:
-        down_a, down_b, gu_b, read_b = a["down_us"], b["down_us"], b["gu_us"], b["read_us"]
+        down_a, down_b, gu_b = a["down_us"], b["down_us"], b["gu_us"]
+        read_cold, read_b = r["read_us"], b["read_us"]
     else:
-        down_a, down_b = a["replay_us"] - r["replay_us"], b["replay_us"] - b0["replay_us"]
-        gu_b, read_b = b0["replay_us"] - r["replay_us"], None
-    out = {
+        less = lambda x, y: round(x["replay_us"] - y["replay_us"], 2)
+        down_a, down_b, gu_b = less(a, r), less(b, b0), less(b0, r)
+        read_cold, read_b = r["replay_us"], less(b, res["B1"])
+    return {
         "method": "events" if events else "subtraction",
         "down_a_us": down_a,
         "down_b_us": down_b,
         "down_a_gbs": rate(fc2_mb, down_a),
         "down_b_gbs": rate(fc2_mb, down_b),
         "gu_b_us": gu_b,
-        "read_cold_us": r["read_us"],
-        "read_cold_gbs": rate(NEXT_BYTES / 1e6, r["read_us"]),
+        "read_cold_us": read_cold,
+        "read_cold_gbs": rate(NEXT_BYTES / 1e6, read_cold),
+        "read_b_us": read_b,
     }
-    if read_b is not None:
-        out["read_b_us"] = read_b
-    return out
 
 
 def main():
@@ -406,7 +487,8 @@ def main():
         del w13, w2
         torch.cuda.empty_cache()
         x = (torch.randn((96 * 16 // TOPK, HIDDEN), device=DEVICE) * 0.5).bfloat16()
-        events = events_supported(flush)
+        events, why = events_supported(flush)
+        timing = "events" if events else "replay"
         try:
             pf, declared = prefetcher()
         except Exception as exc:  # noqa: BLE001 - (a) and (b) with the fill off still answer
@@ -418,7 +500,8 @@ def main():
         print(json.dumps({
             "case": "setup", "device": torch.cuda.get_device_name(0),
             "l2_bytes": getattr(properties, "L2_cache_size", None), "torch": torch.__version__,
-            "events": events, "arms": "ab", "states": list(states),
+            "events": events, "timing": timing, "timing_reason": why, "arms": "ab",
+            "states": list(states),
             "prefetch": None if pf is None else {
                 "kernels": pf._KERNELS, "grid": pf._GRID, "block": pf._BLOCK,
                 "chunk": pf._CHUNK_BYTES, "declared": declared}}), flush=True)
@@ -429,15 +512,16 @@ def main():
                 rows = n * rows_a_group // TOPK
                 assert rows * TOPK == n * rows_a_group, "a point's routes fill its tiles"
                 calls = make_point(plan, gate_up, down, pf, x, rows, n, 1000 * rows + n)
-                bad = bits_check(calls, side, flush)
+                bad, report = bits_check(calls, side, flush)
                 mismatches += len(bad)
                 print(json.dumps({"case": "bits", "series": rows_a_group, "experts": n,
-                                  "differs_at": bad}), flush=True)
+                                  "differs_at": bad, **report}), flush=True)
                 line = {"case": "point", "series": rows_a_group, "rows": rows, "experts": n,
-                        "calls": len(calls), "fc2_mb": round(n * FC2_BYTES / 1e6, 2)}
+                        "calls": len(calls), "fc2_mb": round(n * FC2_BYTES / 1e6, 2),
+                        "timing": timing}
                 for state in states:
                     res = {}
-                    for arm in ARMS:
+                    for arm in ARMS + (() if events else REPLAY_ONLY):
                         spans, slots = SPANS[arm]
                         timer = Timer(events, spans, slots)
                         res[arm] = timed([one(i, c, arm, state == "on", side, timer)

@@ -2,12 +2,24 @@
 """Mock end-to-end run of bundles/lowg-down/lowg_down.py on this Mac: real torch tensors on
 CPU, fake CUDA graph/events/streams, fake vLLM plan and kernels, and the REAL plan-table code
 (glm5next/nvidia/l2_prefetch.py reconstructed from the production patch chain) with its
-is_cuda check lifted. It exercises the bundle's glue: make_point, down_segments, one, timed,
-derived, main, the judge. It proves nothing about CUDA or the real kernels."""
+is_cuda check lifted. It exercises the bundle's glue: make_point, bits_check, one, timed,
+derived, main, the judge. It proves nothing about CUDA or the real kernels.
+
+Like the deployed kernels, the mock's store only the routes' rows of the used tiles, and the
+mock's layout is sized like the deployed ``layout_tiles`` (a tile a route plus a partial one
+an expert), so most of the workspace is memory no kernel wrote.
+
+    LOWG_MOCK_EVENTS=on|off      off: an event raises AcceleratorError when it is recorded
+                                 inside a captured graph, as the first window's stack did
+    LOWG_MOCK_GARBAGE=...        what ``torch.empty`` hands the workspace: ``zero`` (fresh
+                                 pages), ``random`` (bytes as freed random tensors leave:
+                                 about 0.4 % of the bf16 patterns are NaNs), ``nan`` (all
+                                 ones)
+"""
 import contextlib
 import json
+import os
 import pathlib
-import runpy
 import sys
 import time
 import types
@@ -19,6 +31,8 @@ REAL_PF = pathlib.Path(sys.argv[2]).resolve()  # reconstructed vllm/models/glm5n
 OUT = pathlib.Path(sys.argv[3]).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 sys.argv = [str(BUNDLE / "lowg_down.py"), "--series", "16,2", "--groups", "6,12"]
+EVENTS = os.environ.get("LOWG_MOCK_EVENTS", "on") != "off"
+GARBAGE = os.environ.get("LOWG_MOCK_GARBAGE", "random")
 
 LAUNCHES = {"prefetch": 0, "kernels": 0}
 
@@ -36,10 +50,14 @@ class FakeEvent:
         self.t = None
 
     def record(self, stream=None):
-        if Graph.current is not None:
+        if Graph.current is None:
+            self._mark()
+        elif EVENTS:
             Graph.current.calls.append(self._mark)
         else:
-            self._mark()
+            raise torch.AcceleratorError(
+                "CUDA error: invalid argument (mock: an event does not record inside a "
+                "captured graph)")
 
     def _mark(self):
         self.t = time.perf_counter_ns()
@@ -101,42 +119,72 @@ cuda.get_device_properties = lambda index: types.SimpleNamespace(L2_cache_size=2
 E, TOPK, HIDDEN, INTER, BLOCK = 384, 6, 64, 16, 16
 
 
+def stored_rows(order, tile_expert):
+    """The rows the deployed kernels store: the routes' rows of the used tiles (an unused
+    tile's CTA returns at ``expert < 0``; "only real rows are stored")."""
+    used = int((tile_expert >= 0).sum())
+    return torch.arange(used * BLOCK)[order[: used * BLOCK] >= 0]
+
+
 def kernel_gate_up(xq, xw, *args):
     *weights, order, tile_expert, h = args
     assert len(weights) == 6, len(weights)
-    h.view(-1)[:order.numel()].copy_(order.view(-1).to(h.dtype).clamp(-2, 2))
+    rows = stored_rows(order, tile_expert)
+    tokens = (order[rows] // TOPK).clamp(max=xq.shape[0] - 1)
+    h[rows, :] = ((order[rows].view(-1, 1) % 7 - 3) * (xq[tokens, :1].to(torch.int32) % 3 + 1)).to(h.dtype)
 
 
 def kernel_swiglu(h, hq, h_sf, order, lw, tile_expert):
-    hq.view(-1)[:hq.shape[0]].copy_(h.view(h.shape[0], -1)[:, 0].to(hq.dtype).view(-1))
-    h_sf.zero_()
+    rows = stored_rows(order, tile_expert)
+    hq.view(torch.uint8)[rows] = (h[rows, :INTER] * lw[rows, None]).to(hq.dtype).view(torch.uint8)
+    h_sf[rows].fill_(1)
 
 
 def kernel_down(hq, hw, *args):
     *weights, order, tile_expert, y = args
     assert len(weights) == 6, len(weights)
-    y.zero_()
-    y[:, :INTER].copy_(hq.view(torch.uint8).to(y.dtype))
+    rows = stored_rows(order, tile_expert)
+    # The output reads the activation, the scale words and a weight: a misplumbed
+    # argument changes it.
+    scale = hw[rows, :1].to(y.dtype).clamp(1, 3)
+    y[rows, :INTER] = hq.view(torch.uint8)[rows].to(y.dtype) * scale * weights[5][0, 0].to(y.dtype)
+    y[rows, INTER:] = 0
 
 
 class Dispatch:
+    """The deployed layout at ``block_M`` rows a tile: ``layout_tiles`` tiles, the routes of
+    each live expert consecutive and padded, ``-1`` past the last used tile."""
+
     block_M = BLOCK
 
     def __init__(self, experts):
         self.experts = experts
 
     def tiles(self, rows):
-        return (rows * TOPK + self.block_M - 1) // self.block_M
+        routes = rows * TOPK
+        return min(routes, (routes + BLOCK - 1) // BLOCK + self.experts)
 
     def workspace_specs(self, rows):
-        n = self.tiles(rows) * self.block_M
-        return (((n,), torch.int64), ((n,), torch.float32))
+        tiles = self.tiles(rows)
+        return (((tiles * BLOCK,), torch.int32), ((tiles * BLOCK,), torch.float32), ((tiles,), torch.int32))
 
     def dispatch(self, ids, weights, buffers):
-        order, lw = buffers
-        order.copy_(torch.arange(order.numel(), dtype=torch.int64).reshape(order.shape) % (ids.max() + 1))
-        lw.fill_(0.5)
-        return {"order": order, "tile_expert": None, "layout_weights": lw}
+        order, lw, tile_expert = buffers
+        order.fill_(-1)
+        lw.zero_()
+        tile_expert.fill_(-1)
+        used = 0
+        for e in range(self.experts):
+            where = torch.nonzero(ids == e)
+            routes = where[:, 0] * TOPK + where[:, 1]  # a route is row * topk + slot
+            if not len(routes):
+                continue
+            start = used * BLOCK
+            order[start:start + len(routes)] = routes
+            lw[start:start + len(routes)] = weights[routes // TOPK, (routes % TOPK).tolist()]
+            tile_expert[used] = e
+            used += 1
+        return {"order": order, "tile_expert": tile_expert, "layout_weights": lw}
 
 
 class Plan:
@@ -156,7 +204,7 @@ class Plan:
     def workspace_specs(self, rows, idx_dtype=torch.int64):
         d = self._dispatch_for(rows, idx_dtype)
         n = d.tiles(rows) * d.block_M
-        return (*d.workspace_specs(rows), ((n, 2 * self.inter), torch.bfloat16), ((n, self.inter), torch.uint8),
+        return (*d.workspace_specs(rows), ((n, 2 * self.inter), torch.bfloat16), ((n, self.inter), torch.float8_e4m3fn),
                 ((n, 16), torch.uint8), ((n, self.hidden), torch.bfloat16))
 
     def prepare_weights(self, w13, w13_sf, w2, w2_sf):
@@ -185,6 +233,10 @@ class Plan:
 
 
 def carve(scratch, specs):
+    """The workspace out of one ``torch.empty`` buffer, holding what ``LOWG_MOCK_GARBAGE``
+    says before any kernel writes."""
+    {"random": lambda: scratch.random_(0, 256), "nan": lambda: scratch.fill_(255)}.get(
+        GARBAGE, lambda: None)()
     offset, out = 0, []
     for shape, dtype in specs:
         n = dtype.itemsize
@@ -277,8 +329,6 @@ def modules():
 
 
 def main():
-    import os
-
     os.environ["VLLM_L2_PREFETCH_KERNELS"] = "tilelang"
     os.environ["VLLM_L2_PREFETCH_GRID"] = "2"
     pf, prepare = modules()
@@ -297,7 +347,8 @@ def main():
     finally:
         sys.stdout.close()
         sys.stdout = sys.__stdout__
-    print("status", status, "launches", LAUNCHES, "prefetch declared calls", len(prepare.prepared))
+    print("status", status, "events", EVENTS, "garbage", GARBAGE, "launches", LAUNCHES,
+          "prefetch declared calls", len(prepare.prepared))
     return status
 
 

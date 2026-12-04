@@ -19,6 +19,11 @@ L2 prefetch 填充」关和开两种状态下各测（填充由镜像自带的 p
 head 的登录 shell 是 zsh：多行远端命令用 `ssh spark-eb1a 'bash -s' <<'EOF'`（外层 ssh 不加 `-n`，否则
 heredoc 送不过去），远端循环里的 ssh 加 `-n` 并以 `</dev/null` 结尾。
 
+`bash -s` 片段的 stdin 就是脚本本身。片段里任何会读 stdin 的命令行（每个 `./bin/spark …`、每个
+`python3 scripts/lab.py …`）都以 `</dev/null` 结尾：否则它或它拉起的 ssh 子进程会吃掉后面的脚本行（第一轮的
+`cluster stop` 就这样吞掉了收尾的 `date` 和四节点循环）。节点上的 `pgrep -af` 一律写成
+`"[s]onar|[b]in/spark|[s]cripts/lab.py"` 这种方括号形式：远端 `zsh -c` 的命令行里是不带方括号的原文，匹配不到自己。
+
 ## 0. 硬规则
 
 - 不改 kernel、不改补丁内容、不改生产配置（`config/cluster.json`、`releases/`）。范围外的任何事：停下来，
@@ -49,9 +54,9 @@ for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
 done
 curl -s localhost:8000/health -o /dev/null -w "health %{http_code}\n"
 curl -s localhost:8000/v1/models -o /dev/null -w "models %{http_code}\n"
-curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting) "
+curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting)[{ ]"
 systemctl --user is-active dsv41-watchdog.service 2>&1
-pgrep -af "sonar|bin/spark|scripts/lab.py|hold.py" || echo "no probe processes"
+pgrep -af "[s]onar|[b]in/spark|[s]cripts/lab.py|[h]old.py" || echo "no probe processes"
 df -h ~ | tail -1
 EOF
 ```
@@ -69,7 +74,7 @@ EOF
 | 镜像 ID | 四节点都是 `sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f` |
 | 绑定 | 只有 `/home/colin/nvmodels:/hub:ro` 和 `<checkout>/cache:/cache:rw` |
 | `/health`、`/v1/models` | 都是 200 |
-| `vllm:num_requests_running`、`vllm:num_requests_waiting` | 都是 0（可以是 `0.0`）。**不为 0：不停产**，见下 |
+| `vllm:num_requests_running`、`vllm:num_requests_waiting` | 都是 0（可以是 `0.0`；1201 的行带 `{engine="0",model_name="…"}` 标签）。**不为 0：不停产**，见下 |
 | `dsv41-watchdog.service` | 记下结果：`active` 就按 2.1 处理；`inactive`/`unknown`/`not-found` 不用管 |
 | 探针进程 | 没有 `sonar`、`bin/spark`、`scripts/lab.py`、`hold.py` |
 
@@ -102,7 +107,7 @@ cat > ~/spark-hold.json <<JSON
 }
 JSON
 mkdir -p ~/rt1204
-if pgrep -af "hold.py"; then echo "a hold.py already runs: not starting another"; exit 3; fi
+if pgrep -af "[h]old.py"; then echo "a hold.py already runs: not starting another"; exit 3; fi
 cat > ~/rt1204/hold.py <<'PY'
 import datetime, json, pathlib, time
 path = pathlib.Path.home() / "spark-hold.json"
@@ -116,7 +121,7 @@ while path.exists():
 PY
 : > ~/rt1204/hb.log
 nohup python3 ~/rt1204/hold.py >> ~/rt1204/hb.log 2>&1 < /dev/null &
-sleep 2; pgrep -af "hold.py"; cat ~/spark-hold.json
+sleep 2; pgrep -af "[h]old.py"; cat ~/spark-hold.json
 EOF
 ```
 
@@ -128,8 +133,8 @@ EOF
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1204/2-idle.txt
 date -u +%FT%TZ
-for i in 1 2 3; do curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting) "; sleep 5; done
-pgrep -af "sonar|bin/spark" || echo "no bench process"
+for i in 1 2 3; do curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting)[{ ]"; sleep 5; done
+pgrep -af "[s]onar|[b]in/spark" || echo "no bench process"
 EOF
 ```
 
@@ -141,7 +146,7 @@ ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1204/2-stop.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel; echo "stop rc=$?"
+./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel </dev/null; echo "stop rc=$?"
 date -u +%FT%TZ
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n 'echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"' </dev/null
@@ -199,7 +204,7 @@ EOF
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1204/4-dry-run.txt
 cd ~/nvmodels/spark-ds41f
-python3 scripts/lab.py kernel-local experiments/2026-12-04-lowg-down-probe/bundles/lowg-down --dry-run; echo "dry-run rc=$?"
+python3 scripts/lab.py kernel-local experiments/2026-12-04-lowg-down-probe/bundles/lowg-down --dry-run </dev/null; echo "dry-run rc=$?"
 EOF
 ```
 
@@ -212,18 +217,23 @@ EOF
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1204/4-run1.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 scripts/lab.py kernel-local experiments/2026-12-04-lowg-down-probe/bundles/lowg-down --out ~/rt1204/run1; echo "run1 rc=$?"
+python3 scripts/lab.py kernel-local experiments/2026-12-04-lowg-down-probe/bundles/lowg-down --out ~/rt1204/run1 </dev/null; echo "run1 rc=$?"
 date -u +%FT%TZ
 python3 -c "import json; v=json.load(open(\"$HOME/rt1204/run1/verdict.json\")); print({k: v[k] for k in (\"node\",\"image\",\"exit\",\"seconds\")})"
 grep -c '"case": "point"' ~/rt1204/run1/output.txt
 grep '"case": "bits"' ~/rt1204/run1/output.txt | grep -v '"differs_at": \[\]' || echo "bits: all equal"
-grep '"case": "error"\|"case": "note"\|Traceback' ~/rt1204/run1/output.txt || echo "no error lines"
+grep '"case": "error"\|Traceback' ~/rt1204/run1/output.txt || echo "no error lines"
+grep -o '"timing": "[a-z]*"' ~/rt1204/run1/output.txt | sort | uniq -c
 tail -1 ~/rt1204/run1/output.txt
 EOF
 ```
 
 预期：12 条 `"case": "point"`；每条 `"bits"` 都是 `"differs_at": []`；最后一行是
-`{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}`；`run1 rc=0`。
+{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}`；`run1 rc=0`。
+`setup` 和每条 `point` 的 `"timing"` 是 `events` 或 `replay` 都可以（第一轮是 `replay`）：`replay` 时前面有一条
+`"what": "events"` 的 `note` 行写明原因，它不是错误。每条 `bits` 行的 `max_abs_diff` 里每个 `down`、`filled` 都是 `0.0`，
+`non_route_differs_at` 是 `[]`；`differs_at` 非空时同行的 `differs` 写明哪次调用、哪条链、首个不同元素的位置和两边的值，
+照抄进汇报。
 `status` 3 且有 `"what": "prefetch"` 的 error 行 = 镜像的 prefetch kernel 不可用：照常跑第二次并恢复，汇报里写明。
 `status` 1 或 rc 1 = 逐位一致不过：即停，去第 6 步。
 
@@ -251,7 +261,10 @@ mkdir -p $R && cp ~/rt1204/*.txt $R/ && scp -r spark-eb1a:~/rt1204/run1 spark-eb
 ## 5. 怎么读（细节在记录的 README）
 
 每条 `"case": "point"` 一行是一个点，`off`/`on` 各一组，`derived` 里是每次启动的微秒：`down_a_us`、
-`down_b_us`、`down_a_gbs`、`down_b_gbs`、`gu_b_us`、`read_cold_gbs`、`read_b_us`。`judge.py` 给出表和结论。
+`down_b_gbs`、`gu_b_us`、`read_cold_gbs`、`read_b_us`；两种计时键相同（`setup` 和每条 `point` 的 `timing`：`events` 或 `replay`）。
+`replay` 时 `derived.method` 是 `subtraction`：每个读数是两张只差一个 kernel 的图的 replay 时间之差，(b) 的 down 因此保留
+SwiGLU→down 的程序化依赖边，读数比 `events` 的偏小，噪声下可以为负（GB/s 一栏会是荒唐的大数）；两次运行同一 `timing` 才可比。
+`judge.py` 给出表和结论。
 判据（数值界：两次重复之差和 2% 取大者；只在 G ≤ 16 的点上判，关和开各算各的）：
 
 - (b) ≈ (a)（每个比较都在界内）：L2 的状态不改变 down 的耗时，空间在管线的填充和排空，归方向 A，(c) 不立项。
@@ -269,7 +282,7 @@ cd ~/nvmodels/spark-ds41f
 git checkout -q --detach 3b6d47277
 echo "head $(git rev-parse --short HEAD) dirty=$(git status --porcelain | wc -l)"
 for n in spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse --short HEAD) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l)"' </dev/null; done
-pgrep -af "scripts/lab.py|docker run" || echo "no probe process"
+pgrep -af "[s]cripts/lab.py|[d]ocker run" || echo "no probe process"
 EOF
 ```
 
@@ -281,7 +294,7 @@ EOF
 ssh spark-eb1a 'bash -s' <<'EOF' | tee -a ~/rt1204/6-restore.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-./bin/spark --cluster-config config/cluster.json cluster start --replace --apply; echo "start rc=$?"
+./bin/spark --cluster-config config/cluster.json cluster start --replace --apply </dev/null; echo "start rc=$?"
 date -u +%FT%TZ
 EOF
 ```
@@ -311,8 +324,8 @@ docker ps --format "ps {{.Names}} {{.Image}} {{.Status}}"
 docker logs spark-ds41f 2>&1 | grep -m1 "8192-token tier" | cut -c1-220
 echo "== health"; curl -s -o /dev/null -w "health %{http_code}\n" localhost:8000/health; curl -s -o /dev/null -w "models %{http_code}\n" localhost:8000/v1/models
 echo "== doctor --live"; ./bin/spark --cluster-config config/cluster.json doctor --live </dev/null; echo "doctor rc=$?"
-for n in spark-141e spark-a89f spark-2fe7; do ssh -n $n 'pgrep -af "sonar|bin/spark|scripts/lab.py" || echo "$(hostname) no probe process"' </dev/null; done
-pgrep -af "sonar|bin/spark|scripts/lab.py" || echo "spark-eb1a no probe process"
+for n in spark-141e spark-a89f spark-2fe7; do ssh -n $n 'pgrep -af "[s]onar|[b]in/spark|[s]cripts/lab.py" || echo "$(hostname) no probe process"' </dev/null; done
+pgrep -af "[s]onar|[b]in/spark|[s]cripts/lab.py" || echo "spark-eb1a no probe process"
 EOF
 ```
 
@@ -327,7 +340,7 @@ head 的日志有 `8192-token tier` 那一行（worker 的日志没有这一行�
 - 2.1 停过 `dsv41-watchdog.service` 的话，现在 `systemctl --user start dsv41-watchdog.service`。
 - hold 留着：把 `heartbeat` 和 `note` 刷新成「production restored at <UTC>; receipts then close」。窗口由业主
   关闭，`~/spark-hold.json` 由大都督核实恢复后移走，你不要删。
-- 心跳进程 `hold.py` 在大都督核实后停：`pkill -f ~/rt1204/hold.py`（大都督说停再停）。
+- 心跳进程 `hold.py` 在大都督核实后停：`pkill -f "rt1204/[h]old.py"`（大都督说停再停）。
 
 ## 7. 预先授权的偏离（之外一律停下问）
 

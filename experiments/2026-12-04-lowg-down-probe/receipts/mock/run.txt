@@ -1,0 +1,174 @@
+events-r1 rc=0 status 0 events True garbage random launches {'prefetch': 408, 'kernels': 2400} prefetch declared calls 1
+events-r2 rc=0 status 0 events True garbage random launches {'prefetch': 408, 'kernels': 2400} prefetch declared calls 1
+replay-r1 rc=0 status 0 events False garbage random launches {'prefetch': 512, 'kernels': 3024} prefetch declared calls 1
+replay-r2 rc=0 status 0 events False garbage random launches {'prefetch': 512, 'kernels': 3024} prefetch declared calls 1
+== the bits and the keys of each run
+{"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "timing": "events", "timing_reason": null, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}
+bits 16 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 6 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 6 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 16 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 12 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 12 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 6 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 6 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 12 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 12 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+{"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+{"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "timing": "events", "timing_reason": null, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}
+bits 16 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 6 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 6 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 16 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 12 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 12 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 6 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 6 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 12 events off ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 12 events on ['A', 'B', 'B0', 'R'] events ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+{"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+{"case": "note", "what": "events", "timing": "replay", "error": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)"}
+{"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels":
+bits 16 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 6 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 6 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 16 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 12 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 12 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 6 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 6 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 12 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 12 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+{"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+{"case": "note", "what": "events", "timing": "replay", "error": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)"}
+{"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels":
+bits 16 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 6 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 6 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 16 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 16 12 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 16 12 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 6 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 6 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 6 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+bits 2 12 differs_at [] non_route_differs_at [] chains 24 max_abs_diff all 0.0: True
+point 2 12 replay off ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+point 2 12 replay on ['A', 'B', 'B0', 'B1', 'R'] subtraction ['down_a_gbs', 'down_a_us', 'down_b_gbs', 'down_b_us', 'gu_b_us', 'method', 'read_b_us', 'read_cold_gbs', 'read_cold_us']
+{"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+== judge over the two event runs, the two replay runs, and one of each
+-- judge events-r1 events-r2
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/events-r1/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "timing": "events", "timing_reason": null, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/events-r2/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "timing": "events", "timing_reason": null, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+series  G rows state |      a_us      b_us  b-vs-a     % |  a GB/s  b GB/s  read GB/s |
+     2   6    2 off  |     0.03     0.03       =     0.0 | 305152.0 305152.0     1200.0 | near the ceiling
+     2   6    2 on   |     0.03     0.03       =     0.0 | 305152.0 305152.0     1200.0 | near the ceiling
+     2  12    4 off  |     0.03     0.03       =     0.0 | 610304.0 610304.0     1200.0 | near the ceiling
+     2  12    4 on   |     0.03     0.03       =     0.0 | 610304.0 610304.0     1200.0 | near the ceiling
+    16   6   16 off  |     0.11     0.11       =     4.5 | 83223.3 91545.6     1200.0 | near the ceiling
+    16   6   16 on   |     0.11     0.11       =     4.5 | 83223.3 91545.6     1200.0 | near the ceiling
+    16  12   32 off  |     0.27     0.27       =     0.0 | 70419.7 70419.7     1200.0 | near the ceiling
+    16  12   32 on   |     0.27     0.27       =     0.0 | 70419.7 70419.7     1200.0 | near the ceiling
+{
+ "fit_g": 16,
+ "floor": 0.02,
+ "comparisons": 8,
+ "clearly_faster": 0,
+ "clearly_slower": 0,
+ "points": [
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+ "verdict": "(b) = (a): the L2's state does not change down's time; the room is the pipeline's fill and drain, direction A takes it, a prefetch is not set up"
+}
+judge rc=0
+-- judge replay-r1 replay-r2
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/replay-r1/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/replay-r2/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+series  G rows state |      a_us      b_us  b-vs-a     % |  a GB/s  b GB/s  read GB/s |
+     2   6    2 off  |    33.45    33.22       =     0.7 |   286.2   268.6      400.0 | under the ceiling
+     2   6    2 on   |    30.10    32.56    slow    -8.2 |   311.4   286.4      600.0 | under the ceiling
+     2  12    4 off  |    29.66    32.50       =    -9.6 |   601.7   733.5      600.0 | near the ceiling
+     2  12    4 on   |    36.55    34.51       =     5.6 |   553.8   560.9      600.0 | near the ceiling
+    16   6   16 off  |   116.33   116.22       =     0.1 |    77.7    77.0      400.0 | under the ceiling
+    16   6   16 on   |   114.77   116.33       =    -1.4 |    78.9    75.6      400.0 | under the ceiling
+    16  12   32 off  |   263.81   263.20       =     0.2 |    69.6    70.4      240.0 | under the ceiling
+    16  12   32 on   |   265.85   269.60       =    -1.4 |    68.9    69.9      600.0 | under the ceiling
+{
+ "fit_g": 16,
+ "floor": 0.02,
+ "comparisons": 8,
+ "clearly_faster": 0,
+ "clearly_slower": 1,
+ "points": [
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+ "verdict": "mixed: (b) differs from (a) beyond the spread in some points only; read the table"
+}
+judge rc=0
+-- judge events-r1 replay-r2
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/events-r1/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": true, "timing": "events", "timing_reason": null, "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/tmp.fCTFCWfMAP/replay-r2/output.txt: 4 points; setup {"case": "setup", "device": "mock", "l2_bytes": 25165824, "torch": "2.13.0", "events": false, "timing": "replay", "timing_reason": "AcceleratorError: CUDA error: invalid argument (mock: an event does not record inside a captured graph)", "arms": "ab", "states": ["off", "on"], "prefetch": {"kernels": "tilelang", "grid": 2, "block": 32, "chunk": 65536, "declared": true}}; done {"case": "done", "status": 0, "points": 4, "bit_mismatches": 0}
+series  G rows state |      a_us      b_us  b-vs-a     % |  a GB/s  b GB/s  read GB/s |
+     2   6    2 off  |    17.46    16.20       =     7.3 | 305152.0 305152.0     1200.0 | near the ceiling
+     2   6    2 on   |    15.42    16.59       =    -7.6 | 305152.0 305152.0     1200.0 | near the ceiling
+     2  12    4 off  |    14.46    20.04       =   -38.6 | 610304.0 610304.0     1200.0 | near the ceiling
+     2  12    4 on   |    20.04    18.21       =     9.2 | 610304.0 610304.0     1200.0 | near the ceiling
+    16   6   16 off  |    57.47    56.82       =     1.1 | 83223.3 91545.6     1200.0 | near the ceiling
+    16   6   16 on   |    56.80    55.82       =     1.7 | 83223.3 91545.6     1200.0 | near the ceiling
+    16  12   32 off  |   132.32   133.38       =    -0.8 | 70419.7 70419.7     1200.0 | near the ceiling
+    16  12   32 on   |   133.09   138.73       =    -4.2 | 70419.7 70419.7     1200.0 | near the ceiling
+{
+ "fit_g": 16,
+ "floor": 0.02,
+ "comparisons": 8,
+ "clearly_faster": 0,
+ "clearly_slower": 0,
+ "points": [
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+   "="
+ "verdict": "(b) = (a): the L2's state does not change down's time; the room is the pipeline's fill and drain, direction A takes it, a prefetch is not set up"
+}
+judge rc=0
+== the first window's bundle under the same mock
+89b8473f4, events on, garbage random: rc=1 status 1 events True garbage random launches {'prefetch': 312, 'kernels': 1824} 
+{"case": "bits", "series": 16, "experts": 6, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+{"case": "bits", "series": 16, "experts": 12, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1
+{"case": "bits", "series": 2, "experts": 6, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+{"case": "bits", "series": 2, "experts": 12, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+89b8473f4, events on, garbage nan: rc=1 status 1 events True garbage nan launches {'prefetch': 312, 'kernels': 1824} pre
+{"case": "bits", "series": 16, "experts": 6, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+{"case": "bits", "series": 16, "experts": 12, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 1
+{"case": "bits", "series": 2, "experts": 6, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+{"case": "bits", "series": 2, "experts": 12, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+89b8473f4, events on, garbage zero: rc=1 status 1 events True garbage zero launches {'prefetch': 384, 'kernels': 2256} pr
+{"case": "bits", "series": 16, "experts": 6, "differs_at": [2]}
+{"case": "bits", "series": 16, "experts": 12, "differs_at": [0, 2, 4, 5, 6, 7, 9, 13]}
+{"case": "bits", "series": 2, "experts": 6, "differs_at": [0, 14]}
+{"case": "bits", "series": 2, "experts": 12, "differs_at": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14]}
+89b8473f4, events off: rc=1 13 log lines; its last lines:
+  File "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-04-lowg-down-probe/receipts/mock/run_mock.py", line 346, in ma
+  File "/private/tmp/lowg-old/lowg_down.py", line 445, in main
+  File "/private/tmp/lowg-old/lowg_down.py", line 377, in derived
+KeyError: 'read_us'

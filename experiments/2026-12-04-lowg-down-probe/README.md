@@ -1,8 +1,10 @@
 # The down GEMM at low G: cold, and after gate/up (2026-12-04)
 
-Status: **prepared, not run.** A kernel-lab bundle and a window brief for a probe proposed in the
-review thread of spark-ds41f#1354 (the reply of 2026-12-04). Nothing here is measured; every number
-below is arithmetic from the source or a quotation of a record.
+Status: **run once, nothing measured.** The first window (2026-12-04) stopped at its first point:
+its `bits` line flagged three pools and the script then crashed in the subtraction branch of
+`derived()` (`runs/report.md`). Both were faults of the bundle's glue, repaired in the second
+revision (the section "The first window's stop, read offline"). Every number below is arithmetic
+from the source or a quotation of a record.
 
 ## Question
 
@@ -92,9 +94,12 @@ Shorter, by the brief's pre-authorized deviation: add to `candidate.json`'s `arg
 Results land in the `--out` directory: `output.txt` (one JSON line a record: `setup`, `bits` a point,
 `point` a point, `done`) and `verdict.json` (`node`, `image` id, `exit`, `seconds`, `inputs_sha256`).
 Expected: 12 `point` lines, every `bits` line `"differs_at": []`, the last line
-`{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}`, rc 0. The first run compiles the
-TileLang kernels into `~/.cache/spark-lab/compile`; the second is warm. Each point is four graphs a
-state, 24 calls each, seven replays.
+{"case": "done", "status": 0, "points": 12, "bit_mismatches": 0}`, every `bits` line's
+`max_abs_diff` 0.0 throughout, rc 0. The first run compiles the TileLang kernels into
+`~/.cache/spark-lab/compile`; the second is warm (the first window compiled them in about ten
+seconds). Each point is four graphs a state by events, five by subtraction, 24 calls each, seven
+replays. The `setup` line's `timing` says which: `events`, or `replay` with the probe's error as
+`timing_reason`.
 
 Exit status: 0 complete; 1 a down output differs between the arms (stop the window); 3 the image's L2
 prefetch kernel did not compile in the lab container, so (a) and (b) were measured with the fill off
@@ -113,16 +118,24 @@ timed by events recorded inside the graph (median and minimum of seven replays),
 | `read_cold_us`, `read_cold_gbs` | the closing read of the 12 MB stand-in with the fill off: this node's plain read today |
 | `read_b_us` | the same read after (b)'s chain with the fill on: near `read_cold` means the window's lines were evicted |
 
-`method` is `events` when the event spans exist. Without them (`events: false` in the `setup` line)
-the readings are differences of two graphs that differ in one kernel, and `read_b_us` is absent.
+`timing` in the `setup` line is `events` or `replay`, decided by one probe: whether an event
+records inside a captured graph (`replay` carries the error as `timing_reason`). By events,
+`method` is `events`. By subtraction, `method` is `subtraction` and each reading is the
+difference of two graphs' replay times: A less R is (a)'s down, B less B0 (b)'s, B0 less R
+gate/up with the SwiGLU, B less B1 the read after (b) (`B1`, (b)'s chain without the closing
+read, is captured by subtraction only), and R is the cold read. Both timings give the same keys.
 
-Two limits of the readings:
+Three limits of the readings:
 
 - The event between the SwiGLU and `down` makes their programmatic (PDL) edge a full dependency, so
   each arm's `down` pays its launch in the open. Both arms pay it alike, so they compare; the absolute
   `down_*_us` are not production's exposed time.
 - In (a) the down GEMM follows another down GEMM; in (b) it follows the SwiGLU. A difference beyond
   the spread is theirs together: the L2's state, and whatever else a preceding kernel leaves.
+- By subtraction the SwiGLU-to-down edge stays programmatic (no event between them), so (b)'s down
+  is its exposed time behind the SwiGLU's epilogue and reads smaller than (a)'s, which follows a
+  plain read. Part of a "(b) faster than (a)" by subtraction may be that overlap, not the L2's
+  state; a difference under the noise comes out negative (its GB/s is then absurd).
 
 ## Criterion
 
@@ -142,9 +155,13 @@ row also says whether `(b)` reads under 85 % of the cold read's rate (the review
 
 ## Quality and safety gates
 
-- **Bits.** Before any timing, every pool's `down` output is compared with the stock chain's, down
-  alone and with the fill in flight, `torch.equal` a call; a difference ends the window (exit 1). The
-  stock kernels on the same inputs are expected to agree; the check guards the plumbing.
+- **Bits.** Before any timing, every pool's down output is compared with the stock chain's, down
+  alone and with the fill in flight. The gate is the routes' rows (`order >= 0`), compared as
+  16-bit patterns; a difference ends the window (exit 1). The kernels store no other row and the
+  layout is sized for the worst case, so the rest of `y` is memory no kernel wrote: a difference
+  there is reported (`non_route_differs_at`) and not gated. The `bits` line carries, per call and
+  chain, the largest absolute difference over the routes' rows (0.0 when equal) and, on a
+  difference, its first differing element.
 - **The window.** One node, the head. Production is stopped and restored by the brief; the rollback
   is `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. No request goes to production.
 - **Not a risk item:** cooling. The firmware is responsible for it; there is no temperature gate,
@@ -162,25 +179,66 @@ row also says whether `(b)` reads under 85 % of the cold read's rate (the review
   doctor`, `configuration OK with 8 warnings`, rc 0, with the site's git-ignored `config/site.json`
   and `config/nodes-switched.local.json` copied in (the warnings are the site's known drift from the
   qualified profile, production's own).
-- `mock/`: `run_mock.py` runs the bundle's `main` end to end on this Mac with real torch tensors on
-  CPU, fake graphs, events and streams, a fake plan and kernels, and the real plan-table code
-  reconstructed from the production patch chain (`glm5next/nvidia/l2_prefetch.py`). Four points, both
-  states, the four graphs a state: exit 0, every bits check equal, 408 prefetch launches, each a valid
-  `[ptr, bytes]` table. It found and fixed two faults in the bundle's glue (an event mark before the
-  timer was armed; a zero reading). `judge.txt` is the judge over two mock runs. It proves nothing
-  about CUDA or the real kernels.
+- `mock/`: `run.sh` runs the bundle's `main` end to end on this Mac, twice with events and twice
+  without (`LOWG_MOCK_EVENTS=off`: an event raises `AcceleratorError` inside a captured graph, as
+  the first window's stack did): real torch tensors on CPU, fake graphs, events and streams, a
+  fake plan and kernels that store the routes' rows of the used tiles only, a layout sized like
+  the deployed one, the workspace holding random bytes, and the real plan-table code
+  reconstructed from the production patch chain (`glm5next/nvidia/l2_prefetch.py`). Four points,
+  both states: exit 0, every `max_abs_diff` 0.0, the same nine `derived` keys in both timings,
+  and the judge over each pair and over one run of each (`run.txt`). The same mock over the first
+  revision's bundle flags the pools and, without events, crashes with `KeyError: 'read_us'`: the
+  first window, both of them. It proves nothing about CUDA or the real kernels.
+
+## The first window's stop, read offline
+
+`runs/run1/output.txt` (the head, 28 s): the probe found that an event does not record inside a
+captured graph (`AcceleratorError`, line 64), so the timing was by subtraction; the first point's
+`bits` line was `"differs_at": [0, 1, 2]` (line 71); `derived()` then read `read_us`, which the
+subtraction branch does not produce (`KeyError`, line 82). Read from the deployed source
+(`tilelang/moe.py` of the production patch chain):
+
+1. `[0, 1, 2]` are the first three pools, not three chains: a call is listed once, at its first
+   differing chain, and there are two chains a call (`down` alone, then the chain with the fill
+   in flight). Which chain differed, and by how much, was not recorded.
+2. The gate compared the whole of `y`, 1,536 rows at this point, of which the kernels write 96.
+   `workspace_specs` sizes the layout by `layout_tiles` = `min(routes, cdiv(routes, 16) + 384)`:
+   96 tiles for 96 routes, 6 of them used. An unused tile's CTAs return at `expert < 0`, and
+   "only real rows are stored; padding rows of the layout stay untouched". The other 1,440 rows
+   are what `torch.empty` handed out.
+3. `torch.equal` on floats is not a comparison of bits: a NaN pattern is unequal to itself. A NaN
+   pattern among the unwritten rows flags the call although every row a kernel wrote is equal.
+4. The reference chain is the stock path, call for call (`MoeExpertsV41Plan.run_routed`: the
+   kernels of the call's tile height, the same workspace, the same argument order); the shapes,
+   the transpose and the scale words are the stock ones. No fault of the reference was found.
+
+Under the mock, with the workspace holding random bytes and the kernels writing the routes' rows
+only, the first revision's bundle flags pools (`receipts/mock/run.txt`); the second revision's
+gate, the routes' rows compared as 16-bit patterns, passes. The likeliest reading of the window is
+a false alarm of the gate on memory no kernel wrote. Not established offline: why three pools and
+not twenty-four (the garbage of three allocations), and whether a route row differed at all. If
+one did, the kernel's output depends on its launch context (the programmatic edge), a finding of
+its own. The `bits` line now says which: the first differing element's row, route and patterns.
 
 ## Only a window can verify
 
-1. That the image's L2 prefetch kernel compiles and launches in the lab container, and that the
-   declared-call path (`prepare.declare`) works there (else exit 3: the fill off only).
-2. That an event records inside a captured graph on this torch, so the spans exist (else subtraction).
-3. That the fork of a side stream inside `torch.cuda.graph` captures beside the MoE kernels' PDL
-   edges, and that the graphs replay.
-4. That the stock kernels' down output is bit-equal down alone and in the chain, on the GPU.
-5. Every number: down's time in the two arms in both states, the cost of the fill to the chain, the
-   eviction reading, the two repeats' spread, and the first run's compile time.
-6. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled boot).
+1. Verified by the first window: the image's L2 prefetch kernel compiles and launches in the lab
+   container, and the declared-call path (`prepare.declare`) works there.
+2. Answered no by the first window: an event does not record inside a captured graph on torch
+   `2.13.0+cu130`, so the readings come by subtraction.
+3. Partly: four graphs capture and replay with the fill off. Open: the same with the fill on, and
+   `B1` (subtraction only), which the first window never reached.
+4. **The first line to read in the second window: the `bits` line of the first point.**
+   `differs_at: []` with every `max_abs_diff` 0.0 settles the stock kernels' down output. A
+   `differs` entry on a route row is a finding about the kernel, not the plumbing; one with
+   `outside_routes` only is a stray write.
+5. That the subtraction's readings are usable: `down_b_us` positive and of `down_a_us`'s size,
+   `read_b_us` positive and of the cold read's size. A negative or absurd value means the
+   difference is under the graph time's noise or hidden by the programmatic edge (above).
+6. Every number: down's time in the two arms in both states, the cost of the fill to the chain,
+   the eviction reading, the two repeats' spread.
+7. Production's own overlap: which window, if any, fills while gate/up and down run (a profiled
+   boot).
 
 ## Source this was read from
 
