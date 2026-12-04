@@ -37,9 +37,11 @@ Points: G in {6, 12, 24, 36, 48, 96} for 16 rows a group (lockstep's layout) and
 band it did not report. Each point runs with the next window's fill **off** and **on**, and twice: two
 independent `kernel-local` runs give the spread the criterion uses.
 
-The live down set is G x 1.47 MB (an expert's FC2 bytes at TP4 rank shapes: 5120 x 576 E2M1, the scale
-codes, the row bases): 8.8 MB at 6, 17.6 MB at 12, 23.5 MB at 16. The criterion is applied at
-G <= 16, where it fits GB10's 24 MiB L2.
+The live down set is G x 1.53 MB: 1,525,760 bytes an expert, its FC2 bytes at TP4 rank shapes, 5120 x
+576 E2M1 with the scale codes and the row bases (`FC2_BYTES` in `lowg_down.py`; the `fc2_mb` of every
+receipt), so 9.15 MB at 6, 18.31 MB at 12, 24.41 MB at 16. The criterion is applied at G <= 16,
+where it fits GB10's 24 MiB L2 (25,165,824 bytes): 753,664 bytes (0.75 MB) are left at 16. As first
+written the set was G x 1.47 MB, the E2M1 payload without the scale codes and the row bases.
 
 ### The next window's fill
 
@@ -63,7 +65,7 @@ the bundle forces the overlap, so "on" is the worst case, not production's sched
      layout `MoeExpertsV41Plan.prepare_weights` makes (an expert's tiles are consecutive rows of the
      first dimension: `e * n_blocks * k_full` up), with an evict policy that keeps them until `down`
      reads them while the GEMM's own weights stay `evict_first`;
-  2. a budget rule: the live set `G x 1.47 MB` against the L2, so nothing is issued where it cannot
+  2. a budget rule: the live set `G x 1.53 MB` against the L2, so nothing is issued where it cannot
      fit (G > 16), and a share of the L2 left to the window in flight;
   3. the stock kernels' outputs bit-equal to today's (the prefetch is a cache hint, so they must be);
   4. then this bundle's (a), (b) and a (c) arm on the same points, with the fill on and off.
@@ -164,8 +166,9 @@ of the fill on its own (eight comparisons at most):
   **(c)'s prefetch is worth building.**
 - Anything between is `mixed`: read the table.
 
-G = 24, 36, 48 and 96 are printed and not judged: the down set is 1.4 to 8 times the L2 there. Each
-row also says whether `(b)` reads under 85 % of the cold read's rate (the review's regime).
+G = 24, 36, 48 and 96 are printed and not judged: the down set is 1.5 to 5.8 times the L2 there (36.62
+MB at 24, 146.47 MB at 96). Each row also says whether `(b)` reads under 85 % of the cold read's rate
+(the review's regime).
 
 ## Quality and safety gates
 
@@ -176,8 +179,11 @@ row also says whether `(b)` reads under 85 % of the cold read's rate (the review
   there is reported (`non_route_differs_at`) and not gated. The `bits` line carries, per call and
   chain, the largest absolute difference over the routes' rows (0.0 when equal) and, on a
   difference, its first differing element.
-- **The window.** One node, the head. Production is stopped and restored by the brief; the rollback
-  is `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. No request goes to production.
+- **The window.** One node, the head. Production is stopped and restored by the brief: both windows
+  restored `site/on-main` at `3b6d47277` with `spark-ds41f:1201` (`runs/report.md` and
+  `runs/window2/report.md`, "Restore evidence"). `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`
+  is the rollback for a failed start of 1201 (`window-brief.md`, 6.3); neither window took it. No
+  request goes to production.
 - **Not a risk item:** cooling. The firmware is responsible for it; there is no temperature gate,
   wait or abort anywhere in this record, and `kernel-local` cools nothing.
 
