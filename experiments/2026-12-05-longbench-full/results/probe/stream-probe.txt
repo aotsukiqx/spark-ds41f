@@ -1,0 +1,12 @@
+data: {"id":"chatcmpl-8903460350a9512e","object":"chat.completion.chunk","created":1796407720,"model":"deepseek-v4.1-flash","choices":[{"index":0,"delta":{"role":"assistant","content":""},"logprobs":null,"finish_reason":null}],"prompt_token_ids":null,"prompt_text":null}
+
+data: {"id":"chatcmpl-8903460350a9512e","object":"chat.completion.chunk","created":1796407720,"model":"deepseek-v4.1-flash","choices":[{"index":0,"delta":{"reasoning":"We need answer"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-8903460350a9512e","object":"chat.completion.chunk","created":1796407720,"model":"deepseek-v4.1-flash","choices":[{"index":0,"delta":{"reasoning":" single word pong. Need"},"logprobs":null,"finish_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-8903460350a9512e","object":"chat.completion.chunk","created":1796407720,"model":"deepseek-v4.1-flash","choices":[{"index":0,"delta":{"content":"pong","reasoning":" comply."},"logprobs":null,"finish_reason":"stop","stop_reason":null,"token_ids":null}]}
+
+data: {"id":"chatcmpl-8903460350a9512e","object":"chat.completion.chunk","created":1796407720,"model":"deepseek-v4.1-flash","choices":[],"usage":{"prompt_tokens":38,"total_tokens":53,"completion_tokens":15,"prompt_tokens_details":{"cached_tokens":0,"created_cache_tokens":0},"completion_tokens_details":{"reasoning_tokens":11},"sink_rejection":{"flagged_rows":0,"flagged_draft_zero":0,"flagged_drafter":0,"flagged_prompt":0,"draft_zero_rejections":0,"draft_cuts":0,"fallthroughs":0}},"system_fingerprint":"vllm-0.29.1rc1.dev187+gaf1c01499-tp4-0b7f0498","metrics":{"time_to_first_token_ms":138.139212038368,"generation_time_ms":69.31470893323421,"queue_time_ms":0.021024025045335293,"mean_itl_ms":4.951050638088158,"tokens_per_second":72.30521327217194}}
+
+data: [DONE]
+

@@ -1,0 +1,551 @@
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 6522)
+SEGMENT 1 start: 21 questions, 0 answered before, 462 pending
+REQ 1 1/21 66fcffd9 other Long In-context Learning 272588 tokens, 4361 out, ttft 31.09 s, 73.7 s, complete, expected D predicted D
+REQ 1 2/21 66f36490 other Single-Document QA 35300 tokens, 463 out, ttft 3.93 s, 8.2 s, complete, expected D predicted D
+REQ 1 3/21 66f94f9e other Multi-Document QA 461447 tokens, 1815 out, ttft 49.1 s, 66.1 s, complete, expected D predicted B
+REQ 1 4/21 6723a1cc other Single-Document QA 135857 tokens, 361 out, ttft 14.42 s, 18.2 s, complete, expected D predicted D
+REQ 1 5/21 66ebed52 other Single-Document QA 23822 tokens, 5317 out, ttft 2.78 s, 53.9 s, complete, expected B predicted A
+REQ 1 6/21 670aac92 other Single-Document QA 144042 tokens, 197 out, ttft 15.23 s, 17.4 s, complete, expected D predicted B
+REQ 1 7/21 671b3cab other Long-dialogue History Understanding 42868 tokens, 121 out, ttft 4.64 s, 5.6 s, complete, expected B predicted B
+REQ 1 8/21 66ec0c4c other Multi-Document QA 64509 tokens, 1671 out, ttft 6.85 s, 23.3 s, complete, expected D predicted D
+REQ 1 9/21 66f920d8 other Single-Document QA 85051 tokens, 151 out, ttft 9.06 s, 10.6 s, complete, expected C predicted C
+REQ 1 10/21 6725dc28 other Long In-context Learning 94622 tokens, 752 out, ttft 10.02 s, 18.0 s, complete, expected D predicted D
+REQ 1 11/21 66ebd55f other Single-Document QA 321458 tokens, 81 out, ttft 33.84 s, 34.7 s, complete, expected A predicted A
+REQ 1 12/21 670cf1c0 other Single-Document QA 94642 tokens, 15095 out, ttft 10.04 s, 166.3 s, complete, expected A predicted C
+REQ 1 13/21 66ec3fa7 other Long In-context Learning 173634 tokens, 410 out, ttft 18.16 s, 21.6 s, complete, expected B predicted B
+REQ 1 14/21 66ed875e other Multi-Document QA 61899 tokens, 3481 out, ttft 6.64 s, 41.3 s, complete, expected A predicted B
+REQ 1 15/21 66f8c9fe heldout Multi-Document QA 230758 tokens, 2690 out, ttft 24.16 s, 47.4 s, complete, expected C predicted C
+REQ 1 16/21 67239fd9 other Single-Document QA 134547 tokens, 318 out, ttft 14.29 s, 17.7 s, complete, expected A predicted A
+REQ 1 17/21 66f61d7d pilot Multi-Document QA 256245 tokens, 1665 out, ttft 26.82 s, 40.7 s, complete, expected D predicted D
+REQ 1 18/21 66f3f46f other Multi-Document QA 256319 tokens, 598 out, ttft 26.77 s, 32.7 s, complete, expected B predicted D
+REQ 1 19/21 66f599ef other Multi-Document QA 45115 tokens, 951 out, ttft 4.89 s, 13.7 s, complete, expected B predicted C
+REQ 1 20/21 66f39aa7 other Single-Document QA 15838 tokens, 2066 out, ttft 1.88 s, 21.7 s, complete, expected B predicted D
+REQ 1 21/21 66f2a414 other Long Structured Data Understanding 320844 tokens, 396 out, ttft 33.63 s, 37.1 s, complete, expected B predicted C
+SEGMENT 1 end: exit 0, 21 requests, 12 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 11344)
+SEGMENT 2 start: 21 questions, 21 answered before, 441 pending
+REQ 2 1/21 67286634 other Long In-context Learning 147825 tokens, 65536 out, ttft 15.62 s, 262.8 s, truncated, expected D predicted None
+REQ 2 2/21 66f958b3 other Single-Document QA 22885 tokens, 436 out, ttft 2.65 s, 7.1 s, complete, expected C predicted C
+REQ 2 3/21 66f3c1ab other Multi-Document QA 46142 tokens, 363 out, ttft 4.99 s, 8.1 s, complete, expected D predicted D
+REQ 2 4/21 66f618f1 other Single-Document QA 17533 tokens, 264 out, ttft 2.12 s, 4.3 s, complete, expected D predicted B
+REQ 2 5/21 66fcf2f2 other Multi-Document QA 22439 tokens, 806 out, ttft 2.65 s, 10.0 s, complete, expected B predicted B
+REQ 2 6/21 66f40b9c other Multi-Document QA 427033 tokens, 5736 out, ttft 45.19 s, 96.2 s, complete, expected C predicted C
+REQ 2 7/21 6725d977 other Long In-context Learning 127744 tokens, 9460 out, ttft 13.42 s, 95.3 s, complete, expected A predicted A
+REQ 2 8/21 66f8d4b3 other Single-Document QA 86066 tokens, 1516 out, ttft 9.11 s, 24.7 s, complete, expected B predicted D
+REQ 2 9/21 6724631e other Single-Document QA 345394 tokens, 507 out, ttft 36.66 s, 41.9 s, complete, expected D predicted D
+REQ 2 10/21 66f659a8 heldout Long Structured Data Understanding 181611 tokens, 1139 out, ttft 18.91 s, 29.5 s, complete, expected A predicted B
+REQ 2 11/21 66f50109 other Multi-Document QA 210663 tokens, 355 out, ttft 21.92 s, 24.7 s, complete, expected B predicted C
+REQ 2 12/21 670fb813 other Single-Document QA 76091 tokens, 9728 out, ttft 8.11 s, 107.9 s, complete, expected D predicted D
+REQ 2 13/21 66f167c3 other Multi-Document QA 199629 tokens, 688 out, ttft 20.84 s, 27.9 s, complete, expected C predicted C
+REQ 2 14/21 66ecfe1e other Single-Document QA 67756 tokens, 2130 out, ttft 7.22 s, 28.2 s, complete, expected C predicted A
+REQ 2 15/21 66eefe85 pilot Multi-Document QA 29220 tokens, 463 out, ttft 3.26 s, 7.7 s, complete, expected A predicted A
+REQ 2 16/21 66f78ecf other Multi-Document QA 15160 tokens, 2770 out, ttft 1.81 s, 27.8 s, complete, expected B predicted C
+REQ 2 17/21 6703a0ec other Long Structured Data Understanding 78529 tokens, 416 out, ttft 8.23 s, 12.5 s, complete, expected A predicted C
+REQ 2 18/21 67286698 other Long In-context Learning 147950 tokens, 369 out, ttft 15.3 s, 18.9 s, complete, expected C predicted C
+REQ 2 19/21 66ebc4af other Single-Document QA 22881 tokens, 2695 out, ttft 2.65 s, 26.1 s, complete, expected A predicted B
+REQ 2 20/21 67285e1d other Long Structured Data Understanding 133540 tokens, 331 out, ttft 13.95 s, 16.7 s, complete, expected A predicted A
+REQ 2 21/21 66ee4c55 other Single-Document QA 307250 tokens, 590 out, ttft 32.14 s, 38.3 s, complete, expected D predicted D
+SEGMENT 2 end: exit 0, 21 requests, 12 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 17433)
+SEGMENT 3 start: 21 questions, 42 answered before, 420 pending
+REQ 3 1/21 66faafd9 other Long In-context Learning 622977 tokens, 330 out, ttft 69.57 s, 73.0 s, complete, expected B predicted B
+REQ 3 2/21 6719bc01 other Long-dialogue History Understanding 23582 tokens, 3298 out, ttft 2.72 s, 27.1 s, complete, expected D predicted A
+REQ 3 3/21 66ed3148 other Single-Document QA 43605 tokens, 209 out, ttft 4.72 s, 6.9 s, complete, expected B predicted B
+REQ 3 4/21 6704a83d other Single-Document QA 14761 tokens, 571 out, ttft 1.75 s, 8.0 s, complete, expected B predicted D
+REQ 3 5/21 66f3d738 other Single-Document QA 73167 tokens, 253 out, ttft 7.71 s, 10.7 s, complete, expected D predicted D
+REQ 3 6/21 66ebd512 other Single-Document QA 19681 tokens, 277 out, ttft 2.35 s, 5.6 s, complete, expected C predicted C
+REQ 3 7/21 66f95126 other Multi-Document QA 26677 tokens, 405 out, ttft 3.0 s, 6.2 s, complete, expected C predicted C
+REQ 3 8/21 66fcf8df other Long In-context Learning 272548 tokens, 836 out, ttft 28.37 s, 36.7 s, complete, expected C predicted C
+REQ 3 9/21 6701cda0 other Multi-Document QA 17397 tokens, 189 out, ttft 2.09 s, 4.0 s, complete, expected A predicted C
+REQ 3 10/21 66f4cd2c other Single-Document QA 74172 tokens, 292 out, ttft 7.81 s, 10.6 s, complete, expected D predicted D
+REQ 3 11/21 67062a63 heldout Long Structured Data Understanding 42613 tokens, 11931 out, ttft 4.57 s, 113.3 s, complete, expected C predicted C
+REQ 3 12/21 67237d8e other Long Structured Data Understanding 484578 tokens, 94 out, ttft 51.28 s, 52.1 s, complete, expected C predicted C
+REQ 3 13/21 66f1dac1 other Code Repository Understanding 405314 tokens, 205 out, ttft 42.5 s, 43.9 s, complete, expected A predicted A
+REQ 3 14/21 66fbab85 other Multi-Document QA 11246 tokens, 3646 out, ttft 1.42 s, 33.9 s, complete, expected C predicted D
+REQ 3 15/21 6725e2fe pilot Single-Document QA 32898 tokens, 292 out, ttft 3.7 s, 6.4 s, complete, expected D predicted D
+REQ 3 16/21 66ec3aff other Single-Document QA 83266 tokens, 65536 out, ttft 8.82 s, 266.2 s, truncated, expected D predicted None
+REQ 3 17/21 66ecfdbd other Single-Document QA 168211 tokens, 1612 out, ttft 17.52 s, 33.9 s, complete, expected C predicted D
+REQ 3 18/21 670fbae0 other Single-Document QA 100383 tokens, 65536 out, ttft 10.57 s, 325.6 s, truncated, expected A predicted None
+REQ 3 19/21 67246903 other Single-Document QA 159347 tokens, 1119 out, ttft 16.69 s, 26.7 s, complete, expected A predicted A
+REQ 3 20/21 66fa7f1d other Multi-Document QA 14997 tokens, 242 out, ttft 1.78 s, 3.8 s, complete, expected D predicted D
+REQ 3 21/21 66ec3d1d other Single-Document QA 18521 tokens, 424 out, ttft 2.2 s, 5.6 s, complete, expected B predicted B
+SEGMENT 3 end: exit 0, 21 requests, 14 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 24501)
+SEGMENT 4 start: 21 questions, 63 answered before, 399 pending
+REQ 4 1/21 672464ae other Single-Document QA 129867 tokens, 1205 out, ttft 13.62 s, 26.0 s, complete, expected D predicted D
+REQ 4 2/21 66f3e58c other Multi-Document QA 161884 tokens, 2185 out, ttft 16.75 s, 36.0 s, complete, expected B predicted B
+REQ 4 3/21 670cf52a other Single-Document QA 197235 tokens, 16464 out, ttft 20.75 s, 166.7 s, complete, expected A predicted A
+REQ 4 4/21 6725d92b other Long In-context Learning 127758 tokens, 4024 out, ttft 13.35 s, 49.5 s, complete, expected D predicted D
+REQ 4 5/21 66fa50ac other Code Repository Understanding 83873 tokens, 2522 out, ttft 8.82 s, 33.0 s, complete, expected B predicted C
+REQ 4 6/21 671b99e5 heldout Long-dialogue History Understanding 119024 tokens, 267 out, ttft 12.51 s, 14.8 s, complete, expected C predicted B
+REQ 4 7/21 66f55d66 other Single-Document QA 16720 tokens, 308 out, ttft 2.04 s, 5.1 s, complete, expected D predicted D
+REQ 4 8/21 66f2adaf other Multi-Document QA 202448 tokens, 1581 out, ttft 21.05 s, 37.5 s, complete, expected B predicted D
+REQ 4 9/21 66fe8eb3 other Single-Document QA 14915 tokens, 725 out, ttft 1.79 s, 8.5 s, complete, expected D predicted D
+REQ 4 10/21 670fbf5a other Single-Document QA 96910 tokens, 8440 out, ttft 10.2 s, 97.6 s, complete, expected A predicted A
+REQ 4 11/21 67040276 other Single-Document QA 13585 tokens, 412 out, ttft 1.65 s, 5.9 s, complete, expected B predicted B
+REQ 4 12/21 66fb6d71 other Multi-Document QA 25893 tokens, 1004 out, ttft 2.93 s, 12.3 s, complete, expected B predicted B
+REQ 4 13/21 6703933b other Single-Document QA 32089 tokens, 162 out, ttft 3.57 s, 5.3 s, complete, expected B predicted B
+REQ 4 14/21 6724c788 other Long Structured Data Understanding 179884 tokens, 474 out, ttft 18.79 s, 22.8 s, complete, expected B predicted B
+REQ 4 15/21 670fbb78 heldout Single-Document QA 96880 tokens, 17337 out, ttft 10.09 s, 189.0 s, complete, expected B predicted A
+REQ 4 16/21 66f40501 other Long In-context Learning 304151 tokens, 102 out, ttft 31.78 s, 32.8 s, complete, expected B predicted B
+REQ 4 17/21 670fbb1f other Single-Document QA 100391 tokens, 65536 out, ttft 10.52 s, 348.9 s, truncated, expected A predicted None
+REQ 4 18/21 671b1335 heldout Long-dialogue History Understanding 25824 tokens, 1566 out, ttft 2.91 s, 14.0 s, complete, expected C predicted C
+REQ 4 19/21 66f14c70 other Multi-Document QA 23174 tokens, 392 out, ttft 2.69 s, 6.1 s, complete, expected C predicted B
+REQ 4 20/21 66fea153 other Single-Document QA 43517 tokens, 363 out, ttft 4.71 s, 8.2 s, complete, expected D predicted B
+REQ 4 21/21 66ec2df6 other Long In-context Learning 102779 tokens, 2394 out, ttft 10.82 s, 32.9 s, complete, expected C predicted C
+SEGMENT 4 end: exit 0, 21 requests, 14 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 32454)
+SEGMENT 5 start: 21 questions, 84 answered before, 378 pending
+REQ 5 1/21 66ebee0a other Multi-Document QA 28158 tokens, 2343 out, ttft 3.18 s, 25.8 s, complete, expected D predicted A
+REQ 5 2/21 66ed910a other Single-Document QA 16336 tokens, 2236 out, ttft 1.99 s, 23.3 s, complete, expected A predicted A
+REQ 5 3/21 66ed1556 other Single-Document QA 22767 tokens, 759 out, ttft 2.64 s, 9.5 s, complete, expected A predicted A
+REQ 5 4/21 66f2cacb other Multi-Document QA 190354 tokens, 431 out, ttft 19.81 s, 23.9 s, complete, expected C predicted C
+REQ 5 5/21 66f2c44e other Multi-Document QA 127735 tokens, 1537 out, ttft 13.3 s, 25.7 s, complete, expected C predicted C
+REQ 5 6/21 66eae4de other Single-Document QA 14471 tokens, 334 out, ttft 1.74 s, 4.8 s, complete, expected C predicted C
+REQ 5 7/21 6703f73c other Single-Document QA 274724 tokens, 620 out, ttft 28.77 s, 35.4 s, complete, expected B predicted D
+REQ 5 8/21 671b3fa1 other Long-dialogue History Understanding 30495 tokens, 403 out, ttft 3.36 s, 6.0 s, complete, expected C predicted C
+REQ 5 9/21 66f3d10b other Single-Document QA 108966 tokens, 534 out, ttft 11.41 s, 16.9 s, complete, expected D predicted D
+REQ 5 10/21 66f016e6 other Multi-Document QA 110346 tokens, 594 out, ttft 11.56 s, 17.7 s, complete, expected D predicted D
+REQ 5 11/21 66f97d7f other Multi-Document QA 50999 tokens, 6740 out, ttft 5.5 s, 68.3 s, complete, expected A predicted C
+REQ 5 12/21 66f3dd59 other Multi-Document QA 207550 tokens, 7724 out, ttft 21.62 s, 95.3 s, complete, expected C predicted B
+REQ 5 13/21 66f2a80d other Long In-context Learning 394985 tokens, 229 out, ttft 41.88 s, 44.1 s, complete, expected A predicted A
+REQ 5 14/21 66ee3c6d other Multi-Document QA 56729 tokens, 12983 out, ttft 6.09 s, 117.2 s, complete, expected B predicted A
+REQ 5 15/21 6725d898 other Long In-context Learning 147818 tokens, 468 out, ttft 15.57 s, 20.0 s, complete, expected B predicted B
+REQ 5 16/21 66f3c1c3 other Multi-Document QA 33233 tokens, 860 out, ttft 3.71 s, 11.8 s, complete, expected A predicted C
+REQ 5 17/21 66ed364d other Multi-Document QA 76429 tokens, 751 out, ttft 8.06 s, 15.0 s, complete, expected D predicted D
+REQ 5 18/21 66efc5e3 other Single-Document QA 218974 tokens, 355 out, ttft 22.83 s, 25.8 s, complete, expected D predicted D
+REQ 5 19/21 66f2b546 other Long In-context Learning 249994 tokens, 355 out, ttft 26.12 s, 30.2 s, complete, expected C predicted C
+REQ 5 20/21 66f2b11c other Single-Document QA 90807 tokens, 3689 out, ttft 9.54 s, 45.7 s, complete, expected A predicted B
+REQ 5 21/21 671b2c67 other Long-dialogue History Understanding 39163 tokens, 528 out, ttft 4.27 s, 8.0 s, complete, expected D predicted D
+SEGMENT 5 end: exit 0, 21 requests, 14 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 36667)
+SEGMENT 6 start: 21 questions, 105 answered before, 357 pending
+REQ 6 1/21 66fa0d88 other Multi-Document QA 207702 tokens, 9360 out, ttft 21.61 s, 118.5 s, complete, expected C predicted D
+REQ 6 2/21 66ec356a other Multi-Document QA 10750 tokens, 1940 out, ttft 1.38 s, 21.3 s, complete, expected C predicted C
+REQ 6 3/21 672861af other Long Structured Data Understanding 258675 tokens, 125 out, ttft 27.01 s, 28.3 s, complete, expected C predicted C
+REQ 6 4/21 66eb873c other Multi-Document QA 113376 tokens, 1865 out, ttft 11.79 s, 28.6 s, complete, expected B predicted B
+REQ 6 5/21 66ebd247 other Single-Document QA 480296 tokens, 289 out, ttft 51.1 s, 54.0 s, complete, expected D predicted D
+REQ 6 6/21 66fa8ccd other Long Structured Data Understanding 439609 tokens, 1450 out, ttft 46.48 s, 59.6 s, complete, expected B predicted B
+REQ 6 7/21 66ee4287 other Multi-Document QA 36525 tokens, 667 out, ttft 4.05 s, 10.9 s, complete, expected B predicted B
+REQ 6 8/21 66f19f04 other Long In-context Learning 81278 tokens, 838 out, ttft 8.54 s, 15.6 s, complete, expected A predicted C
+REQ 6 9/21 66ec41d3 other Single-Document QA 19040 tokens, 483 out, ttft 2.26 s, 6.4 s, complete, expected D predicted D
+REQ 6 10/21 66f55828 other Multi-Document QA 301457 tokens, 737 out, ttft 31.54 s, 38.3 s, complete, expected D predicted D
+REQ 6 11/21 6725da56 heldout Long In-context Learning 127769 tokens, 507 out, ttft 13.36 s, 18.0 s, complete, expected D predicted D
+REQ 6 12/21 66f3918f other Single-Document QA 17068 tokens, 177 out, ttft 2.08 s, 3.8 s, complete, expected D predicted D
+REQ 6 13/21 66ebd3ba other Code Repository Understanding 120586 tokens, 546 out, ttft 12.57 s, 18.4 s, complete, expected A predicted C
+REQ 6 14/21 66fa2734 other Code Repository Understanding 476596 tokens, 1724 out, ttft 50.62 s, 64.7 s, complete, expected A predicted A
+REQ 6 15/21 66f950ac other Single-Document QA 64156 tokens, 577 out, ttft 6.8 s, 12.5 s, complete, expected A predicted B
+REQ 6 16/21 671a4444 other Long-dialogue History Understanding 116240 tokens, 470 out, ttft 12.24 s, 16.4 s, complete, expected B predicted B
+REQ 6 17/21 6703f57b other Single-Document QA 342486 tokens, 1539 out, ttft 35.91 s, 49.2 s, complete, expected D predicted A
+REQ 6 18/21 66ed211f other Single-Document QA 93279 tokens, 1072 out, ttft 9.83 s, 20.9 s, complete, expected C predicted B
+REQ 6 19/21 66fcfd6f other Long In-context Learning 272558 tokens, 851 out, ttft 28.43 s, 36.5 s, complete, expected D predicted D
+REQ 6 20/21 66ed4274 other Multi-Document QA 108754 tokens, 513 out, ttft 11.37 s, 15.6 s, complete, expected D predicted D
+REQ 6 21/21 6724c83f other Long Structured Data Understanding 179878 tokens, 6858 out, ttft 19.07 s, 77.3 s, complete, expected D predicted B
+SEGMENT 6 end: exit 0, 21 requests, 14 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 41316)
+SEGMENT 7 start: 21 questions, 126 answered before, 336 pending
+REQ 7 1/21 66faac15 other Multi-Document QA 39564 tokens, 517 out, ttft 4.51 s, 9.3 s, complete, expected C predicted C
+REQ 7 2/21 671b530d other Long-dialogue History Understanding 116304 tokens, 6372 out, ttft 12.52 s, 61.9 s, complete, expected D predicted D
+REQ 7 3/21 66f53ab2 other Multi-Document QA 116569 tokens, 770 out, ttft 12.19 s, 18.5 s, complete, expected A predicted A
+REQ 7 4/21 670fb6a3 other Single-Document QA 76075 tokens, 19418 out, ttft 8.08 s, 203.4 s, complete, expected A predicted A
+REQ 7 5/21 66f53892 other Single-Document QA 57853 tokens, 158 out, ttft 6.14 s, 7.6 s, complete, expected B predicted B
+REQ 7 6/21 66f1cd02 other Single-Document QA 577274 tokens, 194 out, ttft 61.45 s, 63.5 s, complete, expected B predicted B
+REQ 7 7/21 66f3d2fc other Single-Document QA 122272 tokens, 245 out, ttft 12.74 s, 15.3 s, complete, expected B predicted D
+REQ 7 8/21 66fa542b other Code Repository Understanding 308302 tokens, 1325 out, ttft 31.98 s, 43.1 s, complete, expected A predicted A
+REQ 7 9/21 66f6b623 heldout Multi-Document QA 53494 tokens, 1095 out, ttft 5.76 s, 16.1 s, complete, expected A predicted C
+REQ 7 10/21 672468b1 other Single-Document QA 111278 tokens, 871 out, ttft 11.7 s, 20.9 s, complete, expected B predicted B
+REQ 7 11/21 66fba2bc other Multi-Document QA 48872 tokens, 12405 out, ttft 5.24 s, 117.7 s, complete, expected D predicted C
+REQ 7 12/21 66f17aab other Single-Document QA 103277 tokens, 489 out, ttft 10.82 s, 14.9 s, complete, expected D predicted D
+REQ 7 13/21 66ead7bd other Single-Document QA 457041 tokens, 132 out, ttft 48.14 s, 49.2 s, complete, expected D predicted D
+REQ 7 14/21 66ec0874 other Multi-Document QA 39660 tokens, 1978 out, ttft 4.33 s, 22.5 s, complete, expected B predicted B
+REQ 7 15/21 66ec4370 other Long In-context Learning 78422 tokens, 703 out, ttft 8.23 s, 14.3 s, complete, expected A predicted A
+REQ 7 16/21 66fcf725 other Long In-context Learning 272568 tokens, 835 out, ttft 28.05 s, 36.7 s, complete, expected B predicted B
+REQ 7 17/21 66f95c18 other Single-Document QA 33115 tokens, 2193 out, ttft 3.68 s, 24.9 s, complete, expected B predicted D
+REQ 7 18/21 66f2ad2b other Multi-Document QA 49847 tokens, 854 out, ttft 5.37 s, 13.6 s, complete, expected A predicted A
+REQ 7 19/21 6724c5fe other Long Structured Data Understanding 311185 tokens, 161 out, ttft 32.63 s, 34.0 s, complete, expected A predicted A
+REQ 7 20/21 66ec4e43 other Long In-context Learning 122038 tokens, 8611 out, ttft 12.7 s, 89.0 s, complete, expected A predicted A
+REQ 7 21/21 6724c4aa other Long Structured Data Understanding 133422 tokens, 332 out, ttft 13.94 s, 16.7 s, complete, expected B predicted B
+SEGMENT 7 end: exit 0, 21 requests, 17 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 47143)
+SEGMENT 8 start: 21 questions, 147 answered before, 315 pending
+REQ 8 1/21 66f41108 other Multi-Document QA 166494 tokens, 682 out, ttft 17.34 s, 23.0 s, complete, expected D predicted D
+REQ 8 2/21 66ed5be2 other Code Repository Understanding 433264 tokens, 7232 out, ttft 45.71 s, 108.4 s, complete, expected D predicted C
+REQ 8 3/21 66fcfb5f heldout Code Repository Understanding 34584 tokens, 239 out, ttft 3.85 s, 6.1 s, complete, expected D predicted D
+REQ 8 4/21 670bf6dd other Single-Document QA 185998 tokens, 5345 out, ttft 19.45 s, 71.6 s, complete, expected C predicted B
+REQ 8 5/21 66f530ce heldout Code Repository Understanding 51878 tokens, 497 out, ttft 5.56 s, 10.4 s, complete, expected C predicted C
+REQ 8 6/21 66ec1e3f other Single-Document QA 16642 tokens, 9560 out, ttft 2.03 s, 83.0 s, complete, expected D predicted B
+REQ 8 7/21 6723a0a7 other Single-Document QA 125817 tokens, 816 out, ttft 13.25 s, 22.2 s, complete, expected A predicted A
+REQ 8 8/21 66ec2e2a other Single-Document QA 21054 tokens, 1200 out, ttft 2.48 s, 13.2 s, complete, expected D predicted D
+REQ 8 9/21 66ed2c87 pilot Long Structured Data Understanding 16369 tokens, 223 out, ttft 1.98 s, 4.1 s, complete, expected A predicted D
+REQ 8 10/21 66ec48f2 other Long In-context Learning 146414 tokens, 229 out, ttft 15.24 s, 17.4 s, complete, expected D predicted D
+REQ 8 11/21 66f00f1a other Multi-Document QA 375031 tokens, 4899 out, ttft 39.33 s, 88.0 s, complete, expected B predicted D
+REQ 8 12/21 6723a770 other Single-Document QA 113408 tokens, 245 out, ttft 11.94 s, 14.5 s, complete, expected D predicted D
+REQ 8 13/21 66ebc0c9 other Single-Document QA 26493 tokens, 60 out, ttft 3.0 s, 3.5 s, complete, expected C predicted C
+REQ 8 14/21 671b17d5 heldout Long-dialogue History Understanding 39162 tokens, 413 out, ttft 4.27 s, 7.6 s, complete, expected D predicted C
+REQ 8 15/21 66ed168b other Single-Document QA 133131 tokens, 430 out, ttft 13.94 s, 17.5 s, complete, expected C predicted D
+REQ 8 16/21 6725db01 other Long In-context Learning 92081 tokens, 6317 out, ttft 9.71 s, 68.3 s, complete, expected A predicted C
+REQ 8 17/21 66f2a46d other Long Structured Data Understanding 420231 tokens, 65536 out, ttft 44.25 s, 506.4 s, truncated, expected B predicted None
+REQ 8 18/21 6719c1fe heldout Long-dialogue History Understanding 115857 tokens, 362 out, ttft 12.27 s, 15.4 s, complete, expected D predicted D
+REQ 8 19/21 66f91f2c other Single-Document QA 12680 tokens, 306 out, ttft 1.57 s, 4.8 s, complete, expected B predicted D
+REQ 8 20/21 66efaf70 other Multi-Document QA 72968 tokens, 228 out, ttft 7.77 s, 9.8 s, complete, expected D predicted C
+REQ 8 21/21 66f3f1a5 other Long In-context Learning 394922 tokens, 256 out, ttft 41.92 s, 43.8 s, complete, expected D predicted D
+SEGMENT 8 end: exit 0, 21 requests, 10 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 54674)
+SEGMENT 9 start: 21 questions, 168 answered before, 294 pending
+REQ 9 1/21 670c090b other Single-Document QA 108449 tokens, 1611 out, ttft 11.49 s, 29.2 s, complete, expected C predicted C
+REQ 9 2/21 66f28ede other Multi-Document QA 141295 tokens, 1080 out, ttft 14.77 s, 26.2 s, complete, expected B predicted C
+REQ 9 3/21 66fa6867 other Multi-Document QA 23592 tokens, 6762 out, ttft 2.71 s, 56.8 s, complete, expected D predicted A
+REQ 9 4/21 67249705 heldout Long Structured Data Understanding 133321 tokens, 402 out, ttft 14.02 s, 17.5 s, complete, expected D predicted D
+REQ 9 5/21 66fab090 other Multi-Document QA 49079 tokens, 17751 out, ttft 5.32 s, 132.9 s, complete, expected B predicted B
+REQ 9 6/21 66fcfb1c other Long In-context Learning 272580 tokens, 9291 out, ttft 28.34 s, 110.7 s, complete, expected A predicted A
+REQ 9 7/21 66fad00b other Long In-context Learning 128810 tokens, 709 out, ttft 13.49 s, 20.8 s, complete, expected C predicted A
+REQ 9 8/21 67095b87 pilot Single-Document QA 210993 tokens, 3591 out, ttft 22.13 s, 60.6 s, complete, expected D predicted B
+REQ 9 9/21 66f9625f heldout Long In-context Learning 12648 tokens, 4909 out, ttft 1.57 s, 44.1 s, complete, expected B predicted A
+REQ 9 10/21 66f56630 other Long In-context Learning 65770 tokens, 252 out, ttft 7.02 s, 9.6 s, complete, expected D predicted D
+REQ 9 11/21 670fb882 other Single-Document QA 100393 tokens, 14990 out, ttft 10.67 s, 165.9 s, complete, expected C predicted D
+REQ 9 12/21 67189156 other Long-dialogue History Understanding 118560 tokens, 3118 out, ttft 12.53 s, 41.4 s, complete, expected B predicted B
+REQ 9 13/21 66f2cb0f other Code Repository Understanding 603142 tokens, 2068 out, ttft 64.62 s, 83.4 s, complete, expected A predicted A
+REQ 9 14/21 672494e5 other Long Structured Data Understanding 132089 tokens, 130 out, ttft 13.94 s, 15.1 s, complete, expected C predicted A
+REQ 9 15/21 66f52d48 other Single-Document QA 165288 tokens, 381 out, ttft 17.35 s, 20.8 s, complete, expected A predicted A
+REQ 9 16/21 67239f49 other Single-Document QA 201923 tokens, 335 out, ttft 21.36 s, 25.0 s, complete, expected A predicted A
+REQ 9 17/21 66f3ad93 heldout Code Repository Understanding 33478 tokens, 1661 out, ttft 3.75 s, 18.6 s, complete, expected C predicted C
+REQ 9 18/21 66f95e11 heldout Long Structured Data Understanding 123439 tokens, 65536 out, ttft 12.93 s, 473.3 s, truncated, expected B predicted None
+REQ 9 19/21 66f954a5 other Single-Document QA 519592 tokens, 2615 out, ttft 55.15 s, 80.5 s, complete, expected B predicted A
+REQ 9 20/21 6713066f other Long-dialogue History Understanding 23471 tokens, 2535 out, ttft 2.69 s, 23.3 s, complete, expected D predicted D
+REQ 9 21/21 670fbfa4 other Single-Document QA 96905 tokens, 65536 out, ttft 10.22 s, 347.3 s, truncated, expected A predicted None
+SEGMENT 9 end: exit 0, 21 requests, 11 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 66436)
+SEGMENT 10 start: 21 questions, 189 answered before, 273 pending
+REQ 10 1/21 66f37635 other Single-Document QA 18472 tokens, 6076 out, ttft 2.23 s, 56.8 s, complete, expected D predicted C
+REQ 10 2/21 66ebcc1e other Single-Document QA 23309 tokens, 310 out, ttft 2.68 s, 5.3 s, complete, expected C predicted A
+REQ 10 3/21 670bf1c4 other Single-Document QA 170601 tokens, 11009 out, ttft 17.99 s, 129.3 s, complete, expected B predicted B
+REQ 10 4/21 67285f8e other Long Structured Data Understanding 153140 tokens, 738 out, ttft 16.05 s, 23.5 s, complete, expected C predicted C
+REQ 10 5/21 66f1ae08 other Long In-context Learning 365900 tokens, 65536 out, ttft 38.52 s, 314.5 s, truncated, expected B predicted None
+REQ 10 6/21 6724694f other Single-Document QA 149499 tokens, 996 out, ttft 15.8 s, 24.8 s, complete, expected C predicted C
+REQ 10 7/21 66ebd0ea other Single-Document QA 80437 tokens, 1764 out, ttft 8.5 s, 25.1 s, complete, expected D predicted D
+REQ 10 8/21 66ebe0fb other Single-Document QA 14892 tokens, 1086 out, ttft 1.8 s, 11.7 s, complete, expected C predicted C
+REQ 10 9/21 66f41e45 other Multi-Document QA 13417 tokens, 936 out, ttft 1.63 s, 10.5 s, complete, expected C predicted D
+REQ 10 10/21 66fd4f54 other Multi-Document QA 75784 tokens, 2694 out, ttft 7.99 s, 31.9 s, complete, expected B predicted D
+REQ 10 11/21 6719b96a other Long-dialogue History Understanding 34490 tokens, 2970 out, ttft 3.83 s, 24.9 s, complete, expected B predicted B
+REQ 10 12/21 67078eca other Multi-Document QA 45699 tokens, 384 out, ttft 4.95 s, 8.5 s, complete, expected B predicted B
+REQ 10 13/21 67192e81 other Long-dialogue History Understanding 120132 tokens, 21595 out, ttft 12.66 s, 158.6 s, complete, expected A predicted B
+REQ 10 14/21 66ec332a other Single-Document QA 51315 tokens, 948 out, ttft 5.55 s, 13.4 s, complete, expected B predicted B
+REQ 10 15/21 66f793f4 other Single-Document QA 87496 tokens, 65536 out, ttft 9.24 s, 250.1 s, truncated, expected C predicted None
+REQ 10 16/21 66ebeb5a other Single-Document QA 549896 tokens, 3258 out, ttft 58.4 s, 86.1 s, complete, expected A predicted A
+REQ 10 17/21 66ee981d other Single-Document QA 196520 tokens, 594 out, ttft 20.51 s, 26.4 s, complete, expected C predicted C
+REQ 10 18/21 67286533 other Long In-context Learning 94809 tokens, 6132 out, ttft 9.99 s, 66.8 s, complete, expected D predicted D
+REQ 10 19/21 66fab4bf other Multi-Document QA 15743 tokens, 2131 out, ttft 1.86 s, 21.4 s, complete, expected C predicted C
+REQ 10 20/21 6719bce5 other Long-dialogue History Understanding 23559 tokens, 5512 out, ttft 2.69 s, 39.9 s, complete, expected C predicted B
+REQ 10 21/21 66fa190b heldout Multi-Document QA 232678 tokens, 434 out, ttft 24.28 s, 29.3 s, complete, expected B predicted D
+SEGMENT 10 end: exit 0, 21 requests, 12 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 75520)
+SEGMENT 11 start: 21 questions, 210 answered before, 252 pending
+REQ 11 1/21 66f3c806 other Multi-Document QA 66966 tokens, 1697 out, ttft 7.18 s, 23.9 s, complete, expected C predicted C
+REQ 11 2/21 66f3e473 other Multi-Document QA 46264 tokens, 3528 out, ttft 4.98 s, 37.9 s, complete, expected B predicted B
+REQ 11 3/21 66ebc95f other Single-Document QA 28923 tokens, 492 out, ttft 3.24 s, 7.6 s, complete, expected B predicted B
+REQ 11 4/21 6704fe26 other Multi-Document QA 337404 tokens, 1183 out, ttft 35.39 s, 46.2 s, complete, expected C predicted C
+REQ 11 5/21 66f7f963 other Long Structured Data Understanding 155987 tokens, 11453 out, ttft 16.11 s, 92.8 s, complete, expected C predicted C
+REQ 11 6/21 671b1480 other Long-dialogue History Understanding 25965 tokens, 6992 out, ttft 2.93 s, 48.5 s, complete, expected A predicted A
+REQ 11 7/21 66ec1aef other Multi-Document QA 59483 tokens, 885 out, ttft 6.35 s, 15.2 s, complete, expected C predicted A
+REQ 11 8/21 6725d7a9 other Long In-context Learning 147856 tokens, 1731 out, ttft 15.59 s, 31.5 s, complete, expected A predicted A
+REQ 11 9/21 670493d4 other Single-Document QA 41749 tokens, 691 out, ttft 4.6 s, 11.9 s, complete, expected B predicted B
+REQ 11 10/21 67040983 other Single-Document QA 421962 tokens, 166 out, ttft 44.53 s, 46.3 s, complete, expected A predicted A
+REQ 11 11/21 6725db8b other Long In-context Learning 92087 tokens, 2612 out, ttft 9.72 s, 32.3 s, complete, expected B predicted A
+REQ 11 12/21 66fe81dc other Multi-Document QA 54440 tokens, 765 out, ttft 5.9 s, 12.5 s, complete, expected C predicted A
+REQ 11 13/21 66f0ed5a heldout Multi-Document QA 25541 tokens, 761 out, ttft 2.91 s, 9.6 s, complete, expected C predicted C
+REQ 11 14/21 66ee8bab other Multi-Document QA 29558 tokens, 1965 out, ttft 3.31 s, 25.0 s, complete, expected B predicted B
+REQ 11 15/21 66f37eb9 other Multi-Document QA 10250 tokens, 223 out, ttft 1.33 s, 3.5 s, complete, expected B predicted D
+REQ 11 16/21 66fa7c81 other Code Repository Understanding 82617 tokens, 152 out, ttft 8.75 s, 10.2 s, complete, expected B predicted B
+REQ 11 17/21 66f97dc3 heldout Multi-Document QA 225433 tokens, 1761 out, ttft 23.5 s, 41.7 s, complete, expected B predicted B
+REQ 11 18/21 6703fc69 other Single-Document QA 19663 tokens, 354 out, ttft 2.34 s, 6.0 s, complete, expected A predicted A
+REQ 11 19/21 66f7a96c other Multi-Document QA 43975 tokens, 150 out, ttft 4.78 s, 6.1 s, complete, expected A predicted A
+REQ 11 20/21 66f53f2b other Long In-context Learning 40607 tokens, 380 out, ttft 4.42 s, 7.9 s, complete, expected C predicted C
+REQ 11 21/21 66ec2374 other Single-Document QA 144290 tokens, 105 out, ttft 15.12 s, 16.4 s, complete, expected B predicted C
+SEGMENT 11 end: exit 0, 21 requests, 16 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 79095)
+SEGMENT 12 start: 21 questions, 231 answered before, 231 pending
+REQ 12 1/21 671b58e8 other Long-dialogue History Understanding 118878 tokens, 374 out, ttft 12.56 s, 15.9 s, complete, expected B predicted B
+REQ 12 2/21 67192057 other Long-dialogue History Understanding 118255 tokens, 110 out, ttft 12.48 s, 13.4 s, complete, expected C predicted C
+REQ 12 3/21 670397b5 other Single-Document QA 49319 tokens, 633 out, ttft 5.39 s, 11.4 s, complete, expected B predicted B
+REQ 12 4/21 66fcf36f heldout Code Repository Understanding 74067 tokens, 450 out, ttft 7.83 s, 11.8 s, complete, expected D predicted D
+REQ 12 5/21 66ecf139 heldout Code Repository Understanding 53311 tokens, 6610 out, ttft 5.75 s, 66.1 s, complete, expected C predicted D
+REQ 12 6/21 6719b9f1 other Long-dialogue History Understanding 23662 tokens, 1778 out, ttft 2.71 s, 14.1 s, complete, expected A predicted D
+REQ 12 7/21 66f118e1 other Long In-context Learning 58615 tokens, 15951 out, ttft 6.28 s, 144.9 s, complete, expected A predicted B
+REQ 12 8/21 66efd10f other Long In-context Learning 142280 tokens, 3642 out, ttft 14.84 s, 48.7 s, complete, expected D predicted C
+REQ 12 9/21 66f39ac5 pilot Code Repository Understanding 99799 tokens, 7359 out, ttft 10.48 s, 73.8 s, complete, expected B predicted D
+REQ 12 10/21 66ebd49a other Single-Document QA 16280 tokens, 674 out, ttft 1.93 s, 8.0 s, complete, expected B predicted B
+REQ 12 11/21 66ebb0e5 other Single-Document QA 19151 tokens, 454 out, ttft 2.29 s, 6.1 s, complete, expected D predicted D
+REQ 12 12/21 6719185c pilot Long-dialogue History Understanding 119736 tokens, 392 out, ttft 12.63 s, 16.2 s, complete, expected B predicted B
+REQ 12 13/21 672864b4 other Long In-context Learning 94792 tokens, 3550 out, ttft 9.86 s, 42.6 s, complete, expected D predicted D
+REQ 12 14/21 66f6909b other Long In-context Learning 40816 tokens, 1389 out, ttft 4.46 s, 17.0 s, complete, expected B predicted C
+REQ 12 15/21 66f2b5ec other Long Structured Data Understanding 103553 tokens, 1349 out, ttft 10.96 s, 22.1 s, complete, expected C predicted C
+REQ 12 16/21 66ebc04a other Single-Document QA 349135 tokens, 1376 out, ttft 36.72 s, 50.2 s, complete, expected B predicted D
+REQ 12 17/21 66f3cfa5 other Single-Document QA 63727 tokens, 758 out, ttft 6.76 s, 15.0 s, complete, expected D predicted D
+REQ 12 18/21 6724c1d4 other Long Structured Data Understanding 145899 tokens, 205 out, ttft 15.25 s, 17.1 s, complete, expected A predicted A
+REQ 12 19/21 6725dbd1 heldout Long In-context Learning 92112 tokens, 21108 out, ttft 9.6 s, 177.7 s, complete, expected D predicted B
+REQ 12 20/21 66f2a557 heldout Multi-Document QA 53255 tokens, 1100 out, ttft 5.74 s, 15.1 s, complete, expected C predicted B
+REQ 12 21/21 66f8d84c other Single-Document QA 25396 tokens, 1028 out, ttft 2.9 s, 13.4 s, complete, expected C predicted D
+SEGMENT 12 end: exit 0, 21 requests, 11 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 84227)
+SEGMENT 13 start: 21 questions, 252 answered before, 210 pending
+REQ 13 1/21 66f2a59d other Long Structured Data Understanding 590247 tokens, 641 out, ttft 62.73 s, 67.9 s, complete, expected A predicted A
+REQ 13 2/21 66f67c18 other Single-Document QA 21747 tokens, 738 out, ttft 2.56 s, 9.3 s, complete, expected C predicted C
+REQ 13 3/21 66f2a98a other Multi-Document QA 49351 tokens, 1869 out, ttft 5.34 s, 21.6 s, complete, expected B predicted C
+REQ 13 4/21 671b3d1b other Long-dialogue History Understanding 30396 tokens, 276 out, ttft 3.35 s, 5.5 s, complete, expected C predicted D
+REQ 13 5/21 6725e351 other Single-Document QA 144794 tokens, 884 out, ttft 15.24 s, 24.2 s, complete, expected B predicted B
+REQ 13 6/21 66f7aa19 other Multi-Document QA 39874 tokens, 240 out, ttft 4.37 s, 6.6 s, complete, expected C predicted C
+REQ 13 7/21 66f2616e heldout Long In-context Learning 122199 tokens, 719 out, ttft 12.77 s, 19.2 s, complete, expected C predicted C
+REQ 13 8/21 67246500 other Single-Document QA 169633 tokens, 994 out, ttft 17.89 s, 27.7 s, complete, expected C predicted C
+REQ 13 9/21 66f3fb15 other Multi-Document QA 78582 tokens, 10782 out, ttft 8.28 s, 97.0 s, complete, expected D predicted D
+REQ 13 10/21 6707b84c other Long In-context Learning 238776 tokens, 4363 out, ttft 24.9 s, 64.9 s, complete, expected A predicted D
+REQ 13 11/21 66f26c5f other Multi-Document QA 105193 tokens, 372 out, ttft 11.05 s, 14.4 s, complete, expected A predicted C
+REQ 13 12/21 671b56cf other Long-dialogue History Understanding 116510 tokens, 8496 out, ttft 12.29 s, 82.7 s, complete, expected D predicted D
+REQ 13 13/21 66ece358 heldout Long In-context Learning 26566 tokens, 597 out, ttft 3.0 s, 8.9 s, complete, expected C predicted C
+REQ 13 14/21 66ed3960 other Multi-Document QA 554644 tokens, 2167 out, ttft 59.36 s, 81.7 s, complete, expected C predicted C
+REQ 13 15/21 66ec1eb9 heldout Single-Document QA 131851 tokens, 175 out, ttft 13.88 s, 15.6 s, complete, expected C predicted B
+REQ 13 16/21 66eefa2f other Single-Document QA 23700 tokens, 17049 out, ttft 2.73 s, 143.3 s, complete, expected A predicted A
+REQ 13 17/21 6724645d other Single-Document QA 199018 tokens, 502 out, ttft 21.07 s, 26.4 s, complete, expected A predicted A
+REQ 13 18/21 66ebe30a other Single-Document QA 16689 tokens, 1301 out, ttft 2.04 s, 14.0 s, complete, expected C predicted C
+REQ 13 19/21 66ed3e90 other Code Repository Understanding 68375 tokens, 122 out, ttft 7.29 s, 8.3 s, complete, expected C predicted C
+REQ 13 20/21 66ec1de5 other Single-Document QA 14647 tokens, 599 out, ttft 1.76 s, 7.4 s, complete, expected D predicted D
+REQ 13 21/21 66ec1054 other Long In-context Learning 156150 tokens, 484 out, ttft 16.32 s, 21.2 s, complete, expected D predicted D
+SEGMENT 13 end: exit 0, 21 requests, 16 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 89157)
+SEGMENT 14 start: 21 questions, 273 answered before, 189 pending
+REQ 14 1/21 671b3d9f other Long-dialogue History Understanding 30294 tokens, 264 out, ttft 3.36 s, 5.0 s, incomplete, expected D predicted None
+REQ 14 2/21 66ebd22e other Single-Document QA 17541 tokens, 546 out, ttft 2.12 s, 6.9 s, complete, expected B predicted B
+REQ 14 3/21 66ebca1e other Single-Document QA 17498 tokens, 2388 out, ttft 2.14 s, 22.3 s, complete, expected A predicted B
+REQ 14 4/21 66ee490e other Multi-Document QA 19651 tokens, 1281 out, ttft 2.34 s, 14.4 s, complete, expected C predicted C
+REQ 14 5/21 6708a096 pilot Code Repository Understanding 25957 tokens, 1553 out, ttft 2.93 s, 15.4 s, complete, expected D predicted D
+REQ 14 6/21 66f3b843 other Multi-Document QA 32395 tokens, 2964 out, ttft 3.59 s, 32.0 s, complete, expected C predicted C
+REQ 14 7/21 66f52f0f other Long In-context Learning 308776 tokens, 10378 out, ttft 32.58 s, 117.2 s, complete, expected A predicted B
+REQ 14 8/21 6719d65e other Long-dialogue History Understanding 117133 tokens, 99 out, ttft 12.39 s, 13.3 s, complete, expected C predicted B
+REQ 14 9/21 66f947ab other Multi-Document QA 145392 tokens, 355 out, ttft 15.18 s, 18.7 s, complete, expected B predicted D
+REQ 14 10/21 67286036 other Long Structured Data Understanding 141428 tokens, 490 out, ttft 14.83 s, 19.4 s, complete, expected D predicted D
+REQ 14 11/21 66ed0cb0 heldout Single-Document QA 43929 tokens, 339 out, ttft 4.77 s, 8.1 s, complete, expected A predicted A
+REQ 14 12/21 6728586b other Long Structured Data Understanding 208195 tokens, 108 out, ttft 21.81 s, 22.8 s, complete, expected C predicted C
+REQ 14 13/21 671b5d49 other Long-dialogue History Understanding 118733 tokens, 65536 out, ttft 12.75 s, 400.3 s, truncated, expected C predicted None
+REQ 14 14/21 66ebe68d other Single-Document QA 16680 tokens, 277 out, ttft 2.05 s, 4.9 s, complete, expected C predicted C
+REQ 14 15/21 671b3e0c heldout Long-dialogue History Understanding 30360 tokens, 260 out, ttft 3.35 s, 5.2 s, complete, expected D predicted D
+REQ 14 16/21 671b2c05 other Long-dialogue History Understanding 39162 tokens, 160 out, ttft 4.27 s, 5.8 s, complete, expected A predicted B
+REQ 14 17/21 66f3a311 pilot Long Structured Data Understanding 185411 tokens, 39698 out, ttft 19.89 s, 292.6 s, complete, expected B predicted B
+REQ 14 18/21 66ebd082 other Single-Document QA 22490 tokens, 5032 out, ttft 2.63 s, 47.1 s, complete, expected D predicted B
+REQ 14 19/21 66ec3352 other Single-Document QA 79186 tokens, 957 out, ttft 8.38 s, 18.1 s, complete, expected B predicted B
+REQ 14 20/21 66ebc316 other Single-Document QA 68603 tokens, 847 out, ttft 7.31 s, 16.3 s, complete, expected A predicted D
+REQ 14 21/21 66ed1734 other Long In-context Learning 100527 tokens, 272 out, ttft 10.58 s, 12.9 s, complete, expected A predicted A
+SEGMENT 14 end: exit 0, 21 requests, 12 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 96387)
+SEGMENT 15 start: 21 questions, 294 answered before, 168 pending
+REQ 15 1/21 66f6a14d pilot Long In-context Learning 34248 tokens, 386 out, ttft 3.82 s, 7.4 s, complete, expected D predicted D
+REQ 15 2/21 66f59d31 other Multi-Document QA 55159 tokens, 448 out, ttft 5.95 s, 10.0 s, complete, expected D predicted D
+REQ 15 3/21 66ec5e39 other Long In-context Learning 150881 tokens, 536 out, ttft 15.77 s, 20.4 s, complete, expected C predicted C
+REQ 15 4/21 66f2b676 other Single-Document QA 12772 tokens, 632 out, ttft 1.57 s, 7.2 s, complete, expected B predicted B
+REQ 15 5/21 66f52567 other Single-Document QA 24765 tokens, 465 out, ttft 2.84 s, 7.0 s, complete, expected C predicted C
+REQ 15 6/21 6704a442 other Single-Document QA 16323 tokens, 1818 out, ttft 1.98 s, 21.1 s, unparsed-final, expected C predicted None
+REQ 15 7/21 66ec1db2 other Single-Document QA 24819 tokens, 73 out, ttft 2.86 s, 3.6 s, complete, expected C predicted B
+REQ 15 8/21 66ebbe4f other Single-Document QA 17406 tokens, 352 out, ttft 2.1 s, 5.3 s, complete, expected C predicted B
+REQ 15 9/21 66fa7269 heldout Code Repository Understanding 173156 tokens, 2155 out, ttft 18.01 s, 38.6 s, complete, expected B predicted B
+REQ 15 10/21 66ece545 other Code Repository Understanding 219812 tokens, 207 out, ttft 22.94 s, 24.9 s, complete, expected A predicted A
+REQ 15 11/21 66ebde0f other Single-Document QA 19989 tokens, 797 out, ttft 2.37 s, 10.8 s, complete, expected D predicted D
+REQ 15 12/21 66fbe00f other Multi-Document QA 55146 tokens, 484 out, ttft 5.92 s, 10.0 s, complete, expected C predicted C
+REQ 15 13/21 671b2e2d heldout Long-dialogue History Understanding 119380 tokens, 2981 out, ttft 12.58 s, 36.0 s, complete, expected C predicted C
+REQ 15 14/21 66f6bcf3 other Multi-Document QA 10706 tokens, 523 out, ttft 1.37 s, 6.1 s, complete, expected A predicted A
+REQ 15 15/21 66f55729 other Single-Document QA 18467 tokens, 7292 out, ttft 2.21 s, 65.7 s, complete, expected C predicted B
+REQ 15 16/21 66f52926 other Single-Document QA 33446 tokens, 787 out, ttft 3.74 s, 10.6 s, complete, expected C predicted C
+REQ 15 17/21 6704e10f other Multi-Document QA 130250 tokens, 2366 out, ttft 13.55 s, 34.9 s, complete, expected B predicted B
+REQ 15 18/21 66f43414 other Multi-Document QA 402556 tokens, 398 out, ttft 42.28 s, 46.3 s, complete, expected D predicted D
+REQ 15 19/21 671b13f5 other Long-dialogue History Understanding 25825 tokens, 1047 out, ttft 2.9 s, 10.9 s, complete, expected B predicted B
+REQ 15 20/21 66ec0f3c other Single-Document QA 25483 tokens, 101 out, ttft 2.91 s, 3.9 s, complete, expected A predicted A
+REQ 15 21/21 66f3abe6 other Multi-Document QA 11039 tokens, 12949 out, ttft 1.39 s, 113.5 s, complete, expected C predicted C
+SEGMENT 15 end: exit 0, 21 requests, 17 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 274)
+SEGMENT 16 start: 21 questions, 315 answered before, 147 pending
+REQ 16 1/21 66ec2fde other Single-Document QA 20561 tokens, 4334 out, ttft 2.45 s, 46.3 s, complete, expected D predicted C
+REQ 16 2/21 66ebce82 other Single-Document QA 22300 tokens, 113 out, ttft 2.61 s, 3.5 s, complete, expected C predicted C
+REQ 16 3/21 66ec0f7f other Multi-Document QA 38679 tokens, 3647 out, ttft 4.26 s, 37.8 s, complete, expected B predicted B
+REQ 16 4/21 6725dabf other Long In-context Learning 92094 tokens, 16649 out, ttft 9.67 s, 145.1 s, complete, expected C predicted A
+REQ 16 5/21 66ec6582 other Single-Document QA 100236 tokens, 230 out, ttft 10.54 s, 13.1 s, complete, expected B predicted B
+REQ 16 6/21 6725d8db other Long In-context Learning 147890 tokens, 10206 out, ttft 15.52 s, 106.4 s, complete, expected C predicted C
+REQ 16 7/21 66f3de02 other Multi-Document QA 56817 tokens, 339 out, ttft 6.06 s, 9.5 s, complete, expected D predicted A
+REQ 16 8/21 66f535c5 other Multi-Document QA 129342 tokens, 2686 out, ttft 13.42 s, 38.8 s, complete, expected B predicted B
+REQ 16 9/21 66ec21e6 other Multi-Document QA 23318 tokens, 10063 out, ttft 2.69 s, 87.1 s, complete, expected A predicted B
+REQ 16 10/21 66ee3c7b other Single-Document QA 171501 tokens, 813 out, ttft 17.81 s, 25.5 s, complete, expected B predicted B
+REQ 16 11/21 6709d44a other Single-Document QA 19067 tokens, 799 out, ttft 2.28 s, 9.9 s, complete, expected B predicted B
+REQ 16 12/21 66ee496a other Multi-Document QA 40595 tokens, 1026 out, ttft 4.41 s, 14.7 s, complete, expected B predicted B
+REQ 16 13/21 66f5605a other Multi-Document QA 234105 tokens, 1481 out, ttft 24.33 s, 39.1 s, complete, expected D predicted D
+REQ 16 14/21 66f52c6d other Single-Document QA 16270 tokens, 344 out, ttft 1.97 s, 5.4 s, complete, expected A predicted C
+REQ 16 15/21 66ebd989 other Single-Document QA 35011 tokens, 2893 out, ttft 3.87 s, 32.5 s, complete, expected C predicted C
+REQ 16 16/21 66ec25a5 other Single-Document QA 13879 tokens, 391 out, ttft 1.68 s, 5.4 s, complete, expected C predicted C
+REQ 16 17/21 6725dcb2 other Long In-context Learning 94963 tokens, 2369 out, ttft 9.97 s, 31.8 s, complete, expected A predicted A
+REQ 16 18/21 66fc05b6 other Multi-Document QA 67628 tokens, 10149 out, ttft 7.17 s, 106.6 s, complete, expected A predicted B
+REQ 16 19/21 66ec5af0 other Multi-Document QA 38447 tokens, 132 out, ttft 4.23 s, 5.4 s, complete, expected C predicted C
+REQ 16 20/21 6725dda1 other Long In-context Learning 127744 tokens, 65536 out, ttft 13.31 s, 287.7 s, truncated, expected C predicted None
+REQ 16 21/21 66ec088c other Long Structured Data Understanding 358163 tokens, 82 out, ttft 37.43 s, 38.2 s, complete, expected D predicted D
+SEGMENT 16 end: exit 0, 21 requests, 14 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 8670)
+SEGMENT 17 start: 21 questions, 336 answered before, 126 pending
+REQ 17 1/21 66fb8633 other Multi-Document QA 214658 tokens, 315 out, ttft 22.34 s, 25.7 s, complete, expected A predicted C
+REQ 17 2/21 66f578fa other Long In-context Learning 25868 tokens, 639 out, ttft 2.95 s, 8.1 s, complete, expected D predicted D
+REQ 17 3/21 66f68b33 other Long In-context Learning 29497 tokens, 318 out, ttft 3.27 s, 6.4 s, complete, expected D predicted D
+REQ 17 4/21 66ebd297 other Single-Document QA 63733 tokens, 395 out, ttft 6.72 s, 10.4 s, complete, expected C predicted C
+REQ 17 5/21 66fc0152 other Multi-Document QA 26146 tokens, 789 out, ttft 2.94 s, 10.4 s, complete, expected A predicted A
+REQ 17 6/21 67039cfa other Long Structured Data Understanding 125339 tokens, 544 out, ttft 13.06 s, 18.9 s, complete, expected C predicted D
+REQ 17 7/21 66ece958 other Single-Document QA 28637 tokens, 414 out, ttft 3.19 s, 7.6 s, complete, expected B predicted D
+REQ 17 8/21 66fa9ff6 other Long In-context Learning 80933 tokens, 673 out, ttft 8.47 s, 14.5 s, complete, expected D predicted B
+REQ 17 9/21 66ec542b other Single-Document QA 104561 tokens, 65536 out, ttft 10.97 s, 280.2 s, truncated, expected D predicted None
+REQ 17 10/21 66f2d224 heldout Long In-context Learning 168808 tokens, 419 out, ttft 17.53 s, 21.5 s, complete, expected C predicted D
+REQ 17 11/21 66ec7ba6 other Multi-Document QA 35933 tokens, 329 out, ttft 3.98 s, 7.2 s, complete, expected C predicted C
+REQ 17 12/21 67041f08 pilot Long In-context Learning 232041 tokens, 608 out, ttft 24.18 s, 30.2 s, complete, expected C predicted C
+REQ 17 13/21 66ec0d4b other Single-Document QA 28386 tokens, 3365 out, ttft 3.18 s, 36.2 s, complete, expected B predicted D
+REQ 17 14/21 67286ab8 other Single-Document QA 86694 tokens, 253 out, ttft 9.25 s, 11.9 s, complete, expected C predicted C
+REQ 17 15/21 66f41348 other Multi-Document QA 11813 tokens, 602 out, ttft 1.49 s, 7.5 s, complete, expected D predicted D
+REQ 17 16/21 66f120a9 other Multi-Document QA 17435 tokens, 5032 out, ttft 2.13 s, 52.2 s, complete, expected A predicted A
+REQ 17 17/21 6707b3ca other Multi-Document QA 140684 tokens, 1492 out, ttft 14.65 s, 28.7 s, complete, expected A predicted B
+REQ 17 18/21 66fa700b heldout Code Repository Understanding 108577 tokens, 2147 out, ttft 11.31 s, 30.7 s, complete, expected C predicted A
+REQ 17 19/21 66f55ddb other Long In-context Learning 89126 tokens, 5859 out, ttft 9.37 s, 60.7 s, complete, expected D predicted A
+REQ 17 20/21 66fcfa1c other Long In-context Learning 272600 tokens, 4223 out, ttft 28.48 s, 72.0 s, complete, expected D predicted D
+REQ 17 21/21 67246413 other Single-Document QA 185257 tokens, 485 out, ttft 20.3 s, 25.1 s, complete, expected C predicted C
+SEGMENT 17 end: exit 0, 21 requests, 11 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 13679)
+SEGMENT 18 start: 21 questions, 357 answered before, 105 pending
+REQ 18 1/21 66f568dc other Single-Document QA 122117 tokens, 927 out, ttft 13.18 s, 22.7 s, complete, expected B predicted B
+REQ 18 2/21 671b08c8 heldout Long-dialogue History Understanding 25845 tokens, 1051 out, ttft 2.99 s, 12.2 s, complete, expected C predicted C
+REQ 18 3/21 66f168d8 other Single-Document QA 161640 tokens, 224 out, ttft 16.83 s, 18.9 s, complete, expected C predicted C
+REQ 18 4/21 66f4f87b other Long In-context Learning 123502 tokens, 536 out, ttft 12.89 s, 18.0 s, complete, expected A predicted A
+REQ 18 5/21 6725dd39 other Long In-context Learning 94917 tokens, 259 out, ttft 9.85 s, 12.5 s, complete, expected B predicted B
+REQ 18 6/21 66fcfbbc other Long In-context Learning 272598 tokens, 6101 out, ttft 28.21 s, 86.4 s, complete, expected B predicted B
+REQ 18 7/21 66ebdadd heldout Single-Document QA 34277 tokens, 568 out, ttft 3.86 s, 9.6 s, complete, expected B predicted B
+REQ 18 8/21 66f11349 other Multi-Document QA 364052 tokens, 616 out, ttft 38.23 s, 44.1 s, complete, expected A predicted C
+REQ 18 9/21 66f67c1b other Long In-context Learning 38723 tokens, 1275 out, ttft 4.27 s, 15.9 s, complete, expected D predicted D
+REQ 18 10/21 66f53b9b other Single-Document QA 27444 tokens, 366 out, ttft 3.08 s, 6.7 s, complete, expected A predicted A
+REQ 18 11/21 67191791 other Long-dialogue History Understanding 117614 tokens, 163 out, ttft 12.38 s, 13.8 s, complete, expected C predicted C
+REQ 18 12/21 670fb8df other Single-Document QA 100396 tokens, 12340 out, ttft 10.62 s, 133.9 s, complete, expected D predicted D
+REQ 18 13/21 67062fbf other Multi-Document QA 20345 tokens, 259 out, ttft 2.42 s, 5.2 s, complete, expected D predicted D
+REQ 18 14/21 66f2e0bc other Multi-Document QA 10641 tokens, 495 out, ttft 1.36 s, 6.6 s, complete, expected D predicted D
+REQ 18 15/21 671b080a pilot Long-dialogue History Understanding 39061 tokens, 4443 out, ttft 4.27 s, 35.5 s, complete, expected B predicted B
+REQ 18 16/21 66f3c219 other Code Repository Understanding 122383 tokens, 5458 out, ttft 12.75 s, 60.6 s, complete, expected C predicted C
+REQ 18 17/21 66f3cb88 other Code Repository Understanding 102022 tokens, 3818 out, ttft 10.69 s, 44.5 s, complete, expected D predicted D
+REQ 18 18/21 66f38969 other Single-Document QA 178102 tokens, 936 out, ttft 18.62 s, 28.3 s, complete, expected D predicted B
+REQ 18 19/21 66f284ff other Single-Document QA 18886 tokens, 5517 out, ttft 2.26 s, 49.1 s, complete, expected C predicted D
+REQ 18 20/21 66f25a2f other Single-Document QA 199989 tokens, 3757 out, ttft 20.84 s, 58.9 s, complete, expected D predicted A
+REQ 18 21/21 66f24538 other Multi-Document QA 332678 tokens, 868 out, ttft 34.8 s, 43.6 s, complete, expected D predicted C
+SEGMENT 18 end: exit 0, 21 requests, 16 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 18385)
+SEGMENT 19 start: 21 questions, 378 answered before, 84 pending
+REQ 19 1/21 67246a00 other Single-Document QA 147106 tokens, 335 out, ttft 15.61 s, 19.1 s, complete, expected B predicted B
+REQ 19 2/21 66eecc45 other Multi-Document QA 43587 tokens, 941 out, ttft 4.72 s, 13.8 s, complete, expected C predicted C
+REQ 19 3/21 66fa415c other Multi-Document QA 128588 tokens, 625 out, ttft 13.37 s, 19.5 s, complete, expected C predicted D
+REQ 19 4/21 671b170c other Long-dialogue History Understanding 60981 tokens, 136 out, ttft 6.45 s, 7.6 s, complete, expected C predicted A
+REQ 19 5/21 66f96115 other Multi-Document QA 21732 tokens, 2250 out, ttft 2.56 s, 23.2 s, complete, expected D predicted D
+REQ 19 6/21 66f3f947 heldout Multi-Document QA 218218 tokens, 486 out, ttft 22.75 s, 27.1 s, complete, expected B predicted B
+REQ 19 7/21 6725dc6a other Long In-context Learning 94912 tokens, 5342 out, ttft 9.85 s, 53.1 s, complete, expected C predicted C
+REQ 19 8/21 66f2e874 other Code Repository Understanding 193082 tokens, 1284 out, ttft 19.95 s, 32.8 s, complete, expected C predicted C
+REQ 19 9/21 66f957e2 other Single-Document QA 124731 tokens, 1812 out, ttft 12.98 s, 31.9 s, complete, expected D predicted A
+REQ 19 10/21 66faa8ef other Multi-Document QA 62364 tokens, 999 out, ttft 6.61 s, 14.4 s, complete, expected C predicted C
+REQ 19 11/21 66ec18a7 other Single-Document QA 40577 tokens, 4136 out, ttft 4.42 s, 43.4 s, complete, expected C predicted D
+REQ 19 12/21 66f3e604 other Multi-Document QA 606743 tokens, 3505 out, ttft 64.9 s, 99.6 s, complete, expected D predicted B
+REQ 19 13/21 670fbd96 other Single-Document QA 76089 tokens, 4569 out, ttft 8.08 s, 56.9 s, complete, expected A predicted A
+REQ 19 14/21 66ec052a heldout Single-Document QA 34684 tokens, 318 out, ttft 3.88 s, 7.3 s, complete, expected C predicted C
+REQ 19 15/21 6723a63b other Single-Document QA 169188 tokens, 342 out, ttft 17.82 s, 21.2 s, complete, expected D predicted D
+REQ 19 16/21 671b2822 other Long-dialogue History Understanding 117965 tokens, 20732 out, ttft 12.4 s, 150.5 s, complete, expected D predicted D
+REQ 19 17/21 67009bd8 other Multi-Document QA 170519 tokens, 846 out, ttft 17.72 s, 26.8 s, complete, expected B predicted B
+REQ 19 18/21 66f2d553 other Long In-context Learning 157572 tokens, 691 out, ttft 16.29 s, 22.4 s, complete, expected D predicted D
+REQ 19 19/21 66f3edfb other Long In-context Learning 43876 tokens, 397 out, ttft 4.73 s, 8.9 s, complete, expected C predicted A
+REQ 19 20/21 66fb6527 other Multi-Document QA 187591 tokens, 1414 out, ttft 19.5 s, 31.8 s, complete, expected B predicted D
+REQ 19 21/21 66ebd567 other Single-Document QA 18899 tokens, 1476 out, ttft 2.24 s, 16.3 s, complete, expected B predicted C
+SEGMENT 19 end: exit 0, 21 requests, 13 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 23469)
+SEGMENT 20 start: 21 questions, 399 answered before, 63 pending
+REQ 20 1/21 66ec3644 heldout Code Repository Understanding 101910 tokens, 3686 out, ttft 10.66 s, 45.1 s, unparsed-final, expected D predicted None
+REQ 20 2/21 66ec3a46 other Long In-context Learning 23571 tokens, 725 out, ttft 2.7 s, 9.1 s, complete, expected A predicted A
+REQ 20 3/21 66ebdfb6 other Single-Document QA 93301 tokens, 6728 out, ttft 9.77 s, 69.2 s, complete, expected C predicted D
+REQ 20 4/21 66f4ce9e other Multi-Document QA 50536 tokens, 681 out, ttft 5.48 s, 11.4 s, complete, expected B predicted B
+REQ 20 5/21 66ebd307 other Single-Document QA 15342 tokens, 382 out, ttft 1.83 s, 5.0 s, complete, expected B predicted B
+REQ 20 6/21 66ebc744 other Single-Document QA 26514 tokens, 243 out, ttft 2.99 s, 5.3 s, complete, expected D predicted D
+REQ 20 7/21 66ec09ec other Multi-Document QA 15035 tokens, 266 out, ttft 1.8 s, 4.4 s, complete, expected C predicted C
+REQ 20 8/21 66fa788a other Code Repository Understanding 279662 tokens, 312 out, ttft 29.06 s, 32.2 s, complete, expected D predicted B
+REQ 20 9/21 6719ef50 other Long-dialogue History Understanding 118035 tokens, 10480 out, ttft 12.38 s, 98.0 s, complete, expected C predicted C
+REQ 20 10/21 66ef1a4d other Single-Document QA 71087 tokens, 1772 out, ttft 7.55 s, 24.5 s, complete, expected C predicted A
+REQ 20 11/21 66ece28e other Single-Document QA 55852 tokens, 91 out, ttft 5.99 s, 6.7 s, complete, expected D predicted D
+REQ 20 12/21 66f3cca6 other Multi-Document QA 99151 tokens, 2697 out, ttft 10.4 s, 36.2 s, complete, expected B predicted C
+REQ 20 13/21 66ec0d51 heldout Single-Document QA 22568 tokens, 537 out, ttft 2.63 s, 8.1 s, complete, expected D predicted A
+REQ 20 14/21 66f590fa other Multi-Document QA 64654 tokens, 123 out, ttft 6.8 s, 8.0 s, complete, expected C predicted D
+REQ 20 15/21 6703bed0 heldout Single-Document QA 115726 tokens, 2293 out, ttft 12.1 s, 34.5 s, complete, expected B predicted B
+REQ 20 16/21 66ef8aa3 other Single-Document QA 110240 tokens, 386 out, ttft 11.46 s, 15.4 s, complete, expected B predicted B
+REQ 20 17/21 66f3f095 other Single-Document QA 190366 tokens, 540 out, ttft 19.75 s, 24.6 s, complete, expected C predicted C
+REQ 20 18/21 66f51ab2 other Code Repository Understanding 371098 tokens, 695 out, ttft 38.67 s, 45.4 s, complete, expected C predicted C
+REQ 20 19/21 671b2b57 other Long-dialogue History Understanding 39074 tokens, 176 out, ttft 4.26 s, 5.7 s, complete, expected D predicted B
+REQ 20 20/21 66f8c6b4 other Multi-Document QA 12953 tokens, 1985 out, ttft 1.58 s, 17.1 s, complete, expected C predicted C
+REQ 20 21/21 670bffa2 other Single-Document QA 196960 tokens, 4642 out, ttft 20.65 s, 63.4 s, complete, expected A predicted A
+SEGMENT 20 end: exit 0, 21 requests, 13 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 27318)
+SEGMENT 21 start: 21 questions, 420 answered before, 42 pending
+REQ 21 1/21 6724699d other Single-Document QA 147953 tokens, 494 out, ttft 15.56 s, 20.4 s, complete, expected C predicted C
+REQ 21 2/21 66fcfc9f other Long In-context Learning 272556 tokens, 2926 out, ttft 28.31 s, 58.9 s, complete, expected C predicted C
+REQ 21 3/21 66f245cc heldout Multi-Document QA 10397 tokens, 1339 out, ttft 1.35 s, 15.1 s, complete, expected C predicted C
+REQ 21 4/21 66f908e3 other Code Repository Understanding 447754 tokens, 263 out, ttft 46.9 s, 49.2 s, complete, expected A predicted A
+REQ 21 5/21 66ed3ae5 other Single-Document QA 32514 tokens, 240 out, ttft 3.56 s, 5.9 s, complete, expected C predicted C
+REQ 21 6/21 66f2aac2 heldout Long In-context Learning 15871 tokens, 335 out, ttft 1.87 s, 4.9 s, complete, expected B predicted C
+REQ 21 7/21 670fb637 other Single-Document QA 76072 tokens, 27942 out, ttft 7.97 s, 287.4 s, complete, expected B predicted B
+REQ 21 8/21 670fbbd0 other Single-Document QA 96900 tokens, 24558 out, ttft 10.11 s, 212.5 s, complete, expected D predicted D
+REQ 21 9/21 66f2ef20 heldout Single-Document QA 176527 tokens, 676 out, ttft 18.24 s, 25.0 s, complete, expected C predicted D
+REQ 21 10/21 67246d0e other Single-Document QA 306081 tokens, 533 out, ttft 32.19 s, 37.7 s, complete, expected D predicted D
+REQ 21 11/21 66ec31eb other Single-Document QA 98367 tokens, 1295 out, ttft 10.33 s, 22.8 s, complete, expected B predicted D
+REQ 21 12/21 66ed24c5 other Single-Document QA 509979 tokens, 177 out, ttft 54.21 s, 56.1 s, complete, expected B predicted B
+REQ 21 13/21 66ebd92d other Single-Document QA 17780 tokens, 2380 out, ttft 2.16 s, 24.4 s, complete, expected B predicted C
+REQ 21 14/21 66ed23ce other Long In-context Learning 105555 tokens, 4310 out, ttft 11.01 s, 48.3 s, complete, expected A predicted D
+REQ 21 15/21 6719167d other Long-dialogue History Understanding 118947 tokens, 192 out, ttft 12.47 s, 14.2 s, complete, expected A predicted A
+REQ 21 16/21 67286795 other Long In-context Learning 92096 tokens, 65536 out, ttft 9.67 s, 241.4 s, truncated, expected C predicted None
+REQ 21 17/21 66efa5ea other Multi-Document QA 76795 tokens, 624 out, ttft 8.11 s, 14.4 s, complete, expected D predicted D
+REQ 21 18/21 66f56c9c heldout Long In-context Learning 24862 tokens, 156 out, ttft 2.83 s, 4.2 s, complete, expected C predicted C
+REQ 21 19/21 6724938f heldout Long Structured Data Understanding 166510 tokens, 92 out, ttft 17.4 s, 18.2 s, complete, expected A predicted A
+REQ 21 20/21 66f58d6c other Single-Document QA 15414 tokens, 1681 out, ttft 1.84 s, 15.8 s, complete, expected C predicted C
+REQ 21 21/21 66ed36ca other Single-Document QA 148785 tokens, 476 out, ttft 15.58 s, 20.1 s, complete, expected C predicted C
+SEGMENT 21 end: exit 0, 21 requests, 15 right, clean
+client finished with exit 0, no breach
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/venv-ruler/bin/python /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py --url http://127.0.0.1:8903 --cache /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-eval-prep/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1 --record /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json --results /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results --limit 21 runs (pid 35225)
+SEGMENT 22 start: 21 questions, 441 answered before, 21 pending
+REQ 22 1/21 670646ae other Multi-Document QA 107885 tokens, 1176 out, ttft 11.27 s, 23.6 s, complete, expected B predicted C
+REQ 22 2/21 66efa466 other Multi-Document QA 48647 tokens, 4656 out, ttft 5.19 s, 43.7 s, complete, expected C predicted C
+REQ 22 3/21 66fb5f73 other Multi-Document QA 20814 tokens, 4593 out, ttft 2.45 s, 43.9 s, complete, expected D predicted B
+REQ 22 4/21 6719dc46 heldout Long-dialogue History Understanding 119288 tokens, 8306 out, ttft 12.56 s, 91.8 s, complete, expected B predicted C
+REQ 22 5/21 66f4eff3 other Long In-context Learning 181348 tokens, 452 out, ttft 18.92 s, 23.2 s, complete, expected A predicted A
+REQ 22 6/21 66ebda77 other Single-Document QA 15324 tokens, 290 out, ttft 1.83 s, 4.3 s, complete, expected C predicted C
+REQ 22 7/21 66ec2755 other Single-Document QA 177754 tokens, 601 out, ttft 18.61 s, 25.0 s, complete, expected B predicted B
+REQ 22 8/21 66f379e8 other Multi-Document QA 70664 tokens, 381 out, ttft 7.51 s, 11.1 s, complete, expected D predicted D
+REQ 22 9/21 66f8c783 other Multi-Document QA 72689 tokens, 473 out, ttft 7.73 s, 12.6 s, complete, expected B predicted B
+REQ 22 10/21 66f519a6 other Single-Document QA 174573 tokens, 1007 out, ttft 18.28 s, 27.7 s, complete, expected D predicted D
+REQ 22 11/21 66f10d67 other Multi-Document QA 18478 tokens, 458 out, ttft 2.32 s, 6.8 s, complete, expected B predicted B
+REQ 22 12/21 66f3c081 other Multi-Document QA 218683 tokens, 101 out, ttft 23.61 s, 24.6 s, complete, expected D predicted D
+REQ 22 13/21 6718a43f other Long-dialogue History Understanding 118997 tokens, 204 out, ttft 13.03 s, 15.2 s, complete, expected B predicted B
+REQ 22 14/21 66f2ad89 other Multi-Document QA 48689 tokens, 6018 out, ttft 5.45 s, 59.4 s, complete, expected D predicted D
+REQ 22 15/21 66fcf53f other Long In-context Learning 272552 tokens, 618 out, ttft 28.26 s, 34.3 s, complete, expected A predicted A
+REQ 22 16/21 6725db46 other Long In-context Learning 92084 tokens, 11837 out, ttft 9.6 s, 105.4 s, complete, expected C predicted C
+REQ 22 17/21 66f2abc5 other Long Structured Data Understanding 354091 tokens, 5889 out, ttft 37.16 s, 90.0 s, complete, expected C predicted B
+REQ 22 18/21 66ebf9bf other Multi-Document QA 50719 tokens, 524 out, ttft 5.52 s, 10.6 s, complete, expected D predicted D
+REQ 22 19/21 670cf163 other Single-Document QA 94648 tokens, 225 out, ttft 10.04 s, 12.4 s, complete, expected D predicted B
+REQ 22 20/21 66f7c780 other Multi-Document QA 215153 tokens, 4479 out, ttft 22.53 s, 59.1 s, complete, expected C predicted C
+REQ 22 21/21 66f2a7a9 other Multi-Document QA 90149 tokens, 243 out, ttft 9.51 s, 11.8 s, complete, expected A predicted A
+SEGMENT 22 end: exit 10, 21 requests, 16 right, clean
+DONE every question in scope has a receipt
+client finished with exit 10, no breach
