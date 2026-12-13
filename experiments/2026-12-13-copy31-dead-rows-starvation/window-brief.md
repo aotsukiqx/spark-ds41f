@@ -5,11 +5,11 @@
 `skill://spark-ds41f-live-perf-observe` 及仓库实际脚本（`bin/spark bench`、`scripts/sonar_table.py`）编写。
 实验目录：`experiments/2026-12-13-copy31-dead-rows-starvation/`。
 
-**跑什么**：不构建新镜像，使用生产镜像 `spark-ds41f:1201` + 只读挂载 `screen/speculative.py`（sha256 `09bcb5c0f7cb`）和
-`screen/adaptive_verification.py`（sha256 `8014b3062fc8`）到容器内 `/opt/spark-ds41f/candidate/vllm/`：
-- **Arm 0（默认行为对照）**：`screen-1201-arm0-dev.json`（两补丁挂载 + 零新环境变量 + `VLLM_SERVER_DEV_MODE=1`）。验证默认行为与 1201 生产逐位相同。
-- **Arm 1（主候选，2 次 boot）**：`screen-1201-arm1-dev.json`（两补丁挂载 + 7 个 `#1361` 环境变量 + `VLLM_SERVER_DEV_MODE=1`）。
-- **Arm 2（可选，单独 boot）**：`screen-1201-arm2-dev.json`（仅改 `SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`，与 Arm 1 分开 boot 以保持单变量归因；时间紧张时优先跳过 Arm 2，不影响 Arm 0/Arm 1 结论）。
+**跑什么**：不构建新镜像，所有配置统一继承 `releases/spark-ds41f-1201/cluster.json` 的 `tp4-switched-eb1a`（镜像 `spark-ds41f:1201`，`SPARK_DS41F_PREFILL_CHUNK_TIER=8192`，`VLLM_SERVER_DEV_MODE=1`）：
+- **Control（纯 1201 同日对照，排最前）**：`screen-1201-control-dev.json`（零 overlay）。先确立当天、在 `8192` 档位下四个确定性参考哈希是否复现及 `single-stream` 同日基线；若 Control 四个哈希与记录值不符，立即停下回报，不再往下跑臂。
+- **Arm 0（默认行为对照）**：`screen-1201-arm0-dev.json`（只读挂载 `screen/speculative.py` sha256 `09bcb5c0f7cb` + `screen/adaptive_verification.py` sha256 `8014b3062fc8`，零新环境变量）。没有出现饥饿时与 1201 相同；饥饿计数到 2 之后按 0876 的设计不同。跑确定性门 6 次、`quality` 与 `single-stream`（`c1`），不跑 `c8`、`c16`、`poisson`。
+- **Arm 1（主候选，2 次 boot）**：`screen-1201-arm1-dev.json`（两补丁挂载 + 7 个 `#1361` 环境变量）。跑确定性门 6 次、`quality`、`release-eb1a`（2 次 boot）、`single-stream`、`sampled`。
+- **Arm 2（可选，单独 boot）**：`screen-1201-arm2-dev.json`（仅改 `SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`，与 Arm 1 分开 boot 以保持单变量归因；时间紧张时优先跳过 Arm 2，不影响 Control/Arm 0/Arm 1 结论）。
 
 **重要差异（与 12-04 探针窗口不同）**：
 本次挂载的两个 `.py` 覆盖文件位于实验目录 `screen/` 下，**四个节点都跑容器，因此 bundle 必须中继并检出到全部四个节点**（参照 `2026-11-30-sched-yield-screen` 的做法），恢复时全部四个节点退回生产提交 `3b6d4727775487669019d6c3d74c008cd61b75c0`。
@@ -25,11 +25,11 @@
 - **绝不探测 `POST /collective_rpc`**：会触发 EngineCore 致命退出；存活检查只用 `/health` 和 `/v1/models`。
 - 向生产发任何请求前先读 `~/spark-hold.json`；预检发现非预期 hold 残留时停下问协调员，不即兴覆盖。
 - **即停条件**（任一条成立立即跳到第 6 步恢复生产，然后汇报）：
-  1. Arm 0 或 Arm 1 的 `quality` 门失败或与 1201 文本确定性出现任何差异；
+  1. Control、Arm 0 或 Arm 1 的温度-0 确定性门任一哈希偏离记录的四个值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`），或 Arm 0 / Arm 1 的 `quality` 门失败（`ok != true` 或有错误）；
   2. 任何一步超过表里超时线（两倍预计时长）；
   3. 预检任何一项与预期不符（先问协调员，不自行修复）；
   4. 容器启动报 `KernelNotPreparedError` 或连续两次启动失败；
-  5. 到达总硬线 **T+150 min**（3 小时窗口留 30 分钟恢复缓冲，确保 **T+180 min** 前生产必回）。
+  5. 硬时限：**T+150 起不再开始新的套件，已开始的步骤到 T+160 截断并立即恢复，T+180 前生产必须回来**。
 
 ## 1. 开工前的只读预检（T+0 到 T+5，预计 5 分钟）
 
@@ -78,11 +78,17 @@ ssh -n spark-eb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --use
 
 ### 2.2 写 hold 与启动心跳
 
-将 `<你的 dispatch id>` 替换为本 worker 真实 dispatch id：
+将 `<你的 dispatch id>` 替换为本 worker 真实 dispatch id。**先检查 `hold.py` 是否已在运行**：若已有 `hold.py` 在跑，不覆盖 `~/spark-hold.json`、不启动第二个心跳，照原文件继续并在日志里写明。
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/2-hold.txt
 set -e
+mkdir -p ~/rt1213w
+if pgrep -af "[h]old.py"; then
+  echo "existing hold.py detected: keeping ~/spark-hold.json unchanged and not starting a second heartbeat"
+  cat ~/spark-hold.json
+  exit 0
+fi
 cat > ~/spark-hold.json <<JSON
 {
   "holder": "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>",
@@ -94,8 +100,6 @@ cat > ~/spark-hold.json <<JSON
   "note": "experiments/2026-12-13-copy31-dead-rows-starvation/window-brief.md; owner opened the window"
 }
 JSON
-mkdir -p ~/rt1213w
-if pgrep -af "[h]old.py"; then echo "a hold.py already runs: not starting another"; exit 3; fi
 cat > ~/rt1213w/hold.py <<'PY'
 import datetime, json, pathlib, time
 path = pathlib.Path.home() / "spark-hold.json"
@@ -114,6 +118,7 @@ pgrep -af "[h]old.py"
 cat ~/spark-hold.json
 EOF
 ```
+
 
 ### 2.3 确认在途为零并停产
 
@@ -167,28 +172,63 @@ EOF
 参考基线：`REF=manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched`。
 每个臂启动后先验证容器内挂载文件 sha256 与环境变量，再跑套件。
 
-### 4.1 Arm 0：默认行为对照（T+14 到 T+32，预计 18 分钟）
+### 4.0 Control：纯 1201 同日对照（T+14 到 T+28，预计 14 分钟；排最前）
+
+- 配置：`experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-control-dev.json`（零 overlay，`SPARK_DS41F_PREFILL_CHUNK_TIER=8192`）
+- 跑确定性门 6 次 + `single-stream`。若 4 个哈希与记录值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`）不符，立即停下回报，不再跑 Arm 0/1/2。
+
+```sh
+ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/4-control.txt
+set -e
+cd ~/nvmodels/spark-ds41f
+ARM=experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-control-dev.json
+URL=http://127.0.0.1:8000
+date -u +%FT%TZ
+./bin/spark --cluster-config $ARM cluster start --replace --apply --unqualified-shape </dev/null; echo "ctrl start rc=$?"
+mkdir -p ~/rt1213w/det-ctrl
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-ctrl/lp1.txt </dev/null
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-ctrl/lp2.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-ctrl/txt1.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-ctrl/txt2.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1213w/det-ctrl/r6g_lp.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1213w/det-ctrl/r6g_txt.txt </dev/null
+grep -hE "18d619615e51|d65686498eb8|0a2dacdde6ff|12fd825767d2|identical" ~/rt1213w/det-ctrl/*.txt
+./bin/spark --cluster-config $ARM bench --suite single-stream --compare none --allow-mismatch --cool-below 0 --label ctrl --output ~/rt1213w/suites/ctrl-ss/ctrl </dev/null; echo "ctrl ss rc=$?"
+date -u +%FT%TZ
+EOF
+```
+
+### 4.1 Arm 0：默认行为对照（T+28 到 T+46，预计 18 分钟）
 
 - 配置：`experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm0-dev.json`
-- 新增环境变量：无（仅 `VLLM_SERVER_DEV_MODE=1`）
+- 新增环境变量：无（仅 `VLLM_SERVER_DEV_MODE=1`，档位 `8192`）
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/4-arm0.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 ARM=experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm0-dev.json
+URL=http://127.0.0.1:8000
 date -u +%FT%TZ
 ./bin/spark --cluster-config $ARM cluster start --replace --apply --unqualified-shape </dev/null; echo "arm0 start rc=$?"
 docker exec spark-ds41f sha256sum /opt/spark-ds41f/candidate/vllm/vllm/config/speculative.py /opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py </dev/null
+mkdir -p ~/rt1213w/det-arm0
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-arm0/lp1.txt </dev/null
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-arm0/lp2.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm0/txt1.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm0/txt2.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1213w/det-arm0/r6g_lp.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1213w/det-arm0/r6g_txt.txt </dev/null
+grep -hE "18d619615e51|d65686498eb8|0a2dacdde6ff|12fd825767d2|identical" ~/rt1213w/det-arm0/*.txt
 ./bin/spark --cluster-config $ARM bench --suites quality --allow-mismatch --cool-below 0 --output ~/rt1213w/arm0-quality </dev/null; echo "arm0 quality rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite single-stream --compare none --allow-mismatch --cool-below 0 --label arm0 --output ~/rt1213w/suites/arm0-ss/arm0 </dev/null; echo "arm0 ss rc=$?"
 date -u +%FT%TZ
 EOF
 ```
 
-判据：`arm0 quality rc=0`（0 errors，与 1201 文本逐位一致）；`single-stream` `c1` 在 1201（`86.8 tok/s`）的 `±1.5%` 内（`< -2.0%` 即失败）。
+判据：确定性门 4 个哈希必须等于记录值（硬门）；`arm0 quality rc=0`；`single-stream` `c1` 在 1201（`86.8 tok/s`）的 `±1.5%` 内（`< -2.0%` 即失败）。
 
-### 4.2 Arm 1：主候选（Boot 1 + Boot 2，T+32 到 T+118，预计 86 分钟）
+### 4.2 Arm 1：主候选（Boot 1 + Boot 2，T+46 到 T+136，预计 90 分钟）
 
 - 配置：`experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-dev.json`
 - 环境变量：`SPARK_DS41F_COPY_MIN_MATCH=16`、`SPARK_DS41F_COPY_MAX_DRAFTS=31`、`SPARK_DS41F_COPY_INITIAL_DRAFTS=8`、`SPARK_DS41F_C1_CONCAVE_COPY=1`、`SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1`、`SPARK_DS41F_MARGINAL_TAU=1`、`SPARK_DS41F_MARGINAL_TAU_CAP=0.25`（加 `VLLM_SERVER_DEV_MODE=1`）
@@ -201,6 +241,15 @@ ARM=experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-dev.json
 date -u +%FT%TZ
 ./bin/spark --cluster-config $ARM cluster start --replace --apply --unqualified-shape </dev/null; echo "arm1-b1 start rc=$?"
 docker inspect spark-ds41f --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E "^SPARK_DS41F_(COPY_|C1_CONCAVE|UNCLAMP_DEAD|MARGINAL_TAU)" | sort
+mkdir -p ~/rt1213w/det-arm1
+URL=http://127.0.0.1:8000
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-arm1/lp1.txt </dev/null
+python3 scripts/sonar_determinism.py $URL > ~/rt1213w/det-arm1/lp2.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm1/txt1.txt </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm1/txt2.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1213w/det-arm1/r6g_lp.txt </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1213w/det-arm1/r6g_txt.txt </dev/null
+grep -hE "18d619615e51|d65686498eb8|0a2dacdde6ff|12fd825767d2|identical" ~/rt1213w/det-arm1/*.txt
 ./bin/spark --cluster-config $ARM bench --suites quality --allow-mismatch --cool-below 0 --output ~/rt1213w/arm1-quality </dev/null; echo "arm1 quality rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite release-eb1a --compare none --allow-mismatch --cool-below 0 --label arm1 --output ~/rt1213w/suites/copy31-rel/arm1 </dev/null; echo "arm1 rel rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite single-stream --compare none --allow-mismatch --cool-below 0 --label arm1 --output ~/rt1213w/suites/copy31-ss/arm1 </dev/null; echo "arm1 ss rc=$?"
@@ -242,11 +291,29 @@ date -u +%FT%TZ
 EOF
 ```
 
-### 4.4 生成对照表（纯 Python，不占 GPU，可在恢复后跑）
+### 4.4 生成对照表与质量摘要比对（纯 Python，不占 GPU，可在恢复后跑）
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/5-tables.txt
 cd ~/nvmodels/spark-ds41f
+python3 - <<'PY' </dev/null
+import hashlib, json, pathlib
+for label, p in [
+    ("arm0", pathlib.Path.home() / "rt1213w/arm0-quality/bench.json"),
+    ("arm1", pathlib.Path.home() / "rt1213w/arm1-quality/bench.json"),
+]:
+    if not p.exists():
+        print(f"{label}: missing ({p})")
+        continue
+    d = json.loads(p.read_text())
+    q = d.get("suites", {}).get("quality") or d.get("quality") or {}
+    runs = q.get("runs", [])
+    contents = [r.get("content", "") for r in runs]
+    digest = hashlib.sha256(json.dumps(contents, ensure_ascii=False).encode()).hexdigest()[:16]
+    print(f"{label}: ok={q.get('ok')} passed={q.get('passed')}/{len(runs)} sha256={digest}")
+PY
+python3 scripts/sonar_table.py --suites-dir ~/rt1213w/suites ctrl-ss ctrl manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream </dev/null || true
+python3 scripts/sonar_table.py --suites-dir ~/rt1213w/suites arm0-ss arm0 manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream </dev/null || true
 python3 scripts/sonar_table.py --suites-dir ~/rt1213w/suites copy31-rel arm1 manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched arm1-again </dev/null || true
 python3 scripts/sonar_table.py --suites-dir ~/rt1213w/suites copy31-ss arm1 manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream </dev/null || true
 python3 scripts/sonar_table.py --suites-dir ~/rt1213w/suites copy31-samp arm1 manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-sampled </dev/null || true
@@ -255,9 +322,13 @@ EOF
 
 ## 5. 怎么读（质量、确定性与数值界）
 
-1. **质量与文本确定性门**：`arm0-quality` 与 `arm1-quality` 必须 0 errors 且 greedy 输出与 1201 逐位相同（任一不符即判失败）。
+1. **温度-0 确定性硬门（Control / Arm 0 / Arm 1）**：
+   - 每次 boot 跑 `scripts/sonar_determinism.py` ×4 + `experiments/2026-10-12-r6g/token_determinism_text.py` ×2（共 6 次），四个哈希必须逐一等于记录值（出处：`experiments/2026-12-01-sched-yield-qual/README.md` Gate 2 & `receipts/suites/rc/cand/det-summary.txt`）：
+     `reference_sha256=18d619615e51`、`long_sha256=d65686498eb8`、`reference_text_sha256=0a2dacdde6ff`、`long_text_sha256=12fd825767d2`。
+2. **质量门**：
+   - `arm0-quality` 与 `arm1-quality` 均 `ok=True`、`passed == len(runs)`、0 errors；如实记录 `arm0` 与 `arm1` 的输出摘要关系（仓库无 1201 quality 记录，最新到 1126）。
 2. **数值界（对 `manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched*`）**：
-   - **Arm 0**：`c1`、`c8`、`c16`、`poisson` paired decode 均在 `±1.5%` 内（`< -2.0%` 失败）。
+   - **Arm 0**：只留 `c1`（`single-stream` paired decode 在 `±1.5%` 内，`< -2.0%` 失败）。Arm 0 不跑 `c8`、`c16`、`poisson`（`c16` 与 `poisson` 没有 Arm 0 同会话对照，仅对 1201 历史套件基线）。
    - **Arm 1**：`c1` `>= -1.0%`（`< -2.0%` 失败）；`poisson` paired decode `>= +1.0%`（`< -1.5%` 失败）；`c8` paired decode `>= -1.0%`（`< -2.0%` 失败）；`c16` paired decode `>= -0.5%`（`< -1.5%` 失败）；`prefill` 在 `±2.0%` 内（`< -3.0%` 失败）；`sampled` 全部 `>= -1.5%`（`< -2.5%` 失败）。
    - **Arm 2**：`c16` paired decode `>= +0.5%`（`< -1.0%` 失败），`c8` `>= 0%`（`< -1.5%` 失败）。
 
@@ -265,13 +336,15 @@ EOF
 
 ### 6.1 停筛选臂并将四节点退回生产完整 SHA
 
+停产时使用**当前正在跑的那个臂的配置**（三个 `screen-1201-arm*.json` 节点集合相同，任一个均可停掉正在跑的 `spark-ds41f` 容器；下面以 `ACTIVE_ARM` 变量标出）。
 **避开 12-01 restore.sh 的短 SHA 坑**：下面使用完整 40 位 SHA `3b6d4727775487669019d6c3d74c008cd61b75c0` 比较；**且即使某个节点校验打印异常，也绝不阻断 6.2 启动生产——先启动生产，再报告差异**。
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/6-restore.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-./bin/spark --cluster-config experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-dev.json cluster stop --apply --parallel </dev/null || true
+ACTIVE_ARM=experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-dev.json
+./bin/spark --cluster-config "$ACTIVE_ARM" cluster stop --apply --parallel </dev/null || true
 TARGET=3b6d4727775487669019d6c3d74c008cd61b75c0
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "cd ~/nvmodels/spark-ds41f && git checkout -q --detach $TARGET && echo \"\$(hostname) \$(git rev-parse HEAD) dirty=\$(git status --porcelain | wc -l)\"" </dev/null || echo "$n checkout_failed"
@@ -331,10 +404,11 @@ EOF
 | 1 只读预检 | T+0–T+5 | 5 min | 10 min |
 | 2 hold + 停产 | T+5–T+10 | 5 min | 10 min |
 | 3 四节点中继 | T+10–T+14 | 4 min | 8 min |
-| 4.1 Arm 0（quality + single-stream） | T+14–T+32 | 18 min | 36 min |
-| 4.2 Arm 1 Boot 1 + Boot 2 | T+32–T+118 | 86 min | 130 min |
-| 4.3 Arm 2（可选） | T+118–T+145 | 27 min | T+110 后跳过 |
-| 6 恢复 + 核对 | T+145–T+160 | 15 min | T+150 强制开始，T+180 必回 |
+| 4.0 Control（纯 1201：确定性 6 次 + single-stream） | T+14–T+28 | 14 min | 28 min |
+| 4.1 Arm 0（确定性 6 次 + quality + single-stream） | T+28–T+46 | 18 min | 36 min |
+| 4.2 Arm 1 Boot 1 + Boot 2（含确定性 6 次） | T+46–T+136 | 90 min | 130 min |
+| 4.3 Arm 2（可选，单独 boot） | T+136–T+150 | 27 min | T+110 后跳过 |
+| 6 恢复 + 核对 | T+145–T+160 | 15 min | T+150 起不再开始新套件，已开始步骤 T+160 截断并立即恢复，T+180 前生产必回 |
 
 ## 9. 回执落盘与带回证据
 

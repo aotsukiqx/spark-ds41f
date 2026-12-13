@@ -17,8 +17,8 @@
         "revision": "0f8fa53acf43a9a6a7a1f7e6b196950c78cd6d7a"
       },
       "patch_count": 748,
-      "patch_head": "9ddbfd12add2203df63bfc6826c28590c6c3ff67",
-      "expected_tree": "7aa3c22b199af003fdb63870823c7cb892f9c37f"
+      "patch_head": "27b970e7f23ab3f58664beac5a33866b92ccd416",
+      "expected_tree": "a3fc638f0867c49f88a97484b66815d8f4b75126"
     },
     "vllm_base_image": {
       "kind": "oci",

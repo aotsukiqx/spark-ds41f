@@ -1,19 +1,19 @@
-From 7b3d44489b7fe4dc025802a20fbd99071467c548 Mon Sep 17 00:00:00 2001
+From 84ec2335b0fd1131f1b44c30a08b5230cbbe8928 Mon Sep 17 00:00:00 2001
 From: aotsukiqx <y.aotsuki@gmail.com>
 Date: Sun, 13 Dec 2026 11:15:56 +0800
 Subject: [PATCH] spec_decode: break DeadRows/OnlineAcceptanceEstimator
  starvation deadlock
 
 ---
- .../spec_decode/test_adaptive_verification.py | 210 ++++++++++++++++++
- .../gpu/spec_decode/adaptive_verification.py  |  56 +++--
- 2 files changed, 251 insertions(+), 15 deletions(-)
+ .../spec_decode/test_adaptive_verification.py | 263 ++++++++++++++++++
+ .../gpu/spec_decode/adaptive_verification.py  |  56 +++-
+ 2 files changed, 304 insertions(+), 15 deletions(-)
 
 diff --git a/tests/v1/spec_decode/test_adaptive_verification.py b/tests/v1/spec_decode/test_adaptive_verification.py
-index 92035577b..8a818a480 100644
+index 92035577b..32b7eb798 100644
 --- a/tests/v1/spec_decode/test_adaptive_verification.py
 +++ b/tests/v1/spec_decode/test_adaptive_verification.py
-@@ -1537,3 +1537,213 @@ def test_pp_adaptive_verification_validation_and_apply_confidences():
+@@ -1537,3 +1537,266 @@ def test_pp_adaptive_verification_validation_and_apply_confidences():
      np.testing.assert_allclose(
          mgr._stale_confidences[mgr._stale_idx].np, conf_slice[0].numpy()
      )
@@ -227,6 +227,59 @@ index 92035577b..8a818a480 100644
 +        f"Estimator failed to recover: slope={est.slope.item():.3f}, "
 +        f"intercepts={est.intercepts.tolist()}"
 +    )
++
++
++def test_calibrated_c2_starvation_idle_threshold_boundary():
++    """Patch 2 intentionally changes calibrated multi-request get_num_tokens
++    starting at idle >= 2 (skipping stale first-draft shrink via `and idle < 2`),
++    while idle in (0, 1) matches pre-patch 746 behaviour."""
++    rng = np.random.default_rng(7)
++    confs = []
++    for sh in [(1, 1), (1, 2), (1, 5), (2, 1), (2, 3), (4, 5), (16, 3)]:
++        confs.append(np.full(sh, 0.5, dtype=np.float32))
++        confs.append(rng.random(sh, dtype=np.float32))
++    conf = confs[11]  # shape (4, 5), rng(7) random where low has p0 < tau
++
++    results = {}
++    for k in (0, 1, 2, 3):
++        mgr = make_manager(conf.copy(), row_cost=0.035)
++        mgr.req_states.device = torch.device("cpu")
++        mgr._steps_without_drafts = 0
++        mgr._is_calibrated = lambda: True
++        mgr.high_row_cost_knee = 16
++        mgr.dead_rows_tau = 0.2
++        for _ in range(k):
++            mgr.get_num_tokens({"low": 31}, {"low": [0, 1, 2]})
++        results[k] = int(
++            mgr.get_num_tokens({"low": 31, "high": 31}, {"low": [0, 1, 2]})
++        )
++
++    assert results[0] == 61
++    assert results[1] == 61
++    assert results[2] == 59
++    assert results[3] == 59
++
++
++def test_calibrated_c1_starvation_keeps_budget_until_explore():
++    """On a single-request (c1) calibrated step, get_num_tokens always keeps
++    max_draft_budget (6 total tokens for 5 drafts) and _step_dead_rows_tau == tau
++    for idle < EXPLORE_AFTER_IDLE_STEPS, only clearing _step_dead_rows_tau to 0.0
++    on the exploration step."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    confs = np.full((1, 5), 0.01, dtype=np.float32)
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.req_states.req_id_to_index = {"r0": 0}
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    tau = mgr.effective_dead_rows_tau(num_reqs=1)
++
++    for step in range(1, idle + 1):
++        n_tok = mgr.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        assert n_tok == 6
++        if step < idle:
++            assert mgr._step_dead_rows_tau == pytest.approx(tau)
++        else:
++            assert mgr._step_dead_rows_tau == 0.0
 diff --git a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py b/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
 index 3a950b0b6..f9f8504fa 100644
 --- a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py

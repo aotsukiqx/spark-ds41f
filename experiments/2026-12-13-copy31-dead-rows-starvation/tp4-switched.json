@@ -8,7 +8,7 @@
     "container": {
       "image": "spark-ds41f:copy31-dead-rows-1",
       "expected_labels": {
-        "local.spark-ds41f.vllm.tree": "7aa3c22b199af003fdb63870823c7cb892f9c37f"
+        "local.spark-ds41f.vllm.tree": "a3fc638f0867c49f88a97484b66815d8f4b75126"
       }
     },
     "upstreams_config": "experiments/2026-12-13-copy31-dead-rows-starvation/upstreams.lock.json"

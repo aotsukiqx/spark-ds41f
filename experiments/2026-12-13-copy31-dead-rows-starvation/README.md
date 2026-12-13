@@ -2,9 +2,9 @@
 
 - **Base stack:** `spark-ds41f-1201` on `aotsukiqx/spark-ds41f` `site/on-main` (`fc9f291a1`), vLLM = `local-inference-lab/vllm` `integration/karmic-kraken-beta@19f2c20ed4d6` + 746 patches (`experiments/2026-11-30-sched-yield/vllm/series`, patch head `18dafa86d889`, tree `e57e1f2f4937`).
 - **New stack:** 748 patches (`experiments/2026-12-13-copy31-dead-rows-starvation/vllm/series`):
-  - `patch_head`: `9ddbfd12add2203df63bfc6826c28590c6c3ff67`
-  - `expected_tree`: `7aa3c22b199af003fdb63870823c7cb892f9c37f`
-  - `patchset_sha256`: `aca5346b274d044f6cb7639a7f7985a850db8b0ae169622b66cf19c360015047`
+  - `patch_head`: `27b970e7f23ab3f58664beac5a33866b92ccd416`
+  - `expected_tree`: `a3fc638f0867c49f88a97484b66815d8f4b75126`
+  - `patchset_sha256`: `f47428087df60be8e8c224167253060d3bbd6451e2b2bda567b16b85e32b9c9e`
 - **Overlay copies (`screen/`, byte-identical to locked tree via `cmp`):**
   - `screen/speculative.py` sha256: `09bcb5c0f7cbb293d973946aa64c008d33a87492339d969d3469d2485909e65a`
   - `screen/adaptive_verification.py` sha256: `8014b3062fc89fc2d253c677db63e0f5979ea560881800f71c9d16e0e23692fd`
@@ -31,30 +31,46 @@
 
 ### Patch 2: `vllm/0876-break-dead-rows-estimator-starvation-deadlock.patch`
 - **Source:** Manually ported from upstream `christopherowen/spark-ds41f#1396` (head `3163bd638`) onto our `vllm/v1/worker/gpu/spec_decode/adaptive_verification.py` (tau-only path; upstream's `_step_dead_rows_rc` / utility branch does not exist on our 746 tree and is omitted; `_pp_async_copy_pending` sync moved ahead of the c1 branch).
-- **sha256:** `e7ec327645a844e6ca1e7bf7f919fedb3c134370e726ebce7631261985ad0f07`
+- **sha256:** `bd175443b90b39b8e63d80aa0a33aec8f231297124f3766e7ea52924c441eab9`
 - **Activation:** Always on (reliability fix).
-- **What it fixes:** When `SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2` and `enable_adaptive_verification=true` are active, device-side DeadRows can prune all DSpark drafts to 0 while host `draft_budget > 0`, starving `OnlineAcceptanceEstimator` of observations until restart. After `EXPLORE_AFTER_IDLE_STEPS` (32) starved steps, Patch 2 disables DeadRows (`_step_dead_rows_tau = 0.0`) for one exploration step (and ensures DSpark gets at least 1 draft slot in mixed CopyDrafter + DSpark steps, and drops stale first-draft shrink after 2 starved steps at c2+).
+- **What it fixes & default-behavior boundary:** When `SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2` and `enable_adaptive_verification=true` are active, device-side DeadRows can prune all DSpark drafts to 0 while host `draft_budget > 0`, starving `OnlineAcceptanceEstimator` of observations until restart. Note that **"default behavior unchanged" applies only to Patch 1** (when all 7 new env vars are unset); **Patch 2 intentionally changes `get_num_tokens` once starvation occurs**:
+  - When `_steps_without_drafts < 2` (`idle` is 0 or 1, i.e., no persistent starvation), calibrated multi-request steps match 746 identically.
+  - Starting at `_steps_without_drafts >= 2` (`and idle < 2`), calibrated multi-request steps skip stale first-draft shrink so host budget drops instead of wasting graph rows (before reaching step 32).
+  - At `_steps_without_drafts == EXPLORE_AFTER_IDLE_STEPS` (32), Patch 2 disables DeadRows (`_step_dead_rows_tau = 0.0`) for one exploration step (and ensures DSpark gets at least 1 draft slot in mixed CopyDrafter + DSpark steps).
 
 ## 2. Screening Plan (Executed in Separate Maintenance Window; See `window-brief.md`)
 
-All arms mount `screen/speculative.py` and `screen/adaptive_verification.py` read-only over `spark-ds41f:1201` on `tp4-switched-eb1a` (zero image build).
+All arms unify on `releases/spark-ds41f-1201/cluster.json` shape `tp4-switched-eb1a` (`spark-ds41f:1201`, `SPARK_DS41F_PREFILL_CHUNK_TIER=8192`, `VLLM_SERVER_DEV_MODE=1`, zero image build). Arms 0/1/2 mount `screen/speculative.py` and `screen/adaptive_verification.py` read-only; the Control boot mounts no overlays.
 
-- **Arm 0 (`screen-1201-arm0-dev.json`):** Both patches mounted, zero new env vars set (`VLLM_SERVER_DEV_MODE=1` only). Proves default behavior is unchanged vs production 1201.
+- **Control (`screen-1201-control-dev.json`, run first):** Pure 1201 dev boot (zero overlays, `SPARK_DS41F_PREFILL_CHUNK_TIER=8192`). Establishes same-day `single-stream` (`c1`) baseline and verifies whether the four recorded temperature-0 determinism hashes reproduce at tier `8192` (the recorded hashes were captured at unset/`4096`). If Control's hashes differ from the recorded four, stop and report before running Arm 0/1/2.
+- **Arm 0 (`screen-1201-arm0-dev.json`):** Both patches mounted, zero new env vars set (`VLLM_SERVER_DEV_MODE=1` only). Matches production 1201 when no starvation occurs; once `_steps_without_drafts >= 2`, behaves per 0876's design. Runs determinism gate (6 runs), `quality`, and `single-stream` (`c1`) only (does not run `c8`, `c16`, or `poisson`).
 - **Arm 1 (`screen-1201-arm1-dev.json`):** Both patches mounted + all 7 `#1361` env vars (`SPARK_DS41F_COPY_MIN_MATCH=16`, `SPARK_DS41F_COPY_MAX_DRAFTS=31`, `SPARK_DS41F_COPY_INITIAL_DRAFTS=8`, `SPARK_DS41F_C1_CONCAVE_COPY=1`, `SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1`, `SPARK_DS41F_MARGINAL_TAU=1`, `SPARK_DS41F_MARGINAL_TAU_CAP=0.25`). Two boots (`arm1` and `arm1-again` with `--corpus` from boot 1).
 - **Arm 2 (`screen-1201-arm2-dev.json`, optional, separate boot):** Only `SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840` (production default `2097152`), with default `#1361` env vars off.
-  - **Recommendation: separate boot (not combined with Arm 1).** Reason: keeps one causal variable per arm (per `AGENTS.md`), avoiding any conflation between speculative-verification changes (#1361) and RoCE all-reduce dispatch threshold (#1400, upstream TP8 result; unmeasured on our TP4; ceiling ~2% from our 2026-12-01 profile where collectives were ~3.05 ms in c16). If window time is tight, Arm 2 is skipped first without affecting Arm 0 / Arm 1.
+  - **Recommendation: separate boot (not combined with Arm 1).** Reason: keeps one causal variable per arm (per `AGENTS.md`), avoiding any conflation between speculative-verification changes (#1361) and RoCE all-reduce dispatch threshold (#1400, upstream TP8 result; unmeasured on our TP4; ceiling ~2% from our 2026-12-01 profile where collectives were ~3.05 ms in c16). If window time is tight, Arm 2 is skipped first without affecting Control / Arm 0 / Arm 1.
+
+### Temperature-0 Determinism Gate & Offline Analysis
+
+- **Tools (6 runs per boot):** `scripts/sonar_determinism.py <URL>` (×2 with logprobs, ×2 with `--no-logprobs`) + `experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide` (×1 with logprobs, ×1 with `--no-logprobs`).
+- **Four recorded reference hashes** (provenance: `experiments/2026-12-01-sched-yield-qual/README.md` Gate 2 L116+ & `experiments/2026-12-01-sched-yield-qual/receipts/suites/rc/cand/det-summary.txt`, captured on tier unset/4,096; identical across 1120, 1126, 1129, and 1201):
+  - `reference_sha256` = `18d619615e51` (logprobs: 8 prompts)
+  - `long_sha256` = `d65686498eb8` (logprobs: long prompt)
+  - `reference_text_sha256` = `0a2dacdde6ff` (text: 8 prompts)
+  - `long_text_sha256` = `12fd825767d2` (text: long prompt)
+- **Offline answer for Arm 0 (does Patch 2 affect determinism-gate requests?):** Determinism-gate requests are single-request (`c1`, `num_reqs == 1`), `temperature == 0`. Patch 2's `idle >= 2` shrink-skip (`vllm/v1/worker/gpu/spec_decode/adaptive_verification.py:713`) sits in the `else:` branch; single-request calibrated DSpark steps take the `if num_reqs == 1 ...:` branch (`adaptive_verification.py:699-710`), keeping `draft_budget == max_draft_budget` and `_step_dead_rows_tau == tau` for all `idle < 32` (pinned by `test_calibrated_c1_starvation_keeps_budget_until_explore`). Only if runtime confidences stay below `tau` for 32 consecutive steps (`adaptive_verification.py:812-825`) would Patch 2 disable DeadRows for one exploration step; whether that occurs depends on runtime confidences and **cannot be determined offline**. Therefore Arm 0 keeps the hard 4-hash gate without relaxation.
+- **Offline answer for Arm 1 (is temperature-0 verification lossless wrt draft count?):** `vllm/v1/worker/gpu/spec_decode/rejection_sampler.py:110` (`use_block_verification = True`) dispatches via `vllm/v1/worker/gpu/spec_decode/rejection_sampler_utils.py:1239-1305` (`rejection_sample` → `verify_and_resample`). At `temperature == 0`, draft acceptance compares each draft token against `argmax(target_logits)` and emits `argmax(target_logits)` at the first rejected or bonus position; **algorithmically this is strictly lossless with respect to draft count**. However, changing verified row counts (`max_drafts` 16→31 or unclamped `dead_rows_tau`) can change GPU GEMM/MoE reduction order by 1 ULP and flip near-tie argmax tokens — which is what the hard 4-hash gate tests in the window. Therefore Arm 1 also enforces the hard 4-hash gate.
 
 ### Reference Baseline (Our Site: `manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched*`, `spark-ds41f:1201`)
 
 | Suite / Step | 1201 Site Reference (Ours) | What to Watch | Arm 0 Pass / Fail Bound | Arm 1 Pass / Fail Bound | Arm 2 Pass / Fail Bound |
 | --- | --- | --- | --- | --- | --- |
-| `quality` gate + greedy text determinism | 0 errors, bit-exact 1201 | Losslessness (`#1361` claims bit-exact) | **Pass:** 0 errors & 100% bit-exact vs 1201; **Fail:** any error or 1-token diff | **Pass:** 0 errors & 100% bit-exact vs 1201; **Fail:** any error or 1-token diff | **Pass:** 0 errors & 100% bit-exact vs 1201; **Fail:** any error or 1-token diff |
-| `single-stream` (`c1`) | `86.8–86.9 tok/s` (`decode paired 87.1–87.4`) | c1 decode speed & CopyDrafter activation | **Pass:** within `±1.5%` (verdict `same`); **Fail:** `< -2.0%` | **Pass:** `>= -1.0%` on generic c1 (target `>= +1.0%` on code/copy); **Fail:** `< -2.0%` | **Pass:** within `±1.5%`; **Fail:** `< -2.0%` |
-| `release-eb1a` `poisson` (sessions-like) | `180.3 tok/s`, `TTFT p99 4.84 s`, `TPOT p50 31.1 ms` | Mixed multi-user session throughput & tail latency | **Pass:** paired decode within `±1.5%`; **Fail:** `< -2.0%` | **Pass:** paired decode `>= +1.0%` (target `+2%..+4%`) & TTFT p99 `<= +5%`; **Fail:** paired decode `< -1.5%` | **Pass:** paired decode `>= -0.5%`; **Fail:** `< -1.5%` |
-| `release-eb1a` `c8` | `208.1 tok/s` (`decode paired 26.0`, `11.63 steps/s`) | Mid-concurrency DeadRows pruning efficiency | **Pass:** paired decode within `±1.5%`; **Fail:** `< -2.0%` | **Pass:** paired decode `>= -1.0%` (target `>= 0%`); **Fail:** `< -2.0%` | **Pass:** paired decode `>= 0%`; **Fail:** `< -1.5%` |
-| `release-eb1a` `c16` | `274.9 tok/s` (`decode paired 17.0`, `7.75 steps/s`) | High-concurrency throughput & step time | **Pass:** paired decode within `±1.5%`; **Fail:** `< -2.0%` | **Pass:** paired decode `>= -0.5%` (target `+0.5%..+2.0%`); **Fail:** `< -1.5%` | **Pass:** paired decode `>= +0.5%` (ceiling `~+2%`); **Fail:** `< -1.0%` |
-| `release-eb1a` `prefill` (32K/131K/262K) | `9,202 / 9,668 / 9,574 tok/s` | No prefill regression | **Pass:** within `±2.0%`; **Fail:** `< -3.0%` | **Pass:** within `±2.0%`; **Fail:** `< -3.0%` | **Pass:** within `±2.0%`; **Fail:** `< -3.0%` |
-| `sampled` (`c1`/`c8`/`c16`) | `84.5 / 204.9 / 269.7 tok/s` | Non-greedy sampling stability | **Pass:** all within `±2.0%`; **Fail:** any `< -2.5%` | **Pass:** all `>= -1.5%`; **Fail:** any `< -2.5%` | **Pass:** all `>= -1.5%`; **Fail:** any `< -2.5%` |
+| Temperature-0 determinism gate (6 runs) | `18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2` (Control verifies at tier 8192) | Bit-exact greedy determinism | **Pass:** all 4 hashes match recorded values (hard gate); **Fail:** any hash diff | **Pass:** all 4 hashes match recorded values (hard gate); **Fail:** any hash diff | Not required (or match if run) |
+| `quality` gate | Repo has no 1201 quality record (latest `manifests/benchmarks/` is 1126) | Functional quality | **Pass:** `ok=true`, 0 errors; **Fail:** any error | **Pass:** `ok=true`, 0 errors; record Arm 0 vs Arm 1 digest relation honestly; **Fail:** any error | **Pass:** `ok=true`, 0 errors (if run); **Fail:** any error |
+| `single-stream` (`c1`) | `86.8–86.9 tok/s` (`decode paired 87.1–87.4`) | c1 decode speed & CopyDrafter activation | **Pass:** within `±1.5%` (verdict `same`); **Fail:** `< -2.0%` | **Pass:** `>= -1.0%` on generic c1 (target `>= +1.0%` on code/copy); **Fail:** `< -2.0%` | Not run on Arm 2 |
+| `release-eb1a` `poisson` (sessions-like) | `180.3 tok/s`, `TTFT p99 4.84 s`, `TPOT p50 31.1 ms` | Mixed multi-user session throughput & tail latency | Not run on Arm 0 (no Arm 0 control for `poisson`) | **Pass:** paired decode `>= +1.0%` (target `+2%..+4%`) & TTFT p99 `<= +5%`; **Fail:** paired decode `< -1.5%` | **Pass:** paired decode `>= -0.5%`; **Fail:** `< -1.5%` |
+| `release-eb1a` `c8` | `208.1 tok/s` (`decode paired 26.0`, `11.63 steps/s`) | Mid-concurrency DeadRows pruning efficiency | Not run on Arm 0 | **Pass:** paired decode `>= -1.0%` (target `>= 0%`); **Fail:** `< -2.0%` | **Pass:** paired decode `>= 0%`; **Fail:** `< -1.5%` |
+| `release-eb1a` `c16` | `274.9 tok/s` (`decode paired 17.0`, `7.75 steps/s`) | High-concurrency throughput & step time | Not run on Arm 0 (no Arm 0 control for `c16`) | **Pass:** paired decode `>= -0.5%` (target `+0.5%..+2.0%`); **Fail:** `< -1.5%` | **Pass:** paired decode `>= +0.5%` (ceiling `~+2%`); **Fail:** `< -1.0%` |
+| `release-eb1a` `prefill` (32K/131K/262K) | `9,202 / 9,668 / 9,574 tok/s` | No prefill regression | Not run on Arm 0 | **Pass:** within `±2.0%`; **Fail:** `< -3.0%` | **Pass:** within `±2.0%`; **Fail:** `< -3.0%` |
+| `sampled` (`c1`/`c8`/`c16`) | `84.5 / 204.9 / 269.7 tok/s` | Non-greedy sampling stability | Not run on Arm 0 | **Pass:** all `>= -1.5%`; **Fail:** any `< -2.5%` | Not run on Arm 2 |
 
 ## 3. Risks & Rollback
 
