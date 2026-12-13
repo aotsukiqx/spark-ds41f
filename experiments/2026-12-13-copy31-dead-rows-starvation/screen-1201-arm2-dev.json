@@ -1,0 +1,12 @@
+{
+  "notes": "Arm 2 (optional, separate boot for single-variable attribution, dev mode for release-eb1a suite): production 1201 + 0875/0876 overlays (default env) with only SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840 (production default 2097152), plus VLLM_SERVER_DEV_MODE=1.",
+  "extends": {
+    "config": "experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1",
+      "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES": "163840"
+    }
+  }
+}

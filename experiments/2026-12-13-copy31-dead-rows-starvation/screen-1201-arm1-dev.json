@@ -1,0 +1,18 @@
+{
+  "notes": "Arm 1 (candidate, dev mode for release-eb1a suite): both vLLM 0875 and 0876 bind-mounted over spark-ds41f:1201 with all seven #1361 environment variables enabled, plus VLLM_SERVER_DEV_MODE=1.",
+  "extends": {
+    "config": "experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1",
+      "SPARK_DS41F_COPY_MIN_MATCH": "16",
+      "SPARK_DS41F_COPY_MAX_DRAFTS": "31",
+      "SPARK_DS41F_COPY_INITIAL_DRAFTS": "8",
+      "SPARK_DS41F_C1_CONCAVE_COPY": "1",
+      "SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU": "1",
+      "SPARK_DS41F_MARGINAL_TAU": "1",
+      "SPARK_DS41F_MARGINAL_TAU_CAP": "0.25"
+    }
+  }
+}

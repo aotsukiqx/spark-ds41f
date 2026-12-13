@@ -1,0 +1,16 @@
+{
+  "notes": "spark-eb1a site arm: 1201's stack with vLLM 0875 (env-gated concave c1 copy31 + unclamped marginal dead-rows tau, ported from upstream #1361) and vLLM 0876 (always-on DeadRows/OnlineAcceptanceEstimator starvation escape, ported from upstream #1396): vLLM 0001..0876 (748 patches) on local-inference-lab/vllm 19f2c20e.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:copy31-dead-rows-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "7aa3c22b199af003fdb63870823c7cb892f9c37f"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-13-copy31-dead-rows-starvation/upstreams.lock.json"
+  }
+}
