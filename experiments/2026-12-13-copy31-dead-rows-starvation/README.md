@@ -98,7 +98,9 @@ All arms unify on `releases/spark-ds41f-1201/cluster.json` shape `tp4-switched-e
 
 Measured on `spark-eb1a` in maintenance window `ctx_aee3f8d084d6` (2026-12-13 13:19–15:55 CST) running `window-brief.md` at commit `8976d58fb4`. **Verdict:** `deferred (owner ruling 2026-12-13): validated, default-off candidate; rides with the next image build`.
 
-### Summary Table (Verbatim from `receipts/window-1213/5-tables.txt` and per-arm logs)
+### Summary Table
+
+Values are taken one by one from `receipts/window-1213/5-tables.txt` and the per-arm receipts, each with its file and line in the last column; the layout is rearranged. The original tables are kept as taken in the receipts.
 
 | Arm / Step | Metric | Reference (`2026-12-01` 1201) | Measured | Change | ±95% / Margin | Verdict | Receipt `file:line` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,7 +114,7 @@ Measured on `spark-eb1a` in maintenance window `ctx_aee3f8d084d6` (2026-12-13 13
 | Arm 1 (`arm1`) | Determinism (all 6 runs, `--wide`) | `18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2` | All 6 match (`identical: true`) | `0 diffs` | — | `identical` | `receipts/window-1213/4-arm1-b1.txt:41-46` |
 | Arm 1 (`arm1`) | `quality` gate | — (matches Arm 0 digest) | `ok=True passed=5/5 errors=None sha256=9fa4c641f714ddb1` | `0 diffs` vs Arm 0 | — | pass | `receipts/window-1213/5-tables.txt:2` |
 | Arm 1 (`arm1`, 2 boots) | `grid: decode geometric mean (20)` | `1201-8192` | repeat `-0.21%` | `+0.22%` | `±0.09%` / margin `0.38%` | `same (both candidate boots; recorded A/A floor)` | `receipts/window-1213/5-tables.txt:53` |
-| Arm 1 (`arm1`, 2 boots) | `c16: decode tok/s, paired` | `17.146` (`111`) | `17.074` (B1) / `17.114` (B2) | `+0.76%` | `±0.36%` / margin `0.52%` | `better (both candidate boots; window tok/s +0.77% ±1.00%)` | `receipts/window-1213/5-tables.txt:54,111,225` |
+| Arm 1 (`arm1`, 2 boots) | `c16: decode tok/s, paired` | `17.146` | `17.074` (B1) / `17.114` (B2) | `+0.76%` | `±0.36%` / margin `0.52%` | `better (both candidate boots; window tok/s +0.77% ±1.00%)` | `receipts/window-1213/5-tables.txt:54,111,225` |
 | Arm 1 (`arm1`, 2 boots) | `c16: output tok/s` | `274.937` | `277.060` (B1) / `277.270` (B2) | `+0.77%` | `±1.00%` / margin `1.08%` | `same` | `receipts/window-1213/5-tables.txt:55,110,224` |
 | Arm 1 (`arm1`, 2 boots) | `c8: decode tok/s, paired` | `26.013` / `25.998` | `26.415` (B1) / `26.529` (B2) | `+1.22%` | `±0.62%` / margin `1.11%` | `better (both candidate boots; window tok/s +0.55% ±1.58%)` | `receipts/window-1213/5-tables.txt:56,127,241` |
 | Arm 1 (`arm1`, 2 boots) | `c8: output tok/s` | `208.120` | `209.263` (B1) / `211.677` (B2) | `+0.55%` | `±1.58%` / margin `2.73%` | `same` | `receipts/window-1213/5-tables.txt:57,126,240` |
@@ -157,6 +159,7 @@ Measured on `spark-eb1a` in maintenance window `ctx_aee3f8d084d6` (2026-12-13 13
 - `sampled` (non-greedy) decode stability — not run.
 - Boot 1 `prefill` — halted before `prefill`.
 - Same-day 1201 control for `c8`, `c16`, or `poisson`.
+- The determinism gate on Arm 1 Boot 2: it ran on Boot 1 only; Boot 2 had the start, the model comparison and `release-eb1a`.
 
 ## Errata
 
