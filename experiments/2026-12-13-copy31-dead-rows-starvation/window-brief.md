@@ -122,21 +122,22 @@ EOF
 
 ### 2.3 确认在途为零并停产
 
-每 10 秒读一次 `running` 与 `waiting` 之和，为 0 才继续停产；最多等 2 分钟（12 次），仍不为 0 则以非零退出，不停产并立即回报。
+每 10 秒读一次，`running` 与 `waiting` 两行都在且之和为 0 才继续；读不到指标按未知处理，最多等 2 分钟（12 次），仍不是 0 就以非零退出，不停产并立即回报。
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/2-stop.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-INFLIGHT=1
+INFLIGHT=unknown
 for i in $(seq 1 12); do
-  INFLIGHT=$(curl -s localhost:8000/metrics | awk '/^vllm:num_requests_(running|waiting)[{ ]/ {s+=$NF} END {print int(s+0)}')
+  METRICS=$(curl -sf --max-time 10 localhost:8000/metrics) || { echo "poll $i: metrics unreachable (curl rc=$?)"; METRICS=""; }
+  INFLIGHT=$(printf '%s\n' "$METRICS" | awk '/^vllm:num_requests_(running|waiting)[{ ]/ {n++; s+=$NF} END {print (n >= 2) ? int(s+0) : "unknown"}')
   echo "poll $i: in_flight=$INFLIGHT"
-  if [ "$INFLIGHT" -eq 0 ]; then break; fi
+  if [ "$INFLIGHT" = "0" ]; then break; fi
   sleep 10
 done
-if [ "$INFLIGHT" -ne 0 ]; then
+if [ "$INFLIGHT" != "0" ]; then
   echo "ABORT: in_flight=$INFLIGHT after 120s; do not stop production"
   exit 2
 fi
@@ -232,7 +233,7 @@ python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm0/txt
 python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1213w/det-arm0/r6g_lp.txt </dev/null
 python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1213w/det-arm0/r6g_txt.txt </dev/null
 grep -hE "18d619615e51|d65686498eb8|0a2dacdde6ff|12fd825767d2|identical" ~/rt1213w/det-arm0/*.txt
-./bin/spark --cluster-config $ARM bench --suites quality --allow-mismatch --cool-below 0 --output ~/rt1213w/arm0-quality </dev/null; echo "arm0 quality rc=$?"
+./bin/spark --cluster-config $ARM bench --suites quality --compare none --allow-mismatch --cool-below 0 --output ~/rt1213w/arm0-quality </dev/null; echo "arm0 quality rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite single-stream --compare none --allow-mismatch --cool-below 0 --label arm0 --output ~/rt1213w/suites/arm0-ss/arm0 </dev/null; echo "arm0 ss rc=$?"
 date -u +%FT%TZ
 EOF
@@ -262,7 +263,8 @@ python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1213w/det-arm1/txt
 python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1213w/det-arm1/r6g_lp.txt </dev/null
 python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1213w/det-arm1/r6g_txt.txt </dev/null
 grep -hE "18d619615e51|d65686498eb8|0a2dacdde6ff|12fd825767d2|identical" ~/rt1213w/det-arm1/*.txt
-./bin/spark --cluster-config $ARM bench --suites quality --allow-mismatch --cool-below 0 --output ~/rt1213w/arm1-quality </dev/null; echo "arm1 quality rc=$?"
+./bin/spark --cluster-config $ARM bench --suites quality --compare none --allow-mismatch --cool-below 0 --output ~/rt1213w/arm1-quality </dev/null; echo "arm1 quality rc=$?"
+
 ./bin/spark --cluster-config $ARM bench --suite release-eb1a --compare none --allow-mismatch --cool-below 0 --label arm1 --output ~/rt1213w/suites/copy31-rel/arm1 </dev/null; echo "arm1 rel rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite single-stream --compare none --allow-mismatch --cool-below 0 --label arm1 --output ~/rt1213w/suites/copy31-ss/arm1 </dev/null; echo "arm1 ss rc=$?"
 ./bin/spark --cluster-config $ARM bench --suite sampled --compare none --allow-mismatch --cool-below 0 --label arm1 --output ~/rt1213w/suites/copy31-samp/arm1 </dev/null; echo "arm1 samp rc=$?"
