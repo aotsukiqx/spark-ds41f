@@ -9,7 +9,7 @@
 - **Control（纯 1201 同日对照，排最前）**：`screen-1201-control-dev.json`（零 overlay）。先确立当天、在 `8192` 档位下四个确定性参考哈希是否复现及 `single-stream` 同日基线；若 Control 四个哈希与记录值不符，立即停下回报，不再往下跑臂。
 - **Arm 0（默认行为对照）**：`screen-1201-arm0-dev.json`（只读挂载 `screen/speculative.py` sha256 `09bcb5c0f7cb` + `screen/adaptive_verification.py` sha256 `8014b3062fc8`，零新环境变量）。没有出现饥饿时与 1201 相同；饥饿计数到 2 之后按 0876 的设计不同。跑确定性门 6 次、`quality` 与 `single-stream`（`c1`），不跑 `c8`、`c16`、`poisson`。
 - **Arm 1（主候选，2 次 boot）**：`screen-1201-arm1-dev.json`（两补丁挂载 + 7 个 `#1361` 环境变量）。跑确定性门 6 次、`quality`、`release-eb1a`（2 次 boot）、`single-stream`、`sampled`。
-- **Arm 2（可选，单独 boot）**：`screen-1201-arm2-dev.json`（仅改 `SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`，与 Arm 1 分开 boot 以保持单变量归因；时间紧张时优先跳过 Arm 2，不影响 Control/Arm 0/Arm 1 结论）。
+- **Arm 2（可选，单独 boot）**：`screen-1201-arm2-dev.json`（两个补丁挂载同 Arm 0、七个 `#1361` 环境变量不设，只改 `SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`，与 Arm 1 分开 boot 以保持单变量归因；时间紧张时优先跳过 Arm 2，不影响 Control/Arm 0/Arm 1 结论）。
 
 **重要差异（与 12-04 探针窗口不同）**：
 本次挂载的两个 `.py` 覆盖文件位于实验目录 `screen/` 下，**四个节点都跑容器，因此 bundle 必须中继并检出到全部四个节点**（参照 `2026-11-30-sched-yield-screen` 的做法），恢复时全部四个节点退回生产提交 `3b6d4727775487669019d6c3d74c008cd61b75c0`。
@@ -25,7 +25,7 @@
 - **绝不探测 `POST /collective_rpc`**：会触发 EngineCore 致命退出；存活检查只用 `/health` 和 `/v1/models`。
 - 向生产发任何请求前先读 `~/spark-hold.json`；预检发现非预期 hold 残留时停下问协调员，不即兴覆盖。
 - **即停条件**（任一条成立立即跳到第 6 步恢复生产，然后汇报）：
-  1. Control、Arm 0 或 Arm 1 的温度-0 确定性门任一哈希偏离记录的四个值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`），或 Arm 0 / Arm 1 的 `quality` 门失败（`ok != true` 或有错误）；
+  1. Control、Arm 0 或 Arm 1 的温度-0 确定性门任一哈希偏离记录的四个值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`）或 6 次运行中任一次 `identical != True`，或 Arm 0 / Arm 1 的 `quality` 门失败（`ok != true` 或有错误）；
   2. 任何一步超过表里超时线（两倍预计时长）；
   3. 预检任何一项与预期不符（先问协调员，不自行修复）；
   4. 容器启动报 `KernelNotPreparedError` 或连续两次启动失败；
@@ -122,12 +122,24 @@ EOF
 
 ### 2.3 确认在途为零并停产
 
+每 10 秒读一次 `running` 与 `waiting` 之和，为 0 才继续停产；最多等 2 分钟（12 次），仍不为 0 则以非零退出，不停产并立即回报。
+
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/2-stop.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-for i in 1 2 3; do curl -s localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting)[{ ]"; sleep 5; done
+INFLIGHT=1
+for i in $(seq 1 12); do
+  INFLIGHT=$(curl -s localhost:8000/metrics | awk '/^vllm:num_requests_(running|waiting)[{ ]/ {s+=$NF} END {print int(s+0)}')
+  echo "poll $i: in_flight=$INFLIGHT"
+  if [ "$INFLIGHT" -eq 0 ]; then break; fi
+  sleep 10
+done
+if [ "$INFLIGHT" -ne 0 ]; then
+  echo "ABORT: in_flight=$INFLIGHT after 120s; do not stop production"
+  exit 2
+fi
 ./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel </dev/null; echo "stop rc=$?"
 date -u +%FT%TZ
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
@@ -175,7 +187,7 @@ EOF
 ### 4.0 Control：纯 1201 同日对照（T+14 到 T+28，预计 14 分钟；排最前）
 
 - 配置：`experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-control-dev.json`（零 overlay，`SPARK_DS41F_PREFILL_CHUNK_TIER=8192`）
-- 跑确定性门 6 次 + `single-stream`。若 4 个哈希与记录值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`）不符，立即停下回报，不再跑 Arm 0/1/2。
+- 跑确定性门 6 次 + `single-stream`。若 4 个哈希与记录值（`18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2`）不符，或 6 次中任一次 `identical` 不为 `True`，立即停下回报，不再跑 Arm 0/1/2。
 
 ```sh
 ssh spark-eb1a 'bash -s' <<'EOF' | tee ~/rt1213w/4-control.txt
@@ -272,9 +284,9 @@ date -u +%FT%TZ
 EOF
 ```
 
-### 4.3 Arm 2：可选 all-reduce 阈值（单独 boot，T+118 到 T+145；超时则跳过）
+### 4.3 Arm 2：可选 all-reduce 阈值（单独 boot，T+120 到 T+150；超时则跳过）
 
-仅当当前时刻早于 T+110 时执行；否则跳过直奔第 6 步恢复。
+仅当 Arm 1 两次 boot 均结束且当前时刻早于 T+120 时执行（`release-eb1a` 预计 27 分钟，必须在 T+150 前开始）；否则跳过直奔第 6 步恢复。
 - 配置：`experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm2-dev.json`
 - 环境变量：`SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`（加 `VLLM_SERVER_DEV_MODE=1`）
 
@@ -323,20 +335,23 @@ EOF
 ## 5. 怎么读（质量、确定性与数值界）
 
 1. **温度-0 确定性硬门（Control / Arm 0 / Arm 1）**：
-   - 每次 boot 跑 `scripts/sonar_determinism.py` ×4 + `experiments/2026-10-12-r6g/token_determinism_text.py` ×2（共 6 次），四个哈希必须逐一等于记录值（出处：`experiments/2026-12-01-sched-yield-qual/README.md` Gate 2 & `receipts/suites/rc/cand/det-summary.txt`）：
-     `reference_sha256=18d619615e51`、`long_sha256=d65686498eb8`、`reference_text_sha256=0a2dacdde6ff`、`long_text_sha256=12fd825767d2`。
+   - 每次 boot 跑 `scripts/sonar_determinism.py` ×4 + `experiments/2026-10-12-r6g/token_determinism_text.py` ×2（共 6 次），硬门包含两部分：
+     (a) 四个哈希必须逐一等于记录值（出处：`experiments/2026-12-01-sched-yield-qual/README.md` Gate 2 & `receipts/suites/rc/cand/det-summary.txt`）：`reference_sha256=18d619615e51`、`long_sha256=d65686498eb8`、`reference_text_sha256=0a2dacdde6ff`、`long_text_sha256=12fd825767d2`；
+     (b) 6 次运行的 `identical` 全部为 `True`。
+   - **读法（快速定位差异）**：若长提示词哈希不同而 8 条参考哈希相同，差异不在 0876 的多请求路径（先看 `8192` 档位和当天 Control 基线）；若四个哈希全对但 `identical` 为 `False`，差异在多请求路径（Arm 0 上即为 0876 的 `idle < 2` 分支）。
 2. **质量门**：
    - `arm0-quality` 与 `arm1-quality` 均 `ok=True`、`passed == len(runs)`、0 errors；如实记录 `arm0` 与 `arm1` 的输出摘要关系（仓库无 1201 quality 记录，最新到 1126）。
-2. **数值界（对 `manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched*`）**：
-   - **Arm 0**：只留 `c1`（`single-stream` paired decode 在 `±1.5%` 内，`< -2.0%` 失败）。Arm 0 不跑 `c8`、`c16`、`poisson`（`c16` 与 `poisson` 没有 Arm 0 同会话对照，仅对 1201 历史套件基线）。
-   - **Arm 1**：`c1` `>= -1.0%`（`< -2.0%` 失败）；`poisson` paired decode `>= +1.0%`（`< -1.5%` 失败）；`c8` paired decode `>= -1.0%`（`< -2.0%` 失败）；`c16` paired decode `>= -0.5%`（`< -1.5%` 失败）；`prefill` 在 `±2.0%` 内（`< -3.0%` 失败）；`sampled` 全部 `>= -1.5%`（`< -2.5%` 失败）。
-   - **Arm 2**：`c16` paired decode `>= +0.5%`（`< -1.0%` 失败），`c8` `>= 0%`（`< -1.5%` 失败）。
+3. **数值界（对 `manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched*`）**：
+   - **中间带统一规则**：任意指标落在「通过界」与「失败界」之间时，不下结论，按未通过写进汇报，不用它做放行依据。
+   - **Arm 0**：只留 `c1`（`single-stream` paired decode：`>= -1.5%` 且 `<= +1.5%` 通过，`< -2.0%` 失败；介于两者之间按中间带处理）。Arm 0 不跑 `c8`、`c16`、`poisson`（`c16` 与 `poisson` 没有 Arm 0 同会话对照，仅对 1201 历史套件基线）。
+   - **Arm 1**：`c1` `>= -1.0%` 通过 / `< -2.0%` 失败；`poisson` paired decode `>= +1.0%` 通过 / `< -1.5%` 失败；`c8` paired decode `>= -1.0%` 通过 / `< -2.0%` 失败；`c16` paired decode `>= -0.5%` 通过 / `< -1.5%` 失败；`prefill` `±2.0%` 内通过 / `< -3.0%` 失败；`sampled` 全部 `>= -1.5%` 通过 / `< -2.5%` 失败。
+   - **Arm 2**：`c16` paired decode `>= +0.5%` 通过 / `< -1.0%` 失败；`c8` `>= 0%` 通过 / `< -1.5%` 失败。
 
 ## 6. 恢复生产（T+145 到 T+160；硬线：T+180 前生产必须回来）
 
 ### 6.1 停筛选臂并将四节点退回生产完整 SHA
 
-停产时使用**当前正在跑的那个臂的配置**（三个 `screen-1201-arm*.json` 节点集合相同，任一个均可停掉正在跑的 `spark-ds41f` 容器；下面以 `ACTIVE_ARM` 变量标出）。
+停产时使用**当前正在跑的那个臂的配置**（四个 `screen-1201-*.json` 配置，含 `control-dev` 与三个 `arm*-dev`，节点集合相同，任一个均可停掉正在跑的 `spark-ds41f` 容器；下面以 `ACTIVE_ARM` 变量标出）。
 **避开 12-01 restore.sh 的短 SHA 坑**：下面使用完整 40 位 SHA `3b6d4727775487669019d6c3d74c008cd61b75c0` 比较；**且即使某个节点校验打印异常，也绝不阻断 6.2 启动生产——先启动生产，再报告差异**。
 
 ```sh
@@ -347,7 +362,7 @@ ACTIVE_ARM=experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-d
 ./bin/spark --cluster-config "$ACTIVE_ARM" cluster stop --apply --parallel </dev/null || true
 TARGET=3b6d4727775487669019d6c3d74c008cd61b75c0
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "cd ~/nvmodels/spark-ds41f && git checkout -q --detach $TARGET && echo \"\$(hostname) \$(git rev-parse HEAD) dirty=\$(git status --porcelain | wc -l)\"" </dev/null || echo "$n checkout_failed"
+  ssh -n $n "cd ~/nvmodels/spark-ds41f && git checkout -q --detach $TARGET && (git branch -D site/copy31-screen >/dev/null 2>&1 || true) && echo \"\$(hostname) \$(git rev-parse HEAD) dirty=\$(git status --porcelain | wc -l)\"" </dev/null || echo "$n checkout_failed"
 done
 EOF
 ```
@@ -363,7 +378,7 @@ date -u +%FT%TZ
 EOF
 ```
 
-预期：`start rc=0`，`cluster ready; memory guards are active on all nodes`。若 6.2 失败，立即执行回滚：四节点 `git checkout -q --detach dcebc4d5b`（1129）后重跑 `cluster start --replace --apply`。
+预期：`start rc=0`，`cluster ready; memory guards are active on all nodes`。若 6.2 失败，立即执行回滚：四节点 `git checkout -q --detach dcebc4d5bcc8004636b488cc7339afe180eaf484`（1129 完整 40 位 SHA）后重跑 `cluster start --replace --apply`。
 
 ### 6.3 恢复核对（`doctor --live`、health、models、四节点绑定）
 
@@ -407,11 +422,12 @@ EOF
 | 4.0 Control（纯 1201：确定性 6 次 + single-stream） | T+14–T+28 | 14 min | 28 min |
 | 4.1 Arm 0（确定性 6 次 + quality + single-stream） | T+28–T+46 | 18 min | 36 min |
 | 4.2 Arm 1 Boot 1 + Boot 2（含确定性 6 次） | T+46–T+136 | 90 min | 130 min |
-| 4.3 Arm 2（可选，单独 boot） | T+136–T+150 | 27 min | T+110 后跳过 |
+| 4.3 Arm 2（可选，单独 boot） | T+120–T+150 | 27 min | Arm 1 结束后早于 T+120 才跑，否则跳过 |
 | 6 恢复 + 核对 | T+145–T+160 | 15 min | T+150 起不再开始新套件，已开始步骤 T+160 截断并立即恢复，T+180 前生产必回 |
 
 ## 9. 回执落盘与带回证据
 
-- 本机 `~/rt1213w/*.txt`：`1-precheck`、`2-watchdog`、`2-hold`、`2-stop`、`3-relay`、`4-arm0`、`4-arm1-b1`、`4-arm1-b2`、（可选 `4-arm2`）、`5-tables`、`6-restore`、`7-verify`。
+- 本机 `~/rt1213w/*.txt`：`1-precheck`、`2-watchdog`、`2-hold`、`2-stop`、`3-relay`、`4-control`、`4-arm0`、`4-arm1-b1`、`4-arm1-b2`、（可选 `4-arm2`）、`5-tables`、`6-restore`、`7-verify`。
+
 - head `~/rt1213w/`：`hb.log`、`arm0-quality/`、`arm1-quality/`、`suites/`。
 - 汇报中照抄：四节点恢复核对输出、`doctor --live` 输出、`5-tables.txt` 完整对照表、每步起止时间与 rc。
