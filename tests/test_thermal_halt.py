@@ -118,6 +118,7 @@ def _run_suite_with_samples(
                     watch._temperature("dgx1", sample)
                 return 130 if self.interrupted else 0
 
+        spark.sonar.checkout()  # verified now: the Popen below is the suite's child only
         with mock.patch.object(spark, "configuration", return_value=(cluster, nodes, {})), \
                 mock.patch.object(spark, "bench_identity", return_value=identity), \
                 mock.patch.object(spark, "cool_nodes", return_value=[]), \
