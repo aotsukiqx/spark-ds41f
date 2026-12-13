@@ -93,3 +93,77 @@ All arms unify on `releases/spark-ds41f-1201/cluster.json` shape `tp4-switched-e
 3. Bit-exact greedy determinism of Arm 0 and Arm 1 against `spark-ds41f:1201`.
 4. Real `release-eb1a` (2 boots), `single-stream`, `sampled`, and `quality` numbers on `spark-eb1a`.
 5. Optional Arm 2 (`SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`) impact on TP4 `c8`/`c16`.
+
+## Results
+
+Measured on `spark-eb1a` in maintenance window `ctx_aee3f8d084d6` (2026-12-13 13:19–15:55 CST) running `window-brief.md` at commit `8976d58fb4`. **Verdict:** `deferred (owner ruling 2026-12-13): validated, default-off candidate; rides with the next image build`.
+
+### Summary Table (Verbatim from `receipts/window-1213/5-tables.txt` and per-arm logs)
+
+| Arm / Step | Metric | Reference (`2026-12-01` 1201) | Measured | Change | ±95% / Margin | Verdict | Receipt `file:line` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Control (`ctrl`) | `single-stream` `c1` output tok/s | `86.753` | `85.767` | `-1.14%` | `±3.26%` | `same` | `receipts/window-1213/5-tables.txt:14` |
+| Control (`ctrl`) | `single-stream` `c1` decode tok/s, paired | `87.547` | `86.395` | `+0.08%` | `±0.33%` | `same` | `receipts/window-1213/5-tables.txt:15` |
+| Control (`ctrl`) | Determinism (`r6g_lp` / `r6g_txt`) | `18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2` | Match (`identical: true`) | `0 diffs` | — | `identical` | `receipts/window-1213/4-control.txt:36-37` |
+| Arm 0 (`arm0`) | Determinism (all 6 runs, `--wide`) | `18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2` | All 6 match (`identical: true`) | `0 diffs` | — | `identical` | `receipts/window-1213/4-arm0.txt:36-41` |
+| Arm 0 (`arm0`) | `quality` gate | — (no 1201 record) | `ok=True passed=5/5 errors=None sha256=9fa4c641f714ddb1` | — | — | pass | `receipts/window-1213/5-tables.txt:1` |
+| Arm 0 (`arm0`) | `single-stream` `c1` output tok/s | `86.753` | `86.930` | `+0.20%` | `±2.74%` | `same` | `receipts/window-1213/5-tables.txt:38` |
+| Arm 0 (`arm0`) | `single-stream` `c1` decode tok/s, paired | `87.356` | `87.065` | `+0.20%` | `±0.17%` | `better` | `receipts/window-1213/5-tables.txt:39` |
+| Arm 1 (`arm1`) | Determinism (all 6 runs, `--wide`) | `18d619615e51` / `d65686498eb8` / `0a2dacdde6ff` / `12fd825767d2` | All 6 match (`identical: true`) | `0 diffs` | — | `identical` | `receipts/window-1213/4-arm1-b1.txt:41-46` |
+| Arm 1 (`arm1`) | `quality` gate | — (matches Arm 0 digest) | `ok=True passed=5/5 errors=None sha256=9fa4c641f714ddb1` | `0 diffs` vs Arm 0 | — | pass | `receipts/window-1213/5-tables.txt:2` |
+| Arm 1 (`arm1`, 2 boots) | `grid: decode geometric mean (20)` | `1201-8192` | repeat `-0.21%` | `+0.22%` | `±0.09%` / margin `0.38%` | `same (both candidate boots; recorded A/A floor)` | `receipts/window-1213/5-tables.txt:53` |
+| Arm 1 (`arm1`, 2 boots) | `c16: decode tok/s, paired` | `17.146` (`111`) | `17.074` (B1) / `17.114` (B2) | `+0.76%` | `±0.36%` / margin `0.52%` | `better (both candidate boots; window tok/s +0.77% ±1.00%)` | `receipts/window-1213/5-tables.txt:54,111,225` |
+| Arm 1 (`arm1`, 2 boots) | `c16: output tok/s` | `274.937` | `277.060` (B1) / `277.270` (B2) | `+0.77%` | `±1.00%` / margin `1.08%` | `same` | `receipts/window-1213/5-tables.txt:55,110,224` |
+| Arm 1 (`arm1`, 2 boots) | `c8: decode tok/s, paired` | `26.013` / `25.998` | `26.415` (B1) / `26.529` (B2) | `+1.22%` | `±0.62%` / margin `1.11%` | `better (both candidate boots; window tok/s +0.55% ±1.58%)` | `receipts/window-1213/5-tables.txt:56,127,241` |
+| Arm 1 (`arm1`, 2 boots) | `c8: output tok/s` | `208.120` | `209.263` (B1) / `211.677` (B2) | `+0.55%` | `±1.58%` / margin `2.73%` | `same` | `receipts/window-1213/5-tables.txt:57,126,240` |
+| Arm 1 (`arm1`, 2 boots) | `poisson: output tok/s` | `180.280` | `180.323` (B1) / `180.310` (B2) | `+0.02%` | `±19.87%` / margin `19.88%` | `same` | `receipts/window-1213/5-tables.txt:58,142,256` |
+| Arm 1 (`arm1`, B1 / B2) | `poisson: decode tok/s, paired` | `31.853` | `33.267` (B1, `+3.92% ±0.60%`) / `33.005` (B2, `+3.56% ±0.56%`) | `+3.92%` / `+3.56%` | `±0.60%` / `±0.56%` | `better` | `receipts/window-1213/5-tables.txt:143,257` |
+| Arm 1 (`arm1`, 2 boots) | `stall-3 / 11 / 15` prefill under decode | `6611.893` / `5842.004` / `6122.441` | B2: `6482.553` / `5885.964` / `6213.952` | `-0.99%` / `+0.29%` / `+1.04%` | `±4.84%` / `±2.91%` / `±5.76%` | `same` | `receipts/window-1213/5-tables.txt:59-61,279,291,303` |
+| Arm 1 (`arm1-again`, B2 only) | `prefill` `32,768` / `131,072` / `262,144` tok/s | `9201.750` / `9667.852` / `9574.215` | `9233.144` / `9708.949` / `9677.611` | `+0.34%` / `+0.43%` / `+1.08%` | `±1.00%` / `±0.50%` / `±2.72%` | `same` | `receipts/window-1213/5-tables.txt:307-309` |
+| Arm 1 (`arm1`, B1) | `single-stream` `c1` output / paired decode | `86.753` / `87.356` | `87.323` / `87.503` | `+0.66%` / `+0.54%` | `±2.98%` / `±0.47%` | `same` / `better` | `receipts/window-1213/5-tables.txt:444-445` |
+
+### Unmeasured Items and Window Deviations
+
+- **Unmeasured (3 items):**
+  1. **Arm 2** (`SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`): skipped by scope ruling.
+  2. **`sampled` suite** (`c1`/`c8`/`c16`): skipped per `window-brief.md` section 7 priority order after Boot 1's `release-eb1a` was halted by the thermal guard (ruling `msg_812d523afe09`).
+  3. **Boot 1 `prefill`**: not reached because Boot 1's `release-eb1a` halted at `spark-141e` 83 °C before `prefill` (`receipts/window-1213/4-arm1-b1.txt:344`); Boot 2 completed `prefill` (`receipts/window-1213/5-tables.txt:307-309`).
+- **Authorized deviations from `window-brief.md`:**
+  1. `window-brief.md` sections 4.0 / 4.1 / 4.2 omitted `--tokens 192 --long-lines 700 --wide` on the four `scripts/sonar_determinism.py` calls; per ruling `msg_655b90f1c560`, Control was not rerun and the three flags were added starting from Arm 0.
+  2. Boot 2's `release-eb1a` added `--cool-below 60 --cool-timeout 60` (ruling `msg_812d523afe09`).
+- **Limitation:** `c8`, `c16`, and `poisson` are compared only against the recorded `2026-12-01` 1201 suite (`manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched`), with no same-day 1201 control for those three points (Control ran `single-stream` only); therefore those deltas cannot separate patch effect from day-to-day drift. `c1` has a same-day Control (`ctrl`).
+
+### Next Image Build Promotion Plan ("下次建镜像时怎么上")
+
+- **What promotion requires:**
+  1. Include `vllm/0875-concave-copy31-and-marginal-dead-rows-tau.patch` and `vllm/0876-break-dead-rows-estimator-starvation-deadlock.patch` in the deployment vLLM series.
+  2. Keep the 7 `#1361` env vars **default-off** (unset) until enabled on the production shape; enabling Arm 1 requires setting all 7 (verified against `screen-1201-arm1-dev.json` and container env echoes in `receipts/window-1213/4-arm1-b1.txt:34-40`):
+     - `SPARK_DS41F_COPY_MIN_MATCH=16`
+     - `SPARK_DS41F_COPY_MAX_DRAFTS=31`
+     - `SPARK_DS41F_COPY_INITIAL_DRAFTS=8`
+     - `SPARK_DS41F_C1_CONCAVE_COPY=1`
+     - `SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1`
+     - `SPARK_DS41F_MARGINAL_TAU=1`
+     - `SPARK_DS41F_MARGINAL_TAU_CAP=0.25`
+     ("Default-off" means these 7 env vars are unset; 0876 starvation escape is always on.)
+- **Required follow-up verification before enabling in production:**
+  1. `sampled` suite (`c1` / `c8` / `c16`) — unmeasured in this window.
+  2. Same-day 1201 `c8` and `c16` control — this window only compared `c8`/`c16`/`poisson` against `2026-12-01` recorded runs.
+
+### What These Results Do Not Show
+
+- Behaviour on other stacks or cluster shapes (`tp4-ring`, `tp3-triangle`, `tp8`).
+- Arm 2 (`SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES=163840`) — not run.
+- `sampled` (non-greedy) decode stability — not run.
+- Boot 1 `prefill` — halted before `prefill`.
+- Same-day 1201 control for `c8`, `c16`, or `poisson`.
+
+## Errata
+
+1. **Thermal-guard halt in Boot 1 (`4-arm1-b1.txt:344`):** `bench` halted `release-eb1a` after `stall-15` with `HALT: spark-141e: GPU at 83 C is within 5 C of its thermal slowdown limit`, while all four nodes reported `thermal slowdown 0.0 ms` (`4-arm1-b1.txt:193-196`).
+2. **`--cool-below 0` scope:** `bench --cool-below 0` only skips pre-step cooling wait; it does not disable the 5 °C headroom floor (`THERMAL_HEADROOM_FLOOR_C`, `spark_ds41f/bench.py:68,206`). Consequently, `window-brief.md`'s statement "不设温度中止" cannot be achieved via `--cool-below 0` alone.
+3. **Determinism flags on Control (`4-control.txt:34-35,38-39`):** Four of Control's six determinism runs (`scripts/sonar_determinism.py`) ran without `--tokens 192 --long-lines 700 --wide`, so their long-prompt hashes (`547c1c1cbf91` / `9a833fcd4f46`) are not directly comparable to the recorded `--long-lines 700` hashes (`d65686498eb8` / `12fd825767d2`). The two `token_determinism_text.py` runs on Control (`4-control.txt:36-37`) and all six runs on Arm 0 (`4-arm0.txt:36-41`) and Arm 1 (`4-arm1-b1.txt:41-46`) carried all three flags and matched all four recorded hashes with `identical: true`.
+4. **Receipt hygiene (kept verbatim per 2026-12-13 ruling):**
+   - Expanded credential patterns (`ghp_|Bearer|ssh-rsa|BEGIN (RSA|OPENSSH|EC)|token=|api[_-]?key|Authorization|X-Api-Key|sk-|AKIA|-----BEGIN`, case-insensitive): `0` hits across all 13 files; the broad `token|secret|password|bearer|api[_-]?key` filter matches only metric/flag names (`token_diffs`, `tokens`, `tokens/step`, `tokens_per_step`, `context_tokens`, `--tokens`, `given-token`, `token/logprob`; no `secret`, `password`, `bearer`, or `api_key`).
+   - The only IPv4 address across all 13 files is `192.168.2.23` (head node API address, 7 lines total; `site/on-main` already has 450 files under `experiments/` with `192.168.*`).
+

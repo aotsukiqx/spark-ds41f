@@ -833,6 +833,15 @@ committed token, step time and serving tok/s alongside the kernel timings.
     rows from routed MoE at mid-network (Layer 16/20) while masking pruned rows
     as rejected in `rejection_sampler` cuts half of those wasted routed-expert
     DRAM reads while keeping all accepted target tokens 100% bit-exact.
+    *Screened 2026-12-13:* `experiments/2026-12-13-copy31-dead-rows-starvation/`
+    screened CopyDrafter `max_drafts=31` + concave `c1` copy + unclamped marginal
+    DeadRows `tau` (`0875`) and DeadRows estimator starvation escape (`0876`) on
+    `spark-eb1a` (`spark-ds41f:1201`): all 6 determinism runs `identical: true`
+    matching the 4 recorded hashes on Arm 0 and Arm 1, `quality` `5/5` identical
+    digest, `c1` paired `+0.54%`, `c8` paired `+1.22%`, `c16` paired `+0.76%`,
+    `poisson` paired `+3.92%`/`+3.56%` (two boots vs `2026-12-01` recorded);
+    Arm 2, `sampled`, and Boot 1 `prefill` unmeasured. Deferred by owner ruling
+    2026-12-13 as a validated, default-off candidate for the next image build.
 14. **Engram row-cache capacity on live traffic.** Each disk Engram reader
     (layers 1 and 14) keeps a 65,536-row 4-way row cache (17.3 MiB);
     `SPARK_DS41F_ENGRAM_ROW_CACHE_ROWS` resizes it without a rebuild. The size
