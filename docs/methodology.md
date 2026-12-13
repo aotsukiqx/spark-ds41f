@@ -99,10 +99,17 @@ thermal zone below 55 °C.
   curve that cannot be stopped fails the run.
 - The bench report's `cooling` section records each node's start and final
   temperature, whether it was cooled, and for how long.
-- `--cool-below` changes the threshold (0 skips the check). `--cool-timeout`
-  (default 600 s) bounds the wait; a node that cannot cool aborts the bench.
+- `--cool-below` changes only the pre-run cooling threshold (0 skips the pre-run
+  wait); it does not control mid-run thermal halts. `--cool-timeout` (default
+  600 s) bounds the wait; a node that cannot cool aborts the bench.
 - `scripts/lab.py` kernel jobs apply the same check to their nodes before
   replaying.
+- While measuring, `bin/spark bench` halts when a GPU's thermal headroom drops
+  to or below `--thermal-halt-headroom` (default 5 °C; `0` halts at the
+  slowdown limit itself; `off` disables only this headroom halt while keeping
+  the 98 °C board ceiling and `thermal_slowdown_ms` recording active). The
+  configured value is recorded in `conditions.json` (and `bench.json`'s
+  `workload` section) and logged at startup.
 
 Report TTFT, per-stream and aggregate TPS, total wall time, prompt/decode token
 counts, and variability across complete runs. Performance is not accepted at the
