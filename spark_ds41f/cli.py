@@ -9,6 +9,7 @@ import fcntl
 import functools
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -59,6 +60,23 @@ def positive_compile_jobs(value: str) -> int:
     if result < 1:
         raise argparse.ArgumentTypeError("expected a positive integer")
     return result
+
+
+def thermal_halt_headroom(value: str) -> float | None:
+    text = value.strip()
+    if text.lower() == "off":
+        return None
+    try:
+        parsed = float(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(
+            f"expected a non-negative number in C or 'off': {value!r}"
+        ) from error
+    if not math.isfinite(parsed) or parsed < 0 or text.startswith("-"):
+        raise argparse.ArgumentTypeError(
+            f"expected a non-negative number in C or 'off': {value!r}"
+        )
+    return parsed
 
 
 def parser() -> argparse.ArgumentParser:
@@ -288,15 +306,26 @@ def parser() -> argparse.ArgumentParser:
         "--cool-below",
         type=float,
         default=COOL_BELOW_C,
-        help=f"before measuring, bring every node's hottest thermal zone below this many C "
-        f"(default {COOL_BELOW_C:g}), at the maximum dgx-fan-control floor when needed, then "
-        "restore its usual fan control; 0 skips",
+        help=f"pre-run cooling only: before measuring, bring every node's hottest thermal zone below "
+        f"this many C (default {COOL_BELOW_C:g}), at the maximum dgx-fan-control floor when needed, "
+        "then restore its usual fan control; 0 skips pre-run cooling (does not affect the mid-run "
+        "thermal halt, which --thermal-halt-headroom controls)",
     )
     bench.add_argument(
         "--cool-timeout",
         type=float,
         default=COOL_TIMEOUT_S,
         help=f"seconds a node may take to cool before the bench aborts (default {COOL_TIMEOUT_S:g})",
+    )
+    bench.add_argument(
+        "--thermal-halt-headroom",
+        type=thermal_halt_headroom,
+        default=THERMAL_HEADROOM_FLOOR_C,
+        metavar="C|off",
+        help=f"mid-run GPU thermal halt: stop the bench when a GPU's headroom to its thermal slowdown "
+        f"limit drops to or below this many C (default {THERMAL_HEADROOM_FLOOR_C:g}; 0 halts at the "
+        "slowdown limit itself and does not disable the check; 'off' disables this headroom halt "
+        f"while keeping the {BOARD_CEILING_C:g} C board ceiling and thermal slowdown recording active)",
     )
     bench.add_argument("--min-samples", type=int, help="default 3, or 6 with --full")
     bench.add_argument("--max-samples", type=int, help="default 4, or 40 with --full")

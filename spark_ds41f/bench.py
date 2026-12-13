@@ -70,6 +70,31 @@ THERMAL_HEADROOM_FLOOR_C = 5.0
 BOARD_CEILING_C = 98.0
 
 
+def thermal_headroom_floor_record(floor_c: float | None) -> float | str:
+    """How conditions.json and bench.json record the configured headroom halt floor."""
+    return "off" if floor_c is None else float(floor_c)
+
+
+def thermal_headroom_floor_line(floor_c: float | None) -> str:
+    """Startup log line describing the active GPU thermal headroom halt threshold."""
+    if floor_c is None:
+        return (
+            f"WARN: thermal headroom halt: off (default {THERMAL_HEADROOM_FLOOR_C:g} C); "
+            f"board {BOARD_CEILING_C:g} C ceiling and thermal slowdown recording stay active"
+        )
+    if floor_c < THERMAL_HEADROOM_FLOOR_C:
+        return (
+            f"WARN: thermal headroom halt: <= {floor_c:g} C "
+            f"(lowered from default {THERMAL_HEADROOM_FLOOR_C:g} C)"
+        )
+    if floor_c > THERMAL_HEADROOM_FLOOR_C:
+        return (
+            f"thermal headroom halt: <= {floor_c:g} C "
+            f"(stricter than default {THERMAL_HEADROOM_FLOOR_C:g} C)"
+        )
+    return f"thermal headroom halt: <= {floor_c:g} C"
+
+
 def parse_thermal(text: str) -> dict:
     """One node sample: nvidia-smi fields, then the hottest thermal zone (m°C)."""
 
@@ -117,9 +142,18 @@ class MemoryWatch:
         "i=$((i + 1)); sleep 1; done"
     )
 
-    def __init__(self, nodes: dict, floor_gib: float, halt) -> None:
+    thermal_headroom_floor_c: float | None = THERMAL_HEADROOM_FLOOR_C
+
+    def __init__(
+        self,
+        nodes: dict,
+        floor_gib: float,
+        halt,
+        thermal_headroom_floor_c: float | None = THERMAL_HEADROOM_FLOOR_C,
+    ) -> None:
         self.floor_kib = floor_gib * 1048576
         self.floor_gib = floor_gib
+        self.thermal_headroom_floor_c = thermal_headroom_floor_c
         self.halt = halt
         self.lock = threading.Lock()
         self.state: dict[str, dict] = {}
@@ -203,10 +237,15 @@ class MemoryWatch:
                 "bench ceiling (critical trip 104 C)"
             )
         headroom = sample["headroom_c"]
-        if headroom is not None and headroom <= THERMAL_HEADROOM_FLOOR_C:
+        floor = self.thermal_headroom_floor_c
+        if floor is not None and headroom is not None and headroom <= floor:
+            detail = (
+                "" if floor == THERMAL_HEADROOM_FLOOR_C
+                else f" (floor {floor:g} C)"
+            )
             self.halt(
                 f"{name}: GPU at {sample['gpu_c']:g} C is within {headroom:g} C of its "
-                "thermal slowdown limit"
+                f"thermal slowdown limit{detail}"
             )
 
     def wait_ready(self, timeout: float = 30) -> None:
@@ -809,7 +848,12 @@ def bench_suite(args: argparse.Namespace, cluster: dict, nodes: dict, config_nam
     if not output.is_absolute():
         output = ROOT / output
     output.mkdir(parents=True, exist_ok=True)
-    conditions: dict = {"cooling": None, "fan_curve": []}
+    floor_c = getattr(args, "thermal_halt_headroom", THERMAL_HEADROOM_FLOOR_C)
+    conditions: dict = {
+        "cooling": None,
+        "fan_curve": [],
+        "thermal_headroom_floor_c": thermal_headroom_floor_record(floor_c),
+    }
     halted: list[str] = []
     child: dict[str, subprocess.Popen] = {}
 
@@ -821,7 +865,8 @@ def bench_suite(args: argparse.Namespace, cluster: dict, nodes: dict, config_nam
         if "process" in child and child["process"].poll() is None:
             child["process"].send_signal(signal.SIGINT)
 
-    memory = MemoryWatch(nodes, float(cluster["host"]["memguard_gib"]) + 1, halt)
+    print(thermal_headroom_floor_line(floor_c), flush=True)
+    memory = MemoryWatch(nodes, float(cluster["host"]["memguard_gib"]) + 1, halt, floor_c)
     code = SUITE_REFUSED
     try:
         try:
@@ -975,11 +1020,18 @@ def command_bench(args: argparse.Namespace) -> int:
     output.mkdir(parents=True, exist_ok=True)
     args.output_dir = output
     report_path = output / "bench.json"
+    floor_c = getattr(args, "thermal_halt_headroom", THERMAL_HEADROOM_FLOOR_C)
     report = {
         "schema": BENCH_SCHEMA,
         "started_utc": stamp,
         "identity": identity,
-        "workload": matrix.workload(args, base, suites, memory_floor_gib=floor_gib),
+        "workload": matrix.workload(
+            args,
+            base,
+            suites,
+            memory_floor_gib=floor_gib,
+            thermal_headroom_floor_c=thermal_headroom_floor_record(floor_c),
+        ),
         "reference": str(reference_path.relative_to(ROOT)) if reference_path and reference_path.is_relative_to(ROOT) else (str(reference_path) if reference_path else None),
         "suites": {},
     }
@@ -988,7 +1040,8 @@ def command_bench(args: argparse.Namespace) -> int:
         report_path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 
     print(f"benchmarking {base} ({config_name}); writing {report_path}", flush=True)
-    bench = matrix.Sampler(base, guard=lambda halt: MemoryWatch(nodes, floor_gib, halt))
+    print(thermal_headroom_floor_line(floor_c), flush=True)
+    bench = matrix.Sampler(base, guard=lambda halt: MemoryWatch(nodes, floor_gib, halt, floor_c))
 
     def cool_phase(phase: str) -> list[dict]:
         try:
