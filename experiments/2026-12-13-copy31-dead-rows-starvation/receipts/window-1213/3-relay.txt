@@ -1,0 +1,12 @@
+spark-eb1a 8976d58fb407dd9372d2bf4a4482d48de07118cf dirty=0
+09bcb5c0f7cbb293d973946aa64c008d33a87492339d969d3469d2485909e65a  experiments/2026-12-13-copy31-dead-rows-starvation/screen/speculative.py
+8014b3062fc89fc2d253c677db63e0f5979ea560881800f71c9d16e0e23692fd  experiments/2026-12-13-copy31-dead-rows-starvation/screen/adaptive_verification.py
+spark-141e 8976d58fb407dd9372d2bf4a4482d48de07118cf dirty=0
+09bcb5c0f7cbb293d973946aa64c008d33a87492339d969d3469d2485909e65a  experiments/2026-12-13-copy31-dead-rows-starvation/screen/speculative.py
+8014b3062fc89fc2d253c677db63e0f5979ea560881800f71c9d16e0e23692fd  experiments/2026-12-13-copy31-dead-rows-starvation/screen/adaptive_verification.py
+spark-a89f 8976d58fb407dd9372d2bf4a4482d48de07118cf dirty=0
+09bcb5c0f7cbb293d973946aa64c008d33a87492339d969d3469d2485909e65a  experiments/2026-12-13-copy31-dead-rows-starvation/screen/speculative.py
+8014b3062fc89fc2d253c677db63e0f5979ea560881800f71c9d16e0e23692fd  experiments/2026-12-13-copy31-dead-rows-starvation/screen/adaptive_verification.py
+spark-2fe7 8976d58fb407dd9372d2bf4a4482d48de07118cf dirty=0
+09bcb5c0f7cbb293d973946aa64c008d33a87492339d969d3469d2485909e65a  experiments/2026-12-13-copy31-dead-rows-starvation/screen/speculative.py
+8014b3062fc89fc2d253c677db63e0f5979ea560881800f71c9d16e0e23692fd  experiments/2026-12-13-copy31-dead-rows-starvation/screen/adaptive_verification.py

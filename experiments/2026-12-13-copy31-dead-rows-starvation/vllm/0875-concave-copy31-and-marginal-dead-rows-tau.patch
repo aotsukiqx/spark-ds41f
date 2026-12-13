@@ -1,0 +1,222 @@
+From 08841dde0d785ba8dbcf0216ec04171f1df311cf Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Sun, 13 Dec 2026 11:15:04 +0800
+Subject: [PATCH] spec_decode: concave c1 copy31 and unclamped marginal
+ dead-rows tau
+
+---
+ .../test_concave_copy31_marginal_tau.py       | 88 +++++++++++++++++++
+ vllm/config/speculative.py                    | 12 ++-
+ .../gpu/spec_decode/adaptive_verification.py  | 49 ++++++++++-
+ 3 files changed, 143 insertions(+), 6 deletions(-)
+ create mode 100644 tests/v1/spec_decode/test_concave_copy31_marginal_tau.py
+
+diff --git a/tests/v1/spec_decode/test_concave_copy31_marginal_tau.py b/tests/v1/spec_decode/test_concave_copy31_marginal_tau.py
+new file mode 100644
+index 000000000..85b7d7f1a
+--- /dev/null
++++ b/tests/v1/spec_decode/test_concave_copy31_marginal_tau.py
+@@ -0,0 +1,88 @@
++"""Unit tests for 0001-concave-copy31-and-marginal-dead-rows-tau.patch.
++
++Run inside a spark-ds41f:1126 container with the patched files mounted:
++    python3 -m pytest -q test_concave_copy31_marginal_tau.py
++"""
++import importlib
++import numpy as np
++import pytest
++
++
++def _reload_av(monkeypatch, env: dict[str, str]):
++    for k in (
++        "SPARK_DS41F_C1_CONCAVE_COPY",
++        "SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU",
++        "SPARK_DS41F_MARGINAL_TAU",
++        "SPARK_DS41F_MARGINAL_TAU_CAP",
++    ):
++        monkeypatch.delenv(k, raising=False)
++    for k, v in env.items():
++        monkeypatch.setenv(k, v)
++    import vllm.v1.worker.gpu.spec_decode.adaptive_verification as av
++
++    return importlib.reload(av)
++
++
++def test_c1_concave_copy_reduces_cost_past_16_rows(monkeypatch):
++    av_stock = _reload_av(monkeypatch, {"SPARK_DS41F_C1_CONCAVE_COPY": "0"})
++    inst_stock = av_stock.AdaptiveVerificationManager.__new__(
++        av_stock.AdaptiveVerificationManager
++    )
++    inst_stock.row_cost = 0.035
++    inst_stock.high_row_cost_knee = 16
++    inst_stock.dead_rows_tau = 0.2
++    inst_stock._is_calibrated = lambda: True
++
++    rows = np.array([1, 6, 16, 24, 32], dtype=np.int64)
++    c_stock = inst_stock._step_cost(rows, num_sampling_requests=1)
++
++    av_concave = _reload_av(monkeypatch, {"SPARK_DS41F_C1_CONCAVE_COPY": "1"})
++    inst_concave = av_concave.AdaptiveVerificationManager.__new__(
++        av_concave.AdaptiveVerificationManager
++    )
++    inst_concave.row_cost = 0.035
++    inst_concave.high_row_cost_knee = 16
++    inst_concave.dead_rows_tau = 0.2
++    inst_concave._is_calibrated = lambda: True
++
++    c_concave = inst_concave._step_cost(rows, num_sampling_requests=1)
++
++    # Identical through the 16-row knee, strictly cheaper (concave) past row 16
++    assert np.allclose(c_stock[:3], c_concave[:3])
++    assert c_concave[3] < c_stock[3]
++    assert c_concave[4] < c_stock[4]
++    # Marginal slope past row 16 must not exceed the 6..16 slope
++    slope_mid = (c_concave[2] - c_concave[1]) / 10.0
++    slope_hi = (c_concave[4] - c_concave[2]) / 16.0
++    assert slope_hi <= slope_mid + 1e-9
++
++
++def test_unclamped_dead_rows_tau_honors_configured_threshold(monkeypatch):
++    av_stock = _reload_av(monkeypatch, {"SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU": "0"})
++    inst_stock = av_stock.AdaptiveVerificationManager.__new__(
++        av_stock.AdaptiveVerificationManager
++    )
++    inst_stock.row_cost = 0.035
++    inst_stock.dead_rows_tau = 0.2
++    inst_stock._is_calibrated = lambda: True
++    assert inst_stock.effective_dead_rows_tau(num_reqs=16) < 0.08
++
++    av_unclamped = _reload_av(monkeypatch, {"SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU": "1"})
++    inst_unclamped = av_unclamped.AdaptiveVerificationManager.__new__(
++        av_unclamped.AdaptiveVerificationManager
++    )
++    inst_unclamped.row_cost = 0.035
++    inst_unclamped.dead_rows_tau = 0.2
++    inst_unclamped._is_calibrated = lambda: True
++    assert inst_unclamped.effective_dead_rows_tau(num_reqs=16) == pytest.approx(0.2)
++
++
++def test_copy_drafts_env_override_stays_within_one_warp(monkeypatch):
++    from vllm.config.speculative import CopyDraftsConfig
++
++    cfg = CopyDraftsConfig(min_match=16, max_drafts=31, initial_drafts=8)
++    assert cfg.min_match == 16
++    assert cfg.max_drafts == 31
++    assert cfg.initial_drafts == 8
++    # 31 drafts + 1 bonus token = 32 slots (exact 1-warp dead_rows scan boundary)
++    assert cfg.max_drafts + 1 == 32
+diff --git a/vllm/config/speculative.py b/vllm/config/speculative.py
+index b99baaa60..2efe24011 100644
+--- a/vllm/config/speculative.py
++++ b/vllm/config/speculative.py
+@@ -1836,10 +1836,16 @@ class SpeculativeConfig:
+             # verifies; copy drafts are one-hot proposals, as greedy DSpark
+             # drafts are, so no draft logits exist for them. The lookahead is at
+             # least DSpark's block.
++            import os as _os
++
++            _c_min = int(_os.environ.get("SPARK_DS41F_COPY_MIN_MATCH", "16"))
++            _c_max = int(_os.environ.get("SPARK_DS41F_COPY_MAX_DRAFTS", "16"))
++            _c_init = int(_os.environ.get("SPARK_DS41F_COPY_INITIAL_DRAFTS", "8"))
++            _eff_max = max(_c_max, self.num_speculative_tokens)
+             self.copy_drafts = CopyDraftsConfig(
+-                max_drafts=max(
+-                    CopyDraftsConfig().max_drafts, self.num_speculative_tokens
+-                )
++                min_match=_c_min,
++                max_drafts=_eff_max,
++                initial_drafts=min(_c_init, _eff_max),
+             )
+ 
+         if (
+diff --git a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py b/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
+index f084c3edf..3a950b0b6 100644
+--- a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
++++ b/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
+@@ -64,6 +64,12 @@ SINGLE_REQ_CALIBRATED_ROW_COST_SCALE = float(
+     os.environ.get("SPARK_DS41F_C1_ROW_COST_SCALE", "2.5")
+ )
+ _PP_USE_ENGINE_REQS = os.environ.get("SPARK_DS41F_PP_USE_ENGINE_REQS", "0") == "1"
++_C1_CONCAVE_COPY = os.environ.get("SPARK_DS41F_C1_CONCAVE_COPY", "0") == "1"
++_UNCLAMP_DEAD_ROWS_TAU = (
++    os.environ.get("SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU", "0") == "1"
++)
++_MARGINAL_TAU = os.environ.get("SPARK_DS41F_MARGINAL_TAU", "0") == "1"
++_MARGINAL_TAU_CAP = float(os.environ.get("SPARK_DS41F_MARGINAL_TAU_CAP", "0.25"))
+ WIDE_ROW_COST_KNEE = 32
+ CALIBRATED_HIGH_ROW_COST_SCALE = 0.65
+ CALIBRATED_WIDE_ROW_COST_SCALE = 0.50
+@@ -501,6 +507,32 @@ class AdaptiveVerificationManager:
+                     )
+                 )
+                 r1 = np.minimum(rows, base_block)
++                if _C1_CONCAVE_COPY:
++                    hi_s = float(
++                        getattr(
++                            self,
++                            "calibrated_high_row_cost_scale",
++                            CALIBRATED_HIGH_ROW_COST_SCALE,
++                        )
++                    )
++                    w_knee = int(getattr(self, "wide_row_cost_knee", WIDE_ROW_COST_KNEE))
++                    w_s = float(
++                        getattr(
++                            self,
++                            "calibrated_wide_row_cost_scale",
++                            CALIBRATED_WIDE_ROW_COST_SCALE,
++                        )
++                    )
++                    r2 = np.maximum(np.minimum(rows, knee) - base_block, 0)
++                    r3 = np.maximum(np.minimum(rows, w_knee) - knee, 0)
++                    r4 = np.maximum(rows - w_knee, 0)
++                    return (
++                        1.0
++                        + c1_rc * r1
++                        + self.row_cost * r2
++                        + (self.row_cost * hi_s) * r3
++                        + (self.row_cost * w_s) * r4
++                    )
+                 if knee > base_block:
+                     r2 = np.maximum(np.minimum(rows, knee) - base_block, 0)
+                     r3 = np.maximum(rows - knee, 0)
+@@ -575,6 +607,8 @@ class AdaptiveVerificationManager:
+         if tau <= 0.0:
+             return 0.0
+         if self._is_calibrated() and self.row_cost > 0.0:
++            if _UNCLAMP_DEAD_ROWS_TAU:
++                return tau
+             eff_row_cost = self._calibrated_row_cost(num_reqs=num_reqs)
+             return min(tau, 2.0 * eff_row_cost / (1.0 + 3.0 * eff_row_cost))
+         return tau
+@@ -726,7 +760,10 @@ class AdaptiveVerificationManager:
+             utilities = expected_tokens / costs
+             draft_budget = int(np.argmax(utilities))
+             if (
+-                0 < num_verification_reqs < num_reqs
++                (
++                    (0 < num_verification_reqs < num_reqs)
++                    or (_MARGINAL_TAU and num_verification_reqs >= 2)
++                )
+                 and self._is_calibrated()
+                 and tau > 0.0
+                 and draft_budget > 0
+@@ -738,8 +775,14 @@ class AdaptiveVerificationManager:
+                     * (costs[k_ref + 1] - costs[k_ref])
+                     / costs[k_ref]
+                 )
+-                step_cap = float(
+-                    getattr(self, "calibrated_step_tau_cap", CALIBRATED_STEP_TAU_CAP)
++                step_cap = (
++                    _MARGINAL_TAU_CAP
++                    if _MARGINAL_TAU
++                    else float(
++                        getattr(
++                            self, "calibrated_step_tau_cap", CALIBRATED_STEP_TAU_CAP
++                        )
++                    )
+                 )
+                 self._step_dead_rows_tau = max(tau, min(step_cap, marginal_s))
+             else:
+-- 
+2.56.1
+

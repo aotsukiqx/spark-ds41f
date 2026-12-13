@@ -1,0 +1,10 @@
+1524869 python3 /home/colin/rt1213w/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_aee3f8d084d6",
+  "since": "2026-12-13T05:19:12Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-13T05:19:12Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for copy31 + marginal dead-rows tau + starvation escape screening (Arm 0/1/2); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-13-copy31-dead-rows-starvation/window-brief.md; owner opened the window"
+}

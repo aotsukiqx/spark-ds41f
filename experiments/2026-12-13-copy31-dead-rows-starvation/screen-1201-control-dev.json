@@ -1,0 +1,12 @@
+{
+  "notes": "Same-day pure-1201 control boot (dev mode, zero overlays, SPARK_DS41F_PREFILL_CHUNK_TIER=8192 from releases/spark-ds41f-1201/cluster.json tp4-switched-eb1a): verifies temperature-0 determinism hashes and single-stream c1 baseline before running Arm 0/1/2.",
+  "extends": {
+    "config": "releases/spark-ds41f-1201/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

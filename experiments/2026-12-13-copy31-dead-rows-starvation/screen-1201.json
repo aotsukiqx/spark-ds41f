@@ -1,0 +1,28 @@
+{
+  "notes": "Screening arm for vLLM 0875 (env-gated concave c1 copy31 + unclamped marginal dead-rows tau) and vLLM 0876 (always-on DeadRows/OnlineAcceptanceEstimator starvation escape) without an image: the production image spark-ds41f:1201 with both patched Python files bind-mounted read-only over /opt/spark-ds41f/candidate/vllm/ (first on PYTHONPATH). With no new environment variables set (Arm 0), behaviour matches production 1201. Everything else is the frozen 1201 recipe on tp4-switched-eb1a.",
+  "extends": {
+    "config": "releases/spark-ds41f-1201/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "mounts": [
+        [
+          "{checkout}/cache",
+          "/cache",
+          "rw"
+        ],
+        [
+          "{checkout}/experiments/2026-12-13-copy31-dead-rows-starvation/screen/speculative.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/config/speculative.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-13-copy31-dead-rows-starvation/screen/adaptive_verification.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py",
+          "ro"
+        ]
+      ]
+    }
+  }
+}

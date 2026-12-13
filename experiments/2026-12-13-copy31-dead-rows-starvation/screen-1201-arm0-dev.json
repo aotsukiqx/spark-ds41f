@@ -1,0 +1,11 @@
+{
+  "notes": "Arm 0 (default-invariance control, dev mode for release-eb1a suite): both vLLM 0875 and 0876 bind-mounted over spark-ds41f:1201 with zero new environment variables set, plus VLLM_SERVER_DEV_MODE=1 required by the release-eb1a engine grid step.",
+  "extends": {
+    "config": "experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}
