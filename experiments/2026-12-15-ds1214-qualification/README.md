@@ -131,21 +131,22 @@ single-stream c1 86.75 → 78.1 tok/s; sampled c16 269.66 → 242.7, c8 204.86 �
 these eight figures against the three 1201 records' `summary.output_tps.mean` (two decimals; its 90 % to
 one decimal, ROUND_HALF_UP), here, in the brief's two sentences and in `suite_lines.py`.
 
-**Timetable**: 52 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
+**Timetable**: 48 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
 come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;
-relay 34 s; drop 25 s; API ready +117.6 s with the repack), 4.3 and 4.4 from the 1201 records (6 min
-01 s; 21 min 45 s), 5.1 is a placeholder until window 1's restore is measured, 5.2 is 12-13's minute
-for the hold refresh and tables plus an unmeasured fetch. Skip rule (the coordinator's ruling of
-2026-12-15): 4.3 runs from `left >= 76` and also from 30 to 61, where 4.4 is skipped and only 4.3
-runs; 4.4 from `left >= 61`.
+relay 34 s; API ready +117.6 s with the repack). For 4.1 (the drop), the coordinator's ruling of 2026-12-15: expected 3 minutes = the previous 2 + 1; the extra minute covers the drop script's list mode (window 1, about 25 s, head node 14:39:52) and the hash gate (milliseconds).
+4.3 and 4.4 come from the 1201 records (6 min 01 s; 21 min 45 s), 5.1 from window 1's restore
+(measured 4 min 37 s, 09:46:52Z to 09:51:29Z; expected 6 minutes), 5.2 is 12-13's minute for the
+hold refresh and tables plus an unmeasured fetch. Skip rule (the coordinator's ruling of 2026-12-15):
+4.3 runs from `left >= 76` and also from 30 to 61, where 4.4 is skipped and only 4.3 runs; 4.4 from
+`left >= 61`.
 
 **Suite digests**: single-stream `7c59b27e8503a6be…` and sampled `ab647d3850241f3f…` on the window
 checkout equal the two 1201 records' `suite_sha256` (computed by 集群研发 at 15:13 on 2026-12-15; not
 recomputed here), so `--compare` will not be refused for the digest.
 
-**Still open**: the restore row's duration (window 1, step 6); both suites' duration on 1214; the
-dev-arm boot's duration (not measured yet); the list-mode receipts stay on the head node (5.3 does not
-fetch them); window 1's receipts on the head node are archived by 1.3, not fetched.
+**Still open**: both suites' duration on 1214; the dev-arm boot's duration (not measured yet); the
+list-mode receipts stay on the head node (5.3 does not fetch them); window 1's receipts on the head
+node are archived by 1.3, not fetched.
 
 ## Results (filled by the window worker)
 
