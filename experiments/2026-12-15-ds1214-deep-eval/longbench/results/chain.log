@@ -1,0 +1,25 @@
+{'at':'2026-12-16 00:00:02 CST','event':'baseline','file':'baseline.json','verdict':"clean: 120 polls over 596 s, 0 requests completed, peak running 0.0, waiting 0.0, 0 poll errors"}
+{'at':'2026-12-16 00:00:03 CST','event':'proxy','listen':'127.0.0.1:8903','min_interval_s':3.5}
+{'at':'2026-12-16 00:12:51 CST','event':'segment','exit':0,'wall_s':768}
+{'at':'2026-12-16 00:28:34 CST','event':'segment','exit':0,'wall_s':943}
+{'at':'2026-12-16 00:38:07 CST','event':'segment','exit':0,'wall_s':573}
+{'at':'2026-12-16 00:53:45 CST','event':'segment','exit':0,'wall_s':938}
+{'at':'2026-12-16 01:02:17 CST','event':'segment','exit':0,'wall_s':512}
+{'at':'2026-12-16 01:12:59 CST','event':'segment','exit':0,'wall_s':642}
+{'at':'2026-12-16 01:24:12 CST','event':'segment','exit':0,'wall_s':673}
+{'at':'2026-12-16 01:40:21 CST','event':'segment','exit':0,'wall_s':969}
+{'at':'2026-12-16 02:01:11 CST','event':'segment','exit':0,'wall_s':1250}
+{'at':'2026-12-16 02:12:58 CST','event':'segment','exit':0,'wall_s':707}
+{'at':'2026-12-16 02:19:50 CST','event':'segment','exit':0,'wall_s':412}
+{'at':'2026-12-16 02:31:28 CST','event':'segment','exit':0,'wall_s':698}
+{'at':'2026-12-16 02:46:51 CST','event':'segment','exit':0,'wall_s':923}
+{'at':'2026-12-16 02:54:28 CST','event':'segment','exit':0,'wall_s':457}
+{'at':'2026-12-16 03:04:55 CST','event':'segment','exit':0,'wall_s':627}
+{'at':'2026-12-16 03:13:07 CST','event':'segment','exit':0,'wall_s':492}
+{'at':'2026-12-16 03:19:24 CST','event':'segment','exit':0,'wall_s':377}
+{'at':'2026-12-16 03:33:02 CST','event':'segment','exit':0,'wall_s':818}
+{'at':'2026-12-16 03:48:00 CST','event':'segment','exit':0,'wall_s':898}
+{'at':'2026-12-16 03:56:12 CST','event':'segment','exit':0,'wall_s':492}
+{'at':'2026-12-16 04:10:01 CST','event':'segment','exit':0,'wall_s':829}
+{'at':'2026-12-16 04:26:49 CST','event':'segment','exit':10,'wall_s':1008}
+{'at':'2026-12-16 04:26:49 CST','event':'done'}

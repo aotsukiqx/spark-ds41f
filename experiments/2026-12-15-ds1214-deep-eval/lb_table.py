@@ -11,6 +11,10 @@ import json
 from pathlib import Path
 
 
+def pct(correct, n):
+    return 100.0 * correct / n
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--base', type=Path, required=True)
@@ -27,11 +31,11 @@ def main():
     for name in order:
         b, r = base['by_domain'][name], run['by_domain'][name]
         out.append('| %s | %d / %d | %d | %.1f %% | %d | %.1f %% | %+.1f |' % (
-            name, b['n'], r['n'], b['correct'], 100 * b['accuracy'], r['correct'], 100 * r['accuracy'],
-            100 * (r['accuracy'] - b['accuracy'])))
+            name, b['n'], r['n'], b['correct'], pct(b['correct'], b['n']), r['correct'], pct(r['correct'], r['n']),
+            pct(r['correct'], r['n']) - pct(b['correct'], b['n'])))
     out.append('| **All** | %d / %d | **%d** | %.1f %% | **%d** | %.1f %% | %+.1f |' % (
-        base['answered'], run['answered'], base['correct'], 100 * base['accuracy'], run['correct'], 100 * run['accuracy'],
-        100 * (run['accuracy'] - base['accuracy'])))
+        base['answered'], run['answered'], base['correct'], pct(base['correct'], base['answered']), run['correct'], pct(run['correct'], run['answered']),
+        pct(run['correct'], run['answered']) - pct(base['correct'], base['answered'])))
     out.append('')
     for key, title, order2 in (('by_difficulty', 'difficulty', ['easy', 'hard']),
                                ('by_length', 'length class', ['short', 'medium', 'long']),
@@ -45,7 +49,7 @@ def main():
             if not b or not r:
                 continue
             out.append('| %s | %d / %d | %d | %.1f %% | %d | %.1f %% |' % (
-                name, b['n'], r['n'], b['correct'], 100 * b['accuracy'], r['correct'], 100 * r['accuracy']))
+                name, b['n'], r['n'], b['correct'], pct(b['correct'], b['n']), r['correct'], pct(r['correct'], r['n'])))
         out.append('')
     out.append('| Statuses | 1017 | 1214 |')
     out.append('|---|---|---|')

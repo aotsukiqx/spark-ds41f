@@ -1,0 +1,15 @@
+## run-d
+window: segment 1 start 2026-12-15T16:00:04Z to segment 22 end 2026-12-15T20:26:49Z; 22 segments, 462 attempts, 462 finished receipts
+engine request_success_total delta (segments/seg-01-metrics-before.txt to seg-22-metrics-after.txt): {"abort": 0.0, "error": 0.0, "length": 8.0, "preemptions": 0.0, "repetition": 0.0, "stop": 454.0} (stop+length+repetition = 462)
+proxy POST /v1/chat/completions in the window: 462 (statuses {200: 463}); the probe before the window: 1; proxy POSTs in all: 463
+LEDGER-1 MATCH: engine 462, proxy POSTs in the window 462, run-d
+access-log query (UTC): 2026-12-15T16:00:03Z to 2026-12-15T20:26:54Z (the proxy's start to 5 s after the last segment)
+access log: POST /v1/chat/completions lines in the window, then client address and status, then every other request line
+463
+    463 192.168.2.18 200
+      1 127.0.0.1 GET /health 200
+      1 127.0.0.1 GET /metrics 200
+      1 127.0.0.1 GET /v1/models 200
+      1 192.168.2.18 GET /health 200
+  10557 192.168.2.18 GET /metrics 200
+   1067 192.168.2.50 GET /metrics 200

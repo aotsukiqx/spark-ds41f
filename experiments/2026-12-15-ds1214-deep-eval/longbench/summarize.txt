@@ -1,0 +1,228 @@
+== Score: 462 of 462 in scope answered
+right 310 of 462 (67.1%), statuses {'complete': 452, 'truncated': 8, 'unparsed-final': 2}
+-- by_domain
+| group | n | right | accuracy | not complete |
+| --- | --- | --- | --- | --- |
+| Code Repository Understanding | 26 | 17 | 0.6538 | 1 |
+| Long In-context Learning | 72 | 57 | 0.7917 | 3 |
+| Long Structured Data Understanding | 29 | 21 | 0.7241 | 2 |
+| Long-dialogue History Understanding | 39 | 31 | 0.7949 | 1 |
+| Multi-Document QA | 123 | 75 | 0.6098 | 0 |
+| Single-Document QA | 173 | 109 | 0.6301 | 3 |
+-- by_difficulty
+| group | n | right | accuracy | not complete |
+| --- | --- | --- | --- | --- |
+| easy | 179 | 138 | 0.7709 | 4 |
+| hard | 283 | 172 | 0.6078 | 6 |
+-- by_length
+| group | n | right | accuracy | not complete |
+| --- | --- | --- | --- | --- |
+| short | 180 | 122 | 0.6778 | 1 |
+| medium | 215 | 142 | 0.6605 | 8 |
+| long | 67 | 46 | 0.6866 | 1 |
+-- by_token_bin
+| group | n | right | accuracy | not complete |
+| --- | --- | --- | --- | --- |
+| 8K-64K | 190 | 127 | 0.6684 | 2 |
+| 64K-128K | 126 | 79 | 0.627 | 5 |
+| 128K-256K | 91 | 67 | 0.7363 | 1 |
+| 256K-384K | 31 | 19 | 0.6129 | 1 |
+| 384K-512K | 17 | 13 | 0.7647 | 1 |
+| 512K-651K | 7 | 5 | 0.7143 | 0 |
+-- by_split
+| group | n | right | accuracy | not complete |
+| --- | --- | --- | --- | --- |
+| pilot | 12 | 9 | 0.75 | 0 |
+| heldout | 45 | 26 | 0.5778 | 1 |
+| other | 405 | 275 | 0.679 | 9 |
+-- not complete
+| id | domain | status | attempt | prompt tokens | completion tokens |
+| --- | --- | --- | --- | --- | --- |
+| 6725d977 | Long In-context Learning | truncated | 1 | 127744 | 65536 |
+| 670fb813 | Single-Document QA | truncated | 1 | 76091 | 65536 |
+| 66f2a46d | Long Structured Data Understanding | truncated | 1 | 420231 | 65536 |
+| 66f118e1 | Long In-context Learning | truncated | 1 | 58615 | 65536 |
+| 671b56cf | Long-dialogue History Understanding | truncated | 1 | 116510 | 65536 |
+| 6704a442 | Single-Document QA | unparsed-final | 1 | 16323 | 1453 |
+| 66fa7269 | Code Repository Understanding | truncated | 1 | 173156 | 65536 |
+| 66ec542b | Single-Document QA | unparsed-final | 1 | 104561 | 1956 |
+| 6725db46 | Long In-context Learning | truncated | 1 | 92084 | 65536 |
+| 66f2abc5 | Long Structured Data Understanding | truncated | 1 | 354091 | 65536 |
+-- pilot twelve
+{'1107': '8/12', '1201': '9/12', 'this': '9/12'} same answer as 12-01 on 12 of 12 compared
+| id | domain | difficulty | prompt tokens | expected | 1107 | 12-01 | this run |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 66f61d7d | Multi-Document QA | easy | 256245 | D | D complete | D complete | D complete |
+| 66eefe85 | Multi-Document QA | hard | 29220 | A | A complete | A complete | A complete |
+| 6725e2fe | Single-Document QA | hard | 32898 | D | D complete | D complete | D complete |
+| 66ed2c87 | Long Structured Data Understanding | easy | 16369 | A | D complete | D complete | D complete |
+| 67095b87 | Single-Document QA | hard | 210993 | D | B complete | B complete | B complete |
+| 66f39ac5 | Code Repository Understanding | easy | 99799 | B | D complete | D complete | D complete |
+| 6719185c | Long-dialogue History Understanding | hard | 119736 | B | A complete | B complete | B complete |
+| 6708a096 | Code Repository Understanding | easy | 25957 | D | D complete | D complete | D complete |
+| 66f3a311 | Long Structured Data Understanding | hard | 185411 | B | B complete | B complete | B complete |
+| 66f6a14d | Long In-context Learning | easy | 34248 | D | D complete | D complete | D complete |
+| 67041f08 | Long In-context Learning | easy | 232041 | C | C complete | C complete | C complete |
+| 671b080a | Long-dialogue History Understanding | hard | 39061 | B | B complete | B complete | B complete |
+== Timing
+requests 462
+seconds {"n": 462, "min": 2.4, "mean": 34.4, "p50": 18.4, "p90": 65.5, "p99": 270.6, "max": 454.9}
+ttft_client_s {"n": 462, "min": 1.32, "mean": 12.87, "p50": 9.68, "p90": 29.15, "p99": 60.38, "max": 67.39}
+first_event_client_s {"n": 462, "min": 1.32, "mean": 12.87, "p50": 9.68, "p90": 29.15, "p99": 60.38, "max": 67.39}
+ttft_server_s {"n": 462, "min": 1.32, "mean": 12.85, "p50": 9.67, "p90": 28.5, "p99": 60.36, "max": 67.37}
+proxy_waited_s {"n": 462, "min": 0.0, "mean": 0.02, "p50": 0.0, "p90": 0.0, "p99": 0.54, "max": 2.54}
+ttft_client_less_proxy_wait_s {"n": 462, "min": 1.32, "mean": 12.86, "p50": 9.68, "p90": 28.51, "p99": 60.38, "max": 67.39}
+completion_tokens {"n": 462, "min": 51, "mean": 2781.0, "p50": 536.0, "p90": 4440.0, "p99": 65536.0, "max": 65536}
+completion_tokens_total 1284867
+prompt_tokens_total 56131094
+reasoning_tokens_total 1279763
+decode_tok_s {"n": 462, "min": 76.7, "mean": 103.8, "p50": 99.6, "p90": 117.4, "p99": 250.1, "max": 282.4}
+prefill_tok_s {"n": 462, "min": 7951.0, "mean": 9351.0, "p50": 9570.0, "p90": 9701.0, "p99": 9756.0, "max": 9898.0}
+accepted_per_draft 2.990049813123053
+server_attribution {"own": 462}
+template_tokens {"30": 462}
+during {"requests_with_another_running": 0, "requests_with_a_queue": 0, "polls": 3156, "poll_errors": 0}
+ttft_client_s_by_token_bin {"8K-64K": {"n": 190, "min": 1.3, "mean": 3.4, "p50": 2.9, "p90": 5.7, "p99": 6.8, "max": 6.9}, "64K-128K": {"n": 126, "min": 7.0, "mean": 10.6, "p50": 10.6, "p90": 13.0, "p99": 13.5, "max": 13.8}, "128K-256K": {"n": 91, "min": 13.9, "mean": 18.7, "p50": 18.0, "p90": 23.4, "p99": 26.8, "max": 27.0}, "256K-384K": {"n": 31, "min": 28.2, "mean": 32.8, "p50": 32.3, "p90": 38.2, "p99": 39.3, "max": 39.5}, "384K-512K": {"n": 17, "min": 41.9, "mean": 47.3, "p50": 46.7, "p90": 52.8, "p99": 55.2, "max": 55.4}, "512K-651K": {"n": 7, "min": 58.5, "mean": 63.0, "p50": 62.9, "p90": 66.3, "p99": 67.3, "max": 67.4}}
+seconds_by_token_bin {"8K-64K": {"n": 190, "min": 2.4, "mean": 15.1, "p50": 8.8, "p90": 31.7, "p99": 99.0, "max": 247.6}, "64K-128K": {"n": 126, "min": 8.4, "mean": 51.6, "p50": 20.7, "p90": 136.8, "p99": 283.0, "max": 454.9}, "128K-256K": {"n": 91, "min": 14.8, "mean": 34.4, "p50": 23.4, "p90": 53.1, "p99": 191.2, "max": 253.2}, "256K-384K": {"n": 31, "min": 33.0, "mean": 53.9, "p50": 39.6, "p90": 72.7, "p99": 236.0, "max": 286.2}, "384K-512K": {"n": 17, "min": 43.7, "mean": 71.3, "p50": 52.5, "p90": 80.7, "p99": 292.1, "max": 327.9}, "512K-651K": {"n": 7, "min": 63.5, "mean": 73.8, "p50": 73.4, "p90": 83.1, "p99": 88.5, "max": 89.1}}
+completion_tokens_by_token_bin {"8K-64K": {"n": 190, "min": 51, "mean": 1417.0, "p50": 502.0, "p90": 3042.0, "p99": 9146.0, "max": 65536}, "64K-128K": {"n": 126, "min": 63, "mean": 5106.0, "p50": 1014.0, "p90": 11058.0, "p99": 65536.0, "max": 65536}, "128K-256K": {"n": 91, "min": 66, "mean": 1985.0, "p50": 455.0, "p90": 3496.0, "p99": 19414.0, "max": 65536}, "256K-384K": {"n": 31, "min": 75, "mean": 3399.0, "p50": 638.0, "p90": 4028.0, "p99": 48402.0, "max": 65536}, "384K-512K": {"n": 17, "min": 79, "mean": 4639.0, "p50": 279.0, "p90": 3648.0, "p99": 56057.0, "max": 65536}, "512K-651K": {"n": 7, "min": 129, "mean": 1065.0, "p50": 904.0, "p90": 2113.0, "p99": 2198.0, "max": 2208}}
+== Accounting
+{
+ "runner": {
+  "attempts": 462,
+  "finished": 462,
+  "not_finished": {}
+ },
+ "proxy": {
+  "inference_posts": 462,
+  "status": {
+   "200": 462
+  },
+  "errors": 0,
+  "posts_before_the_run": [
+   {
+    "at": "2026-12-16T00:00:03.421+08:00",
+    "status": 200
+   }
+  ]
+ },
+ "api_segments": {
+  "requests": 462.0,
+  "finished_reason": {
+   "stop": 454.0,
+   "length": 8.0,
+   "error": 0.0,
+   "abort": 0.0,
+   "repetition": 0.0
+  },
+  "segments_with_coverage": 22,
+  "segments": 22
+ },
+ "api_sampler": {
+  "window": "2026-12-16T00:00:03+08:00 to 2026-12-16T04:26:44+08:00",
+  "requests_completed": 461.0,
+  "finished_reason": {
+   "stop": 453.0,
+   "length": 8.0,
+   "error": 0.0,
+   "abort": 0.0,
+   "repetition": 0.0
+  },
+  "inference_posts_by_status": {
+   "2xx": 461.0
+  },
+  "preemptions": 0.0
+ },
+ "rate": {
+  "inference_posts": 462,
+  "span_s": 15992.3,
+  "requests_per_s": 0.0288,
+  "requests_per_hour": 103.8,
+  "min_gap_s": 3.501,
+  "gaps_under_3_5_s": 0,
+  "paced_posts": 11,
+  "waited_s_total": 7.3,
+  "intervals_s": [
+   3.5
+  ]
+ }
+}
+final metrics since the API start {"vllm:num_preemptions_total:": 0.0, "vllm:prompt_tokens_total:": 58508153.0, "vllm:generation_tokens_total:": 1522642.0, "vllm:request_success_total:stop": 1660.0, "vllm:request_success_total:length": 20.0, "vllm:request_success_total:abort": 0.0, "vllm:request_success_total:error": 0.0, "vllm:request_success_total:repetition": 0.0, "http_requests_total:/v1/models:GET:2xx": 22.0, "http_requests_total:/v1/chat/completions:POST:2xx": 1680.0}
+== Watch
+{
+ "window": "2026-12-16T00:00:03+08:00 to 2026-12-16T04:26:44+08:00",
+ "polls": 3196,
+ "poll_errors": 0,
+ "peak_running": 1.0,
+ "peak_waiting": 0.0,
+ "polls_waiting_above_0": 0,
+ "polls_running_above_1": 0,
+ "preemptions": 0.0,
+ "kv_peak": 0.12653085970655997,
+ "finished_reason": {
+  "stop": 453.0,
+  "length": 8.0,
+  "error": 0.0,
+  "abort": 0.0,
+  "repetition": 0.0
+ }
+}
+sampler {"polls": 3318, "poll_errors": 0, "first": "2026-12-15T23:50:02+08:00", "last": "2026-12-16T04:26:49+08:00"}
+== Baselines
+{
+ "baseline.json": {
+  "window_start": "2026-12-15T23:50:02+08:00",
+  "window_end": "2026-12-15T23:59:58+08:00",
+  "seconds": 595.8,
+  "polls": 120,
+  "poll_errors": 0,
+  "peak_running": 0.0,
+  "peak_waiting": 0.0,
+  "requests_completed": 0.0,
+  "finished_reason": {
+   "stop": 0.0,
+   "length": 0.0,
+   "error": 0.0,
+   "abort": 0.0,
+   "repetition": 0.0
+  },
+  "ttft_count": 0.0,
+  "ttft_mean_s": null,
+  "ttft_sum_s": 0.0,
+  "preemptions_end": 0.0,
+  "kv_peak": 0.0,
+  "max_ttft": 15
+ }
+}
+== Traffic rule
+[
+ {
+  "at": "2026-12-16T00:00:02+08:00",
+  "interval_s": 3.5,
+  "why": "start"
+ }
+]
+== Timeline {'elapsed_s': 16005, 'segment_wall_s': 15932, 'paused_s': 0, 'active_s': 16005}
+| # | start | end | wall s | gap before s | requests | right | mean TTFT s | exit | reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 00:00:04 | 00:12:50 | 767 |  | 21 | 13 | 16.5 | 0 |  |
+| 2 | 00:12:51 | 00:28:29 | 938 | 1 | 21 | 11 | 13.7 | 0 |  |
+| 3 | 00:28:35 | 00:38:02 | 567 | 6 | 21 | 16 | 13.9 | 0 |  |
+| 4 | 00:38:07 | 00:53:43 | 936 | 5 | 21 | 12 | 10.6 | 0 |  |
+| 5 | 00:53:46 | 01:02:17 | 511 | 2 | 21 | 13 | 12.6 | 0 |  |
+| 6 | 01:02:18 | 01:12:56 | 638 | 1 | 21 | 15 | 19.5 | 0 |  |
+| 7 | 01:13:00 | 01:24:07 | 667 | 4 | 21 | 17 | 16.3 | 0 |  |
+| 8 | 01:24:13 | 01:40:16 | 963 | 5 | 21 | 11 | 15.2 | 0 |  |
+| 9 | 01:40:21 | 02:01:06 | 1244 | 5 | 21 | 15 | 16.5 | 0 |  |
+| 10 | 02:01:11 | 02:12:56 | 705 | 5 | 21 | 13 | 12.7 | 0 |  |
+| 11 | 02:12:59 | 02:19:48 | 409 | 3 | 21 | 15 | 10.6 | 0 |  |
+| 12 | 02:19:51 | 02:31:23 | 692 | 2 | 21 | 13 | 9.4 | 0 |  |
+| 13 | 02:31:28 | 02:46:48 | 920 | 5 | 21 | 17 | 14.7 | 0 |  |
+| 14 | 02:46:52 | 02:54:25 | 454 | 4 | 21 | 15 | 8.9 | 0 |  |
+| 15 | 02:54:28 | 03:04:53 | 624 | 3 | 21 | 16 | 8.0 | 0 |  |
+| 16 | 03:04:56 | 03:13:05 | 489 | 3 | 21 | 15 | 9.3 | 0 |  |
+| 17 | 03:13:08 | 03:19:24 | 376 | 3 | 21 | 11 | 10.4 | 0 |  |
+| 18 | 03:19:25 | 03:33:00 | 815 | 1 | 21 | 15 | 12.6 | 0 |  |
+| 19 | 03:33:03 | 03:48:00 | 897 | 3 | 21 | 13 | 13.8 | 0 |  |
+| 20 | 03:48:01 | 03:56:10 | 489 | 1 | 21 | 12 | 10.5 | 0 |  |
+| 21 | 03:56:13 | 04:09:56 | 823 | 3 | 21 | 16 | 14.9 | 0 |  |
+| 22 | 04:10:01 | 04:26:49 | 1007 | 6 | 21 | 16 | 12.9 | 10 |  |

@@ -1,0 +1,4 @@
+D: sampler start 2026-12-15T15:50:02Z
+D: run_all.sh start 2026-12-15T16:00:02Z
+D: run_all.sh rc=0 at 2026-12-15T20:26:49Z
+D: sampler stopped 2026-12-15T20:26:49Z
