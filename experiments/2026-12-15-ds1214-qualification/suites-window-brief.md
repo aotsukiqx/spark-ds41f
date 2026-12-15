@@ -97,17 +97,18 @@ done | tee ~/rt1215w2/1-aliases.txt
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/1-archive.txt
 if [ -d ~/rt1215 ]; then
   P=~/rt1215/prev-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$P"
-  find ~/rt1215 -mindepth 1 -maxdepth 1 ! -name hold.py ! -name drop-engram-packed.py ! -name restore.sh ! -name 'prev-*' -exec mv -t "$P" {} +
+  find ~/rt1215 -mindepth 1 -maxdepth 1 ! -name hold.py ! -name drop-engram-packed.py ! -name restore.sh ! -name hb.log ! -name 'prev-*' -exec mv -t "$P" {} +
   echo "archived into $P:"; ls -1 "$P"
 fi
 echo "left in ~/rt1215:"; ls -1A ~/rt1215 2>/dev/null || echo "(no ~/rt1215)"
 EOF
 ```
 
-期望：`left in ~/rt1215:` 只列出 `hold.py`、`drop-engram-packed.py`、`restore.sh` 和 `prev-<时刻>`（没有的就不列）。还有别的
-名字：停下问协调员，不往下走。
+期望：`left in ~/rt1215:` 只列出 `hold.py`、`drop-engram-packed.py`、`restore.sh`、`prev-<时刻>` 和 `hb.log`（没有的就不列；归档块不挪
+`hb.log`：在跑的 `hold.py` 的 stdout 挂在它上面）。还有别的名字：停下问协调员，不往下走。
 
-**预检块**：抄自窗口 1 的 1.3，正文逐字节相同（含两行只读 `sudo -n`；这次业主事先授权）。
+**预检块**：抄自窗口 1 的 1.3，正文只差一行：那行只读的 `sudo -n ls -ld …/engram-264-v1` 这里不带 `sudo -n`（普通 `ls -ld`，输出
+相同），预检块里没有 sudo；下面哈希块那行只读 `sudo -n` 这次业主事先授权。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/1-precheck.txt
@@ -116,7 +117,7 @@ date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
 cat ~/spark-request.json 2>/dev/null || echo "NO REQUEST"
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n 'echo "== $(hostname) up $(uptime -p)"; git -C ~/nvmodels/spark-ds41f rev-parse HEAD; echo "dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l)"; docker ps --format "ps {{.Names}} {{.Image}} {{.Status}}"; docker inspect spark-ds41f --format "image {{.Config.Image}} {{.Image}} running {{.State.Running}} started {{.State.StartedAt}} profile {{index .Config.Labels \"spark.cluster-config\"}}"; docker inspect spark-ds41f --format "bind {{range .HostConfig.Binds}}{{.}} {{end}}"; docker inspect spark-ds41f --format "{{json .Config.Cmd}}" | grep -o "/hub/DeepSeek-V4.1-Flash-[0-9]*" | sort -u; test -d ~/nvmodels/DeepSeek-V4.1-Flash-1214 && echo "1214 weights present" || echo "1214 weights ABSENT"; sudo -n ls -ld ~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1' </dev/null
+  ssh -n $n 'echo "== $(hostname) up $(uptime -p)"; git -C ~/nvmodels/spark-ds41f rev-parse HEAD; echo "dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l)"; docker ps --format "ps {{.Names}} {{.Image}} {{.Status}}"; docker inspect spark-ds41f --format "image {{.Config.Image}} {{.Image}} running {{.State.Running}} started {{.State.StartedAt}} profile {{index .Config.Labels \"spark.cluster-config\"}}"; docker inspect spark-ds41f --format "bind {{range .HostConfig.Binds}}{{.}} {{end}}"; docker inspect spark-ds41f --format "{{json .Config.Cmd}}" | grep -o "/hub/DeepSeek-V4.1-Flash-[0-9]*" | sort -u; test -d ~/nvmodels/DeepSeek-V4.1-Flash-1214 && echo "1214 weights present" || echo "1214 weights ABSENT"; ls -ld ~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1' </dev/null
 done
 curl -s localhost:8000/health -o /dev/null -w "health %{http_code}\n"
 curl -s localhost:8000/v1/models -o /dev/null -w "models %{http_code}\n"
@@ -228,15 +229,28 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 
 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
 
-（2.2 的块抄自窗口 1，正文逐字节相同：hold 文本里仍写着 `window-brief.md` 和 item 100，那是照抄；hold 文件只有 `holder`
-字段被机器读，心跳脚本按它判断。）
+（2.2 的块抄自窗口 1，只差 `if pgrep` 那个分支：上一个窗口的 `hold.py` 还在跑时，分支改写 hold 的 `holder`、`rule`、`note`，保留
+`since`，不启第二个心跳；`cat > ~/spark-hold.json <<JSON` 起到块尾与窗口 1 逐字节相同。hold 文本里仍写着 `window-brief.md` 和
+item 100，那是照抄；hold 文件只有 `holder` 字段被机器读，心跳脚本按它判断，所以改写后的 `holder` 仍以 `大都督` 开头。）
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/2-hold.txt
 set -e
 mkdir -p ~/rt1215
 if pgrep -af "[h]old.py"; then
-  echo "existing hold.py detected: keeping ~/spark-hold.json unchanged and not starting a second heartbeat"
+  echo "existing hold.py detected: rewriting holder, rule and note; keeping since; not starting a second heartbeat"
+  python3 - <<'PY'
+import datetime, json, pathlib
+path = pathlib.Path.home() / "spark-hold.json"
+hold = json.loads(path.read_text())
+if not hold.get("holder", "").startswith("大都督"):
+    raise SystemExit("existing hold is not the coordinator's: leaving it unchanged")
+hold["holder"] = "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>"
+hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the 1214-weights qualification on the 1201 image (item 100); the holder restores production before closing."
+hold["note"] = "experiments/2026-12-15-ds1214-qualification/suites-window-brief.md; owner kept the window open"
+hold["heartbeat"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+path.write_text(json.dumps(hold, indent=2) + "\n")
+PY
   cat ~/spark-hold.json
   exit 0
 fi
@@ -376,7 +390,7 @@ list 模式（窗口 1 的 worker 实际跑过的命令：不带 `--apply`、不
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-drop-1017.txt
 date -u +%FT%TZ
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; echo "rc=$?" >> ~/rt1215/list-1017.$n.txt) &
+  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py --home /home/colin' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; echo "rc=$?" >> ~/rt1215/list-1017.$n.txt) &
 done
 wait
 cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt
@@ -400,7 +414,7 @@ EOF
 ```
 
 期望：每节点 list 回执两行 `packed`、一行 `candidates=2`，两个 16 位哈希的排序表等于该节点删前记录（`engram-before`）的；不等就
-打印 `ABORT: list mode: <节点> packed files differ from engram-before`，退出 3，不进 `--apply`。`--apply` 之后每个节点 `mode=apply`、`spark-ds41f container: absent`、两行
+打印 `ABORT: list mode: <节点> packed files differ from engram-before`，退出 3，不进 `--apply`。`--apply` 之后每个节点 `mode=apply`、`spark-ds41f container: present and stopped`、两行
 `packed engram-layer… bytes=… sha256=…`（哈希前缀与 1.3 记的一致）、两行 `removed`、`directory holds no *.packed file`、`rc=0`；
 最后 `drop-1017 ok`。任何节点非 0：停，走第 5 步（恢复 1017 时脚本会再删一次，1017 自己重打包）。
 

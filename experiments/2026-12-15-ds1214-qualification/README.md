@@ -81,9 +81,12 @@ of window 1's receipts on the head node) → hold and stop → relay → delete 
 `sampled` → restore production 1017 (the restore script deletes 1214's eight `.packed`, 1017 repacks) →
 close out and fetch the evidence. No `release-eb1a`, no determinism, no quality, no harness.
 
-**Reused byte for byte** (each compared by `scripts/brief_check.py` with `window-brief.md` at
-`cf8984402`): the 1.2 aliases block, the 1.3 pre-check and Engram-hash blocks, 2.1, 2.2, 2.3, 3.1
-(`relay_bundle`), 3.2 (distribution), 5.1 (the restore line) and the 5.2 hold block; plain blocks
+**Reused from window 1** (each compared by `scripts/brief_check.py` with `window-brief.md` at
+`cf8984402`): byte for byte the 1.2 aliases block, the 1.3 Engram-hash block, 2.1, 2.3, 3.1
+(`relay_bundle`), 3.2 (distribution), 5.1 (the restore line) and the 5.2 hold block; the 1.3 pre-check
+block by one line (its read-only `ls -ld` of the Engram directory without `sudo -n`) and 2.2 by its
+`if pgrep` branch only (a hold carried over from the previous window gets its holder, rule and note
+rewritten, `since` kept, no second heartbeat; the rule is the hold text's own); plain blocks
 without their local `| tee` (the Mac's receipts move to `~/rt1215w2/`). `drop-engram-packed.py`
 (sha256 `46cb482a…b7e6`) and `restore.sh` (`ef3c2f63…8726`) are the blobs of `cf8984402`, and the 1.4
 pack function refuses a relay tip whose copies differ.
@@ -101,8 +104,10 @@ kit because `brief_check.py` never executed that line; now check 8 runs the body
 dev arm).
 
 **4.1 lists first** (the coordinator's ruling of 2026-12-15): before the `--apply` loop the body runs
-`drop-engram-packed.py` on each node in list mode, without `--apply` and without sudo (the command
-window 1's worker ran), writes `list-1017.<node>.txt` and goes on only when all four end with `rc=0`;
+`drop-engram-packed.py --home /home/colin` on each node in list mode, without `--apply` and without
+sudo (the command window 1's worker ran; without sudo the script has no `SUDO_USER`, so the home
+directory comes from `--home`), writes `list-1017.<node>.txt` and goes on only when all four end
+with `rc=0`;
 check 5 pins the inserted lines and refuses `--apply` or `sudo` in its call, and check 8 shows that a
 failing list call aborts before any `--apply` call. A hash gate follows the `rc=0` gate (the coordinator's
 ruling of 2026-12-15): for each node, the 64-hex hashes anywhere in its `engram-before.<node>.txt` and
@@ -113,11 +118,11 @@ sorted lists must be equal, with exactly two entries a side and one `candidates=
 the hash gate, naming the node, and two more at the `rc=0` gate, each before any `--apply` call.
 
 **New.** The archive block (window 1's receipts on the head node move to `~/rt1215/prev-<time>/`,
-nothing deleted). The two suite blocks: the commands and every parameter are those of
-`experiments/2026-12-01-sched-yield-qual/receipts/scripts/suites.sh` lines 39–40
-(`--allow-mismatch --cool-below 60 --cool-timeout 900`; the timeout is the record's own), with only
-the arm path, the label `1214-b3`, the output directory and the `--compare` reference (the previous
-release 1201's record instead of 1129's) changed. 5.3 fetches the evidence read-only. The pack
+nothing deleted; `hb.log` stays, a running `hold.py` writes to it). The two suite blocks: the commands
+and every parameter are those of `experiments/2026-12-01-sched-yield-qual/receipts/scripts/suites.sh`
+lines 39–40 (`--allow-mismatch --cool-below 60 --cool-timeout 900`; the timeout is the record's own),
+with only the arm path, the label `1214-b3`, the output directory and the `--compare` reference (the
+previous release 1201's record instead of 1129's) changed. 5.3 fetches the evidence read-only. The pack
 function gains two guards (a descendant of `7a20e793d`; the dev arm file's sha256) and prints three
 commit counts instead of pinning one. `scripts/suite_lines.py` reads `suite.name` and knows the three
 suites (hard lines below). `scripts/restore_sim.sh` gained `one-node-drop-fails`,

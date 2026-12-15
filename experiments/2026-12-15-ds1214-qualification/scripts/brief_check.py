@@ -29,10 +29,15 @@ suites-window-brief.md (the second window), 16 checks:
 1-2. ``bash -n``, ``PY`` heredocs, no opener line, ``</dev/null`` on every stdin-reading line.
 3. The local blocks start exactly the 18 outward lines they should, in order; the 3.1 scp line
    on its own.
-4. Every reused block (1.2, 1.3 precheck, 1.3 Engram hashes, 2.1, 2.2, 2.3, 3.1, 3.2, 5.1, the
-   5.2 hold block) equals its block of window-brief.md at cf8984402 byte for byte (heredoc
-   bodies; plain blocks without their local ``| tee``); the 4.2 boot block differs by the one
-   ARM line (the dev arm).
+4. Every reused block (1.2, 1.3 Engram hashes, 2.1, 2.3, 3.1, 3.2, 5.1, the 5.2 hold block)
+   equals its block of window-brief.md at cf8984402 byte for byte (heredoc bodies; plain
+   blocks without their local ``| tee``). The 1.3 precheck body differs by one line (its
+   read-only ``ls -ld`` of the Engram directory no longer carries ``sudo -n``); the 1.3
+   archive block, new in the second brief, keeps its ``find`` line verbatim with ``hb.log``
+   among the names it leaves; 2.2 differs by its ``if pgrep`` branch only (a carried-over
+   hold gets holder, rule and note rewritten, ``since`` kept, no second heartbeat; the body
+   from ``cat > ~/spark-hold.json <<JSON`` on is window 1's). The 4.2 boot block differs by
+   the one ARM line (the dev arm).
 5. The 4.1 body differs from window-brief.md's by the list-mode step (7 lines before the --apply
    loop, present verbatim; its call to the drop script carries neither --apply nor sudo), the
    hash gate after it (6 lines, present verbatim, no --apply and no sudo: the two 16-digit sha256
@@ -115,6 +120,17 @@ def check(ok: bool, what: str) -> None:
 def run_check(command: list[str], source: str) -> str:
     result = subprocess.run(command, input=source, text=True, capture_output=True, check=False)
     return result.stderr.strip()
+
+
+def first_difference(old: list[str], new: list[str], old_label: str = "old", new_label: str = "new") -> str:
+    """Where two line lists part: the 1-based body line, and the two lines around their first differing character."""
+    for index, (a, b) in enumerate(zip(old, new), 1):
+        if a != b:
+            at = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            return f"body line {index}: {old_label} {a[max(0, at - 40):at + 60]!r} / {new_label} {b[max(0, at - 40):at + 60]!r}"
+    if len(old) == len(new):
+        return f"no line differs ({len(old)} lines each)"
+    return f"every shared line is equal, but the lengths differ: {len(old)} vs {len(new)}"
 
 
 RELAY_COMMIT = "10784d3086"
@@ -442,6 +458,7 @@ H_RESTORE_W1 = "ef3c2f63750e016642f37e8d2622cf79220e94f7c32d16b4204aba0f1c6a8726
 H_DEV = "795b1069dcbe49d47b2d9b09c9b7591ceeb02d79dcaa6c92aa657fe2c6364fa8"
 PROD_ARM = f"{EXP}/tp4-switched-1214.json"
 H13_W1 = "### 1.3 头节点上的只读预检"
+H13_NEW = "### 1.3 头节点上的归档与只读预检"
 H21 = "### 2.1 自愈（若 1.3 里是 `active`）"
 H22 = "### 2.2 写 hold 与心跳"
 H23 = "### 2.3 在途门，然后停产"
@@ -452,15 +469,57 @@ H42_NEW = "### 4.2 启动 1214 与三样核对（T+9 到 T+12，预计 3 分钟�
 # (label, heading in the first brief, heading in the second brief, block number there, block number here, heredoc?)
 PAIRS = [
     ("1.2 aliases", "### 1.2 四个别名各打到哪个主机", "### 1.2 四个别名各打到哪个主机", 1, 1, False),
-    ("1.3 precheck", H13_W1, "### 1.3 头节点上的归档与只读预检", 1, 2, True),
-    ("1.3 Engram hashes", H13_W1, "### 1.3 头节点上的归档与只读预检", 2, 3, True),
+    ("1.3 Engram hashes", H13_W1, H13_NEW, 2, 3, True),
     ("2.1", H21, H21, 1, 1, False),
-    ("2.2", H22, H22, 1, 1, True),
     ("2.3", H23, H23, 1, 1, True),
     ("3.1", RELAY_HEADING, RELAY_HEADING, 1, 1, False),
     ("3.2", DIST_HEADING, DIST_HEADING, 1, 1, True),
     ("5.1", "### 6.1 跑恢复脚本", "### 5.1 跑恢复脚本（T+40 到 T+46，预计 6 分钟）", 1, 1, False),
     ("5.2 hold", "### 6.2 收尾", "### 5.2 收尾（T+46 到 T+48，预计 2 分钟）", 1, 1, True),
+]
+# The 1.3 precheck body (block 2 of the second brief's 1.3) is window 1's 1.3 precheck (block 1 there) by one
+# line: the read-only ls -ld of the Engram directory runs without sudo -n (a plain ls -ld prints the same line)
+LS_OLD = "sudo -n ls -ld "
+LS_NEW = "ls -ld "
+# The 1.3 archive body (block 1) is new in the second brief: window 1 has no counterpart, so its find line is
+# pinned. hb.log stays behind with the three scripts: a hold.py carried over from the previous window has its
+# stdout on that file (2.2 appends to it), and an open handle follows the inode wherever the file is moved
+ARCHIVE_FIND = ("  find ~/rt1215 -mindepth 1 -maxdepth 1 ! -name hold.py ! -name drop-engram-packed.py "
+                "! -name restore.sh ! -name hb.log ! -name 'prev-*' -exec mv -t \"$P\" {} +")
+# 2.2: window 1's body with its if pgrep branch replaced. A hold left by the previous window keeps since and
+# its running hold.py (no second heartbeat); holder, rule and note are rewritten and the heartbeat stamped
+# once. The rule text is the hold JSON's (unchanged below the branch); the holder still starts with 大都督,
+# or the running hold.py would break its loop
+IF_22 = 'if pgrep -af "[h]old.py"; then'
+HOLD_JSON = "cat > ~/spark-hold.json <<JSON"
+RULE_22 = ('"Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. '
+           'Production is stopped for the 1214-weights qualification on the 1201 image (item 100); '
+           'the holder restores production before closing."')
+OLD_22_BRANCH = [
+    IF_22,
+    '  echo "existing hold.py detected: keeping ~/spark-hold.json unchanged and not starting a second heartbeat"',
+    "  cat ~/spark-hold.json",
+    "  exit 0",
+    "fi",
+]
+NEW_22_BRANCH = [
+    IF_22,
+    '  echo "existing hold.py detected: rewriting holder, rule and note; keeping since; not starting a second heartbeat"',
+    "  python3 - <<'PY'",
+    "import datetime, json, pathlib",
+    'path = pathlib.Path.home() / "spark-hold.json"',
+    "hold = json.loads(path.read_text())",
+    'if not hold.get("holder", "").startswith("大都督"):',
+    '    raise SystemExit("existing hold is not the coordinator\'s: leaving it unchanged")',
+    'hold["holder"] = "大都督 (Orca bot, on the owner\'s behalf) via worker <你的 dispatch id>"',
+    f'hold["rule"] = {RULE_22}',
+    'hold["note"] = "experiments/2026-12-15-ds1214-qualification/suites-window-brief.md; owner kept the window open"',
+    'hold["heartbeat"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")',
+    'path.write_text(json.dumps(hold, indent=2) + "\\n")',
+    "PY",
+    "  cat ~/spark-hold.json",
+    "  exit 0",
+    "fi",
 ]
 OLD_41 = ("if grep -L '^rc=0$' ~/rt1215/drop-1017.*.txt; then echo \"ABORT: a node did not remove its files\"; exit 3; fi")
 NEW_41 = [
@@ -471,7 +530,7 @@ NEW_41 = [
 # The list-mode step the second window runs before the --apply loop: lists only (no --apply, no sudo)
 LIST_41 = [
     "for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do",
-    "  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; "
+    "  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py --home /home/colin' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; "
     'echo "rc=$?" >> ~/rt1215/list-1017.$n.txt) &',
     "done",
     "wait",
@@ -779,7 +838,7 @@ apply = "--apply" in sys.argv[1:]
 edit = "" if apply else os.environ.get("FAKE_LIST_EDIT_" + suffix, "")
 print(f"drop-engram-packed: node={node} uid={0 if apply else 1000} mode={'apply' if apply else 'list'}")
 if apply:
-    print("drop-engram-packed: spark-ds41f container: absent")
+    print("drop-engram-packed: spark-ds41f container: present and stopped")
 packed = [(f"engram-layer{layer}-tp4-rank0.packed", hashlib.sha256(f"{node}:{layer}".encode()).hexdigest()[:16]) for layer in (1, 14)]
 if edit == "drop-line":
     packed = packed[:1]
@@ -1256,6 +1315,65 @@ def check_suites(text: str) -> None:
     check(len(old42) == len(new42) and diff == [(ARM_LINE_OLD, ARM_LINE_NEW)],
           f"suites: 4.2 differs by one line: the boot block's body equals window-brief.md's 4.2 except the ARM line, which names the dev arm"
           + ("" if diff == [(ARM_LINE_OLD, ARM_LINE_NEW)] else f"; differing lines: {diff[:3]}"))
+    # 4b. the 1.3 precheck body: window 1's by one line (the read-only ls -ld without sudo -n)
+    old_pre = (heredoc_body(nth_block(w1_text, H13_W1, 1) or "") or "").splitlines()
+    new_pre = (heredoc_body(nth_block(text, H13_NEW, 2) or "") or "").splitlines()
+    pre_diff = [(a, b) for a, b in zip(old_pre, new_pre) if a != b]
+    pre_ok = (len(old_pre) == len(new_pre) and len(pre_diff) == 1 and pre_diff[0][0].count(LS_OLD) == 1
+              and pre_diff[0][1] == pre_diff[0][0].replace(LS_OLD, LS_NEW))
+    check(pre_ok,
+          "suites: 1.3 precheck differs by one line: the body equals window-brief.md's 1.3 precheck except that its read-only ls -ld of "
+          "the Engram directory no longer carries sudo -n (the rest of that line and every other line are window 1's)"
+          + ("" if pre_ok else "; first difference: " + first_difference(old_pre, new_pre)))
+    # 4c. the 1.3 archive body is new in the second brief: its find line is pinned (hb.log among the names it leaves)
+    archive = (heredoc_body(nth_block(text, H13_NEW, 1) or "") or "").splitlines()
+    finds = [line for line in archive if line.lstrip().startswith("find ")]
+    check(finds == [ARCHIVE_FIND],
+          "suites: 1.3 archive find line: the archive block has exactly one find line, verbatim (hold.py, drop-engram-packed.py, "
+          "restore.sh, hb.log and prev-* stay; everything else moves into prev-<time>)"
+          + ("" if finds == [ARCHIVE_FIND] else f"; find lines: {finds[:2]}"))
+    # 4d. 2.2: window 1's body with the if pgrep branch replaced; every line outside the branch is window 1's, from
+    # cat > ~/spark-hold.json <<JSON to the end included
+    old22 = (heredoc_body(nth_block(w1_text, H22, 1) or "") or "").splitlines()
+    new22 = (heredoc_body(nth_block(text, H22, 1) or "") or "").splitlines()
+    bounds = [(lines.index(IF_22), lines.index(HOLD_JSON)) if lines.count(IF_22) == 1 and lines.count(HOLD_JSON) == 1 else None
+              for lines in (old22, new22)]
+    (old_start, old_end), (new_start, new_end) = bounds if all(bounds) else ((-1, -1), (-1, -1))
+    opcodes = (difflib.SequenceMatcher(None, old22, new22, autojunk=False).get_opcodes() if all(bounds) and old_start < old_end and new_start < new_end
+               else [])
+    changed = [(tag, i1, i2, j1, j2) for tag, i1, i2, j1, j2 in opcodes if tag != "equal"]
+    inside = [(tag, i1, i2, j1, j2) for tag, i1, i2, j1, j2 in changed
+              if tag == "replace" and old_start < i1 and i2 <= old_end and new_start < j1 and j2 <= new_end]
+    # (the three lines the branch ends with are window 1's too, so the last equal opcode starts before the branch's end)
+    tail_equal = bool(opcodes) and opcodes[-1][0] == "equal" and opcodes[-1][2] == len(old22) and opcodes[-1][4] == len(new22) \
+        and opcodes[-1][1] <= old_end and opcodes[-1][3] <= new_end
+    shape_ok = (len(changed) == 1 and changed == inside and tail_equal
+                and old22[:old_start] == new22[:new_start] and old22[old_end:] == new22[new_end:])
+    check(shape_ok,
+          "suites: 2.2 differs inside its if pgrep branch only: one replace opcode lies within the branch; every line before it and "
+          "the whole body from cat > ~/spark-hold.json <<JSON to the end equal window-brief.md's 2.2"
+          + ("" if shape_ok else "; opcodes: " + (f"{changed[:3]}" if opcodes else "the if pgrep line or the cat > ~/spark-hold.json <<JSON line "
+                                                               "is not there exactly once in both bodies")
+             + ("; first difference: " + first_difference(old22, new22))))
+    expected22 = old22[:old_start] + NEW_22_BRANCH + old22[old_end:] if all(bounds) else []
+    branch_ok = (all(bounds) and old22[old_start:old_end] == OLD_22_BRANCH and new22 == expected22
+                 and old22.count(f'  "rule": {RULE_22},') == 1)
+    branch_detail = "; the if pgrep line or the cat > ~/spark-hold.json <<JSON line is not there exactly once in both bodies"
+    if all(bounds):
+        rule_count = old22.count(f'  "rule": {RULE_22},')
+        if old22[old_start:old_end] != OLD_22_BRANCH:
+            branch_detail = ("; window 1's if pgrep branch is not the five pinned lines; first difference: "
+                             + first_difference(OLD_22_BRANCH, old22[old_start:old_end], "pinned", "window 1"))
+        elif new22 != expected22:
+            branch_detail = ("; first difference from the expected body (window 1's with the pinned branch): "
+                             + first_difference(expected22, new22, "expected", "found"))
+        elif rule_count != 1:
+            branch_detail = f"; window 1's hold JSON names the rule {rule_count} times, not once"
+    check(branch_ok,
+          "suites: 2.2 if pgrep branch replaced verbatim: window 1's branch (the hold kept unchanged, exit 0) gives the pinned "
+          "carry-over branch (holder, rule and note rewritten, heartbeat stamped, since kept, no second hold.py; the rule is the "
+          "hold JSON's own text; the holder still starts with 大都督)"
+          + ("" if branch_ok else branch_detail))
     # 5. 4.1: window 1's body with the list-mode step and the hash gate before the --apply loop, and the grep -L line
     # replaced by the two rc=0-counting lines
     old41 = (heredoc_body(nth_block(w1_text, H41_W1, 1) or "") or "").splitlines()
