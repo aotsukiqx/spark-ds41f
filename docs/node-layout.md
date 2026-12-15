@@ -23,12 +23,13 @@ what to do, then where it comes from.
 - Keep at most one candidate set of weights besides the set production reads. Source:
   each version is a full copy on each node, 475 GiB x 4; `DeepSeek-V4.1-Flash-1214`
   added 1,900 GiB on 2026-12-15 while production still reads `-1017`.
-- Put the checkout of another line in `~/nvmodels/<repository>/` and register it in the
-  table below; this document covers that repository's own files and nothing else.
+- Put the checkout of another line, or of a repository kept for reference, in
+  `~/nvmodels/<repository>/` and register it in the table below; this document covers that
+  repository's own files and nothing else.
 
-| Directory under `~/nvmodels/` | Line | Registered by |
-|---|---|---|
-| _none yet_ | | |
+| Directory under `~/nvmodels/` | What it is | Upstream | Registered by |
+|---|---|---|---|
+| `spark-vllm-docker` | A reference checkout (owner, 2026-12-15: kept for reference), not a line this site serves. It was on all four nodes that day, each at a different commit with uncommitted files. | `eugr/spark-vllm-docker` | eugr (community) |
 
 ## 2. Weights are downloaded by hand into `~/nvmodels`
 
