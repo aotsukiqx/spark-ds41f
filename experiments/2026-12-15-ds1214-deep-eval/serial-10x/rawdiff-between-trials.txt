@@ -1,0 +1,5 @@
+trial-1 vs trial-2: scenarios compared: 12 identical: {'points': 12, 'summary': 12, 'text': 12, 'calls': 12, 'results': 12, 'tokens': 12} 
+trial-1 vs trial-5: scenarios compared: 12 identical: {'points': 12, 'summary': 12, 'text': 12, 'calls': 12, 'results': 12, 'tokens': 12} 
+trial-1 vs trial-10: scenarios compared: 12 identical: {'points': 12, 'summary': 12, 'text': 11, 'calls': 12, 'results': 12, 'tokens': 11} differs: ('TC-99', ['text', 'tokens'], 733, 741) 
+trial-3 vs trial-7: scenarios compared: 12 identical: {'points': 12, 'summary': 12, 'text': 10, 'calls': 10, 'results': 12, 'tokens': 10} differs: ('TC-53', ['text', 'calls', 'tokens'], 1260, 1205) differs: ('TC-72', ['text', 'calls', 'tokens'], 703, 745) 
+trial-4 vs trial-9: scenarios compared: 12 identical: {'points': 12, 'summary': 12, 'text': 12, 'calls': 12, 'results': 12, 'tokens': 12} 

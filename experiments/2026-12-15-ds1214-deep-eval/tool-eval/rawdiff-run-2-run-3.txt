@@ -1,0 +1,8 @@
+scenarios compared: 104
+identical: {'points': 104, 'summary': 103, 'text': 99, 'calls': 101, 'results': 102, 'tokens': 98}
+differs: ('TC-31', ['text', 'tokens'], 312, 341)
+differs: ('TC-52', ['text', 'calls', 'results', 'tokens'], 1673, 1549)
+differs: ('TC-62', ['text', 'tokens'], 6766, 6442)
+differs: ('TC-63', ['summary', 'text', 'calls', 'results', 'tokens'], 1860, 1918)
+differs: ('TC-85', ['tokens'], 1381, 1409)
+differs: ('TC-86', ['text', 'calls', 'tokens'], 1056, 1055)

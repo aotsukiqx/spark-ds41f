@@ -1,0 +1,1264 @@
+{
+  "scope": {
+    "dataset": 503,
+    "in_scope": 462,
+    "out_of_scope": 41,
+    "out_of_scope_tokens": {
+      "min": 664215,
+      "max": 4643808
+    },
+    "out_of_scope_by_length": {
+      "long": 41
+    },
+    "rule": "every question of the dataset whose rendered prompt, the chat template and the protocol's max tokens fit max_model_len; no truncation; the dataset's own order",
+    "max_model_len": 716800,
+    "max_tokens": 65536,
+    "template_tokens": 30,
+    "artifact": {
+      "path": ".work/longbench-full/full-requests.jsonl",
+      "sha256": "8ebe0f989c6223d2c08e0baba6c151cbb7a6ddd4482fa5f78b2f44bf4cbec89c",
+      "bytes": 232790199,
+      "rows": 462
+    }
+  },
+  "score": {
+    "answered": 462,
+    "correct": 310,
+    "accuracy": 0.671,
+    "statuses": {
+      "complete": 452,
+      "truncated": 8,
+      "unparsed-final": 2
+    },
+    "not_complete": [
+      {
+        "id": "6725d977bb02136c067d8373",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 127744,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "670fb813bb02136c067d2bec",
+        "domain": "Single-Document QA",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 76091,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f2a46d821e116aacb2a41a",
+        "domain": "Long Structured Data Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 420231,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f118e1821e116aacb26b79",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 58615,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "671b56cfbb02136c067d54e9",
+        "domain": "Long-dialogue History Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 116510,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "6704a442bb02136c067cdd91",
+        "domain": "Single-Document QA",
+        "status": "unparsed-final",
+        "attempt": 1,
+        "prompt_tokens": 16323,
+        "completion_tokens": 1453
+      },
+      {
+        "id": "66fa7269bb02136c067c6c73",
+        "domain": "Code Repository Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 173156,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66ec542b821e116aacb1cc87",
+        "domain": "Single-Document QA",
+        "status": "unparsed-final",
+        "attempt": 1,
+        "prompt_tokens": 104561,
+        "completion_tokens": 1956
+      },
+      {
+        "id": "6725db46bb02136c067d84b4",
+        "domain": "Long In-context Learning",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 92084,
+        "completion_tokens": 65536
+      },
+      {
+        "id": "66f2abc5821e116aacb2aab7",
+        "domain": "Long Structured Data Understanding",
+        "status": "truncated",
+        "attempt": 1,
+        "prompt_tokens": 354091,
+        "completion_tokens": 65536
+      }
+    ],
+    "by_domain": {
+      "Code Repository Understanding": {
+        "n": 26,
+        "correct": 17,
+        "not_complete": 1,
+        "accuracy": 0.6538
+      },
+      "Long In-context Learning": {
+        "n": 72,
+        "correct": 57,
+        "not_complete": 3,
+        "accuracy": 0.7917
+      },
+      "Long Structured Data Understanding": {
+        "n": 29,
+        "correct": 21,
+        "not_complete": 2,
+        "accuracy": 0.7241
+      },
+      "Long-dialogue History Understanding": {
+        "n": 39,
+        "correct": 31,
+        "not_complete": 1,
+        "accuracy": 0.7949
+      },
+      "Multi-Document QA": {
+        "n": 123,
+        "correct": 75,
+        "not_complete": 0,
+        "accuracy": 0.6098
+      },
+      "Single-Document QA": {
+        "n": 173,
+        "correct": 109,
+        "not_complete": 3,
+        "accuracy": 0.6301
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "n": 179,
+        "correct": 138,
+        "not_complete": 4,
+        "accuracy": 0.7709
+      },
+      "hard": {
+        "n": 283,
+        "correct": 172,
+        "not_complete": 6,
+        "accuracy": 0.6078
+      }
+    },
+    "by_length": {
+      "short": {
+        "n": 180,
+        "correct": 122,
+        "not_complete": 1,
+        "accuracy": 0.6778
+      },
+      "medium": {
+        "n": 215,
+        "correct": 142,
+        "not_complete": 8,
+        "accuracy": 0.6605
+      },
+      "long": {
+        "n": 67,
+        "correct": 46,
+        "not_complete": 1,
+        "accuracy": 0.6866
+      }
+    },
+    "by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "correct": 127,
+        "not_complete": 2,
+        "accuracy": 0.6684
+      },
+      "64K-128K": {
+        "n": 126,
+        "correct": 79,
+        "not_complete": 5,
+        "accuracy": 0.627
+      },
+      "128K-256K": {
+        "n": 91,
+        "correct": 67,
+        "not_complete": 1,
+        "accuracy": 0.7363
+      },
+      "256K-384K": {
+        "n": 31,
+        "correct": 19,
+        "not_complete": 1,
+        "accuracy": 0.6129
+      },
+      "384K-512K": {
+        "n": 17,
+        "correct": 13,
+        "not_complete": 1,
+        "accuracy": 0.7647
+      },
+      "512K-651K": {
+        "n": 7,
+        "correct": 5,
+        "not_complete": 0,
+        "accuracy": 0.7143
+      }
+    },
+    "by_split": {
+      "pilot": {
+        "n": 12,
+        "correct": 9,
+        "not_complete": 0,
+        "accuracy": 0.75
+      },
+      "heldout": {
+        "n": 45,
+        "correct": 26,
+        "not_complete": 1,
+        "accuracy": 0.5778
+      },
+      "other": {
+        "n": 405,
+        "correct": 275,
+        "not_complete": 9,
+        "accuracy": 0.679
+      }
+    },
+    "by_domain_and_difficulty": {
+      "Code Repository Understanding / easy": {
+        "n": 10,
+        "correct": 7,
+        "not_complete": 0,
+        "accuracy": 0.7
+      },
+      "Code Repository Understanding / hard": {
+        "n": 16,
+        "correct": 10,
+        "not_complete": 1,
+        "accuracy": 0.625
+      },
+      "Long In-context Learning / easy": {
+        "n": 33,
+        "correct": 27,
+        "not_complete": 2,
+        "accuracy": 0.8182
+      },
+      "Long In-context Learning / hard": {
+        "n": 39,
+        "correct": 30,
+        "not_complete": 1,
+        "accuracy": 0.7692
+      },
+      "Long Structured Data Understanding / easy": {
+        "n": 18,
+        "correct": 15,
+        "not_complete": 0,
+        "accuracy": 0.8333
+      },
+      "Long Structured Data Understanding / hard": {
+        "n": 11,
+        "correct": 6,
+        "not_complete": 2,
+        "accuracy": 0.5455
+      },
+      "Long-dialogue History Understanding / easy": {
+        "n": 20,
+        "correct": 17,
+        "not_complete": 1,
+        "accuracy": 0.85
+      },
+      "Long-dialogue History Understanding / hard": {
+        "n": 19,
+        "correct": 14,
+        "not_complete": 0,
+        "accuracy": 0.7368
+      },
+      "Multi-Document QA / easy": {
+        "n": 34,
+        "correct": 24,
+        "not_complete": 0,
+        "accuracy": 0.7059
+      },
+      "Multi-Document QA / hard": {
+        "n": 89,
+        "correct": 51,
+        "not_complete": 0,
+        "accuracy": 0.573
+      },
+      "Single-Document QA / easy": {
+        "n": 64,
+        "correct": 48,
+        "not_complete": 1,
+        "accuracy": 0.75
+      },
+      "Single-Document QA / hard": {
+        "n": 109,
+        "correct": 61,
+        "not_complete": 2,
+        "accuracy": 0.5596
+      }
+    }
+  },
+  "not_answered": [],
+  "pilot": {
+    "per_question": [
+      {
+        "id": "66f61d7dbb02136c067c1802",
+        "domain": "Multi-Document QA",
+        "difficulty": "easy",
+        "prompt_tokens": 256245,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66eefe85821e116aacb228dc",
+        "domain": "Multi-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 29220,
+        "1107": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "A"
+      },
+      {
+        "id": "6725e2febb02136c067d8717",
+        "domain": "Single-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 32898,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66ed2c87821e116aacb1f149",
+        "domain": "Long Structured Data Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 16369,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "A"
+      },
+      {
+        "id": "67095b87bb02136c067d1bad",
+        "domain": "Single-Document QA",
+        "difficulty": "hard",
+        "prompt_tokens": 210993,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66f39ac5821e116aacb2da81",
+        "domain": "Code Repository Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 99799,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": false
+        },
+        "expected": "B"
+      },
+      {
+        "id": "6719185cbb02136c067d40ab",
+        "domain": "Long-dialogue History Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 119736,
+        "1107": {
+          "predicted": "A",
+          "status": "complete",
+          "correct": false
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      },
+      {
+        "id": "6708a096bb02136c067d1789",
+        "domain": "Code Repository Understanding",
+        "difficulty": "easy",
+        "prompt_tokens": 25957,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "66f3a311821e116aacb2de19",
+        "domain": "Long Structured Data Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 185411,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      },
+      {
+        "id": "66f6a14dbb02136c067c2453",
+        "domain": "Long In-context Learning",
+        "difficulty": "easy",
+        "prompt_tokens": 34248,
+        "1107": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "D",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "D"
+      },
+      {
+        "id": "67041f08bb02136c067cdb52",
+        "domain": "Long In-context Learning",
+        "difficulty": "easy",
+        "prompt_tokens": 232041,
+        "1107": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "C",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "C"
+      },
+      {
+        "id": "671b080abb02136c067d4dde",
+        "domain": "Long-dialogue History Understanding",
+        "difficulty": "hard",
+        "prompt_tokens": 39061,
+        "1107": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "1201": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "this": {
+          "predicted": "B",
+          "status": "complete",
+          "correct": true
+        },
+        "expected": "B"
+      }
+    ],
+    "correct": {
+      "1107": "8/12",
+      "1201": "9/12",
+      "this": "9/12"
+    },
+    "same_answer_as_1201": 12,
+    "compared": 12
+  },
+  "timing": {
+    "requests": 462,
+    "seconds": {
+      "n": 462,
+      "min": 2.4,
+      "mean": 34.4,
+      "p50": 18.4,
+      "p90": 65.5,
+      "p99": 270.6,
+      "max": 454.9
+    },
+    "ttft_client_s": {
+      "n": 462,
+      "min": 1.32,
+      "mean": 12.87,
+      "p50": 9.68,
+      "p90": 29.15,
+      "p99": 60.38,
+      "max": 67.39
+    },
+    "first_event_client_s": {
+      "n": 462,
+      "min": 1.32,
+      "mean": 12.87,
+      "p50": 9.68,
+      "p90": 29.15,
+      "p99": 60.38,
+      "max": 67.39
+    },
+    "ttft_server_s": {
+      "n": 462,
+      "min": 1.32,
+      "mean": 12.85,
+      "p50": 9.67,
+      "p90": 28.5,
+      "p99": 60.36,
+      "max": 67.37
+    },
+    "completion_tokens": {
+      "n": 462,
+      "min": 51,
+      "mean": 2781.0,
+      "p50": 536.0,
+      "p90": 4440.0,
+      "p99": 65536.0,
+      "max": 65536
+    },
+    "completion_tokens_total": 1284867,
+    "prompt_tokens_total": 56131094,
+    "reasoning_tokens_total": 1279763,
+    "decode_tok_s": {
+      "n": 462,
+      "min": 76.7,
+      "mean": 103.8,
+      "p50": 99.6,
+      "p90": 117.4,
+      "p99": 250.1,
+      "max": 282.4
+    },
+    "prefill_tok_s": {
+      "n": 462,
+      "min": 7951.0,
+      "mean": 9351.0,
+      "p50": 9570.0,
+      "p90": 9701.0,
+      "p99": 9756.0,
+      "max": 9898.0
+    },
+    "ttft_client_s_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 1.3,
+        "mean": 3.4,
+        "p50": 2.9,
+        "p90": 5.7,
+        "p99": 6.8,
+        "max": 6.9
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 7.0,
+        "mean": 10.6,
+        "p50": 10.6,
+        "p90": 13.0,
+        "p99": 13.5,
+        "max": 13.8
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 13.9,
+        "mean": 18.7,
+        "p50": 18.0,
+        "p90": 23.4,
+        "p99": 26.8,
+        "max": 27.0
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 28.2,
+        "mean": 32.8,
+        "p50": 32.3,
+        "p90": 38.2,
+        "p99": 39.3,
+        "max": 39.5
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 41.9,
+        "mean": 47.3,
+        "p50": 46.7,
+        "p90": 52.8,
+        "p99": 55.2,
+        "max": 55.4
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 58.5,
+        "mean": 63.0,
+        "p50": 62.9,
+        "p90": 66.3,
+        "p99": 67.3,
+        "max": 67.4
+      }
+    },
+    "seconds_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 2.4,
+        "mean": 15.1,
+        "p50": 8.8,
+        "p90": 31.7,
+        "p99": 99.0,
+        "max": 247.6
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 8.4,
+        "mean": 51.6,
+        "p50": 20.7,
+        "p90": 136.8,
+        "p99": 283.0,
+        "max": 454.9
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 14.8,
+        "mean": 34.4,
+        "p50": 23.4,
+        "p90": 53.1,
+        "p99": 191.2,
+        "max": 253.2
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 33.0,
+        "mean": 53.9,
+        "p50": 39.6,
+        "p90": 72.7,
+        "p99": 236.0,
+        "max": 286.2
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 43.7,
+        "mean": 71.3,
+        "p50": 52.5,
+        "p90": 80.7,
+        "p99": 292.1,
+        "max": 327.9
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 63.5,
+        "mean": 73.8,
+        "p50": 73.4,
+        "p90": 83.1,
+        "p99": 88.5,
+        "max": 89.1
+      }
+    },
+    "completion_tokens_by_token_bin": {
+      "8K-64K": {
+        "n": 190,
+        "min": 51,
+        "mean": 1417.0,
+        "p50": 502.0,
+        "p90": 3042.0,
+        "p99": 9146.0,
+        "max": 65536
+      },
+      "64K-128K": {
+        "n": 126,
+        "min": 63,
+        "mean": 5106.0,
+        "p50": 1014.0,
+        "p90": 11058.0,
+        "p99": 65536.0,
+        "max": 65536
+      },
+      "128K-256K": {
+        "n": 91,
+        "min": 66,
+        "mean": 1985.0,
+        "p50": 455.0,
+        "p90": 3496.0,
+        "p99": 19414.0,
+        "max": 65536
+      },
+      "256K-384K": {
+        "n": 31,
+        "min": 75,
+        "mean": 3399.0,
+        "p50": 638.0,
+        "p90": 4028.0,
+        "p99": 48402.0,
+        "max": 65536
+      },
+      "384K-512K": {
+        "n": 17,
+        "min": 79,
+        "mean": 4639.0,
+        "p50": 279.0,
+        "p90": 3648.0,
+        "p99": 56057.0,
+        "max": 65536
+      },
+      "512K-651K": {
+        "n": 7,
+        "min": 129,
+        "mean": 1065.0,
+        "p50": 904.0,
+        "p90": 2113.0,
+        "p99": 2198.0,
+        "max": 2208
+      }
+    },
+    "accepted_per_draft": 2.990049813123053,
+    "server_attribution": {
+      "own": 462
+    },
+    "template_tokens": {
+      "30": 462
+    },
+    "during": {
+      "requests_with_another_running": 0,
+      "requests_with_a_queue": 0,
+      "polls": 3156,
+      "poll_errors": 0
+    },
+    "proxy_waited_s": {
+      "n": 462,
+      "min": 0.0,
+      "mean": 0.02,
+      "p50": 0.0,
+      "p90": 0.0,
+      "p99": 0.54,
+      "max": 2.54
+    },
+    "ttft_client_less_proxy_wait_s": {
+      "n": 462,
+      "min": 1.32,
+      "mean": 12.86,
+      "p50": 9.68,
+      "p90": 28.51,
+      "p99": 60.38,
+      "max": 67.39
+    }
+  },
+  "accounting": {
+    "runner": {
+      "attempts": 462,
+      "finished": 462,
+      "not_finished": {}
+    },
+    "proxy": {
+      "inference_posts": 462,
+      "status": {
+        "200": 462
+      },
+      "errors": 0,
+      "posts_before_the_run": [
+        {
+          "at": "2026-12-16T00:00:03.421+08:00",
+          "status": 200
+        }
+      ]
+    },
+    "api_segments": {
+      "requests": 462.0,
+      "finished_reason": {
+        "stop": 454.0,
+        "length": 8.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 0.0
+      },
+      "segments_with_coverage": 22,
+      "segments": 22
+    },
+    "api_sampler": {
+      "window": "2026-12-16T00:00:03+08:00 to 2026-12-16T04:26:44+08:00",
+      "requests_completed": 461.0,
+      "finished_reason": {
+        "stop": 453.0,
+        "length": 8.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 0.0
+      },
+      "inference_posts_by_status": {
+        "2xx": 461.0
+      },
+      "preemptions": 0.0
+    },
+    "rate": {
+      "inference_posts": 462,
+      "span_s": 15992.3,
+      "requests_per_s": 0.0288,
+      "requests_per_hour": 103.8,
+      "min_gap_s": 3.501,
+      "gaps_under_3_5_s": 0,
+      "paced_posts": 11,
+      "waited_s_total": 7.3,
+      "intervals_s": [
+        3.5
+      ]
+    }
+  },
+  "watch": {
+    "window": "2026-12-16T00:00:03+08:00 to 2026-12-16T04:26:44+08:00",
+    "polls": 3196,
+    "poll_errors": 0,
+    "peak_running": 1.0,
+    "peak_waiting": 0.0,
+    "polls_waiting_above_0": 0,
+    "polls_running_above_1": 0,
+    "preemptions": 0.0,
+    "kv_peak": 0.12653085970655997,
+    "finished_reason": {
+      "stop": 453.0,
+      "length": 8.0,
+      "error": 0.0,
+      "abort": 0.0,
+      "repetition": 0.0
+    }
+  },
+  "sampler": {
+    "polls": 3318,
+    "poll_errors": 0,
+    "first": "2026-12-15T23:50:02+08:00",
+    "last": "2026-12-16T04:26:49+08:00"
+  },
+  "baselines": {
+    "baseline.json": {
+      "window_start": "2026-12-15T23:50:02+08:00",
+      "window_end": "2026-12-15T23:59:58+08:00",
+      "seconds": 595.8,
+      "polls": 120,
+      "poll_errors": 0,
+      "peak_running": 0.0,
+      "peak_waiting": 0.0,
+      "requests_completed": 0.0,
+      "finished_reason": {
+        "stop": 0.0,
+        "length": 0.0,
+        "error": 0.0,
+        "abort": 0.0,
+        "repetition": 0.0
+      },
+      "ttft_count": 0.0,
+      "ttft_mean_s": null,
+      "ttft_sum_s": 0.0,
+      "preemptions_end": 0.0,
+      "kv_peak": 0.0,
+      "max_ttft": 15
+    }
+  },
+  "traffic_rule": [
+    {
+      "at": "2026-12-16T00:00:02+08:00",
+      "interval_s": 3.5,
+      "why": "start"
+    }
+  ],
+  "timeline": {
+    "segments": [
+      {
+        "segment": 1,
+        "start": "2026-12-16T00:00:04.136+08:00",
+        "end": "2026-12-16T00:12:50.978+08:00",
+        "wall_s": 767,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.5
+      },
+      {
+        "segment": 2,
+        "start": "2026-12-16T00:12:51.970+08:00",
+        "end": "2026-12-16T00:28:29.854+08:00",
+        "wall_s": 938,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.7,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 3,
+        "start": "2026-12-16T00:28:35.538+08:00",
+        "end": "2026-12-16T00:38:02.595+08:00",
+        "wall_s": 567,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.9,
+        "gap_before_s": 6
+      },
+      {
+        "segment": 4,
+        "start": "2026-12-16T00:38:07.707+08:00",
+        "end": "2026-12-16T00:53:43.742+08:00",
+        "wall_s": 936,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.6,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 5,
+        "start": "2026-12-16T00:53:46.232+08:00",
+        "end": "2026-12-16T01:02:17.243+08:00",
+        "wall_s": 511,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.6,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 6,
+        "start": "2026-12-16T01:02:18.189+08:00",
+        "end": "2026-12-16T01:12:56.344+08:00",
+        "wall_s": 638,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 19.5,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 7,
+        "start": "2026-12-16T01:13:00.643+08:00",
+        "end": "2026-12-16T01:24:07.818+08:00",
+        "wall_s": 667,
+        "requests": 21,
+        "correct": 17,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.3,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 8,
+        "start": "2026-12-16T01:24:13.270+08:00",
+        "end": "2026-12-16T01:40:16.738+08:00",
+        "wall_s": 963,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 15.2,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 9,
+        "start": "2026-12-16T01:40:21.995+08:00",
+        "end": "2026-12-16T02:01:06.207+08:00",
+        "wall_s": 1244,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 16.5,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 10,
+        "start": "2026-12-16T02:01:11.690+08:00",
+        "end": "2026-12-16T02:12:56.564+08:00",
+        "wall_s": 705,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.7,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 11,
+        "start": "2026-12-16T02:12:59.449+08:00",
+        "end": "2026-12-16T02:19:48.713+08:00",
+        "wall_s": 409,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.6,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 12,
+        "start": "2026-12-16T02:19:51.061+08:00",
+        "end": "2026-12-16T02:31:23.308+08:00",
+        "wall_s": 692,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 9.4,
+        "gap_before_s": 2
+      },
+      {
+        "segment": 13,
+        "start": "2026-12-16T02:31:28.707+08:00",
+        "end": "2026-12-16T02:46:48.745+08:00",
+        "wall_s": 920,
+        "requests": 21,
+        "correct": 17,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 14.7,
+        "gap_before_s": 5
+      },
+      {
+        "segment": 14,
+        "start": "2026-12-16T02:46:52.259+08:00",
+        "end": "2026-12-16T02:54:25.854+08:00",
+        "wall_s": 454,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 8.9,
+        "gap_before_s": 4
+      },
+      {
+        "segment": 15,
+        "start": "2026-12-16T02:54:28.997+08:00",
+        "end": "2026-12-16T03:04:53.324+08:00",
+        "wall_s": 624,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 8.0,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 16,
+        "start": "2026-12-16T03:04:56.513+08:00",
+        "end": "2026-12-16T03:13:05.417+08:00",
+        "wall_s": 489,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 9.3,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 17,
+        "start": "2026-12-16T03:13:08.487+08:00",
+        "end": "2026-12-16T03:19:24.192+08:00",
+        "wall_s": 376,
+        "requests": 21,
+        "correct": 11,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.4,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 18,
+        "start": "2026-12-16T03:19:25.048+08:00",
+        "end": "2026-12-16T03:33:00.337+08:00",
+        "wall_s": 815,
+        "requests": 21,
+        "correct": 15,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 12.6,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 19,
+        "start": "2026-12-16T03:33:03.091+08:00",
+        "end": "2026-12-16T03:48:00.238+08:00",
+        "wall_s": 897,
+        "requests": 21,
+        "correct": 13,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 13.8,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 20,
+        "start": "2026-12-16T03:48:01.568+08:00",
+        "end": "2026-12-16T03:56:10.369+08:00",
+        "wall_s": 489,
+        "requests": 21,
+        "correct": 12,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 10.5,
+        "gap_before_s": 1
+      },
+      {
+        "segment": 21,
+        "start": "2026-12-16T03:56:13.550+08:00",
+        "end": "2026-12-16T04:09:56.240+08:00",
+        "wall_s": 823,
+        "requests": 21,
+        "correct": 16,
+        "exit": 0,
+        "reason": null,
+        "mean_ttft_s": 14.9,
+        "gap_before_s": 3
+      },
+      {
+        "segment": 22,
+        "start": "2026-12-16T04:10:01.751+08:00",
+        "end": "2026-12-16T04:26:49.087+08:00",
+        "wall_s": 1007,
+        "requests": 21,
+        "correct": 16,
+        "exit": 10,
+        "reason": null,
+        "mean_ttft_s": 12.9,
+        "gap_before_s": 6
+      }
+    ],
+    "elapsed_s": 16005,
+    "segment_wall_s": 15932,
+    "paused_s": 0,
+    "active_s": 16005
+  },
+  "events": [],
+  "final_metrics": {
+    "vllm:num_preemptions_total:": 0.0,
+    "vllm:prompt_tokens_total:": 58508153.0,
+    "vllm:generation_tokens_total:": 1522642.0,
+    "vllm:request_success_total:stop": 1660.0,
+    "vllm:request_success_total:length": 20.0,
+    "vllm:request_success_total:abort": 0.0,
+    "vllm:request_success_total:error": 0.0,
+    "vllm:request_success_total:repetition": 0.0,
+    "http_requests_total:/v1/models:GET:2xx": 22.0,
+    "http_requests_total:/v1/chat/completions:POST:2xx": 1680.0
+  }
+}

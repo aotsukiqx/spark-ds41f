@@ -1,0 +1,12 @@
+## run-3
+window (Mac clock): 2026-12-15 22:55:02 CST to 2026-12-15 23:15:47 CST; access-log query (UTC, 5 s wider each side): 2026-12-15T14:54:57Z to 2026-12-15T15:15:52Z
+engine request_success_total delta: {"abort": 0.0, "error": 0.0, "length": 1.0, "preemptions": 0.0, "repetition": 0.0, "stop": 332.0} (stop+length = 333)
+proxy POST /v1/chat/completions in the window: 333 (statuses {200: 333}); other forwarded requests in the window: 3
+LEDGER-1 MATCH: engine stop+length 333, proxy POSTs 333, run-3
+access log: POST /v1/chat/completions lines in the window, then client address and status, then every other request line
+333
+    333 192.168.2.18 200
+    503 192.168.2.18 GET /metrics 200
+      1 192.168.2.18 GET /v1/models 200
+      1 192.168.2.18 GET /version 200
+     84 192.168.2.50 GET /metrics 200
