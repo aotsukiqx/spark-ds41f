@@ -205,8 +205,10 @@ def static(text: str):
     check(not missing_local and not missing_head,
           f"{len(local_tees)} local receipts teed to, each named in section 12's local list; {len(inside)} head-side receipts, each named there"
           + (f"; local not named: {missing_local}" if missing_local else "") + (f"; head not named: {missing_head}" if missing_head else ""))
-    for needle in ("不是上游的 c1_edit", "+34.4 %", "`256.6`", "业主 12-16 裁定不补", "reused_true=8", "written_positive=0",
-                   "reused_false=0", "不可比", "0e9623b89"):
+    for needle in ("不是上游的 c1_edit", "+34.4 %", "`256.6`", "上游定义不补：业主 12-16 裁定不补", "裁定不补**（原因：代理负载的结论对本站够用）",
+                   "不向 christopherowen 要定义，不留待办", "不可比", "0e9623b89",
+                   "`reused_true=8`、`written_positive=0`、`reused_false=0`**", "reused_true=8 written_zero=8 written_positive=0 reused_false=0",
+                   "`--compare none --allow-mismatch --cool-below 60 --cool-timeout 900`"):
         check(needle in text, f"the brief carries: {needle}")
     return bodies
 
@@ -537,15 +539,21 @@ def scripts_on_real_lines():
         result = subprocess.run([sys.executable, str(EXP / "scripts/rt_bundles.py"), str(tree), "spark-ds41f:copy31-image-1", "c31i",
                                  "/hub/DeepSeek-V4.1-Flash-1214", str(temp / "rt")], text=True, capture_output=True, env=env, cwd=str(REPO),
                                 stdin=subprocess.DEVNULL)
-        cmds = sorted((temp / "rt/cmds").glob("*.cmd"))
         candidates = sorted((temp / "spark-lab/bundles/c31i").glob("b*/candidate.json"))
-        good = (result.returncode == 0 and "bundles ready: 18 (b00..b17), 175 files" in result.stdout
+        # lab.py kernel-local --dry-run inspects the image, which exists on the head only: off the nodes the script stops
+        # at the first bundle's dry-run, after the triage, the gate manifest and that bundle were written. Everything
+        # before that line is checked here; the docker commands are the window's to print.
+        abort = "ABORT: dry-run b00: " in result.stdout and "cannot inspect spark-ds41f:copy31-image-1" in result.stdout
+        good = (abort and result.returncode == 2
                 and "235 selected test files: {'gate': 174, 'periodic': 0, 'excluded': 61}; 0 problems" in result.stdout
-                and len(cmds) == 18 and all(p.read_text().startswith("docker run ") for p in cmds) and len(candidates) == 18
-                and all(json.loads(p.read_text())["env"]["DS41F_SNAPSHOT"] == "/hub/DeepSeek-V4.1-Flash-1214"
-                        and ["~/nvmodels", "/hub"] in json.loads(p.read_text())["mounts"] for p in candidates))
-        check(good, "rt_bundles.py on the prepared candidate tree (HOME redirected): check 235/174/61, 175 gate files, 18 bundles, 18 docker commands, "
-              "every bundle on the 1214 snapshot" + ("" if good else "; output: " + " | ".join(result.stdout.splitlines()[-3:]) + result.stderr[-300:]))
+                and "gate: 175 gate files (rc=0)" in result.stdout
+                and (temp / "rt/manifests/gate-manifest.json").is_file() and len(candidates) == 1
+                and json.loads(candidates[0].read_text())["env"]["DS41F_SNAPSHOT"] == "/hub/DeepSeek-V4.1-Flash-1214"
+                and ["~/nvmodels", "/hub"] in json.loads(candidates[0].read_text())["mounts"]
+                and json.loads((temp / "rt/manifests/c31i-b00.json").read_text())["files"])
+        check(good, "rt_bundles.py on the prepared candidate tree (HOME redirected): check 235/174/61 with 0 problems, 175 gate files, "
+              "the first bundle written on the 1214 snapshot; it stops at the first dry-run because the image is not on this host"
+              + ("" if good else "; output: " + " | ".join(result.stdout.splitlines()[-3:]) + result.stderr[-300:]))
         shutil.rmtree(temp, ignore_errors=True)
     else:
         print("SKIP rt_bundles.py: .work/item101-tree is not prepared in this checkout")
