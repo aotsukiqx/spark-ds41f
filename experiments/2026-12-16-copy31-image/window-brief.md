@@ -199,7 +199,7 @@ pack_window_commit() {
   H_ARM1=$(git show "$WINDOW_SHA:$E/tp4-switched-arm1-dev.json" | shasum -a 256 | cut -c1-64)
   case "$H_BOOT $H_GATE $H_DET $H_ARMGATE $H_RTB $H_RTC $H_LOCK $H_ARM0 $H_ARM1" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a script is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
   [ "$H_BOOT" = 9889c0a32c580e073c69a4cd7d3fdd901bc3eb22827591b19a643514c2b6f5c6 ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
-  [ "$H_GATE" = c1935d6befc2f76f55b86198ca991e6502ec79e707e73a8ec621d0b9da7273d9 ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
+  [ "$H_GATE" = 4a5c2f2c0d60d4ce4e5b41ea9a40283144455850f9d59e95a26481259da447fb ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_DET" = cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5 ] || { echo "det_record.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DET)"; return 1; }
   [ "$H_ARMGATE" = c28b40dc7fd86225e240260a0ed73063300e9c0ab8c1ced6725bc21a73900d78 ] || { echo "arm_gate.py at WINDOW_SHA is not the script this brief checked (sha256 $H_ARMGATE)"; return 1; }
   [ "$H_RTB" = e8cc17479c48c5a8220e26056be48e9b94b356e9f9e92095e55507f17025c04c ] || { echo "rt_bundles.py at WINDOW_SHA is not the script this brief checked (sha256 $H_RTB)"; return 1; }
