@@ -1,0 +1,37 @@
+# item 100 追加轮：三个变异（在 /tmp 的任务书副本上做，工作树不动）
+
+每个变异：把下面 Python 片段造出的副本交给 `scripts/brief_check.py <副本>`（PATH 最前面是 ssh、scp、sftp、rsync 四个拒绝桩）。
+M1 把 scp 那行加进 1.4 节的函数（`H_RESTORE=` 行之后）；M2 把 `git fetch` 那行加进 3.1 节函数的第一行；M3 把 3.2 节代码块里的 `set -e` 改成 `set -eu`。
+
+```sh
+M=$(mktemp -d /tmp/ds1214-mut.XXXXXX); cd "$M" && cp <检出>/experiments/2026-12-15-ds1214-qualification/window-brief.md brief.md
+python3 - <<'PY'
+import pathlib
+t = pathlib.Path("brief.md").read_text()
+scp_line = '  scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null\n'
+fetch_line = '  git fetch fork +aotsukiqx/ds1214-qualification-window:refs/ds1214-window/head </dev/null || { echo "fetch failed"; return 1; }\n'
+after_hashes = '  H_RESTORE=$(git show "$WINDOW_SHA:$S/restore.sh" | shasum -a 256 | cut -c1-64)\n'
+relay_open = 'relay_bundle() {\n'
+assert t.count(after_hashes) == 1 and t.count(relay_open) == 1
+pathlib.Path("m1.md").write_text(t.replace(after_hashes, after_hashes + scp_line))
+pathlib.Path("m2.md").write_text(t.replace(relay_open, relay_open + fetch_line))
+assert t.count("<<'EOF' | tee ~/rt1215/3-relay.txt\nset -e\n") == 1
+pathlib.Path("m3.md").write_text(t.replace("<<'EOF' | tee ~/rt1215/3-relay.txt\nset -e\n", "<<'EOF' | tee ~/rt1215/3-relay.txt\nset -eu\n"))
+PY
+for m in m1 m2 m3; do
+  python3 <检出>/experiments/2026-12-15-ds1214-qualification/scripts/brief_check.py "$M/$m.md" > "$M/$m.out" 2>&1; echo "== $m: rc=$? PASS=$(grep -c '^PASS' "$M/$m.out") FAIL=$(grep -c '^FAIL' "$M/$m.out")"; grep '^FAIL' "$M/$m.out" | cut -c1-110
+done
+cd /; rm -rf "$M"
+```
+
+输出（2026-12-15）：
+
+```
+== m1: rc=1 PASS=77 FAIL=2
+FAIL step1_pack_no_outward_command: no ssh, scp, sftp or rsync command starts in the 1.4 block; found: ['scp /
+FAIL sim_pack_touches_no_stub: after every pack simulation the ssh, scp, sftp and rsync logs are empty; lines:
+== m2: rc=1 PASS=78 FAIL=1
+FAIL step3_local_single_outward_command: the 3.1 block's only outward command is the one scp line, and it has 
+== m3: rc=1 PASS=78 FAIL=1
+FAIL step3_distribution_unchanged: the 3.2 block equals lines 282-292 of the brief at 10784d3086, byte for byt
+```

@@ -1,0 +1,15 @@
+production-running   exit=0 (expected 0) PASS stop=0 start=0 drop=0 doctor=1
+    ok: a running production is only verified: no stop, no start, no removal
+1214-running         exit=0 (expected 0) PASS stop=1 start=1 drop=4 doctor=1
+    ok: stop once, remove on four nodes, start once, every node back at the production commit serving 1017
+fresh                exit=0 (expected 0) PASS stop=0 start=1 drop=4 doctor=1
+    ok: nothing running: no stop, remove on four nodes, start once
+wrong-sha            exit=3 (expected 3) PASS stop=0 start=0 drop=0 doctor=0
+    ok: a node that cannot reach the production commit: nothing removed, nothing started
+drop-fails           exit=4 (expected 4) PASS stop=0 start=0 drop=1 doctor=0
+    ok: a failed removal: nothing started
+engram-reuse         exit=7 (expected 7) PASS stop=0 start=1 drop=4 doctor=1
+    ok: the start happened and stays up; the reuse is reported
+again                exit=0 (expected 0) PASS stop=1 start=1 drop=4 doctor=2
+    ok: the second run only verifies
+restore simulation: every scenario as expected

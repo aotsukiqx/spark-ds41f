@@ -1,0 +1,4 @@
+spark-141e: -rw-r--r-- 1 root root 26214871040 2026-11-29T14:53:45Z engram-layer1-tp4-rank3.packed
+spark-141e: -rw-r--r-- 1 root root 26215579648 2026-11-29T14:54:00Z engram-layer14-tp4-rank3.packed
+spark-141e: ffcd97a354a9c6bb530e138e12526c23775def3578b53fcb3b1e22ad3860bdeb  engram-layer1-tp4-rank3.packed
+spark-141e: d7dbfa427bcc7446894f177901cbe49ddedabd0ef9d233858d0371c9ef62243f  engram-layer14-tp4-rank3.packed

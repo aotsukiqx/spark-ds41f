@@ -1,0 +1,11 @@
+{
+  "notes": "The dev arm for 1214: tp4-switched-1214.json (the production-shape arm: image spark-ds41f:1201, the site's 8,192 tier, /hub/DeepSeek-V4.1-Flash-1214) with one variable, VLLM_SERVER_DEV_MODE=1, which the release-eb1a suite needs to time the engine grid through the collective RPC. The same arm without it is the production-shape arm.",
+  "extends": {
+    "config": "experiments/2026-12-15-ds1214-qualification/tp4-switched-1214.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

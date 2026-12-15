@@ -1,0 +1,115 @@
+=== det_compare: the six recorded 12-13 runs, one boot
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+FAIL b1: txt2 differs from txt1 within the boot
+within b1: 1 difference(s)
+rc=1
+=== two boots identical
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+FAIL b1: txt2 differs from txt1 within the boot
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+FAIL b2: txt2 differs from txt1 within the boot
+across b1 and b2: 2 difference(s)
+rc=1
+=== boot 2 differs in r6g_txt
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+FAIL b1: txt2 differs from txt1 within the boot
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 000000000000
+FAIL b2: txt2 differs from txt1 within the boot
+FAIL b2 r6g_txt differs from b1 r6g_txt across the boots
+across b1 and b2: 3 difference(s)
+rc=1
+=== within boot 2: lp2 differs
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 ffffffffffff d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 000000000000
+FAIL b2: lp2 differs from lp1 within the boot
+FAIL b2: txt2 differs from txt1 within the boot
+within b2: 2 difference(s)
+rc=1
+=== missing file
+ERROR: experiments/2026-12-13-copy31-dead-rows-starvation/receipts/rt1213w/det-ctrl/r6g_lp.txt is missing
+rc=2
+=== suite_lines: reference against itself
+suite digest 4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923 = the reference's; run manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched; reference manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched
+run 2026-12-01T09:51:14+00:00 to 2026-12-01T10:36:57+00:00, label 1201-8192; reference label 1201-8192
+model     unmeasured (no file); exit=0 275.3 s (reference exit=0 275.3 s)
+grid      no output figure (read it from the Sonar table); exit=0 84.0 s (reference exit=0 84.0 s)
+c16         274.94 tok/s; reference 274.94 (+0.0%); exit=0 369.0 s (reference exit=0 369.0 s); hard line 247.4 -> ok
+c8          208.12 tok/s; reference 208.12 (+0.0%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 187.3 -> ok
+poisson     180.28 tok/s; reference 180.28 (+0.0%); exit=0 365.3 s (reference exit=0 365.3 s)
+stall-3   no output figure (read it from the Sonar table); exit=0 126.1 s (reference exit=0 126.1 s)
+stall-11  no output figure (read it from the Sonar table); exit=0 133.7 s (reference exit=0 133.7 s)
+stall-15  no output figure (read it from the Sonar table); exit=0 130.8 s (reference exit=0 130.8 s)
+prefill   no output figure (read it from the Sonar table); exit=0 431.7 s (reference exit=0 431.7 s)
+rc=0
+=== prefill unmeasured
+suite digest 4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923 = the reference's; run .work/helpertest/run; reference manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched
+run 2026-12-01T09:51:14+00:00 to 2026-12-01T10:36:57+00:00, label 1201-8192; reference label 1201-8192
+model     unmeasured (no file); exit=0 275.3 s (reference exit=0 275.3 s)
+grid      no output figure (read it from the Sonar table); exit=0 84.0 s (reference exit=0 84.0 s)
+c16         274.94 tok/s; reference 274.94 (+0.0%); exit=0 369.0 s (reference exit=0 369.0 s); hard line 247.4 -> ok
+c8          208.12 tok/s; reference 208.12 (+0.0%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 187.3 -> ok
+poisson     180.28 tok/s; reference 180.28 (+0.0%); exit=0 365.3 s (reference exit=0 365.3 s)
+stall-3   no output figure (read it from the Sonar table); exit=0 126.1 s (reference exit=0 126.1 s)
+stall-11  no output figure (read it from the Sonar table); exit=0 133.7 s (reference exit=0 133.7 s)
+stall-15  no output figure (read it from the Sonar table); exit=0 130.8 s (reference exit=0 130.8 s)
+prefill   unmeasured (no file); exit=0 431.7 s (reference exit=0 431.7 s)
+rc=0
+=== c8 unmeasured
+suite digest 4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923 = the reference's; run .work/helpertest/run; reference manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched
+run 2026-12-01T09:51:14+00:00 to 2026-12-01T10:36:57+00:00, label 1201-8192; reference label 1201-8192
+model     unmeasured (no file); exit=0 275.3 s (reference exit=0 275.3 s)
+grid      no output figure (read it from the Sonar table); exit=0 84.0 s (reference exit=0 84.0 s)
+c16         274.94 tok/s; reference 274.94 (+0.0%); exit=0 369.0 s (reference exit=0 369.0 s); hard line 247.4 -> ok
+c8        unmeasured (no file); exit=0 365.5 s (reference exit=0 365.5 s)
+poisson     180.28 tok/s; reference 180.28 (+0.0%); exit=0 365.3 s (reference exit=0 365.3 s)
+stall-3   no output figure (read it from the Sonar table); exit=0 126.1 s (reference exit=0 126.1 s)
+stall-11  no output figure (read it from the Sonar table); exit=0 133.7 s (reference exit=0 133.7 s)
+stall-15  no output figure (read it from the Sonar table); exit=0 130.8 s (reference exit=0 130.8 s)
+prefill   unmeasured (no file); exit=0 431.7 s (reference exit=0 431.7 s)
+UNMEASURED on the hard line: c8
+rc=3
+=== c8 below the line
+suite digest 4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923 = the reference's; run .work/helpertest/run; reference manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched
+run 2026-12-01T09:51:14+00:00 to 2026-12-01T10:36:57+00:00, label 1201-8192; reference label 1201-8192
+model     unmeasured (no file); exit=0 275.3 s (reference exit=0 275.3 s)
+grid      no output figure (read it from the Sonar table); exit=0 84.0 s (reference exit=0 84.0 s)
+c16         274.94 tok/s; reference 274.94 (+0.0%); exit=0 369.0 s (reference exit=0 369.0 s); hard line 247.4 -> ok
+c8          180.00 tok/s; reference 208.12 (-13.5%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 187.3 -> BELOW
+poisson     180.28 tok/s; reference 180.28 (+0.0%); exit=0 365.3 s (reference exit=0 365.3 s)
+stall-3   no output figure (read it from the Sonar table); exit=0 126.1 s (reference exit=0 126.1 s)
+stall-11  no output figure (read it from the Sonar table); exit=0 133.7 s (reference exit=0 133.7 s)
+stall-15  no output figure (read it from the Sonar table); exit=0 130.8 s (reference exit=0 130.8 s)
+prefill   unmeasured (no file); exit=0 431.7 s (reference exit=0 431.7 s)
+rc=1
+=== other suite digest
+ERROR: suite digest 39165827266c72d1830af60ce158e57f28911ee33654bd45b12431c0501106db differs from the reference's 4dd968266cebc258fd7175c16c5e1043306135d5ec458707cc665b7ea1350923: not the same suite
+rc=2

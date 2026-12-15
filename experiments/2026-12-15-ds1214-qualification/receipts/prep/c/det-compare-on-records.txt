@@ -1,0 +1,56 @@
+=== det_compare: the six recorded 12-13 Arm 0 runs, one boot
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+within b1: both repeats equal
+rc=0
+=== two boots identical
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+across b1 and b2: every run equals its counterpart
+rc=0
+=== boot 2 differs in r6g_txt
+b1 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b1 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b1 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 000000000000
+FAIL b2 r6g_txt differs from b1 r6g_txt across the boots
+across b1 and b2: 1 difference(s)
+rc=1
+=== within boot 2: lp2 differs from lp1
+b2 lp1     identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 lp2     identical=True tokens=192 ffffffffffff d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 txt1    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 txt2    identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+b2 r6g_lp  identical=True tokens=192 18d619615e51 d65686498eb8 0a2dacdde6ff 12fd825767d2
+b2 r6g_txt identical=True tokens=192 0a2dacdde6ff 12fd825767d2 0a2dacdde6ff 12fd825767d2
+FAIL b2: lp2 differs from lp1 within the boot
+within b2: 1 difference(s)
+rc=1
+=== missing file
+ERROR: experiments/2026-12-13-copy31-dead-rows-starvation/receipts/rt1213w/det-ctrl/r6g_lp.txt is missing
+rc=2
+=== a run that did not finish (no JSON line)
+ERROR: .work/helpertest/b2/lp2.txt holds no JSON summary line (the run did not finish)
+rc=2

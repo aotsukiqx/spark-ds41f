@@ -1,0 +1,10 @@
+4100549 python3 /home/colin/rt1215/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_766514f5c8a5",
+  "since": "2026-12-15T06:37:00Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-15T06:37:00Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the 1214-weights qualification on the 1201 image (item 100); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-15-ds1214-qualification/window-brief.md; owner opened the window"
+}

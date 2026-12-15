@@ -1,0 +1,6 @@
+2026-12-15T06:57:51Z
+ERROR: suite release-eb1a times the engine grid, which needs the dev-mode collective RPC (VLLM_SERVER_DEV_MODE=1); production does not expose it, so run the suite on a development arm in a lab window
+b1 suite rc=2
+2026-12-15T06:57:51Z
+ERROR: cannot read the suite records: [Errno 2] No such file or directory: '/home/colin/rt1215/suites/1214/1214-b1/suite.json'
+lines rc=2

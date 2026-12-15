@@ -1,0 +1,4 @@
+spark-2fe7: -rw-r--r-- 1 root root 26214830080 2026-11-29T14:53:46Z engram-layer1-tp4-rank2.packed
+spark-2fe7: -rw-r--r-- 1 root root 26215563264 2026-11-29T14:54:00Z engram-layer14-tp4-rank2.packed
+spark-2fe7: b2ca69ca23d169cdba893d73bc8fac66ac0f928a35952696b1d684b51e446671  engram-layer1-tp4-rank2.packed
+spark-2fe7: ad1158b5fcb0a13f85b1410cf776e95c122891d419580729b6e315b5b2421ead  engram-layer14-tp4-rank2.packed

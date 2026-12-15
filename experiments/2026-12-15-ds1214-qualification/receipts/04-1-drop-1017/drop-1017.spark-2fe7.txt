@@ -1,0 +1,11 @@
+drop-engram-packed: node=spark-2fe7 uid=0 mode=apply
+drop-engram-packed: home=/home/colin
+drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+drop-engram-packed: spark-ds41f container: present and stopped
+drop-engram-packed: packed engram-layer1-tp4-rank2.packed bytes=26214830080 sha256=b2ca69ca23d169cd mtime=1795935226
+drop-engram-packed: packed engram-layer14-tp4-rank2.packed bytes=26215563264 sha256=ad1158b5fcb0a13f mtime=1795935240
+drop-engram-packed: candidates=2 (two per node are expected)
+drop-engram-packed: removed engram-layer1-tp4-rank2.packed
+drop-engram-packed: removed engram-layer14-tp4-rank2.packed
+drop-engram-packed: directory holds no *.packed file
+rc=0
