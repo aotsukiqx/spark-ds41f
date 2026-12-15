@@ -90,7 +90,7 @@ done | tee ~/rt1215w2/1-aliases.txt
 ### 1.3 头节点上的归档与只读预检
 
 三个块，按顺序。**归档块（新写）**：窗口 1 留在头节点 `~/rt1215/` 的回执（`engram-before.*.txt`、`drop-1017.*.txt`、
-`boot1-engram.txt`、`boot2-engram.txt`、`det-b1/`、`det-b2/`、`suites/`、`hb.log`、`failed-starts/`）会被第二个窗口的同名文件
+`boot1-engram.txt`、`boot2-engram.txt`、`det-b1/`、`det-b2/`、`suites/`、`failed-starts/`）会被第二个窗口的同名文件
 覆盖，所以先整体挪进带时刻的子目录，什么都不删：
 
 ```sh
