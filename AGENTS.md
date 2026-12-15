@@ -203,6 +203,7 @@ Before removing a source tree, check its registered worktrees and shared Git
 object storage; keep any Git database or alternates target another checkout uses.
 
 Remote work still follows the shared cluster window and deployment rules above.
+Site-specific paths, the image retention rule and the window close-out list are in `docs/node-layout.md`.
 
 ## Safety and secrets
 
