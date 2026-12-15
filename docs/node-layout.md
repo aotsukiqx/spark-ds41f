@@ -53,11 +53,12 @@ A window closes in this order: restore production, remove the hold, then:
    inputs).
 
 Source: a window said where receipts were written (`~/rt<date><letter>`) and not where
-they go afterwards. Of the 1,940 receipt files archived from the head node, 1,473 were
-already in the repository byte for byte and the rest stayed on the node; 20-odd candidate
-images built between `1107` and `1201` stayed on all four nodes (265 images deleted,
-about 1,312 GiB); 13 build trees and 11 lock leftovers from the `1107`-`1129` era took
-30 GiB.
+they go afterwards. Of the 1,940 receipt files archived from the head node, 1,473 carry
+the manifest's `IN-REPO` label and 24 more that it labels `NODE-ONLY` match a tracked
+file byte for byte (1,497 in all); the other 443 existed only on the node. Also, 20-odd
+candidate images built between `1107` and `1201` stayed on all four nodes (265 images
+deleted, about 1,312 GiB); 13 build trees and 11 lock leftovers from the `1107`-`1129`
+era took 30 GiB.
 
 ## 4. Image retention
 
@@ -83,7 +84,7 @@ cleared with `bin/spark cache status` and `cache clear`, not by hand (AGENTS.md)
 
 A `.packed` file is reused when it exists and its byte count equals the expected one,
 and by nothing else: not the weight version, not a hash
-(`vllm/models/deepseek_v4_1/common/engram.py`, `_disk_shard`). A task that switches
+(`vllm/models/deepseek_v4_1/common/engram.py`, `open_disk_rows`). A task that switches
 weight versions lists "move `cache/spark-ds41f/engram-264-v1/` away before the start, on
 every node" as a hard precondition, and stops unless the start log shows
 `reused=False`. Source: `1017` and `1214` have Engram tensors of the same shape, and
