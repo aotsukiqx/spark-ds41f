@@ -13,9 +13,18 @@
 5. The stop gate's body runs with HOME redirected and fake docker, curl and bin/spark: metrics
    unreachable, one metric line missing and non-zero in-flight all exit non-zero without the
    stop; only a drain to zero stops; production already stopped prints and exits 0.
+6. The relay: the 1.4 block packs the window commit before the stop and starts no ssh, scp,
+   sftp or rsync command; the 3.1 block's only outward command is the one scp line; the 3.2
+   block equals lines 282-292 of the brief at 10784d3086.
+7. The relay functions run against a placeholder ``fork`` (a local bare repository whose
+   objects come from this checkout through alternates; no GitHub): the pack succeeds for the
+   window tip, refuses a wrong tip, a missing remote, a tip outside 3b6d47277 and a commit
+   without one script, and touches none of the four stubs; relay_bundle sends once.
 A refusing ssh is first on PATH throughout; every call it refused is listed at the end.
+The brief path may be given as the only argument (a copy under /tmp for a mutation).
 Exit 0 when every check holds.
 """
+import hashlib
 import os
 import re
 import shutil
@@ -25,7 +34,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BRIEF = HERE.parent / "window-brief.md"
+BRIEF = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / "window-brief.md"
 CANONICAL = [
     "python3 scripts/sonar_determinism.py $URL",
     "python3 scripts/sonar_determinism.py $URL",
@@ -47,6 +56,204 @@ def check(ok: bool, what: str) -> None:
 def run_check(command: list[str], source: str) -> str:
     result = subprocess.run(command, input=source, text=True, capture_output=True, check=False)
     return result.stderr.strip()
+
+
+RELAY_COMMIT = "10784d3086"
+BRIEF_AT_RELAY_COMMIT = "experiments/2026-12-15-ds1214-qualification/window-brief.md"
+PACK_HEADING = "### 1.4 本机：取窗口提交、打 bundle（停产之前做）"
+RELAY_HEADING = "### 3.1 本机到头节点（本机唯一一条对外命令）"
+DIST_HEADING = "### 3.2 头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）"
+OUTWARD = re.compile(r"^\s*(ssh|scp|sftp|rsync) ")
+SCP_LINE = ('  scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null '
+            '|| { echo "scp of the bundle failed"; return 1; }')
+EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+GUARD_LINE = (f'  case "$H_DROP $H_RESTORE" in *{EMPTY_SHA256}*) '
+              'echo "a script is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac')
+BUNDLE = "/tmp/ds1214.bundle"
+WINDOW_BRANCH = "aotsukiqx/ds1214-qualification-window"
+SCRIPTS = "experiments/2026-12-15-ds1214-qualification/scripts"
+STUBS = ("ssh", "scp", "sftp", "rsync")
+REPO = HERE.parents[2]
+
+
+def section_block(text: str, heading: str):
+    """The first ```sh block after `heading`, up to the next heading of level 1 to 3."""
+    start = text.find(heading)
+    if start < 0:
+        return None
+    rest = text[start + len(heading):]
+    following = re.search(r"^#{1,3} ", rest, re.M)
+    match = re.search(r"```sh\n(.*?)\n```", rest[:following.start()] if following else rest, re.S)
+    return match.group(1) if match else None
+
+
+def git(*args: str, cwd=None, check: bool = True):
+    result = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+    if check and result.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {result.stderr.strip()[:200]}")
+    return result
+
+
+def relay_static(text: str):
+    pack = section_block(text, PACK_HEADING)
+    relay = section_block(text, RELAY_HEADING)
+    dist = section_block(text, DIST_HEADING)
+    check(pack is not None and "git bundle create /tmp/ds1214.bundle" in pack
+          and '[ "$bundle_head" = "$WINDOW_SHA" ]' in pack,
+          "step1_pack_block_present: the 1.4 block is there, creates /tmp/ds1214.bundle and compares bundle_head with $WINDOW_SHA")
+    pack_outward = [line.strip() for line in (pack or "").splitlines() if OUTWARD.search(line)]
+    check(pack is not None and not pack_outward,
+          "step1_pack_no_outward_command: no ssh, scp, sftp or rsync command starts in the 1.4 block"
+          + (f"; found: {pack_outward}" if pack_outward else ""))
+    check(pack is not None and GUARD_LINE in pack.splitlines(),
+          "step1_pack_guards_empty_hash: the 1.4 block has the case line that stops on the sha256 of empty input")
+    relay_outward = [line for line in (relay or "").splitlines() if OUTWARD.search(line)]
+    check(relay is not None and relay_outward == [SCP_LINE] and "git fetch" not in relay,
+          "step3_local_single_outward_command: the 3.1 block's only outward command is the one scp line, and it has no git fetch"
+          + (f"; found: {relay_outward}" if relay_outward != [SCP_LINE] else ""))
+    old = git("show", f"{RELAY_COMMIT}:{BRIEF_AT_RELAY_COMMIT}", cwd=REPO, check=False)
+    # The block that opens at line 281 ("```sh") of that version: line 282 up to the closing fence.
+    old_lines = old.stdout.splitlines(keepends=True)
+    anchored = old.returncode == 0 and len(old_lines) > 282 and old_lines[280] == "```sh\n"
+    end = next((i for i in range(281, len(old_lines)) if old_lines[i] == "```\n"), 281) if anchored else 281
+    expected = "".join(old_lines[281:end])
+    same = anchored and dist is not None and dist + "\n" == expected
+    detail = "" if anchored else f"; git show {RELAY_COMMIT} failed or line 281 is not an opening fence: {old.stderr.strip()[:120]}"
+    check(same, "step3_distribution_unchanged: the 3.2 block equals lines 282-292 of the brief at 10784d3086, byte for byte" + detail)
+    return pack, relay
+
+
+def simulate_relay(pack: str, relay: str) -> None:
+    if pack is None or relay is None:
+        check(False, "sim_pack_ok: the 1.4 and 3.1 blocks are both present (the relay simulations did not run)")
+        return
+    sim = Path(tempfile.mkdtemp(prefix="ds1214-relay-sim-"))
+    home, stubs, bin_dir = sim / "home", sim / "stubs", sim / "bin"
+    (home / "rt1215").mkdir(parents=True)
+    stubs.mkdir()
+    bin_dir.mkdir()
+    # scp records the call and answers 0 (the stand-in for the one send); ssh, sftp and rsync refuse.
+    for name in STUBS:
+        (bin_dir / name).write_text(f'#!/bin/sh\necho "{name} $*" >> {stubs}/{name}.log\necho "{name} stand-in" >&2\nexit {0 if name == "scp" else 97}\n')
+        (bin_dir / name).chmod(0o755)
+    bundle = str(sim / "ds1214.bundle")
+    window_ref = next((ref for ref in (f"refs/heads/{WINDOW_BRANCH}", f"refs/remotes/fork/{WINDOW_BRANCH}")
+                       if git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}", cwd=REPO, check=False).returncode == 0), None)
+    if window_ref is None:
+        check(False, f"sim_pack_ok: this checkout has a ref of {WINDOW_BRANCH} for the placeholder remote (the relay simulations did not run)")
+        shutil.rmtree(sim, ignore_errors=True)
+        return
+    window_sha = git("rev-parse", window_ref, cwd=REPO).stdout.strip()
+    objects = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=REPO).stdout.strip()) / "objects"
+
+    def with_alternates(path: Path) -> Path:
+        """The repository sees this checkout's objects through alternates: nothing is copied."""
+        (path / "objects/info").mkdir(parents=True, exist_ok=True)
+        (path / "objects/info/alternates").write_text(f"{objects}\n")
+        return path
+
+    def placeholder(name: str) -> Path:
+        path = sim / name
+        git("init", "--quiet", "--bare", str(path))
+        return with_alternates(path)
+
+    def workdir(remote: Path) -> Path:
+        path = sim / f"wt-{len(list(sim.glob('wt-*'))) + 1}"
+        git("init", "--quiet", str(path))
+        with_alternates(path)
+        git("remote", "add", "fork", str(remote), cwd=path)
+        return path
+
+    def stub_lines(name: str) -> list:
+        path = stubs / f"{name}.log"
+        return path.read_text().splitlines() if path.exists() else []
+
+    def clear_stubs() -> None:
+        for name in STUBS:
+            (stubs / f"{name}.log").write_text("")
+
+    def run(block: str, cwd: Path, sha: str, tail: str = ""):
+        # The one substitution: every line but the scp line names the bundle under the temp directory.
+        body = "\n".join(line if OUTWARD.search(line) else line.replace(BUNDLE, bundle) for line in block.splitlines())
+        env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", WINDOW_SHA=sha)
+        return subprocess.run(["bash", "-s"], input=body + "\n" + tail, text=True, capture_output=True, env=env,
+                              cwd=cwd, check=False)
+
+    def blob_sha(path: str) -> str:
+        blob = subprocess.run(["git", "-C", str(REPO), "show", f"{window_sha}:{path}"], capture_output=True, check=False,
+                              stdin=subprocess.DEVNULL).stdout
+        return hashlib.sha256(blob).hexdigest()
+
+    bare = placeholder("fork.git")
+    git("fetch", "--quiet", str(REPO), f"+{window_ref}:refs/heads/{WINDOW_BRANCH}", cwd=bare)
+    wt = workdir(bare)
+    h_drop, h_restore = blob_sha(f"{SCRIPTS}/drop-engram-packed.py"), blob_sha(f"{SCRIPTS}/restore.sh")
+    wrong = window_sha[:-1] + ("0" if window_sha[-1] != "0" else "1")
+
+    clear_stubs()
+    result = run(pack, wt, window_sha, '\necho "H_DROP=$H_DROP"\necho "H_RESTORE=$H_RESTORE"\necho "bundle_head=$bundle_head"\n')
+    listed = git("bundle", "list-heads", bundle, cwd=wt, check=False).stdout.split()
+    receipt_path = home / "rt1215/1-relay-local.txt"
+    receipt = receipt_path.read_text() if receipt_path.exists() else ""
+    check(result.returncode == 0 and "commits over 3b6d47277: 3" in result.stdout
+          and f"bundle_head={window_sha}" in result.stdout and listed[:1] == [window_sha]
+          and f"H_DROP={h_drop}" in result.stdout and f"H_RESTORE={h_restore}" in result.stdout
+          and EMPTY_SHA256 not in (h_drop, h_restore)
+          and f"bundle_head={window_sha}" in receipt and f"H_DROP={h_drop} H_RESTORE={h_restore}" in receipt,
+          "sim_pack_ok: pack_window_commit returns 0, prints commits over 3b6d47277: 3, bundle_head and the bundle's "
+          "list-heads equal WINDOW_SHA, H_DROP and H_RESTORE equal sha256 of git show at WINDOW_SHA and neither is the "
+          "sha256 of empty input, and 1-relay-local.txt carries the same values")
+
+    result = run(pack, wt, wrong)
+    left = git("for-each-ref", "--format=%(refname)", "refs/ds1214-window/", cwd=wt).stdout.strip()
+    check(result.returncode == 1 and "relay tip is" in result.stdout and not left,
+          "sim_pack_wrong_sha: a WINDOW_SHA off by one digit returns 1, prints 'relay tip is' and leaves no temporary ref")
+
+    result = run(pack, workdir(sim / "no-such-remote.git"), window_sha)
+    check(result.returncode == 1 and "fetch failed" in result.stdout,
+          "sim_pack_fetch_fails: a remote path that does not exist returns 1 and prints 'fetch failed'")
+
+    orphan = sim / "orphan"
+    git("init", "--quiet", str(orphan))
+    identity = ("-c", "user.name=sim", "-c", "user.email=sim@example.invalid", "-c", "commit.gpgsign=false")
+    git(*identity, "commit", "--quiet", "--allow-empty", "-m", "outside the base", cwd=orphan)
+    orphan_sha = git("rev-parse", "HEAD", cwd=orphan).stdout.strip()
+    outside = placeholder("orphan.git")
+    git("push", "--quiet", str(outside), f"HEAD:refs/heads/{WINDOW_BRANCH}", cwd=orphan)
+    result = run(pack, workdir(outside), orphan_sha)
+    check(result.returncode == 1 and "does not descend" in result.stdout,
+          "sim_pack_not_descendant: a remote branch whose tip is not under 3b6d47277 returns 1 and prints 'does not descend'")
+
+    # A commit on top of the window tip without drop-engram-packed.py, made the branch of the placeholder remote
+    # (index and plumbing only: no working tree is checked out).
+    git("read-tree", window_sha, cwd=wt)
+    git("update-index", "--force-remove", f"{SCRIPTS}/drop-engram-packed.py", cwd=wt)
+    missing_tree = git("write-tree", cwd=wt).stdout.strip()
+    missing_sha = git(*identity, "commit-tree", missing_tree, "-p", window_sha, "-m", "without drop-engram-packed.py",
+                      cwd=wt).stdout.strip()
+    git("push", "--quiet", str(bare), f"{missing_sha}:refs/heads/{WINDOW_BRANCH}", cwd=wt)
+    result = run(pack, workdir(bare), missing_sha)
+    check(result.returncode == 1 and "sha256 of empty input" in result.stdout,
+          "sim_pack_missing_script: a WINDOW_SHA whose tree lacks drop-engram-packed.py returns 1 and prints "
+          "'sha256 of empty input'")
+    touched = {name: len(stub_lines(name)) for name in STUBS}
+    check(not any(touched.values()),
+          "sim_pack_touches_no_stub: after every pack simulation the ssh, scp, sftp and rsync logs are empty"
+          + (f"; lines: {touched}" if any(touched.values()) else ""))
+
+    git("update-ref", f"refs/heads/{WINDOW_BRANCH}", window_sha, cwd=bare)
+    run(pack, wt, window_sha)  # the bundle for WINDOW_SHA again, for the relay simulations
+    clear_stubs()
+    result = run(relay, wt, window_sha)
+    check(result.returncode == 0 and stub_lines("scp") == ["scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle"]
+          and not stub_lines("ssh") and not stub_lines("sftp") and not stub_lines("rsync"),
+          "sim_relay_bundle_sends_once: relay_bundle returns 0 for the bundle made from WINDOW_SHA, the scp stub logged "
+          "exactly 'scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle', and ssh, sftp and rsync logged nothing")
+    clear_stubs()
+    result = run(relay, wt, wrong)
+    check(result.returncode == 1 and "not sending it" in result.stdout and not stub_lines("scp"),
+          "sim_relay_bundle_wrong_head: a WINDOW_SHA the bundle does not hold returns 1, prints 'not sending it', and scp is not called")
+    shutil.rmtree(sim, ignore_errors=True)
 
 
 def simulate(body: str) -> None:
@@ -115,6 +322,7 @@ else:
 
 def main() -> int:
     text = BRIEF.read_text()
+    print(f"brief: {BRIEF}")
     blocks = re.findall(r"```sh\n(.*?)\n```", text, re.S)
     bodies = []
     print(f"{len(blocks)} sh blocks")
@@ -151,6 +359,9 @@ def main() -> int:
           "two suite commands, both with --compare none --allow-mismatch --cool-below 60 and no --cool-timeout")
     for script in ("restore.sh", "drop-engram-packed.py", "det_compare.py", "suite_lines.py"):
         check((HERE / script).is_file(), f"{script} exists beside this check")
+
+    pack, relay = relay_static(text)
+    simulate_relay(pack, relay)
 
     stop = [body for body in bodies if "in_flight" in body and "cluster stop" in body]
     check(len(stop) == 1, "one stop-gate body found")

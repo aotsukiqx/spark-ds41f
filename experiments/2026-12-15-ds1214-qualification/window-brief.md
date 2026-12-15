@@ -61,7 +61,7 @@ mkdir -p ~/rt1215
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "QUALITY_HARNESS=${QUALITY_HARNESS:-<unset>}"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; } | tee ~/rt1215/0-dispatch.txt
 ```
 
-`WINDOW_SHA` 是窗口分支 `aotsukiqx/ds1214-qualification-window` 上那个提交的完整 SHA（`3b6d47277` 加两个提交：备件，和对任务书的一处修正）。
+`WINDOW_SHA` 是窗口分支 `aotsukiqx/ds1214-qualification-window` 上那个提交的完整 SHA（`3b6d47277` 加三个提交：备件，对任务书的一处修正，把打包挪到预检）。
 `QUALITY_HARNESS` 是含 `.work/quality-eval-prep` 的本机检出路径，没有就留空。`WINDOW_HARD_MIN` 是生产必须回来的硬线（分钟）。
 
 ## 1. 准备与只读预检（T+0 到 T+8，预计 8 分钟）
@@ -150,6 +150,38 @@ EOF
 | Engram 目录 | 存在；每节点恰好两个文件 `engram-layer1-tp4-rank<R>.packed`、`engram-layer14-tp4-rank<R>.packed`，R 是该节点的 rank（头 0、a89f 1、2fe7 2、141e 3），各约 26 GB；把 `ls -l` 的大小和 `sha256sum` 的前 16 位抄进汇报 |
 
 任何一项不符：停下问协调员，不即兴处理。
+
+### 1.4 本机：取窗口提交、打 bundle（停产之前做）
+
+第 3 步要送到头节点的 bundle 在这里做好。放在停产之前：取分支要连 github.com，连不上时窗口不开，生产不动。
+整段放在一个函数里：检查不过时它打印原因并返回，不关掉你的 shell（`T0`、`H_DROP`、`H_RESTORE` 后面还要用）。
+
+本机，在任意含 `fork` 远端的检出里（当前目录就是它）：
+
+```sh
+S=experiments/2026-12-15-ds1214-qualification/scripts
+pack_window_commit() {
+  git fetch fork +aotsukiqx/ds1214-qualification-window:refs/ds1214-window/head </dev/null || { echo "fetch failed"; return 1; }
+  tip=$(git rev-parse refs/ds1214-window/head)
+  [ "$tip" = "$WINDOW_SHA" ] || { git update-ref -d refs/ds1214-window/head; echo "relay tip is $tip, not WINDOW_SHA"; return 1; }
+  git merge-base --is-ancestor 3b6d4727775487669019d6c3d74c008cd61b75c0 refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; echo "the relay tip does not descend from 3b6d47277"; return 1; }
+  echo "commits over 3b6d47277: $(git rev-list --count 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head)"
+  git bundle create /tmp/ds1214.bundle 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; return 1; }
+  git update-ref -d refs/ds1214-window/head
+  bundle_head=$(git bundle list-heads /tmp/ds1214.bundle </dev/null | awk 'NR==1 {print $1}')
+  [ "$bundle_head" = "$WINDOW_SHA" ] || { echo "bundle head is $bundle_head, not WINDOW_SHA"; return 1; }
+  H_DROP=$(git show "$WINDOW_SHA:$S/drop-engram-packed.py" | shasum -a 256 | cut -c1-64)
+  H_RESTORE=$(git show "$WINDOW_SHA:$S/restore.sh" | shasum -a 256 | cut -c1-64)
+  case "$H_DROP $H_RESTORE" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a script is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
+  echo "bundle_head=$bundle_head commits_over_3b6d47277=$(git rev-list --count 3b6d4727775487669019d6c3d74c008cd61b75c0..$WINDOW_SHA) H_DROP=$H_DROP H_RESTORE=$H_RESTORE" | tee ~/rt1215/1-relay-local.txt
+}
+pack_window_commit
+```
+
+期望：`commits over 3b6d47277: 3`；回执一行里 `bundle_head=` 等于 `WINDOW_SHA`。两个哈希取自提交本身（`git show`），不依赖工作树。
+取不到脚本时哈希会是空输入的 sha256，函数会停下。
+`git fetch` 失败可以隔几秒再试，最多 3 次，都算在第 1 步的超时线之内。
+检查不过（函数打印原因、返回 1）：预检不过，不开窗。生产此时还在跑，什么都不要动，问协调员。
 
 ## 2. hold 与停产（T+8 到 T+11，预计 3 分钟）
 
@@ -248,35 +280,23 @@ EOF
 
 ## 3. 中继窗口提交到四个节点（T+11 到 T+14，预计 3 分钟）
 
-四个节点都要检出窗口提交：臂文件和两个脚本都在它里面。走 git bundle，不走 `git pull`、不走 `cluster sync`。bundle 的基是
-`3b6d47277`（四节点都有），范围 `3b6d47277..$WINDOW_SHA`。bundle 必须用一个引用名创建（给裸 SHA 时 git 报
-`cannot create empty bundle`），所以先取到一个临时引用，打完包删掉它。整段放在一个函数里：检查不过时它打印原因并返回，
-不会关掉你的 shell（此时生产已停，`T0` 和三个变量还要用）。
+四个节点都要检出窗口提交：臂文件和两个脚本都在它里面。走 git bundle，不走 `git pull`、不走 `cluster sync`。
+bundle 已在 1.4 节做好（`/tmp/ds1214.bundle`），这一节本机只做一件事：把它送给头节点。本机只有一条对外命令，就是 3.1 里那条 `scp`。
 
-本机，在任意含 `fork` 远端的检出里（当前目录就是它）：
+### 3.1 本机到头节点（本机唯一一条对外命令）
 
 ```sh
-S=experiments/2026-12-15-ds1214-qualification/scripts
-relay_pack() {
-  git fetch fork +aotsukiqx/ds1214-qualification-window:refs/ds1214-window/head </dev/null || { echo "fetch failed"; return 1; }
-  tip=$(git rev-parse refs/ds1214-window/head)
-  [ "$tip" = "$WINDOW_SHA" ] || { git update-ref -d refs/ds1214-window/head; echo "relay tip is $tip, not WINDOW_SHA"; return 1; }
-  git merge-base --is-ancestor 3b6d4727775487669019d6c3d74c008cd61b75c0 refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; echo "the relay tip does not descend from 3b6d47277"; return 1; }
-  echo "commits over 3b6d47277: $(git rev-list --count 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head)"
-  git bundle create /tmp/ds1214.bundle 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; return 1; }
-  git bundle list-heads /tmp/ds1214.bundle
-  git update-ref -d refs/ds1214-window/head
-  H_DROP=$(git show "$WINDOW_SHA:$S/drop-engram-packed.py" | shasum -a 256 | cut -c1-64)
-  H_RESTORE=$(git show "$WINDOW_SHA:$S/restore.sh" | shasum -a 256 | cut -c1-64)
-  echo "H_DROP=$H_DROP H_RESTORE=$H_RESTORE" | tee ~/rt1215/3-relay-local.txt
-  scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null
+relay_bundle() {
+  bundle_head=$(git bundle list-heads /tmp/ds1214.bundle </dev/null | awk 'NR==1 {print $1}')
+  [ "$bundle_head" = "$WINDOW_SHA" ] || { echo "/tmp/ds1214.bundle holds $bundle_head, not WINDOW_SHA; not sending it"; return 1; }
+  scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null || { echo "scp of the bundle failed"; return 1; }
 }
-relay_pack
+relay_bundle
 ```
 
-期望：`commits over 3b6d47277: 2`；`list-heads` 一行，`$WINDOW_SHA refs/ds1214-window/head`。两个哈希取自提交本身（`git show`），不依赖工作树。
-检查不过（函数打印原因、返回 1）：停，问协调员，不要往下走。
-头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）：
+期望：scp 没有输出。函数打印原因、返回 1：停，问协调员，不要往下走（生产已停，hold 保持）。
+
+### 3.2 头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）
 
 ```sh
 ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_DROP=$H_DROP H_RESTORE=$H_RESTORE bash -s" <<'EOF' | tee ~/rt1215/3-relay.txt
@@ -563,9 +583,9 @@ ssh sparkeb1a 'cd ~/nvmodels/spark-ds41f && python3 scripts/sonar_table.py --sui
 
 | 步 | 起止 | 预计 | 超时线 | 时长的出处 |
 | --- | --- | --- | --- | --- |
-| 1 准备与预检（含 52 GB × 4 的哈希） | T+0 到 T+8 | 8 min | 16 min | 12-13 预检 3 秒（无哈希）；sha256 读 52 GB 按 1 到 3 分钟估 |
+| 1 准备与预检（含 52 GB × 4 的哈希） | T+0 到 T+8 | 8 min | 16 min | 12-13 预检 3 秒（无哈希）；sha256 读 52 GB 按 1 到 3 分钟估；含取分支与打 bundle（12-15 本机一次真实 fetch 1.1 秒） |
 | 2 hold 与停产 | T+8 到 T+11 | 3 min | 6 min | 12-13：hold 2 秒、停产 9 秒 |
-| 3 中继四节点 | T+11 到 T+14 | 3 min | 6 min | 12-13：5 秒；bundle 只带一个提交 |
+| 3 中继四节点 | T+11 到 T+14 | 3 min | 6 min | 本机只剩一条 scp；12-13：5 秒 |
 | 4.1 删 1017 的 Engram | T+14 到 T+19 | 5 min | 10 min | 每节点再读 52 GB 算哈希后删 |
 | 4.2 启动 1214 与核对 | T+19 到 T+24 | 5 min | 10 min | 12-01 就绪 +78 秒（复用）；11-14 记录重打包每层约 13.5 秒，整次启动 +221.6 秒 |
 | 4.3 确定性六次 | T+24 到 T+36 | 12 min | 24 min | 12-13：Control 启动后到 single-stream 之前约 11 分钟 |
@@ -598,7 +618,7 @@ ssh sparkeb1a 'cd ~/nvmodels/spark-ds41f && python3 scripts/sonar_table.py --sui
 ## 9. 回执落盘与带回证据
 
 - 本机 `~/rt1215/*.txt`：`0-dispatch`、`1-start`、`1-harness`、`1-aliases`、`1-precheck`、`1-precheck-engram`、`2-watchdog`
-  （若做了）、`2-hold`、`2-stop`、`3-relay-local`、`3-relay`、`4-drop-1017`、`4-boot1`、`4-det1`、`4-suite1`、`4-boot2`、
+  （若做了）、`2-hold`、`2-stop`、`3-relay`、`1-relay-local`、`4-drop-1017`、`4-boot1`、`4-det1`、`4-suite1`、`4-boot2`、
   `4-det2`、`4-suite2`、`5-quality`、`6-restore`、`6-hold`、`6-tables`；`quality/`（`chain.out`、`summary.md`、`results/`）。
 - 头节点 `~/rt1215/`：`hb.log`、`engram-before.*.txt`、`drop-1017.*.txt`、`boot1-engram.txt`、`boot2-engram.txt`、`det-b1/`、
   `det-b2/`、`suites/1214/1214-b1/`、`suites/1214/1214-b2/`、`failed-starts/`（若有）。
