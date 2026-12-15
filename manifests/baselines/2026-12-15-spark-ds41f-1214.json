@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "status": "promoted-baseline",
+  "captured_at": "20261215T131454Z",
+  "container_name": "spark-ds41f",
+  "shape": "tp4-switched-eb1a",
+  "image_tag": "spark-ds41f:1201",
+  "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+  "nodes": {
+    "spark-eb1a": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "head (rank 0, API)"
+    },
+    "spark-a89f": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 1)"
+    },
+    "spark-2fe7": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 2)"
+    },
+    "spark-141e": {
+      "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+      "role": "worker (rank 3)"
+    }
+  },
+  "source_identity": {
+    "vllm_repository": "https://github.com/local-inference-lab/vllm",
+    "vllm_ref": "integration/karmic-kraken-beta",
+    "vllm_revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
+    "vllm_patch_head": "18dafa86d8898e07b1914d1aa62722190d0f4f53",
+    "vllm_tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac",
+    "nccl_repository": "https://github.com/NVIDIA/nccl",
+    "nccl_ref": "refs/tags/v2.30.7-1",
+    "nccl_revision": "73cf112295c33aee2b895f329f592f2a9b4b0f97",
+    "nccl_patch_head": "eeacf1c6343f0499e4e7ab20ec7eecfb6f62eda6",
+    "nccl_tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+    "runtime_base_image": "docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+    "cuda_toolkit_version": "13.5.37",
+    "cuda_toolkit_lockfile": "requirements/cuda-13-5-sbsa.txt",
+    "image_build_deployment_commit": "e819e841e8202232a2783de2aee26377805a1dc0",
+    "model_repository": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "model_revision": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+    "image_build_recipe": "bin/spark build (docker/Dockerfile, runtime-tilelang-sparknet stage, CUDA 13.5.37)",
+    "tilelang_repository": "https://github.com/tile-ai/tilelang",
+    "tilelang_ref": "refs/tags/v0.1.16",
+    "tilelang_revision": "640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1",
+    "tilelang_patch_head": "2ed9f9cf5f90be8513aa9350310d103a51f74a8a",
+    "tilelang_tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+    "tilelang_version": "0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7",
+    "tile_kernels_repository": "https://github.com/deepseek-ai/TileKernels",
+    "tile_kernels_ref": "refs/heads/main",
+    "tile_kernels_revision": "66258df6175d2f630ffecb04c5ab66bff8a2ae6a",
+    "tile_kernels_patch_head": "edfa64d018bc64006fcb07c95c32fa196363c0ae",
+    "tile_kernels_tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+    "tile_kernels_version": "2.0.0",
+    "sparknet_repository": "https://github.com/christopherowen/dgx-spark-networking",
+    "sparknet_ref": "refs/tags/v0.6.0",
+    "sparknet_revision": "b01f350d061a6434c2186df73fa568ab4a9e4aa0",
+    "sparknet_patch_head": "f684d710ef9947e0518637496d029da2609197b1",
+    "sparknet_tree": "984254146ae2ccbfff6378800b628a4816606eb7",
+    "sparknet_version": "0.6.0"
+  },
+  "runtime_choices": {
+    "kernel_backend": "tilelang: TileLang 0.1.16 (candidate-77's series, 13 patches) is the only kernel family; B12X is retired from the image",
+    "speculative": "DSpark, 5 tokens, draft TP equal to TP, greedy drafting with block verification",
+    "cudagraph": "FULL_AND_PIECEWISE, capture sizes 1-96 (16 seats) on tp4-switched-eb1a; upstream's sizes on the other shapes",
+    "max_num_batched_tokens": "16384 on tp4-switched-eb1a (as on tp4-ring, tp4-switched and pp2-tp2-*); 24576 on tp6-switched and pp2-tp3-switched",
+    "memguards_gib": {
+      "startup": 5,
+      "steady": 3
+    },
+    "flashinfer_autotune": "disabled (--no-enable-flashinfer-autotune); CUDA 13.5.37 toolkit and compat driver",
+    "engram_projection": "sharded across ranks (projection_tp, padded to 25632 rows by vLLM patch 0001)",
+    "engram_rows": "Clock-Pro shielded direct native reader with disk tables (vLLM 0145-0154, 0787, 0815); engram_on_disk true on tp4-switched-eb1a",
+    "compile_cache": "/cache/spark-ds41f/jit/vllm",
+    "host_sysctl": "vm.watermark_boost_factor=15000 on this site (upstream's shapes: 0)",
+    "l2_prefetch": "on: VLLM_L2_PREFETCH_KERNELS=tilelang with the recipe's bands (FFN 12, NEXT 12, WO 15, 17-32=10)",
+    "nccl": "2.30.7 rebuilt with upstream's series; NCCL_BUFFSIZE 2 MiB and NCCL_MAX_NCHANNELS 8 on tp4-switched-eb1a",
+    "chat_template_defaults": "none: thinking is the default when a request names neither key",
+    "prefill": "sequence-parallel above one-shot RoCE all-reduce; 64k chunked prefill with L2 prefetch",
+    "cutlass_dsl": "4.7.1 (with CUDA 13.5.37 hash-locked deb layer)",
+    "display_carveout": "off (SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0)",
+    "host_memory": "4 KiB pages without memory-saver on tp4-switched-eb1a (kernel 7.0.0-1019-nvidia); upstream's 64 KiB pages with memory-saver DKMS on its switchless shapes",
+    "collective_policy": "full-width one-shot collectives behind SPARK_DS41F_ONESHOT_MAX_BYTES=4194304 (vLLM 0872); SPARKNET_ROCE_COLLECTIVE_BLOCKS=0; SPARKNET_ROCE_ALLGATHER_MAX_BYTES=4194304",
+    "expert_slot_cache": "zero-copy io_uring expert slot cache (0822)",
+    "glp_steering": "served on upstream's shapes (GLP-27 alpha=2.0, 0.3/0.95 weightless defaults); not served on tp4-switched-eb1a (glp: false)",
+    "model_store": "node-local 1214 weights at {home}/nvmodels/DeepSeek-V4.1-Flash-1214 on every node (hub revision 8108c1f477ea07125394e8be834696f6f9b13cfe, downloaded through ModelScope), mounted read-only at /hub; HF_HUB_OFFLINE=1",
+    "pipeline_parallelism": "not served on this site; upstream's pp2-tp2-* shapes keep intra-stage SP and async zero-sync PP verification",
+    "prefill_chunks_beside_decode": "vLLM 0873: with --prefill-yield short and a runnable decode, a prefill chunk is 8,192 tokens at every context below 512K (2,048 from 512K) instead of 16,288 below 256K; a waiting turn whose new tokens fit one full chunk is admitted at the next 8,192 boundary and keeps the step until its prefill ends; a solo prefill keeps full chunks. The tier is the shape's SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (the image's default, unset, is 4,096; both measured in the qualifying window)"
+  },
+  "capacity": {
+    "tp4-switched-eb1a": {
+      "kv_cache_tokens": 11485987,
+      "max_model_len": 716800,
+      "max_num_seqs": 16,
+      "reported_full_context_concurrency": 16.02,
+      "kv_cache_memory_bytes": 11274289152,
+      "note": "10.5 GiB KV pool per rank (16.02x 716,800; the startup line of the qualifying boot)"
+    }
+  },
+  "change_from_previous": "Weights only: the shape tp4-switched-eb1a serves DeepSeek-V4.1-Flash-1214 (node-local at {home}/nvmodels/DeepSeek-V4.1-Flash-1214, model entry v41-flash-1214-local) instead of 1017. The image (spark-ds41f:1201, sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f), the vLLM stack (0001..0873, patch head 18dafa86d889, tree e57e1f2f4937), the patch series, every source of the upstreams lock and the GLP vector are 1201's. Nothing was built. Qualified in two windows on 2026-12-15 on the production image: window 1, the qualification of the 1214 weights (determinism on three boots, the release-eb1a suite on two boots, tool-eval-bench and the LongBench v2 pilot; record experiments/2026-12-15-ds1214-qualification/README.md at e6e05d786d19 on aotsukiqx/ds1214-qualification-window, window commit 7a20e793d2d1613d4e20e69f281430f23d18a3f8), and window 2 (the single-stream and sampled suites, window commit 98bdf8854d76d178033f79dc402e18c73de809b8 on aotsukiqx/ds1214-suites-window; receipts copied into manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched-single-stream and -sampled). The speculative-decoding GLP vector is still the 1017 one (config/cluster.json's glp entry, glp.deepseek-v41-flash-1017-GLP-27-L11-37-a3.5.gguf); there is no 1214 vector, and in both windows 1214 ran on top of it with determinism equal across its boots and both quality benches run. tool-eval-bench: 90 against 1017's 92 are the bench's scaled scores (0 to 100); the raw points are 187 of 208 against 192 of 208, over the same 104 scenarios, each run once with no repeat (1214: receipts/05-quality/quality/results/tool-eval/tool-eval-bench.json at e6e05d786d19, lines 13, 143 and 144; 1017: experiments/2026-12-01-quality-eval-1201/results/tool-eval/tool-eval-bench.json, lines 12, 142 and 143). Nine scenarios moved in both directions (six lower, three higher); TC-74 and TC-13 are the same kind of loss, acting before a tool result arrived (the bench's own summaries: 'Batched send_email with create_calendar_event in the same turn instead of waiting for the create_calendar_event result' and 'Retried search before receiving the first result'). This is a record, not a conclusion. Throughput is level with 1017's, the differences within the spread of the two 1214 boots themselves; raw readings, output tok/s, 1214 against the 1201 reference: release-eb1a c16 275.517 / 274.823 (boot 1 / boot 2) against 274.937, c8 208.107 / 207.723 against 208.120, poisson 179.890 / 179.850 against 180.280; the two boots differ by 0.25 % at c16 and 0.18 % at c8; single-stream c1 87.473 against 86.753 (the run's own +/-95 % 2.85 %); sampled c16 270.913 against 269.663 (0.99 %), c8 202.827 against 204.860 (1.50 %), c1 85.803 against 84.463 (3.47 %). Tables: manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched*/README.md. capacity below is 1017's startup-line reading of 2026-12-01, copied: the sizing is unchanged and it was not re-measured for 1214. The 1214 weights are the hub revision 8108c1f477ea07125394e8be834696f6f9b13cfe (2026-12-14), the one upstream's spark-ds41f-1214 recipe pins; their content is the same as that revision, downloaded through ModelScope to the nodes, so the recipe's entry names the node-local directory, not the hub's snapshot path.",
+  "evidence": {
+    "experiments": [
+      "experiments/2026-12-15-ds1214-qualification/",
+      "experiments/2026-12-01-sched-yield-qual/",
+      "experiments/2026-11-30-sched-yield-screen/",
+      "experiments/2026-11-30-sched-yield/"
+    ],
+    "summary": "No image build: the production image spark-ds41f:1201 (sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5103e306409042e96f115758f, built 2026-12-01 as recorded under build) serves the 1214 weights; the in-image release tests are 1201's gate and were not run again. Two windows on spark-eb1a, spark-141e, spark-a89f and spark-2fe7 on 2026-12-15, production 1017 restored and verified after each (restore.sh exit 0, doctor --live rc 0). Window 1 (06:37 to 09:51 UTC; experiments/2026-12-15-ds1214-qualification/README.md at e6e05d786d19): 1017's eight packed Engram files removed before the first 1214 start and repacked (eight reused=False lines with written_bytes > 0, pack_s 13.48 to 24.91 s); temperature-0 determinism identical over six runs on each of three boots (det_compare.py rc 0 three times); release-eb1a twice (1214-b1, 1214-b2; suite digest 4dd968266ceb, the reference's) against the 1201 reference with every step exit 0: c8 208.107 / 207.723 against 208.120 and c16 275.517 / 274.823 against 274.937, above the window's hard line of 10 % below the reference; tool-eval-bench 90 (187 of 208 over 104 scenarios) and the LongBench v2 pilot 9 of 12. Window 2 (11:08 to 11:54 UTC; window commit 98bdf8854d76d178033f79dc402e18c73de809b8): single-stream c1 87.473 and sampled c16 270.913, c8 202.827, c1 85.803 output tok/s against 1201's 86.753, 269.663, 204.860, 84.463, hard line not reached, suite_lines.py lines rc=0 twice; the suite files are copied into manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched-single-stream and -sampled. The switch of production to 1214 is its own window: experiments/2026-12-15-ds1214-qualification/switch-brief.md."
+  },
+  "build": {
+    "image": "spark-ds41f:1201",
+    "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
+    "built_utc": "2026-12-01T01:27:03Z",
+    "build_host": "spark-eb1a",
+    "copies": "spark-eb1a to spark-141e, spark-a89f, spark-2fe7 over the switch; identical OCI digest on all 4 nodes",
+    "built_as": "spark-ds41f:sched-yield-2",
+    "note": "built as spark-ds41f:sched-yield-2 from e819e841e (2026-12-01 01:17-01:27 UTC; its first form, spark-ds41f:sched-yield-1 sha256:bff39de438da from 799031540, failed the release gate's two tests) and retagged spark-ds41f:1201"
+  },
+  "benchmark_reference": "manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched",
+  "recipe": "releases/spark-ds41f-1214/cluster.json",
+  "qualified_arms": {
+    "tp4-switched-eb1a": "experiments/2026-12-15-ds1214-qualification/tp4-switched-1214.json"
+  },
+  "previous_baseline": "spark-ds41f-1201 (manifests/baselines/2026-12-01-spark-ds41f-1201.json)",
+  "hosts": {
+    "os": "DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS)",
+    "kernel": "7.0.0-1019-nvidia (4 KiB pages)",
+    "nvidia_driver": "580.178.04",
+    "cuda_toolkit": "13.5.37",
+    "boot_target": "multi-user.target",
+    "sysctl": "vm.watermark_boost_factor=15000 (the site's default; upstream's shapes run 0)",
+    "page_size": 4096,
+    "memory_saver": {
+      "package": "dgx-spark-memory-saver",
+      "version": "not installed on this site (0.4.1 on upstream's 64 KiB-page shapes)",
+      "repository": "https://github.com/christopherowen/dgx-spark-memory-saver.git"
+    },
+    "secure_boot": "enabled",
+    "uvm_leaf_packing": "N/A (4 KiB pages)",
+    "memory_policy": {
+      "thp": "madvise",
+      "swap": "/swap.img (16G)"
+    },
+    "boot_default": "7.0.0-1019-nvidia",
+    "fan_control": "dgx-fan-control not installed; the bench cools passively and stops within 5 C of a GPU's slowdown limit",
+    "other_shapes": "upstream's hosts, as recorded in manifests/baselines/2026-11-26-spark-ds41f-1126.json"
+  }
+}

@@ -122,6 +122,22 @@
   "qualified_arms": {
     "tp4-switched-eb1a": "experiments/2026-11-30-sched-yield/tp4-switched.json"
   },
+  "changed_after_release": [
+    {
+      "shapes": [
+        "tp4-switched-eb1a"
+      ],
+      "overlay": {
+        "set": {
+          "model": "v41-flash-1017-local"
+        },
+        "unset": [
+          "models.v41-flash-1214-local"
+        ]
+      },
+      "why": "config/cluster.json promoted to 2026-12-15-spark-ds41f-1214 on 2026-12-15; the 1201 arm extends the live config, so it would otherwise resolve to the 1214 weights and inherit the v41-flash-1214-local models entry"
+    }
+  ],
   "previous_baseline": "spark-ds41f-1129 (manifests/baselines/2026-11-29-spark-ds41f-1129.json)",
   "hosts": {
     "os": "DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS)",

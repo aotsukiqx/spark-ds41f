@@ -1,0 +1,25 @@
+
+rows a step (window means; survival = accepted at k a draft, coverage = verified at k a draft)
+step     arm                                                                tokens requests   rows  yield  wasted  by position (survival/coverage)
+c1       1214-b3                                                             2.428     0.98   3.57  0.681    1.14  0:0.678/1.000 1:0.398/0.765 2:0.214/0.460 3:0.116/0.261 4:0.068/0.149 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.678/0.678 1:0.588/0.521 2:0.537/0.465 3:0.544/0.446 4:0.581/0.454]
+c1       2026-12-01-spark-ds41f-1201-tp4-switched-single-stream (recorded)   2.404     0.98   3.53  0.681    1.13  0:0.679/1.000 1:0.389/0.750 2:0.207/0.453 3:0.112/0.254 4:0.066/0.146 5:0.000/0.000 6:0.000/0.000 7:0.000/0.000 8:0.000/0.000 9:0.000/0.000 10:0.000/0.000 11:0.000/0.000 12:0.000/0.000 13:0.000/0.000 14:0.000/0.000 15:0.000/0.000 [cond/yield 0:0.679/0.679 1:0.573/0.519 2:0.532/0.457 3:0.540/0.440 4:0.589/0.451]
+
+######## 2026-12-01-spark-ds41f-1201-tp4-switched-single-stream (recorded) -> 1214-b3
+suite single-stream (7c59b27e8503): cand -> 1214-b3
+
+== c1
+metric                         cand      1214-b3   change    ±95%  verdict
+output tok/s                 86.753       87.473   +0.83%   2.85%  same
+decode tok/s, paired         87.356       87.683   +2.27%   2.83%  same
+engine steps/s               36.103       36.057   -0.13%   1.43%  same
+output tokens/step            2.404        2.428   +0.98%   4.15%  same
+accepted/draft                1.453        1.474   +1.49%   6.46%  same
+TTFT p50 s                    0.112        0.110   -1.91%          same (no interval)
+TTFT p99 s                    0.133        0.135   +2.07%          same (no interval)
+TTFT, paired                  0.112        0.110   -1.46%   1.24%  better
+TPOT p50 ms                  11.398       11.316   -0.72%          same (no interval)
+TPOT p99 ms                  13.878       13.978   +0.72%          same (no interval)
+per-user tok/s p50           87.735       88.278   +0.62%          same (no interval)
+paired: 101 requests in both windows, each the same prompt on both builds; 4 streamed in as many chunks on both
+speculative log-tps: total +0.85% (1+tau +0.88%, steps/s -0.13%, reqs/step +0.10%; rows/step +0.96%, row yield +0.02%)
+table rc=0
