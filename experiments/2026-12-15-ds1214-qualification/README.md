@@ -61,7 +61,7 @@ guard is under test).
 | `scripts/restore_sim.sh` | offline simulation of `restore.sh` over ten entry states (`RESTORE_SCRIPT` names a copy under test) |
 | `scripts/det_compare.py` | the determinism judge over the six runs of one or two boots |
 | `scripts/suite_lines.py` | a `release-eb1a`, `single-stream` or `sampled` run against its 1201 record, with the hard lines |
-| `scripts/brief_check.py` | offline check of both briefs: `bash -n`, stdin discipline, verbatim commands, the stop gate, the relay, the second brief's 4.1 and 4.2b bodies, the timetable |
+| `scripts/brief_check.py` | offline check of both briefs: `bash -n`, stdin discipline, verbatim commands, the stop gate, the relay, the second brief's 4.1 and 4.2b bodies, the timetable, the hard-line numbers against the 1201 records |
 | `scripts/mutation_check.py` | mutation check of the drop script's guards |
 | `scripts/suites_mutation_check.py` | ten mutations of the second brief and of `restore.sh`, each shown to fail its check |
 | `receipts/` | one directory a step, each with what the window worker puts there; `receipts/prep/` is the preparation's own evidence |
@@ -96,16 +96,21 @@ comment e831). The second brief counts the `rc=0` lines (`ZERO=$(cat … | grep 
 same, since the drop script exits 0 only when the directory holds no `*.packed`. It passed the first
 kit because `brief_check.py` never executed that line; now check 8 runs the body (four nodes at 0 →
 `drop-1017 ok`; one node at 2 or 3, unreachable, an empty file, or no files → `ABORT`, exit 3), check
-5 pins the difference to that one line and to the list-mode step, and check 6 refuses any `grep -L` or
-`-l` whose exit status is judged. The 4.2 boot block differs from window 1's by its one `ARM=` line (the
+5 pins the difference to that one line, to the list-mode step and to the hash gate, and check 6 refuses any
+`grep -L` or `-l` whose exit status is judged. The 4.2 boot block differs from window 1's by its one `ARM=` line (the
 dev arm).
 
 **4.1 lists first** (the coordinator's ruling of 2026-12-15): before the `--apply` loop the body runs
 `drop-engram-packed.py` on each node in list mode, without `--apply` and without sudo (the command
 window 1's worker ran), writes `list-1017.<node>.txt` and goes on only when all four end with `rc=0`;
 check 5 pins the inserted lines and refuses `--apply` or `sudo` in its call, and check 8 shows that a
-failing list call aborts before any `--apply` call. The sha256 against the node's `engram-before` is an
-expectation a person reads, not a shell gate (the two receipts have different formats).
+failing list call aborts before any `--apply` call. A hash gate follows the `rc=0` gate (the coordinator's
+ruling of 2026-12-15): for each node, the 64-hex hashes anywhere in its `engram-before.<node>.txt` and
+the `sha256=` prefixes in its `list-1017.<node>.txt` are each cut to 16 digits and sorted, and the two
+sorted lists must be equal, with exactly two entries a side and one `candidates=2` line; otherwise
+`ABORT: list mode: <node> packed files differ from engram-before`, exit 3. Check 5 pins its six lines
+(no `--apply`, no `sudo`), and check 8 passes four real-shaped pairs and stops eight changed inputs at
+the hash gate, naming the node, and two more at the `rc=0` gate, each before any `--apply` call.
 
 **New.** The archive block (window 1's receipts on the head node move to `~/rt1215/prev-<time>/`,
 nothing deleted). The two suite blocks: the commands and every parameter are those of
@@ -117,12 +122,14 @@ function gains two guards (a descendant of `7a20e793d`; the dev arm file's sha25
 commit counts instead of pinning one. `scripts/suite_lines.py` reads `suite.name` and knows the three
 suites (hard lines below). `scripts/restore_sim.sh` gained `one-node-drop-fails`,
 `one-node-verify-fails` and `start-fails`. `scripts/brief_check.py --suites` checks the second brief
-(15 checks) beside the first (its 79 unchanged); `scripts/suites_mutation_check.py` shows ten
+(16 checks) beside the first (its 79 unchanged); `scripts/suites_mutation_check.py` shows ten
 mutations each failing its check (`receipts/prep/f-suites/`).
 
 **Hard lines**, the rule of window 1's release suite (10 % below the 1201 record on 1017):
 single-stream c1 86.75 → 78.1 tok/s; sampled c16 269.66 → 242.7, c8 204.86 → 184.4, c1 84.46 →
-76.0 tok/s. `lines rc=1` at 4.3 means 4.4 is not run; both go on to restore.
+76.0 tok/s. `lines rc=1` at 4.3 means 4.4 is not run; both go on to restore. `brief_check.py` checks
+these eight figures against the three 1201 records' `summary.output_tps.mean` (two decimals; its 90 % to
+one decimal, ROUND_HALF_UP), here, in the brief's two sentences and in `suite_lines.py`.
 
 **Timetable**: 51 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
 come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;

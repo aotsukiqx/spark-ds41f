@@ -367,7 +367,10 @@ sha256 前 16 位，然后删，最后确认目录里没有 `.packed`。四节�
 `grep -c` 打印的计数和一次字符串比较，不看 grep 的退出码。安全性不变：删除脚本只在目录里一个 `*.packed` 都不剩时才返回 0；
 一个节点的文件里没有 `rc=0`（非 0、连不上、文件是空的）都中止。list 模式那一步在 `--apply` 之前：四个节点各跑一次删除脚本的
 list 模式（窗口 1 的 worker 实际跑过的命令：不带 `--apply`、不用 sudo，只列不删），输出写 `list-1017.<节点>.txt`，四份都以
-`rc=0` 结尾才进 `--apply`。
+`rc=0` 结尾，再过一道哈希门才进 `--apply`。哈希门（`hash_gate`，四个节点各查一次）的规则：删前记录（1.3 写的
+`engram-before.<节点>.txt`）里任意位置的 64 位哈希取前 16 位、排序；list 里每个 `sha256=` 的 16 位、排序；两个列表逐行相等，
+并且每边恰好 2 条、list 里 `candidates=2 ` 那行恰好 1 条。顺序不限，不依赖打印顺序。rc 行归前一道 rc 门管，两道门各管各的：
+要删的就是 1.3 记下哈希的那两个文件。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-drop-1017.txt
@@ -379,6 +382,12 @@ wait
 cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt
 ZERO=$(cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')
 [ "$ZERO" = 4 ] || { echo "ABORT: list mode: nodes that ended with rc=0: ${ZERO} of 4"; exit 3; }
+hash_gate() { A=$(grep -oE '[0-9a-f]{64}' "$1" | cut -c1-16 | sort); B=$(grep -oE 'sha256=[0-9a-f]{16}' "$2" | cut -d= -f2 | sort)
+  NA=$(printf '%s\n' "$A" | grep -c .); C=$(grep -c '^drop-engram-packed: packed engram-' "$2"); K=$(grep -c '^drop-engram-packed: candidates=2 ' "$2")
+  [ "$NA" = 2 ] && [ "$C" = 2 ] && [ "$K" = 1 ] && [ "$(printf '%s\n' "$A")" = "$(printf '%s\n' "$B")" ]; }
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  hash_gate ~/rt1215/engram-before.$n.txt ~/rt1215/list-1017.$n.txt || { echo "ABORT: list mode: $n packed files differ from engram-before"; exit 3; }
+done
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   (ssh -n $n 'sudo -n python3 ~/rt1215/drop-engram-packed.py --apply' </dev/null > ~/rt1215/drop-1017.$n.txt 2>&1; echo "rc=$?" >> ~/rt1215/drop-1017.$n.txt) &
 done
@@ -390,8 +399,8 @@ echo "drop-1017 ok"
 EOF
 ```
 
-期望：list 模式那一步每节点 `mode=list`、`candidates=2`、两行 `packed`，`sha256` 与该节点的 `engram-before` 逐个相同（两行都同，
-顺序不限）；不同就停，不进 `--apply`。`--apply` 之后每个节点 `mode=apply`、`spark-ds41f container: absent`、两行
+期望：每节点 list 回执两行 `packed`、一行 `candidates=2`，两个 16 位哈希的排序表等于该节点删前记录（`engram-before`）的；不等就
+打印 `ABORT: list mode: <节点> packed files differ from engram-before`，退出 3，不进 `--apply`。`--apply` 之后每个节点 `mode=apply`、`spark-ds41f container: absent`、两行
 `packed engram-layer… bytes=… sha256=…`（哈希前缀与 1.3 记的一致）、两行 `removed`、`directory holds no *.packed file`、`rc=0`；
 最后 `drop-1017 ok`。任何节点非 0：停，走第 5 步（恢复 1017 时脚本会再删一次，1017 自己重打包）。
 

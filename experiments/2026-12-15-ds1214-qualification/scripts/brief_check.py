@@ -25,7 +25,7 @@ window-brief.md (the first window), unchanged: 1-7 below, 79 checks.
    window tip, refuses a wrong tip, a missing remote, a tip outside 3b6d47277 and a commit
    without one script, and touches none of the four stubs; relay_bundle sends once.
 
-suites-window-brief.md (the second window), 15 checks:
+suites-window-brief.md (the second window), 16 checks:
 1-2. ``bash -n``, ``PY`` heredocs, no opener line, ``</dev/null`` on every stdin-reading line.
 3. The local blocks start exactly the 18 outward lines they should, in order; the 3.1 scp line
    on its own.
@@ -34,14 +34,22 @@ suites-window-brief.md (the second window), 15 checks:
    bodies; plain blocks without their local ``| tee``); the 4.2 boot block differs by the one
    ARM line (the dev arm).
 5. The 4.1 body differs from window-brief.md's by the list-mode step (7 lines before the --apply
-   loop, present verbatim; its call to the drop script carries neither --apply nor sudo), one
+   loop, present verbatim; its call to the drop script carries neither --apply nor sudo), the
+   hash gate after it (6 lines, present verbatim, no --apply and no sudo: the two 16-digit sha256
+   prefixes in each node's list receipt must be the two in its engram-before record), one
    deleted line (the grep -L test) and the two rc=0-counting lines.
 6. No ``grep -L``, ``-l`` or ``--files-without-match`` is judged by an if, &&, || or while.
 7. The stop gate (the same six cases as the first brief).
-8. The 4.1 body with HOME redirected: four nodes exit 0 -> ``drop-1017 ok``, the four list calls
-   before the four --apply calls; one node's list call exiting 2 or 3, an unreachable node, an
-   empty list file or no files at all -> ABORT at the list gate, exit 3, no --apply call; one
-   node's removal exiting 2 or 3, or an empty drop file -> ABORT, exit 3. The 4.2b body: four
+8. The 4.1 body with HOME redirected. The stand-in prints the real shape of a list receipt (two
+   ``packed ... sha256=<16 digits>`` lines from the node name, one ``candidates=2`` line) and
+   each node's ``engram-before.<node>.txt`` holds the two full digests behind the node prefix:
+   four nodes exit 0 (all four pass the hash gate; the four list calls precede the four --apply
+   calls); one node's list call exiting 1, 2 or 3, a list receipt without its rc line, an
+   unreachable node, an empty list file or no files at all -> ABORT at the list rc gate, exit 3,
+   no --apply call; one changed digit in a before-record or in a list receipt, ``candidates=1``,
+   a list receipt with one packed line or none, a before-record with one hash line, empty or
+   missing -> ABORT naming the node at the hash gate, exit 3, no --apply call; one node's
+   removal exiting 2 or 3, or an empty drop file -> ABORT, exit 3. The 4.2b body: four
    ``dev_mode_lines=1`` lines; a node without the variable shows 0.
 9. ``restore_sim.sh`` over its ten scenarios exits 0.
 10. Exactly two ``bench --suite`` lines, verbatim, with ``--cool-below 60 --cool-timeout 900``,
@@ -64,6 +72,11 @@ suites-window-brief.md (the second window), 15 checks:
     timetable, the 0.1 block and the skip rules.
 15. Every call the refusing stubs (first on PATH throughout) and the simulations' ssh stand-ins
     saw is listed; nothing but the bodies' own inner ``ssh -n <node>`` lines may appear.
+16. The four hard-line numbers (single-stream c1; sampled c16, c8, c1): the brief's stop
+    condition and its 4.3 hard-line sentence, the README's Hard lines sentence and
+    suite_lines.py's hard lines each carry the record's ``summary.output_tps.mean`` to two
+    decimals and its 90 % to one decimal (ROUND_HALF_UP, read from the 1201 records as written);
+    the brief names the eight figures nowhere else.
 Exit 0 when every check holds.
 """
 import argparse
@@ -72,10 +85,12 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -465,6 +480,17 @@ LIST_41 = [
     "~/rt1215/list-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')",
     '[ "$ZERO" = 4 ] || { echo "ABORT: list mode: nodes that ended with rc=0: ${ZERO} of 4"; exit 3; }',
 ]
+# The hash gate after the list rc gate and before the --apply loop: the 16-digit sha256 prefixes the list step
+# printed must be the two in the node's engram-before record (lists only; no --apply, no sudo)
+HASH_41 = [
+    "hash_gate() { A=$(grep -oE '[0-9a-f]{64}' \"$1\" | cut -c1-16 | sort); B=$(grep -oE 'sha256=[0-9a-f]{16}' \"$2\" | cut -d= -f2 | sort)",
+    "  NA=$(printf '%s\\n' \"$A\" | grep -c .); C=$(grep -c '^drop-engram-packed: packed engram-' \"$2\"); "
+    "K=$(grep -c '^drop-engram-packed: candidates=2 ' \"$2\")",
+    "  [ \"$NA\" = 2 ] && [ \"$C\" = 2 ] && [ \"$K\" = 1 ] && [ \"$(printf '%s\\n' \"$A\")\" = \"$(printf '%s\\n' \"$B\")\" ]; }",
+    "for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do",
+    "  hash_gate ~/rt1215/engram-before.$n.txt ~/rt1215/list-1017.$n.txt || { echo \"ABORT: list mode: $n packed files differ from engram-before\"; exit 3; }",
+    "done",
+]
 ARM_LINE_OLD = f"ARM={PROD_ARM}"
 ARM_LINE_NEW = f"ARM={DEV_ARM}"
 SS_LINE = (f"./bin/spark --cluster-config $ARM bench --suite single-stream --compare "
@@ -704,47 +730,104 @@ def timetable_check(text: str) -> None:
           f"hard line's default ({values['the skip-rule paragraph']}) is the same in the timetable row, the 0.1 block and the skip rules")
 
 
+def fake_digest(node: str, layer: int) -> str:
+    """A full sha256 for one of a node's two files, from the node name: a list receipt carries its first 16 digits."""
+    return hashlib.sha256(f"{node}:{layer}".encode()).hexdigest()
+
+
+def before_record(node: str, edit: str = "") -> str:
+    """The shape of 1.3's ``engram-before.<node>.txt``: the ``ls -l`` and ``sha256sum`` lines of the node's two
+    files, each behind the node prefix (the body's sed adds it). ``edit`` is "flip" (the first file's hash starts
+    with another digit) or "drop-line" (the second file's sha256sum line is gone)."""
+    lines = []
+    for layer in (1, 14):
+        digest = fake_digest(node, layer)
+        if edit == "flip" and layer == 1:
+            digest = ("0" if digest[0] != "0" else "1") + digest[1:]
+        lines.append(f"{node}: -rw-r--r-- 1 root root 26214780928 2026-12-13T06:36:16Z engram-layer{layer}-tp4-rank0.packed")
+        if not (edit == "drop-line" and layer == 14):
+            lines.append(f"{node}: {digest}  engram-layer{layer}-tp4-rank0.packed")
+    return "".join(line + "\n" for line in lines)
+
+
+def list_receipt(node: str) -> str:
+    """What the stand-in prints in list mode for a node, with the rc line the body appends (the two files in the
+    other order than the record holds them: the gate sorts)."""
+    return (f"drop-engram-packed: node={node} uid=1000 mode=list\n"
+            + "".join(f"drop-engram-packed: packed engram-layer{layer}-tp4-rank0.packed bytes=26214780928 "
+                      f"sha256={fake_digest(node, layer)[:16]} mtime=1760000000\n" for layer in (14, 1))
+            + "drop-engram-packed: candidates=2 (two per node are expected)\nrc=0\n")
+
+
 def simulate_drop(body: str) -> None:
     """Check 8: the 4.1 body with HOME redirected. The fake ssh runs ``-n <node> <command>`` locally and
     exports FAKE_NODE; the fake sudo drops -n; the drop script is a Python stand-in that prints the real
-    format in the mode its arguments name (list: nothing removed) and exits with FAKE_LIST_RC_<node> or
-    FAKE_APPLY_RC_<node with - as _> (0 when unset); a node named in FAKE_DROP_DOWN is unreachable (ssh
-    prints nothing, exits 255). A node that fails in list mode stops the body before any --apply call."""
+    shape in the mode its arguments name and exits with FAKE_LIST_RC_<node> or FAKE_APPLY_RC_<node with - as _>
+    (0 when unset); a node named in FAKE_DROP_DOWN is unreachable (ssh prints nothing, exits 255). In list
+    mode it prints two ``packed ... sha256=<16 digits>`` lines (the digests of before_record) and one
+    ``candidates=2`` line, unless FAKE_LIST_EDIT_<node> is "flip" (one digit of the first hash changed),
+    "one-candidate", "drop-line" (one packed line) or "silent" (neither); FAKE_NO_RC_LINE_<node> makes its
+    receipt read-only after printing, so the body cannot append the rc line. The caller writes each node's
+    ``engram-before.<node>.txt`` (before_record), changed by a case's edit. A node that fails the list rc
+    gate or the hash gate stops the body before any --apply call."""
     nodes = ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")
     fake_drop = '''#!/usr/bin/env python3
-import os, sys
+import hashlib, os, sys
 node = os.environ.get("FAKE_NODE", "unknown")
+suffix = node.replace("-", "_")
 apply = "--apply" in sys.argv[1:]
+edit = "" if apply else os.environ.get("FAKE_LIST_EDIT_" + suffix, "")
 print(f"drop-engram-packed: node={node} uid={0 if apply else 1000} mode={'apply' if apply else 'list'}")
 if apply:
     print("drop-engram-packed: spark-ds41f container: absent")
-for layer in (1, 14):
-    print(f"drop-engram-packed: packed engram-layer{layer}-tp4-rank0.packed bytes=26214780928 sha256=0123456789abcdef mtime=1760000000")
-print("drop-engram-packed: candidates=2 (two per node are expected)")
+packed = [(f"engram-layer{layer}-tp4-rank0.packed", hashlib.sha256(f"{node}:{layer}".encode()).hexdigest()[:16]) for layer in (1, 14)]
+if edit == "drop-line":
+    packed = packed[:1]
+if edit == "flip":
+    packed[0] = (packed[0][0], ("0" if packed[0][1][0] != "0" else "1") + packed[0][1][1:])
+for name, digest in (packed if apply else packed[::-1]):
+    print(f"drop-engram-packed: packed {name} bytes=26214780928 sha256={digest} mtime=1760000000")
+if edit != "silent":
+    print(f"drop-engram-packed: candidates={1 if edit == 'one-candidate' else 2} (two per node are expected)")
 if not apply:
-    print("drop-engram-packed: list only: nothing removed")
-    sys.exit(int(os.environ.get("FAKE_LIST_RC_" + node.replace("-", "_"), "0")))
-for layer in (1, 14):
-    print(f"drop-engram-packed: removed engram-layer{layer}-tp4-rank0.packed")
+    if os.environ.get("FAKE_NO_RC_LINE_" + suffix):
+        os.chmod(os.path.expanduser(f"~/rt1215/list-1017.{node}.txt"), 0o444)
+    sys.exit(int(os.environ.get("FAKE_LIST_RC_" + suffix, "0")))
+for name, _ in packed:
+    print(f"drop-engram-packed: removed {name}")
 print("drop-engram-packed: directory holds no *.packed file")
-sys.exit(int(os.environ.get("FAKE_APPLY_RC_" + node.replace("-", "_"), "0")))
+sys.exit(int(os.environ.get("FAKE_APPLY_RC_" + suffix, "0")))
 '''
-    ssh_log: list[str] = []
-    # label, environment, expected rc, --apply calls the stand-in sees (4 once the list gate passed; 3 when a read-only
-    # drop receipt makes the fourth node's redirect fail before its ssh starts), a file to assert: (path, content;
-    # ("ends with", "rc=N") for a receipt of the script; None for absent)
+    hash_abort = "ABORT: list mode: {node} packed files differ from engram-before"
+    list_rc_abort, drop_rc_abort = ("ABORT: list mode: nodes that ended with rc=0: 3 of 4",
+                                    "ABORT: nodes whose removal ended with rc=0: 3 of 4")
+    # label, environment, the before-records' edits {node: edit}, expected rc, the --apply calls the stand-in sees (4 once
+    # the two gates passed; 3 when a read-only drop receipt makes the fourth node's redirect fail before its ssh starts),
+    # the ABORT line (exact; None for none), a file to assert: (path, content; ("ends with", "rc=N") for a receipt of
+    # the script; None for absent)
     cases = [
-        ("four nodes exit 0", {}, 0, 4, ("drop-1017.spark-eb1a.txt", ("ends with", "rc=0"))),
-        ("one node's list call exits 2", {"FAKE_LIST_RC_spark_2fe7": "2"}, 3, 0, ("list-1017.spark-2fe7.txt", ("ends with", "rc=2"))),
-        ("one node's list call exits 3", {"FAKE_LIST_RC_spark_a89f": "3"}, 3, 0, None),
-        ("one node exits 2 (refused)", {"FAKE_APPLY_RC_spark_2fe7": "2"}, 3, 4, None),
-        ("one node exits 3 (a file remains)", {"FAKE_APPLY_RC_spark_a89f": "3"}, 3, 4, None),
-        ("one node unreachable (its list file holds only rc=255)", {"FAKE_DROP_DOWN": "spark-141e"}, 3, 0, ("list-1017.spark-141e.txt", "rc=255\n")),
-        ("one node's list file is empty (no rc= line)", {"EMPTY_FILE": "list-1017.spark-141e.txt"}, 3, 0, ("list-1017.spark-141e.txt", "")),
-        ("one node's drop file is empty (no rc= line)", {"EMPTY_FILE": "drop-1017.spark-141e.txt"}, 3, 3, ("drop-1017.spark-141e.txt", "")),
-        ("the four files do not exist (no ~/rt1215)", {"NO_RT": "1"}, 3, 0, ("list-1017.spark-eb1a.txt", None)),
+        ("four nodes exit 0 (all four pass the hash gate)", {}, {}, 0, 4, None, ("list-1017.spark-eb1a.txt", list_receipt("spark-eb1a"))),
+        ("one node's list call exits 1", {"FAKE_LIST_RC_spark_a89f": "1"}, {}, 3, 0, list_rc_abort, None),
+        ("one node's list receipt has its lines but no rc line", {"FAKE_NO_RC_LINE_spark_141e": "1"}, {}, 3, 0, list_rc_abort,
+         ("list-1017.spark-141e.txt", ("ends with", "candidates=2 (two per node are expected)"))),
+        ("one node's list call exits 2", {"FAKE_LIST_RC_spark_2fe7": "2"}, {}, 3, 0, list_rc_abort, ("list-1017.spark-2fe7.txt", ("ends with", "rc=2"))),
+        ("one node's list call exits 3", {"FAKE_LIST_RC_spark_a89f": "3"}, {}, 3, 0, list_rc_abort, None),
+        ("one node unreachable (its list file holds only rc=255)", {"FAKE_DROP_DOWN": "spark-141e"}, {}, 3, 0, list_rc_abort, ("list-1017.spark-141e.txt", "rc=255\n")),
+        ("one node's list file is empty (no rc= line)", {"EMPTY_FILE": "list-1017.spark-141e.txt"}, {}, 3, 0, list_rc_abort, ("list-1017.spark-141e.txt", "")),
+        ("one node's before-record has one hash digit changed", {}, {"spark-141e": "flip"}, 3, 0, hash_abort.format(node="spark-141e"), None),
+        ("one node's list receipt has one hash digit changed", {"FAKE_LIST_EDIT_spark_a89f": "flip"}, {}, 3, 0, hash_abort.format(node="spark-a89f"), None),
+        ("one node's list receipt says candidates=1", {"FAKE_LIST_EDIT_spark_2fe7": "one-candidate"}, {}, 3, 0, hash_abort.format(node="spark-2fe7"), None),
+        ("one node's list receipt lacks one packed line", {"FAKE_LIST_EDIT_spark_eb1a": "drop-line"}, {}, 3, 0, hash_abort.format(node="spark-eb1a"), None),
+        ("one node's list receipt has no packed line (its mode line and rc=0 only)", {"FAKE_LIST_EDIT_spark_141e": "silent"}, {}, 3, 0, hash_abort.format(node="spark-141e"), None),
+        ("one node's before-record lacks one hash line", {}, {"spark-2fe7": "drop-line"}, 3, 0, hash_abort.format(node="spark-2fe7"), None),
+        ("one node's before-record is empty", {}, {"spark-141e": "empty"}, 3, 0, hash_abort.format(node="spark-141e"), None),
+        ("one node's before-record does not exist", {}, {"spark-141e": "missing"}, 3, 0, hash_abort.format(node="spark-141e"), None),
+        ("one node exits 2 (refused)", {"FAKE_APPLY_RC_spark_2fe7": "2"}, {}, 3, 4, drop_rc_abort, None),
+        ("one node exits 3 (a file remains)", {"FAKE_APPLY_RC_spark_a89f": "3"}, {}, 3, 4, drop_rc_abort, None),
+        ("one node's drop file is empty (no rc= line)", {"EMPTY_FILE": "drop-1017.spark-141e.txt"}, {}, 3, 3, drop_rc_abort, ("drop-1017.spark-141e.txt", "")),
+        ("the four files do not exist (no ~/rt1215)", {"NO_RT": "1"}, {}, 3, 0, "ABORT: list mode: nodes that ended with rc=0: 0 of 4", ("list-1017.spark-eb1a.txt", None)),
     ]
-    for label, extra, expected_rc, expected_apply, file_state in cases:
+    for label, extra, edits, expected_rc, expected_apply, expected_abort, file_state in cases:
         sim = Path(tempfile.mkdtemp(prefix="ds1214-drop-sim-"))
         home, bin_dir, ssh_log_path = sim / "home", sim / "bin", sim / "ssh.log"
         bin_dir.mkdir()
@@ -752,6 +835,11 @@ sys.exit(int(os.environ.get("FAKE_APPLY_RC_" + node.replace("-", "_"), "0")))
             (home / "rt1215").mkdir(parents=True)
             (home / "rt1215/drop-engram-packed.py").write_text(fake_drop)
             (home / "rt1215/drop-engram-packed.py").chmod(0o755)
+            # 1.3's receipts: each node's two files with their hashes, written before the stop
+            for node in nodes:
+                edit = edits.get(node, "")
+                if edit != "missing":
+                    (home / "rt1215" / f"engram-before.{node}.txt").write_text("" if edit == "empty" else before_record(node, edit))
             if extra.get("EMPTY_FILE"):
                 target = home / "rt1215" / extra["EMPTY_FILE"]
                 target.write_text("")
@@ -768,21 +856,22 @@ exec bash -c "$*" </dev/null
         for name in ("ssh", "sudo"):
             (bin_dir / name).chmod(0o755)
         env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", FAKE_DROP_DOWN=extra.get("FAKE_DROP_DOWN", ""))
-        env.update({k: v for k, v in extra.items() if k.startswith(("FAKE_LIST_RC", "FAKE_APPLY_RC"))})
+        env.update({k: v for k, v in extra.items() if k.startswith(("FAKE_LIST_RC", "FAKE_APPLY_RC", "FAKE_LIST_EDIT", "FAKE_NO_RC_LINE"))})
         result = subprocess.run(["bash", "-s"], input=body + "\n", text=True, capture_output=True, env=env, check=False)
         lines = result.stdout.splitlines()
         log = ssh_log_path.read_text().splitlines() if ssh_log_path.exists() else []
         applied = [line for line in log if "--apply" in line]
+        aborts = [line for line in lines if line.startswith("ABORT")]
         # on success the four list calls all precede the four --apply calls
-        ok = (result.returncode == expected_rc and len(applied) == expected_apply and (("ABORT" in result.stdout) == (expected_rc != 0))
+        ok = (result.returncode == expected_rc and len(applied) == expected_apply and aborts == ([expected_abort] if expected_abort else [])
               and (expected_rc != 0 or lines[-1:] == ["drop-1017 ok"] and [("--apply" in line) for line in log] == [False] * 4 + [True] * 4))
         if file_state:
             path, want = home / "rt1215" / file_state[0], file_state[1]
             content = path.read_text() if path.is_file() else None
             ok = ok and (content is not None and content.startswith("drop-engram-packed: node=") and content.endswith(want[1] + "\n")
                          if isinstance(want, tuple) else content == want)
-        check(ok, f"suites: 4.1 body: {label}: bash -s exits {result.returncode} (expected {expected_rc}), "
-                  f"{'ABORT printed' if 'ABORT' in result.stdout else 'no ABORT'}, --apply calls {len(applied)} (expected {expected_apply}), "
+        check(ok, f"suites: 4.1 body: {label}: bash -s exits {result.returncode} (expected {expected_rc}), ABORT line(s) {aborts} "
+                  f"(expected {[expected_abort] if expected_abort else 'none'}), --apply calls {len(applied)} (expected {expected_apply}), "
                   f"last line '{lines[-1] if lines else ''}'")
         if not ok:
             print("    " + "\n    ".join((result.stdout + result.stderr).splitlines()[-6:]))
@@ -1067,6 +1156,80 @@ def suite_lines_cases() -> None:
     shutil.rmtree(w1_script.parent, ignore_errors=True)
 
 
+def hard_line_numbers_check(text: str) -> None:
+    """Check 16: the brief's four hard-line numbers against the 1201 records they come from. The reference is the
+    record's ``summary.output_tps.mean`` to two decimals and the line 90 % of it to one decimal, both ROUND_HALF_UP,
+    the mean read as the record writes it (``parse_float=Decimal``). Every copy is held to them: the brief's stop
+    condition (section 0), its 4.3 hard-line sentence, the README's Hard lines sentence and suite_lines.py's
+    ``hard_line`` values; and the brief may name the eight figures nowhere else, so a new copy fails here until
+    it is added to this check."""
+    records = REPO / "manifests/suites"
+    single, sampled = (records / "2026-12-01-spark-ds41f-1201-tp4-switched-single-stream",
+                       records / "2026-12-01-spark-ds41f-1201-tp4-switched-sampled")
+    keys = (("single-stream", "c1"), ("sampled", "c16"), ("sampled", "c8"), ("sampled", "c1"))
+    files = dict(zip(keys, (single / "c1.json", sampled / "c16.json", sampled / "c8.json", sampled / "c1.json")))
+    means, unread = {}, []
+    for key, path in files.items():
+        try:
+            raw = json.loads(path.read_text(), parse_float=Decimal)["summary"]["output_tps"]["mean"]
+            if isinstance(raw, bool) or not isinstance(raw, (Decimal, int)):
+                raise ValueError(f"summary.output_tps.mean is {raw!r}")
+            means[key] = Decimal(raw)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            unread.append(f"{path.relative_to(REPO)} ({type(error).__name__}: {error})")
+    check(not unread,
+          "suites: hard-line numbers: each of the four 1201 records is read with its summary.output_tps.mean as written: "
+          + ", ".join(f"{suite} {step} {means.get((suite, step))}" for suite, step in keys) + (f"; unread: {unread}" if unread else ""))
+
+    def rounded(value: Decimal, place: str) -> Decimal:
+        return value.quantize(Decimal(place), rounding=ROUND_HALF_UP)
+
+    expected = {key: (rounded(mean, "0.01"), rounded(mean * Decimal("0.9"), "0.1")) for key, mean in means.items()}
+    number = r"(\d+\.\d+)"
+    flat = text.replace("\n", "")  # both sentences wrap inside themselves
+    first = re.search(r"3\. 吞吐硬线：\s*`single-stream` 的 c1 低于 \*\*" + number + r"\*\* tok/s，或 `sampled` 的 c16 低于 \*\*" + number
+                      + r"\*\*、c8 低于 \*\*" + number + r"\*\*、c1 低于\s*\*\*" + number + r"\*\* tok/s（各比 1201 的参考 "
+                      + "、".join([number] * 4) + " 低 10%", flat)
+    arrow = number + r"\s*→\s*\*\*" + number + r"\*\*"
+    second = re.search(r"低于 1201 对应参考（[^（）]*）的 90% 就停。\s*single-stream\s*`c1`\s*" + arrow
+                       + r"；sampled\s*`c16`\s*" + arrow + r"、`c8`\s*" + arrow + r"、`c1`\s*" + arrow, flat)
+    third = re.search(r"single-stream c1 " + number + r" → " + number + r" tok/s; sampled c16 " + number + r" → " + number
+                      + r", c8 " + number + r" → " + number + r", c1 " + number + r" →\s*" + number + " tok/s",
+                      (HERE.parent / "README.md").read_text().replace("\n", ""))
+    try:
+        lines = runpy.run_path(str(HERE / "suite_lines.py"))["SUITES"]
+    except (OSError, KeyError, SyntaxError):
+        lines = {}
+    copies = []  # (place, the four references by key, the four thresholds by key)
+    for place, match, thresholds_first in (("the brief's stop condition (section 0)", first, True), ("the brief's 4.3 硬线 sentence", second, False),
+                                           ("the README's Hard lines sentence", third, False)):
+        if match:
+            values = [Decimal(value) for value in match.groups()]
+            references, thresholds = (values[4:], values[:4]) if thresholds_first else (values[0::2], values[1::2])
+            copies.append((place, dict(zip(keys, references)), dict(zip(keys, thresholds))))
+    if lines:
+        copies.append(("suite_lines.py's hard lines", {}, {(suite, step): Decimal(str(value))
+                                                           for suite, spec in lines.items() for step, value in spec["hard_line"].items()}))
+    check(len(copies) == 4,
+          "suites: hard-line numbers: the brief's stop condition, its 4.3 硬线 sentence, the README's Hard lines sentence and "
+          "suite_lines.py's hard lines are each read" + ("" if len(copies) == 4 else f"; read: {[place for place, _, _ in copies]}"))
+    for suite, step in keys:
+        want = expected.get((suite, step))
+        found = [(place, references.get((suite, step)), thresholds.get((suite, step))) for place, references, thresholds in copies]
+        ok = (want is not None and len(copies) == 4 and all(t == want[1] and r in (None, want[0]) for _, r, t in found)
+              and sum(r is not None for _, r, _ in found) == 3)
+        check(ok, f"suites: hard-line numbers: {suite} {step}: reference {want[0] if want else None} (the record's mean to two decimals) "
+                  f"and line {want[1] if want else None} (its 90 % to one decimal), ROUND_HALF_UP, in every copy"
+              + ("" if ok else "; " + "; ".join(f"{place}: reference {r}, line {t}" for place, r, t in found)))
+    if first and second:
+        spans = (first.span(), second.span())
+        figures = sorted({str(value) for _, references, thresholds in copies[:2] for group in (references, thresholds) for value in group.values()})
+        others = [(figure, flat[max(0, match.start() - 25):match.end() + 15]) for figure in figures
+                  for match in re.finditer(r"(?<![\d.])" + re.escape(figure) + r"(?!\d)", flat) if not any(a <= match.start() < b for a, b in spans)]
+        check(not others, "suites: hard-line numbers: the brief names the four references and the four thresholds nowhere but those two sentences"
+              + (f"; other places: {others[:4]}" if others else ""))
+
+
 def check_suites(text: str) -> None:
     w1_text = git("show", f"{W1_COMMIT}:{EXP}/window-brief.md", cwd=REPO).stdout
     blocks, bodies = static_checks(text, "suites: ")
@@ -1093,25 +1256,36 @@ def check_suites(text: str) -> None:
     check(len(old42) == len(new42) and diff == [(ARM_LINE_OLD, ARM_LINE_NEW)],
           f"suites: 4.2 differs by one line: the boot block's body equals window-brief.md's 4.2 except the ARM line, which names the dev arm"
           + ("" if diff == [(ARM_LINE_OLD, ARM_LINE_NEW)] else f"; differing lines: {diff[:3]}"))
-    # 5. 4.1: window 1's body with the list-mode step before the --apply loop and the grep -L line replaced by the two rc=0-counting lines
+    # 5. 4.1: window 1's body with the list-mode step and the hash gate before the --apply loop, and the grep -L line
+    # replaced by the two rc=0-counting lines
     old41 = (heredoc_body(nth_block(w1_text, H41_W1, 1) or "") or "").splitlines()
     new41 = (heredoc_body(nth_block(text, H41_NEW, 1) or "") or "").splitlines()
-    expected41 = [("insert", [], LIST_41), ("replace", [OLD_41], NEW_41)]
+    expected41 = [("insert", [], LIST_41), ("insert", [], HASH_41), ("replace", [OLD_41], NEW_41)]
     changes = [(tag, old41[i1:i2], new41[j1:j2]) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old41, new41, autojunk=False).get_opcodes() if tag != "equal"]
+    # difflib gives the two adjacent inserts as one opcode (nothing of window 1's body lies between them): they are named as the two they are
+    if changes[:1] == [("insert", [], LIST_41 + HASH_41)]:
+        changes = expected41[:2] + changes[1:]
     check(changes == expected41,
-          "suites: 4.1 differs by one line and the list-mode step: the body equals window-brief.md's 4.1 except that the 7-line "
-          "list-mode step is inserted before the --apply loop and the grep -L line is replaced by the two rc=0-counting lines "
-          "(one deleted line, two added lines)" + ("" if changes == expected41 else f"; changes: {changes}"))
+          "suites: 4.1 differs by one line and the list-mode step and the hash gate: the body equals window-brief.md's 4.1 except that the 7-line "
+          "list-mode step and the 6-line hash gate are inserted before the --apply loop and the grep -L line is replaced by the two "
+          "rc=0-counting lines (one deleted line, two added lines)" + ("" if changes == expected41 else f"; changes: {changes}"))
     at41 = next((i for i in range(len(new41)) if new41[i:i + len(LIST_41)] == LIST_41), None)
-    placed41 = at41 == 1 and len(new41) > len(LIST_41) + 2 and "--apply" in new41[len(LIST_41) + 2]
+    step41 = new41[at41:at41 + len(LIST_41) + len(HASH_41)] if at41 is not None else []
+    verbatim41 = step41 == LIST_41 + HASH_41
+    placed41 = at41 == 1 and verbatim41 and len(new41) > at41 + len(step41) + 1 and "--apply" in new41[at41 + len(step41) + 1]
     check(placed41,
-          "suites: 4.1 list-mode step present: the 7 list-mode lines are in the 4.1 body verbatim, right after its first line and "
-          "before the --apply loop" + ("" if placed41 else f"; {'the step is not in the body' if at41 is None else f'found at line {at41 + 1}'}"))
+          "suites: 4.1 list-mode step present: the 7 list-mode lines and the 6 hash-gate lines are in the 4.1 body verbatim, in that "
+          "order right after its first line and before the --apply loop"
+          + ("" if placed41 else "; " + ("the list-mode step is not in the body" if at41 is None else
+                                         "the 13 lines from it are not the 7 list-mode lines followed by the 6 hash-gate lines" if not verbatim41 else
+                                         "the --apply loop does not follow them")))
     list_calls = [line for line in new41 if "drop-engram-packed.py" in line and "list-1017" in line]
-    list_only = len(list_calls) == 1 and not re.search(r"--apply|sudo", list_calls[0])
+    privileged = [line for line in step41 if re.search(r"--apply|sudo", line)]
+    list_only = len(list_calls) == 1 and not re.search(r"--apply|sudo", list_calls[0]) and len(step41) == len(LIST_41) + len(HASH_41) and not privileged
     check(list_only,
-          "suites: 4.1 list-mode step lists only: its one call to the drop script carries neither --apply nor sudo (the removal is "
-          "the loop after it)" + ("" if list_only else f"; calls: {list_calls}"))
+          "suites: 4.1 list-mode step lists only: its one call to the drop script carries neither --apply nor sudo, and neither does "
+          "any of the 7 list-mode lines and the 6 hash-gate lines (the removal is the loop after them)"
+          + ("" if list_only else f"; calls: {list_calls}; lines with --apply or sudo among the 13: {privileged}"))
     # 6. no grep whose exit status is judged with -L or -l
     hits = version_dependent_grep(bodies)
     check(not hits, "suites: no grep -L, -l or --files-without-match is judged by an if, &&, || or while (their exit status "
@@ -1163,6 +1337,8 @@ def check_suites(text: str) -> None:
     simulate_relay_suites(pack, relay)
     # 14. the timetable
     timetable_check(text)
+    # 16. the hard-line numbers against the 1201 records
+    hard_line_numbers_check(text)
 
 
 def main() -> int:
