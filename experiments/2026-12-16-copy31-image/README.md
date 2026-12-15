@@ -23,12 +23,13 @@ experiment is that build's kit: the lock, the arms, the window brief and the gat
 ## Verified offline (this Mac, 2026-12-16)
 
 - `build prepare --lock` on the candidate arm: the lock step found nothing to rewrite (the lock, the manifest and the
-  arms are already canonical); the full prepare that follows it could not fetch GitHub from this Mac (see the report).
-- The tree was then prepared by hand with `prepare_project`'s own steps from a local checkout that holds the base
-  commit (`/Volumes/LLM2/Projects/spark-ds41f/.work/upstreams/vllm-dry`, shallow, base tree complete: 8,121 objects):
-  base `19f2c20ed4d6`, `git am --committer-date-is-author-date` of the 748 patches with the build's committer identity.
-  Result: head `27b970e7f23ab3f58664beac5a33866b92ccd416` (the lock's `patch_head`, reproducible), tree
-  `a3fc638f0867c49f88a97484b66815d8f4b75126`, clean status, `git diff --check` rc 0.
+  arms are already canonical); the full prepare that follows it stopped at GitHub (this Mac could not resolve
+  `github.com` between 22:04Z and 22:14Z on 2026-12-15, then got TLS resets).
+- `build prepare --only vllm` (no `--lock`), base fetched from `https://github.com/local-inference-lab/vllm.git` at
+  22:39Z: `.work/build/vllm-19f2c20ed4d6-69cd9941/src/vllm`, `vllm: prepared 27b970e7f23a (tree a3fc638f0867)`, 748
+  commits over the base `19f2c20ed4d6`, clean, `git diff --check` rc 0. The same head and tree came out of the hand
+  run made an hour earlier with `prepare_project`'s own steps (`git am --committer-date-is-author-date`, the build's
+  committer identity) from a local checkout of the base, while GitHub was unreachable: `patch_head` is reproducible.
 - On a worktree at the 1214 lock's patch head `18dafa86d8898e07b1914d1aa62722190d0f4f53` (tree `e57e1f2f493750a1765c3f2cb705e49ae766ddac`):
   `git apply --check` of 0875 rc 0; of 0876 rc 0, alone and after 0875; 1214 tree + both patches is byte-identical to the
   candidate tree for both source files.
