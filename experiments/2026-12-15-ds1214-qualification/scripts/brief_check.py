@@ -33,13 +33,16 @@ suites-window-brief.md (the second window), 15 checks:
    5.2 hold block) equals its block of window-brief.md at cf8984402 byte for byte (heredoc
    bodies; plain blocks without their local ``| tee``); the 4.2 boot block differs by the one
    ARM line (the dev arm).
-5. The 4.1 body differs from window-brief.md's by one deleted line (the grep -L test) and the
-   two rc=0-counting lines, verbatim.
+5. The 4.1 body differs from window-brief.md's by the list-mode step (7 lines before the --apply
+   loop, present verbatim; its call to the drop script carries neither --apply nor sudo), one
+   deleted line (the grep -L test) and the two rc=0-counting lines.
 6. No ``grep -L``, ``-l`` or ``--files-without-match`` is judged by an if, &&, || or while.
 7. The stop gate (the same six cases as the first brief).
-8. The 4.1 body with HOME redirected: four nodes exit 0 -> ``drop-1017 ok``; one node exiting 2
-   or 3, unreachable (rc=255), an empty file, or no files at all -> ABORT, exit 3. The 4.2b
-   body: four ``dev_mode_lines=1`` lines; a node without the variable shows 0.
+8. The 4.1 body with HOME redirected: four nodes exit 0 -> ``drop-1017 ok``, the four list calls
+   before the four --apply calls; one node's list call exiting 2 or 3, an unreachable node, an
+   empty list file or no files at all -> ABORT at the list gate, exit 3, no --apply call; one
+   node's removal exiting 2 or 3, or an empty drop file -> ABORT, exit 3. The 4.2b body: four
+   ``dev_mode_lines=1`` lines; a node without the variable shows 0.
 9. ``restore_sim.sh`` over its ten scenarios exits 0.
 10. Exactly two ``bench --suite`` lines, verbatim, with ``--cool-below 60 --cool-timeout 900``,
     each ``--compare`` directory present and a record of the same suite.
@@ -55,8 +58,10 @@ suites-window-brief.md (the second window), 15 checks:
     a changed drop script or a changed dev arm each return 1; relay_bundle sends once.
 14. The timetable: every row equals its heading's span and minutes, rows join end to end, the
     minutes sum to the stated total, each skip rule's threshold is the sum of the timeouts it
-    names, and the hard line's default is one number in the timetable, the 0.1 block and the
-    skip rules.
+    names; the 4.3 rule's band (``left >= 76，或 30 到 61``) ends at 4.4's threshold and starts
+    at the basis without 4.4; the hard-line example follows the rules (4.3 runs inside its band
+    and the restore begins after its timeout); and the hard line's default is one number in the
+    timetable, the 0.1 block and the skip rules.
 15. Every call the refusing stubs (first on PATH throughout) and the simulations' ssh stand-ins
     saw is listed; nothing but the bodies' own inner ``ssh -n <node>`` lines may appear.
 Exit 0 when every check holds.
@@ -448,6 +453,18 @@ NEW_41 = [
     "~/rt1215/drop-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')",
     '[ "$ZERO" = 4 ] || { echo "ABORT: nodes whose removal ended with rc=0: ${ZERO} of 4"; exit 3; }',
 ]
+# The list-mode step the second window runs before the --apply loop: lists only (no --apply, no sudo)
+LIST_41 = [
+    "for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do",
+    "  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; "
+    'echo "rc=$?" >> ~/rt1215/list-1017.$n.txt) &',
+    "done",
+    "wait",
+    "cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt",
+    "ZERO=$(cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt "
+    "~/rt1215/list-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')",
+    '[ "$ZERO" = 4 ] || { echo "ABORT: list mode: nodes that ended with rc=0: ${ZERO} of 4"; exit 3; }',
+]
 ARM_LINE_OLD = f"ARM={PROD_ARM}"
 ARM_LINE_NEW = f"ARM={DEV_ARM}"
 SS_LINE = (f"./bin/spark --cluster-config $ARM bench --suite single-stream --compare "
@@ -590,8 +607,10 @@ def timetable_check(text: str) -> None:
                 rows.append((cells[0], int(a), int(b), int(re.search(r"(\d+) min", cells[2]).group(1)),
                              int(re.search(r"(\d+) min", cells[3]).group(1))))
         elif len(cells) == 3:
-            threshold = int(re.search(r"left >= (\d+)", cells[1]).group(1))
-            skip_rows.append((cells[0], threshold, cells[2]))
+            # ``left >= N``, or ``left >= N，或 A 到 B``: the threshold, and the band below it where the step also runs
+            condition = re.search(r"left >= (\d+)(?:，或 (\d+) 到 (\d+))?", cells[1])
+            band = (int(condition.group(2)), int(condition.group(3))) if condition.group(2) else None
+            skip_rows.append((cells[0], int(condition.group(1)), band, cells[2]))
     timeout = {re.match(number, row[0]).group(1): row[4] for row in rows}
     start = {re.match(number, row[0]).group(1): row[1] for row in rows}
     expected = {re.match(number, row[0]).group(1): row for row in rows}
@@ -622,7 +641,8 @@ def timetable_check(text: str) -> None:
     if total != stated:
         ok = False
         print(f"    the rows' expected minutes sum to {total}; the text says 全程预计 {stated}")
-    for name, threshold, basis in skip_rows:
+    basis_of: dict[str, list] = {}
+    for name, threshold, band, basis in skip_rows:
         step = re.match(number, name).group(1)
         terms = [term.strip() for term in basis.split("+")]
         parsed = [re.fullmatch(r"(\d+(?:\.\d+)?)\s+\S+\s+(\d+)", term) for term in terms]
@@ -631,6 +651,7 @@ def timetable_check(text: str) -> None:
             print(f"    skip rule '{name}': cannot read its basis '{basis}'")
             continue
         numbers = [(m.group(1), int(m.group(2))) for m in parsed]
+        basis_of[step] = numbers
         wrong = [(s, n, timeout.get(s)) for s, n in numbers if timeout.get(s) != n]
         if wrong:
             ok = False
@@ -638,6 +659,18 @@ def timetable_check(text: str) -> None:
         if sum(n for _, n in numbers) != threshold:
             ok = False
             print(f"    skip rule '{name}': condition left >= {threshold}, but its basis sums to {sum(n for _, n in numbers)}")
+    # 4.3 also runs inside its band, where 4.4 is skipped: the band runs from the basis without 4.4 up to 4.4's threshold
+    rule = {re.match(number, name).group(1): (threshold, band) for name, threshold, band, _ in skip_rows}
+    t43, band43 = rule.get("4.3", (None, None))
+    t44 = rule.get("4.4", (None, None))[0]
+    whole43 = sum(n for _, n in basis_of.get("4.3", []))
+    without44 = sum(n for s, n in basis_of.get("4.3", []) if s != "4.4")
+    for what, got, want in (
+            ("the band's upper bound is 4.4's threshold (inside the band 4.4 is skipped)", band43 and band43[1], t44),
+            ("the band's lower bound is the basis without 4.4 (the suite and the restore)", band43 and band43[0], without44),
+            ("the threshold is still the sum of the whole basis (with 4.4)", t43, whole43)):
+        check(got is not None and got == want, f"suites: skip rule 4.3: {what}"
+              + ("" if got is not None and got == want else f"; found {got}, expected {want}"))
     in_code = re.search(r'WINDOW_HARD_MIN="\$\{WINDOW_HARD_MIN:-(\d+)\}"', text)
     in_skip = re.search(r"按默认硬线 (\d+) 分钟", text)
     values = {"the timetable's 硬线 row": hard_row, "the 0.1 code block": int(in_code.group(1)) if in_code else None,
@@ -651,50 +684,67 @@ def timetable_check(text: str) -> None:
         if tuple(map(int, lefts.groups())) != want:
             ok = False
             print(f"    the text says left is {lefts.groups()} at 4.3 and 4.4; the default hard line minus the starts gives {want}")
-    short = re.search(r"硬线取 (\d+) 分钟时：4\.3 的 `left` 是 (\d+)，跳过；4\.4 的 `left` 是 (\d+)，也跳过；约 T\+(\d+) 恢复", text)
+    # The example wraps inside its sentences: read it as one line.
+    short = re.search(r"硬线取\s*(?P<line>\d+)\s*分钟时：4\.3\s*的\s*`left`\s*是\s*(?P<l43>\d+)，在\s*(?P<a>\d+)\s*到\s*(?P<b>\d+)\s*之间，"
+                      r"\*{0,2}(?P<w43>跑|跳过)\*{0,2}；4\.4\s*的\s*`left`\s*是\s*(?P<l44>\d+)，\*{0,2}(?P<w44>跑|跳过)\*{0,2}；"
+                      r"约\s*T\+(?P<restore>\d+)\s*恢复", text.replace("\n", ""))
     if short:
-        line, l43, l44, restore = map(int, short.groups())
-        thresholds = {re.match(number, name).group(1): threshold for name, threshold, _ in skip_rows}
-        if not (l43 == line - start.get("4.3", 0) and l44 == line - start.get("4.3", 0) and restore == start.get("4.3", 0)
-                and l43 < thresholds.get("4.3", 0) and l44 < thresholds.get("4.4", 0)):
+        line, l43, a, b, l44, restore = (int(short[g]) for g in ("line", "l43", "a", "b", "l44", "restore"))
+        # 4.3 runs from its threshold up and inside its band; the restore then begins after 4.3's timeout, else where 4.3 would start
+        runs43 = l43 >= (t43 or 0) or bool(band43 and band43[0] <= l43 < band43[1])
+        if not ((a, b) == band43 and l43 == line - start.get("4.3", 0) and l44 == line - start.get("4.4" if runs43 else "4.3", 0)
+                and restore == start.get("4.3", 0) + (timeout.get("4.3", 0) if runs43 else 0)
+                and short["w43"] == ("跑" if runs43 else "跳过") and short["w44"] == "跳过" and l44 < (t44 or 0)):
             ok = False
             print(f"    the '{line}-minute' example does not follow from the timetable and the skip table")
-    check(ok and hard_row is not None and in_code and in_skip,
+    check(ok and hard_row is not None and in_code and in_skip and short,
           "suites: timetable: every row equals its heading's T+a to T+b and minutes, rows join end to start, the minutes sum to "
-          f"the stated {stated}, each skip rule's threshold is the sum of the timeouts it names, and the hard line's default "
-          f"({values['the skip-rule paragraph']}) is the same in the timetable row, the 0.1 block and the skip rules")
+          f"the stated {stated}, each skip rule's threshold is the sum of the timeouts it names, the 4.3 rule's band ends at 4.4's "
+          "threshold and starts at the basis without 4.4, the hard-line example follows the timetable and the skip table, and the "
+          f"hard line's default ({values['the skip-rule paragraph']}) is the same in the timetable row, the 0.1 block and the skip rules")
 
 
 def simulate_drop(body: str) -> None:
     """Check 8: the 4.1 body with HOME redirected. The fake ssh runs ``-n <node> <command>`` locally and
     exports FAKE_NODE; the fake sudo drops -n; the drop script is a Python stand-in that prints the real
-    format and exits with FAKE_DROP_RC_<node with - as _> (0 when unset); a node named in FAKE_DROP_DOWN
-    is unreachable (ssh prints nothing, exits 255)."""
+    format in the mode its arguments name (list: nothing removed) and exits with FAKE_LIST_RC_<node> or
+    FAKE_APPLY_RC_<node with - as _> (0 when unset); a node named in FAKE_DROP_DOWN is unreachable (ssh
+    prints nothing, exits 255). A node that fails in list mode stops the body before any --apply call."""
     nodes = ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")
     fake_drop = '''#!/usr/bin/env python3
 import os, sys
 node = os.environ.get("FAKE_NODE", "unknown")
-print(f"drop-engram-packed: node={node} uid=0 mode=apply")
-print("drop-engram-packed: spark-ds41f container: absent")
+apply = "--apply" in sys.argv[1:]
+print(f"drop-engram-packed: node={node} uid={0 if apply else 1000} mode={'apply' if apply else 'list'}")
+if apply:
+    print("drop-engram-packed: spark-ds41f container: absent")
 for layer in (1, 14):
     print(f"drop-engram-packed: packed engram-layer{layer}-tp4-rank0.packed bytes=26214780928 sha256=0123456789abcdef mtime=1760000000")
 print("drop-engram-packed: candidates=2 (two per node are expected)")
+if not apply:
+    print("drop-engram-packed: list only: nothing removed")
+    sys.exit(int(os.environ.get("FAKE_LIST_RC_" + node.replace("-", "_"), "0")))
 for layer in (1, 14):
     print(f"drop-engram-packed: removed engram-layer{layer}-tp4-rank0.packed")
 print("drop-engram-packed: directory holds no *.packed file")
-sys.exit(int(os.environ.get("FAKE_DROP_RC_" + node.replace("-", "_"), "0")))
+sys.exit(int(os.environ.get("FAKE_APPLY_RC_" + node.replace("-", "_"), "0")))
 '''
     ssh_log: list[str] = []
-    # label, environment, expected rc, expected ABORT, a file state to assert (path, content or None for absent)
+    # label, environment, expected rc, --apply calls the stand-in sees (4 once the list gate passed; 3 when a read-only
+    # drop receipt makes the fourth node's redirect fail before its ssh starts), a file to assert: (path, content;
+    # ("ends with", "rc=N") for a receipt of the script; None for absent)
     cases = [
-        ("four nodes exit 0", {}, 0, False, ("drop-1017.spark-eb1a.txt", "ends with rc=0")),
-        ("one node exits 2 (refused)", {"FAKE_DROP_RC_spark_2fe7": "2"}, 3, True, None),
-        ("one node exits 3 (a file remains)", {"FAKE_DROP_RC_spark_a89f": "3"}, 3, True, None),
-        ("one node unreachable (its file holds only rc=255)", {"FAKE_DROP_DOWN": "spark-141e"}, 3, True, ("drop-1017.spark-141e.txt", "rc=255\n")),
-        ("one node's file is empty (no rc= line)", {"EMPTY_FILE": "drop-1017.spark-141e.txt"}, 3, True, ("drop-1017.spark-141e.txt", "")),
-        ("the four files do not exist (no ~/rt1215)", {"NO_RT": "1"}, 3, True, ("drop-1017.spark-eb1a.txt", None)),
+        ("four nodes exit 0", {}, 0, 4, ("drop-1017.spark-eb1a.txt", ("ends with", "rc=0"))),
+        ("one node's list call exits 2", {"FAKE_LIST_RC_spark_2fe7": "2"}, 3, 0, ("list-1017.spark-2fe7.txt", ("ends with", "rc=2"))),
+        ("one node's list call exits 3", {"FAKE_LIST_RC_spark_a89f": "3"}, 3, 0, None),
+        ("one node exits 2 (refused)", {"FAKE_APPLY_RC_spark_2fe7": "2"}, 3, 4, None),
+        ("one node exits 3 (a file remains)", {"FAKE_APPLY_RC_spark_a89f": "3"}, 3, 4, None),
+        ("one node unreachable (its list file holds only rc=255)", {"FAKE_DROP_DOWN": "spark-141e"}, 3, 0, ("list-1017.spark-141e.txt", "rc=255\n")),
+        ("one node's list file is empty (no rc= line)", {"EMPTY_FILE": "list-1017.spark-141e.txt"}, 3, 0, ("list-1017.spark-141e.txt", "")),
+        ("one node's drop file is empty (no rc= line)", {"EMPTY_FILE": "drop-1017.spark-141e.txt"}, 3, 3, ("drop-1017.spark-141e.txt", "")),
+        ("the four files do not exist (no ~/rt1215)", {"NO_RT": "1"}, 3, 0, ("list-1017.spark-eb1a.txt", None)),
     ]
-    for label, extra, expected_rc, expected_abort, file_state in cases:
+    for label, extra, expected_rc, expected_apply, file_state in cases:
         sim = Path(tempfile.mkdtemp(prefix="ds1214-drop-sim-"))
         home, bin_dir, ssh_log_path = sim / "home", sim / "bin", sim / "ssh.log"
         bin_dir.mkdir()
@@ -718,22 +768,25 @@ exec bash -c "$*" </dev/null
         for name in ("ssh", "sudo"):
             (bin_dir / name).chmod(0o755)
         env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", FAKE_DROP_DOWN=extra.get("FAKE_DROP_DOWN", ""))
-        env.update({k: v for k, v in extra.items() if k.startswith("FAKE_DROP_RC")})
+        env.update({k: v for k, v in extra.items() if k.startswith(("FAKE_LIST_RC", "FAKE_APPLY_RC"))})
         result = subprocess.run(["bash", "-s"], input=body + "\n", text=True, capture_output=True, env=env, check=False)
         lines = result.stdout.splitlines()
-        ok = (result.returncode == expected_rc and (("ABORT" in result.stdout) == expected_abort)
-              and (not expected_abort and lines[-1] == "drop-1017 ok" or expected_abort))
+        log = ssh_log_path.read_text().splitlines() if ssh_log_path.exists() else []
+        applied = [line for line in log if "--apply" in line]
+        # on success the four list calls all precede the four --apply calls
+        ok = (result.returncode == expected_rc and len(applied) == expected_apply and (("ABORT" in result.stdout) == (expected_rc != 0))
+              and (expected_rc != 0 or lines[-1:] == ["drop-1017 ok"] and [("--apply" in line) for line in log] == [False] * 4 + [True] * 4))
         if file_state:
-            path = home / "rt1215" / file_state[0]
+            path, want = home / "rt1215" / file_state[0], file_state[1]
             content = path.read_text() if path.is_file() else None
-            ok = ok and (content is not None and content.endswith("rc=0\n") and content.startswith("drop-engram-packed: node=")
-                         if file_state[1] == "ends with rc=0" else content == file_state[1])
+            ok = ok and (content is not None and content.startswith("drop-engram-packed: node=") and content.endswith(want[1] + "\n")
+                         if isinstance(want, tuple) else content == want)
         check(ok, f"suites: 4.1 body: {label}: bash -s exits {result.returncode} (expected {expected_rc}), "
-                  f"{'ABORT printed' if 'ABORT' in result.stdout else 'no ABORT'}, last line '{lines[-1] if lines else ''}'")
+                  f"{'ABORT printed' if 'ABORT' in result.stdout else 'no ABORT'}, --apply calls {len(applied)} (expected {expected_apply}), "
+                  f"last line '{lines[-1] if lines else ''}'")
         if not ok:
             print("    " + "\n    ".join((result.stdout + result.stderr).splitlines()[-6:]))
-        if ssh_log_path.exists():
-            STUB_CALLS.extend(("4.1 simulation", line) for line in ssh_log_path.read_text().splitlines())
+        STUB_CALLS.extend(("4.1 simulation", line) for line in log)
         shutil.rmtree(sim, ignore_errors=True)
 
 
@@ -1040,13 +1093,25 @@ def check_suites(text: str) -> None:
     check(len(old42) == len(new42) and diff == [(ARM_LINE_OLD, ARM_LINE_NEW)],
           f"suites: 4.2 differs by one line: the boot block's body equals window-brief.md's 4.2 except the ARM line, which names the dev arm"
           + ("" if diff == [(ARM_LINE_OLD, ARM_LINE_NEW)] else f"; differing lines: {diff[:3]}"))
-    # 5. 4.1 differs by one deleted line and two added lines
+    # 5. 4.1: window 1's body with the list-mode step before the --apply loop and the grep -L line replaced by the two rc=0-counting lines
     old41 = (heredoc_body(nth_block(w1_text, H41_W1, 1) or "") or "").splitlines()
     new41 = (heredoc_body(nth_block(text, H41_NEW, 1) or "") or "").splitlines()
+    expected41 = [("insert", [], LIST_41), ("replace", [OLD_41], NEW_41)]
     changes = [(tag, old41[i1:i2], new41[j1:j2]) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old41, new41, autojunk=False).get_opcodes() if tag != "equal"]
-    check(changes == [("replace", [OLD_41], NEW_41)],
-          "suites: 4.1 differs by one line: the body equals window-brief.md's 4.1 except that the grep -L line is gone and the two "
-          "rc=0-counting lines are in" + ("" if changes == [("replace", [OLD_41], NEW_41)] else f"; changes: {changes}"))
+    check(changes == expected41,
+          "suites: 4.1 differs by one line and the list-mode step: the body equals window-brief.md's 4.1 except that the 7-line "
+          "list-mode step is inserted before the --apply loop and the grep -L line is replaced by the two rc=0-counting lines "
+          "(one deleted line, two added lines)" + ("" if changes == expected41 else f"; changes: {changes}"))
+    at41 = next((i for i in range(len(new41)) if new41[i:i + len(LIST_41)] == LIST_41), None)
+    placed41 = at41 == 1 and len(new41) > len(LIST_41) + 2 and "--apply" in new41[len(LIST_41) + 2]
+    check(placed41,
+          "suites: 4.1 list-mode step present: the 7 list-mode lines are in the 4.1 body verbatim, right after its first line and "
+          "before the --apply loop" + ("" if placed41 else f"; {'the step is not in the body' if at41 is None else f'found at line {at41 + 1}'}"))
+    list_calls = [line for line in new41 if "drop-engram-packed.py" in line and "list-1017" in line]
+    list_only = len(list_calls) == 1 and not re.search(r"--apply|sudo", list_calls[0])
+    check(list_only,
+          "suites: 4.1 list-mode step lists only: its one call to the drop script carries neither --apply nor sudo (the removal is "
+          "the loop after it)" + ("" if list_only else f"; calls: {list_calls}"))
     # 6. no grep whose exit status is judged with -L or -l
     hits = version_dependent_grep(bodies)
     check(not hits, "suites: no grep -L, -l or --files-without-match is judged by an if, &&, || or while (their exit status "

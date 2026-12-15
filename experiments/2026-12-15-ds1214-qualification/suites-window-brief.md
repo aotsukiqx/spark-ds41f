@@ -361,16 +361,24 @@ EOF
 引擎已停（2.3 之后四节点 `containers=0`）。每个节点删它自己的两个文件：脚本先证明引擎已停，再打印每个文件的大小和
 sha256 前 16 位，然后删，最后确认目录里没有 `.packed`。四节点并行，每节点读 52 GB。
 
-块抄自窗口 1 的 4.1，只换一行。窗口 1 的任务书第 331 行是
+块抄自窗口 1 的 4.1：换一行（下一句），并在 `--apply` 循环之前加 list 模式那一步。窗口 1 的任务书第 331 行是
 `if grep -L '^rc=0$' ~/rt1215/drop-1017.*.txt; then echo "ABORT …"; exit 3; fi`：GNU grep 3.11 的 `-L` 在所有文件都含该行时
 列出 0 个文件却返回 0，四节点全部成功时反而中止（业主 2026-12-15 在头节点原样重跑证实）。换成的两行数 `rc=0` 行：只用
 `grep -c` 打印的计数和一次字符串比较，不看 grep 的退出码。安全性不变：删除脚本只在目录里一个 `*.packed` 都不剩时才返回 0；
-一个节点的文件里没有 `rc=0`（非 0、连不上、文件是空的）都中止。list 模式那一步留空位：协调员派工时给命令；给之前不跑任何
-list 模式的命令。
+一个节点的文件里没有 `rc=0`（非 0、连不上、文件是空的）都中止。list 模式那一步在 `--apply` 之前：四个节点各跑一次删除脚本的
+list 模式（窗口 1 的 worker 实际跑过的命令：不带 `--apply`、不用 sudo，只列不删），输出写 `list-1017.<节点>.txt`，四份都以
+`rc=0` 结尾才进 `--apply`。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-drop-1017.txt
 date -u +%FT%TZ
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  (ssh -n $n 'python3 ~/rt1215/drop-engram-packed.py' </dev/null > ~/rt1215/list-1017.$n.txt 2>&1; echo "rc=$?" >> ~/rt1215/list-1017.$n.txt) &
+done
+wait
+cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt
+ZERO=$(cat ~/rt1215/list-1017.spark-eb1a.txt ~/rt1215/list-1017.spark-a89f.txt ~/rt1215/list-1017.spark-2fe7.txt ~/rt1215/list-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')
+[ "$ZERO" = 4 ] || { echo "ABORT: list mode: nodes that ended with rc=0: ${ZERO} of 4"; exit 3; }
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   (ssh -n $n 'sudo -n python3 ~/rt1215/drop-engram-packed.py --apply' </dev/null > ~/rt1215/drop-1017.$n.txt 2>&1; echo "rc=$?" >> ~/rt1215/drop-1017.$n.txt) &
 done
@@ -382,9 +390,10 @@ echo "drop-1017 ok"
 EOF
 ```
 
-期望：每个节点 `mode=apply`、`spark-ds41f container: absent`、两行 `packed engram-layer… bytes=… sha256=…`（哈希前缀与 1.3
-记的一致）、两行 `removed`、`directory holds no *.packed file`、`rc=0`；最后 `drop-1017 ok`。任何节点非 0：停，走第 5 步
-（恢复 1017 时脚本会再删一次，1017 自己重打包）。
+期望：list 模式那一步每节点 `mode=list`、`candidates=2`、两行 `packed`，`sha256` 与该节点的 `engram-before` 逐个相同（两行都同，
+顺序不限）；不同就停，不进 `--apply`。`--apply` 之后每个节点 `mode=apply`、`spark-ds41f container: absent`、两行
+`packed engram-layer… bytes=… sha256=…`（哈希前缀与 1.3 记的一致）、两行 `removed`、`directory holds no *.packed file`、`rc=0`；
+最后 `drop-1017 ok`。任何节点非 0：停，走第 5 步（恢复 1017 时脚本会再删一次，1017 自己重打包）。
 
 ### 4.2 启动 1214 与三样核对（T+8 到 T+11，预计 3 分钟）
 
@@ -448,7 +457,7 @@ EOF
 - **出处**：`experiments/2026-12-01-sched-yield-qual/receipts/scripts/suites.sh` 第 39、40 行（1201 在 1017 上的记录就是它们跑出来
   的），参数逐个相同：`--allow-mismatch --cool-below 60 --cool-timeout 900`；只换了 arm 路径、label、output，和 `--compare` 的参照
   目录（那次是上一个 release 1129 的记录，这次是上一个 release 1201 的）。`--cool-timeout 900` 是记录自带的，不是新加的。
-- **硬线**与窗口 1 的 release 套件同一个口径：低于 1201 对应参考（1201 在 1017 上的记录）的 10% 就停。single-stream `c1`
+- **硬线**与窗口 1 的 release 套件同一个口径：低于 1201 对应参考（1201 在 1017 上的记录）的 90% 就停。single-stream `c1`
   86.75 → **78.1**；sampled `c16` 269.66 → **242.7**、`c8` 204.86 → **184.4**、`c1` 84.46 → **76.0**（单位 tok/s）。其余数字只是记录；
   换权重后数字会变。
 - **判读**（`suite_lines.py` 的退出码）：`lines rc=0` = 摘要与参照相同，每一步都有文件、有数字、`exit` 为 0，且都在线上，这份
@@ -572,17 +581,17 @@ ls -la ~/rt1215w2/head ~/rt1215w2/head/1214-single-stream/1214-b3 ~/rt1215w2/hea
 4.4）、占位（5.1，窗口 1 恢复那一步的实测到了再换）。
 
 **跳过规则（只在这里写一次）**。每一步开始之前算 `left = WINDOW_HARD_MIN - 已用分钟`。按预计时长，全程需要 51 分钟，留
-69 分钟余量。条件不满足的那一份跳过（表在下面），其余步骤不跳；先跳 4.3，再跳 4.4。每一步的最坏时长（超时线）之后还要留出
-它后面必须做的事，所以：
+69 分钟余量。条件不满足的那一份跳过（表在下面），其余步骤不跳。**4.4 先跳**：`left < 61` 时 4.4 不跑；4.3 在 `left >= 30` 时都跑
+（`30 <= left < 61` 时只跑 4.3）；`left < 30` 时 4.3 也跳。每一步的最坏时长（超时线）之后还要留出它后面必须做的事，所以：
 
 | 要开始的步 | 条件 | 依据（它之后的最坏时长） |
 | --- | --- | --- |
-| 4.3 single-stream | `left >= 76` | 4.3 套件 15 + 4.4 套件 46 + 5.1 恢复 15 |
+| 4.3 single-stream | `left >= 76，或 30 到 61` | 4.3 套件 15 + 4.4 套件 46 + 5.1 恢复 15 |
 | 4.4 sampled | `left >= 61` | 4.4 套件 46 + 5.1 恢复 15 |
 | 5.1 恢复 | 总是在 `left >= 15` 时开始 | 5.1 恢复 15 |
 
 按默认硬线 120 分钟，各步开始时的 `left` 是：4.3 为 109、4.4 为 103，都在条件之上。硬线取 60 分钟时：4.3 的 `left` 是 49，
-跳过；4.4 的 `left` 是 43，也跳过；约 T+11 恢复。跳过的套件在汇报里单列，不补跑。
+在 30 到 61 之间，**跑**；4.4 的 `left` 是 43，跳过；约 T+26 恢复。跳过的套件在汇报里单列，不补跑。
 
 **吞吐硬线的两处**（与时间无关）：4.3 的 `lines rc=1` 就不跑 4.4，直接去 5.1 恢复并回报；4.4 的 `lines rc=1` 去 5.1 恢复并回报。
 

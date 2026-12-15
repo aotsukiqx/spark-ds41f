@@ -96,8 +96,16 @@ comment e831). The second brief counts the `rc=0` lines (`ZERO=$(cat … | grep 
 same, since the drop script exits 0 only when the directory holds no `*.packed`. It passed the first
 kit because `brief_check.py` never executed that line; now check 8 runs the body (four nodes at 0 →
 `drop-1017 ok`; one node at 2 or 3, unreachable, an empty file, or no files → `ABORT`, exit 3), check
-5 pins the difference to that one line, and check 6 refuses any `grep -L` or `-l` whose exit status is
-judged. The 4.2 boot block differs from window 1's by its one `ARM=` line (the dev arm).
+5 pins the difference to that one line and to the list-mode step, and check 6 refuses any `grep -L` or
+`-l` whose exit status is judged. The 4.2 boot block differs from window 1's by its one `ARM=` line (the
+dev arm).
+
+**4.1 lists first** (the coordinator's ruling of 2026-12-15): before the `--apply` loop the body runs
+`drop-engram-packed.py` on each node in list mode, without `--apply` and without sudo (the command
+window 1's worker ran), writes `list-1017.<node>.txt` and goes on only when all four end with `rc=0`;
+check 5 pins the inserted lines and refuses `--apply` or `sudo` in its call, and check 8 shows that a
+failing list call aborts before any `--apply` call. The sha256 against the node's `engram-before` is an
+expectation a person reads, not a shell gate (the two receipts have different formats).
 
 **New.** The archive block (window 1's receipts on the head node move to `~/rt1215/prev-<time>/`,
 nothing deleted). The two suite blocks: the commands and every parameter are those of
@@ -120,15 +128,17 @@ single-stream c1 86.75 → 78.1 tok/s; sampled c16 269.66 → 242.7, c8 204.86 �
 come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;
 relay 34 s; drop 25 s; API ready +117.6 s with the repack), 4.3 and 4.4 from the 1201 records (6 min
 01 s; 21 min 45 s), 5.1 is a placeholder until window 1's restore is measured, 5.2 is 12-13's minute
-for the hold refresh and tables plus an unmeasured fetch.
+for the hold refresh and tables plus an unmeasured fetch. Skip rule (the coordinator's ruling of
+2026-12-15): 4.3 runs from `left >= 76` and also from 30 to 61, where 4.4 is skipped and only 4.3
+runs; 4.4 from `left >= 61`.
 
 **Suite digests**: single-stream `7c59b27e8503a6be…` and sampled `ab647d3850241f3f…` on the window
 checkout equal the two 1201 records' `suite_sha256` (computed by 集群研发 at 15:13 on 2026-12-15; not
 recomputed here), so `--compare` will not be refused for the digest.
 
 **Still open**: the restore row's duration (window 1, step 6); both suites' duration on 1214; the
-dev-arm boot's duration (not measured yet); the list-mode step is a placeholder (the coordinator gives
-the command at dispatch); window 1's receipts on the head node are archived by 1.3, not fetched.
+dev-arm boot's duration (not measured yet); the list-mode receipts stay on the head node (5.3 does not
+fetch them); window 1's receipts on the head node are archived by 1.3, not fetched.
 
 ## Results (filled by the window worker)
 
