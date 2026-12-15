@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Offline check of experiments/2026-12-15-ds1214-qualification/window-brief.md: nothing here reaches a node.
+"""Offline check of the two item 100 window briefs: nothing here reaches a node.
 
-  experiments/2026-12-15-ds1214-qualification/scripts/brief_check.py
+  experiments/2026-12-15-ds1214-qualification/scripts/brief_check.py [--first COPY] [--suites COPY] [--only first|suites]
 
+Without arguments both briefs are checked; ``--first`` and ``--suites`` name copies under /tmp for a
+mutation (a lone positional argument is the first brief's copy, as before).
+
+window-brief.md (the first window), unchanged: 1-7 below, 79 checks.
 1. Every ```sh block and every ``<<'EOF'`` heredoc body passes ``bash -n`` (the pattern allows
    `` | tee ...`` after the delimiter); every ``PY`` heredoc compiles.
 2. No extracted body keeps its ``ssh ... 'bash -s'`` opener line.
@@ -20,11 +24,47 @@
    objects come from this checkout through alternates; no GitHub): the pack succeeds for the
    window tip, refuses a wrong tip, a missing remote, a tip outside 3b6d47277 and a commit
    without one script, and touches none of the four stubs; relay_bundle sends once.
-A refusing ssh is first on PATH throughout; every call it refused is listed at the end.
-The brief path may be given as the only argument (a copy under /tmp for a mutation).
+
+suites-window-brief.md (the second window), 15 checks:
+1-2. ``bash -n``, ``PY`` heredocs, no opener line, ``</dev/null`` on every stdin-reading line.
+3. The local blocks start exactly the 18 outward lines they should, in order; the 3.1 scp line
+   on its own.
+4. Every reused block (1.2, 1.3 precheck, 1.3 Engram hashes, 2.1, 2.2, 2.3, 3.1, 3.2, 5.1, the
+   5.2 hold block) equals its block of window-brief.md at cf8984402 byte for byte (heredoc
+   bodies; plain blocks without their local ``| tee``); the 4.2 boot block differs by the one
+   ARM line (the dev arm).
+5. The 4.1 body differs from window-brief.md's by one deleted line (the grep -L test) and the
+   two rc=0-counting lines, verbatim.
+6. No ``grep -L``, ``-l`` or ``--files-without-match`` is judged by an if, &&, || or while.
+7. The stop gate (the same six cases as the first brief).
+8. The 4.1 body with HOME redirected: four nodes exit 0 -> ``drop-1017 ok``; one node exiting 2
+   or 3, unreachable (rc=255), an empty file, or no files at all -> ABORT, exit 3. The 4.2b
+   body: four ``dev_mode_lines=1`` lines; a node without the variable shows 0.
+9. ``restore_sim.sh`` over its ten scenarios exits 0.
+10. Exactly two ``bench --suite`` lines, verbatim, with ``--cool-below 60 --cool-timeout 900``,
+    each ``--compare`` directory present and a record of the same suite.
+11. ``suite_lines.py`` on the 1201 records and on copies with one change (no c8 file, one digest
+    digit, an exit of 1, c1 at 70, c16 at 250), and byte-identical to the first window's script
+    on release-eb1a records.
+12. ``drop-engram-packed.py`` and ``restore.sh`` are the blobs of cf8984402; the drop script's
+    19 unit tests pass.
+13. The relay: the second brief's 1.4 and 3.1 against the placeholder ``fork`` on branch
+    ``aotsukiqx/ds1214-suites-window``: a descendant of 7a20e793d with the two scripts and the
+    dev arm unchanged packs (three 'commits over' counts, H_DROP, H_RESTORE, H_DEV, the receipt);
+    a wrong tip, a missing remote, a tip outside 3b6d47277, outside cf8984402, outside 7a20e793d,
+    a changed drop script or a changed dev arm each return 1; relay_bundle sends once.
+14. The timetable: every row equals its heading's span and minutes, rows join end to end, the
+    minutes sum to the stated total, each skip rule's threshold is the sum of the timeouts it
+    names, and the hard line's default is one number in the timetable, the 0.1 block and the
+    skip rules.
+15. Every call the refusing stubs (first on PATH throughout) and the simulations' ssh stand-ins
+    saw is listed; nothing but the bodies' own inner ``ssh -n <node>`` lines may appear.
 Exit 0 when every check holds.
 """
+import argparse
+import difflib
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -34,7 +74,6 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BRIEF = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / "window-brief.md"
 CANONICAL = [
     "python3 scripts/sonar_determinism.py $URL",
     "python3 scripts/sonar_determinism.py $URL",
@@ -256,7 +295,7 @@ def simulate_relay(pack: str, relay: str) -> None:
     shutil.rmtree(sim, ignore_errors=True)
 
 
-def simulate(body: str) -> None:
+def simulate(body: str, prefix: str = "") -> None:
     sim = Path(tempfile.mkdtemp(prefix="ds1214-brief-sim-"))
     home, bin_dir = sim / "home", sim / "bin"
     (home / "nvmodels/spark-ds41f/bin").mkdir(parents=True)
@@ -307,21 +346,21 @@ else:
               and (inflight[-1] if inflight else None) == expected_last
               and (("ABORT: in_flight=" in result.stdout) == (expected_rc == 2))
               and (("production already stopped before 2.3" in result.stdout) == (expected_last is None)))
-        check(ok, f"stop gate: {label}: rc={result.returncode} (expected {expected_rc}), cluster stop called {made} time(s) "
+        check(ok, f"{prefix}stop gate: {label}: rc={result.returncode} (expected {expected_rc}), cluster stop called {made} time(s) "
                   f"(expected {expected_stops}), in_flight readings {inflight}")
         if not ok:
             print("    " + "\n    ".join((result.stdout + result.stderr).splitlines()[-8:]))
     refused = ssh_log.read_text().splitlines() if ssh_log.exists() else []
+    STUB_CALLS.extend(("stop gate", line) for line in refused)
     print(f"ssh calls refused by the stub during the simulation: {len(refused)}")
     for line in refused:
         print("    " + line[:150])
     check(not any(re.search(r"sparkeb1a|spark141e|sparka89f|spark2fe7", line) for line in refused),
-          "no call to a real alias was attempted (only the body's inner node loop reached the stub)")
+          f"{prefix}no call to a real alias was attempted (only the body's inner node loop reached the stub)")
     shutil.rmtree(sim, ignore_errors=True)
 
 
-def main() -> int:
-    text = BRIEF.read_text()
+def check_first(text: str) -> int:
     print(f"brief: {BRIEF}")
     blocks = re.findall(r"```sh\n(.*?)\n```", text, re.S)
     bodies = []
@@ -367,6 +406,738 @@ def main() -> int:
     check(len(stop) == 1, "one stop-gate body found")
     if stop:
         simulate(stop[0])
+    return 1 if FAILED else 0
+
+
+# ---- the second brief: suites-window-brief.md (item 100, second window) ----
+SUITES_BRIEF = HERE.parent / "suites-window-brief.md"
+W1_COMMIT = "cf89844029a2e8cbc2085caa2baa821a570c5a14"
+DEV_COMMIT = "7a20e793d2d1613d4e20e69f281430f23d18a3f8"
+W1_PARENT = "10784d3086"
+WINDOW_BRANCH_2 = "aotsukiqx/ds1214-suites-window"
+EXP = "experiments/2026-12-15-ds1214-qualification"
+DEV_ARM = f"{EXP}/tp4-switched-1214-dev.json"
+H_DROP_W1 = "46cb482a0897d8c46b02d95134aaccc640efd96302351cdbcd74f6d52738b7e6"
+H_RESTORE_W1 = "ef3c2f63750e016642f37e8d2622cf79220e94f7c32d16b4204aba0f1c6a8726"
+H_DEV = "795b1069dcbe49d47b2d9b09c9b7591ceeb02d79dcaa6c92aa657fe2c6364fa8"
+PROD_ARM = f"{EXP}/tp4-switched-1214.json"
+H13_W1 = "### 1.3 头节点上的只读预检"
+H21 = "### 2.1 自愈（若 1.3 里是 `active`）"
+H22 = "### 2.2 写 hold 与心跳"
+H23 = "### 2.3 在途门，然后停产"
+H42_W1 = "### 4.2 启动 1214（第一次）与三样核对（T+19 到 T+24，预计 5 分钟）"
+H41_NEW = "### 4.1 删 1017 的 Engram（T+6 到 T+8，预计 2 分钟）"
+H41_W1 = "### 4.1 删 1017 的 Engram（T+14 到 T+19，预计 5 分钟）"
+H42_NEW = "### 4.2 启动 1214 与三样核对（T+8 到 T+11，预计 3 分钟）"
+# (label, heading in the first brief, heading in the second brief, block number there, block number here, heredoc?)
+PAIRS = [
+    ("1.2 aliases", "### 1.2 四个别名各打到哪个主机", "### 1.2 四个别名各打到哪个主机", 1, 1, False),
+    ("1.3 precheck", H13_W1, "### 1.3 头节点上的归档与只读预检", 1, 2, True),
+    ("1.3 Engram hashes", H13_W1, "### 1.3 头节点上的归档与只读预检", 2, 3, True),
+    ("2.1", H21, H21, 1, 1, False),
+    ("2.2", H22, H22, 1, 1, True),
+    ("2.3", H23, H23, 1, 1, True),
+    ("3.1", RELAY_HEADING, RELAY_HEADING, 1, 1, False),
+    ("3.2", DIST_HEADING, DIST_HEADING, 1, 1, True),
+    ("5.1", "### 6.1 跑恢复脚本", "### 5.1 跑恢复脚本（T+39 到 T+49，预计 10 分钟）", 1, 1, False),
+    ("5.2 hold", "### 6.2 收尾", "### 5.2 收尾（T+49 到 T+51，预计 2 分钟）", 1, 1, True),
+]
+OLD_41 = ("if grep -L '^rc=0$' ~/rt1215/drop-1017.*.txt; then echo \"ABORT: a node did not remove its files\"; exit 3; fi")
+NEW_41 = [
+    "ZERO=$(cat ~/rt1215/drop-1017.spark-eb1a.txt ~/rt1215/drop-1017.spark-a89f.txt ~/rt1215/drop-1017.spark-2fe7.txt "
+    "~/rt1215/drop-1017.spark-141e.txt 2>/dev/null | grep -c '^rc=0$')",
+    '[ "$ZERO" = 4 ] || { echo "ABORT: nodes whose removal ended with rc=0: ${ZERO} of 4"; exit 3; }',
+]
+ARM_LINE_OLD = f"ARM={PROD_ARM}"
+ARM_LINE_NEW = f"ARM={DEV_ARM}"
+SS_LINE = (f"./bin/spark --cluster-config $ARM bench --suite single-stream --compare "
+           "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream --allow-mismatch "
+           "--cool-below 60 --cool-timeout 900 --label 1214-b3 --output ~/rt1215/suites/1214-single-stream/1214-b3 "
+           '</dev/null; echo "ss rc=$?"')
+SAMPLED_LINE = (f"./bin/spark --cluster-config $ARM bench --suite sampled --compare "
+                "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-sampled --allow-mismatch "
+                "--cool-below 60 --cool-timeout 900 --label 1214-b3 --output ~/rt1215/suites/1214-sampled/1214-b3 "
+                '</dev/null; echo "sampled rc=$?"')
+# Every line of the second brief's local blocks that starts an outward command, in document order
+# (the 3.1 function's scp line is checked on its own: relay_bundle sends exactly once).
+OUTWARD_18 = [
+    'a=${pair%%:*}; want=${pair##*:}; got=$(ssh -n "$a" \'hostname\' </dev/null 2>&1)',
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/1-archive.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/1-precheck.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/1-precheck-engram.txt",
+    "ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user is-active dsv41-watchdog.service || true' "
+    "</dev/null | tee ~/rt1215w2/2-watchdog.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/2-hold.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/2-stop.txt",
+    'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_DROP=$H_DROP H_RESTORE=$H_RESTORE bash -s" <<\'EOF\' | tee ~/rt1215w2/3-relay.txt',
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-drop-1017.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-boot1.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-boot1-dev.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-single-stream.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/4-sampled.txt",
+    "ssh sparkeb1a 'bash ~/rt1215/restore.sh </dev/null 2>&1; echo \"restore rc=$?\"' </dev/null | tee ~/rt1215w2/5-restore.txt",
+    "ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1215w2/5-hold.txt",
+    "ssh sparkeb1a 'cd ~/nvmodels/spark-ds41f && python3 scripts/sonar_table.py --suites-dir ~/rt1215/suites 1214-single-stream 1214-b3 "
+    "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream </dev/null; echo \"ss table rc=$?\"; "
+    "python3 scripts/sonar_table.py --suites-dir ~/rt1215/suites 1214-sampled 1214-b3 "
+    "manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-sampled </dev/null; echo \"sampled table rc=$?\"' </dev/null "
+    "| tee ~/rt1215w2/5-tables.txt",
+    "scp -r -q sparkeb1a:rt1215/suites/1214-single-stream sparkeb1a:rt1215/suites/1214-sampled ~/rt1215w2/head/ </dev/null "
+    '|| echo "fetch suites: not everything was copied"',
+    "scp -q 'sparkeb1a:rt1215/engram-before.*.txt' 'sparkeb1a:rt1215/drop-1017.*.txt' sparkeb1a:rt1215/boot1-engram.txt "
+    '~/rt1215w2/head/ </dev/null || echo "fetch receipts: not everything was copied"',
+]
+STUB_CALLS: list[tuple[str, str]] = []  # (simulation, command) as each refusing or fake stub was asked to run it
+
+
+def nth_block(text: str, heading: str, n: int):
+    blocks = re.findall(r"```sh\n(.*?)\n```", section(text, heading), re.S)
+    return blocks[n - 1] if len(blocks) >= n else None
+
+
+def section(text: str, heading: str) -> str:
+    start = text.find(heading)
+    if start < 0:
+        return ""
+    rest = text[start + len(heading):]
+    following = re.search(r"^#{1,3} ", rest, re.M)
+    return rest[:following.start()] if following else rest
+
+
+def local_lines(block_text: str) -> list[str]:
+    """The lines a worker runs on the Mac: the block up to a heredoc's opener, without the body."""
+    lines = []
+    for line in block_text.splitlines():
+        lines.append(line)
+        if "<<'" in line:
+            break
+    return lines
+
+
+def heredoc_body(block_text: str):
+    match = re.search(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", block_text + "\n", re.S)
+    return match.group(1) if match else None
+
+
+def comparable(block_text: str, heredoc: bool):
+    """A heredoc block: its body. A plain block: its lines without the local ``| tee <path>``."""
+    if heredoc:
+        return heredoc_body(block_text)
+    return "\n".join(re.sub(r"\s*\| tee \S+.*$", "", line) for line in block_text.splitlines())
+
+
+def static_checks(text: str, tag: str) -> list[str]:
+    """Checks 1 and 2 of a brief: bash -n, PY heredocs, no opener line, </dev/null. Returns the heredoc bodies."""
+    blocks = re.findall(r"```sh\n(.*?)\n```", text, re.S)
+    bodies = []
+    print(f"{len(blocks)} sh blocks")
+    for index, block in enumerate(blocks, 1):
+        error = run_check(["bash", "-n"], block + "\n")
+        check(not error, f"{tag}block {index}: bash -n" + (f": {error}" if error else ""))
+        for match in re.finditer(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", block + "\n", re.S):
+            body = match.group(1)
+            bodies.append(body)
+            error = run_check(["bash", "-n"], body + "\n")
+            check(not error, f"{tag}block {index}: heredoc body bash -n" + (f": {error}" if error else ""))
+            check(not re.search(r"^ssh .*bash -s", body, re.M), f"{tag}block {index}: the body keeps no opener line")
+            for inner in re.finditer(r"<<'PY'\n(.*?)\nPY\n", body + "\n", re.S):
+                error = run_check([sys.executable, "-c", "import sys; compile(sys.stdin.read(), 'heredoc', 'exec')"], inner.group(1) + "\n")
+                check(not error, f"{tag}block {index}: the PY heredoc compiles" + (f": {error}" if error else ""))
+    print(f"{len(bodies)} heredoc bodies")
+    lines = [line for block in blocks for line in block.splitlines()]
+    readers = [line for line in lines if STDIN_READERS.search(line) and not line.lstrip().startswith("#")
+               and "<<'" not in line]
+    naked = [line for line in readers if "</dev/null" not in line]
+    check(bool(readers) and not naked, f"{tag}{len(readers)} stdin-reading command lines, all with </dev/null>"
+                                        + (f"; naked: {naked}" if naked else ""))
+    return blocks, bodies
+
+
+def condition_segments(line: str):
+    """The text every if, while, && and || judges on this line."""
+    for match in re.finditer(r"\b(?:if|while)\s+(.*?);\s*(?:then|do)\b", line):
+        yield match.group(1)
+    parts = re.split(r"&&|\|\|", line)
+    for part in parts[:-1]:
+        yield part.rsplit(";", 1)[-1]
+
+
+def version_dependent_grep(bodies) -> list[str]:
+    """Lines where grep's exit status is judged (if, &&, ||, while) with -L, -l or --files-without-match."""
+    hits = []
+    for body in bodies:
+        for line in body.splitlines():
+            for segment in condition_segments(line):
+                for flags in re.findall(r"\bgrep\s+((?:-{1,2}\S+\s+)+)", segment):
+                    if any(re.fullmatch(r"-[A-Za-z]*[Ll]", flag) or flag == "--files-without-match" for flag in flags.split()):
+                        hits.append(line.strip())
+    return hits
+
+
+def timetable_check(text: str) -> None:
+    """Check 14: the timetable of section 7 against the headings, the skip table and the hard line."""
+    number = r"(\d+(?:\.\d+)?)[. ]"
+    rows, skip_rows, hard_row = [], [], None
+    for line in section(text, "## 7. 时间表").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")] if line.startswith("|") else None
+        if not cells or cells[0].startswith("---") or cells[0] == "步" or cells[0].startswith("要开始的步"):
+            continue
+        if len(cells) == 5:
+            if cells[0].startswith("硬线"):
+                hard_row = int(re.search(r"T\+(\d+)", cells[1]).group(1))
+            else:
+                a, b = re.search(r"T\+(\d+) 到 T\+(\d+)", cells[1]).groups()
+                rows.append((cells[0], int(a), int(b), int(re.search(r"(\d+) min", cells[2]).group(1)),
+                             int(re.search(r"(\d+) min", cells[3]).group(1))))
+        elif len(cells) == 3:
+            threshold = int(re.search(r"left >= (\d+)", cells[1]).group(1))
+            skip_rows.append((cells[0], threshold, cells[2]))
+    timeout = {re.match(number, row[0]).group(1): row[4] for row in rows}
+    start = {re.match(number, row[0]).group(1): row[1] for row in rows}
+    expected = {re.match(number, row[0]).group(1): row for row in rows}
+    headings = re.findall(r"^#{2,3} (\d+(?:\.\d+)?)\.? [^\n（]*（T\+(\d+) 到 T\+(\d+)，预计 (\d+) 分钟", text, re.M)
+    ok = True
+    for name, a, b, c in ((n, int(x), int(y), int(z)) for n, x, y, z in headings):
+        if name in expected:
+            row = expected[name]
+            if row[1:4] != (a, b, c):
+                ok = False
+                print(f"    timetable row '{row[0]}' is T+{row[1]} to T+{row[2]}, {row[3]} min; its heading says T+{a} to T+{b}, {c} min")
+        else:
+            under = [row for n, row in expected.items() if n.startswith(name + ".")]
+            if not under or (a, b, c) != (min(r[1] for r in under), max(r[2] for r in under), sum(r[3] for r in under)):
+                ok = False
+                print(f"    heading '{name}' says T+{a} to T+{b}, {c} min; its rows span "
+                      f"{[ (r[1], r[2], r[3]) for r in under ]}")
+    for row in rows:
+        if row[0].split()[0] not in {n for n, *_ in headings}:
+            ok = False
+            print(f"    timetable row '{row[0]}' has no heading with a time")
+    for previous, following in zip(rows, rows[1:]):
+        if previous[2] != following[1]:
+            ok = False
+            print(f"    timetable row '{previous[0]}' ends at T+{previous[2]} but '{following[0]}' starts at T+{following[1]}")
+    total = sum(row[3] for row in rows)
+    stated = int(re.search(r"全程预计 \*\*(\d+) 分钟\*\*", text).group(1))
+    if total != stated:
+        ok = False
+        print(f"    the rows' expected minutes sum to {total}; the text says 全程预计 {stated}")
+    for name, threshold, basis in skip_rows:
+        step = re.match(number, name).group(1)
+        terms = [term.strip() for term in basis.split("+")]
+        parsed = [re.fullmatch(r"(\d+(?:\.\d+)?)\s+\S+\s+(\d+)", term) for term in terms]
+        if step not in timeout or not all(parsed):
+            ok = False
+            print(f"    skip rule '{name}': cannot read its basis '{basis}'")
+            continue
+        numbers = [(m.group(1), int(m.group(2))) for m in parsed]
+        wrong = [(s, n, timeout.get(s)) for s, n in numbers if timeout.get(s) != n]
+        if wrong:
+            ok = False
+            print(f"    skip rule '{name}': its basis names {wrong} as (step, minutes); the timetable's timeouts differ")
+        if sum(n for _, n in numbers) != threshold:
+            ok = False
+            print(f"    skip rule '{name}': condition left >= {threshold}, but its basis sums to {sum(n for _, n in numbers)}")
+    in_code = re.search(r'WINDOW_HARD_MIN="\$\{WINDOW_HARD_MIN:-(\d+)\}"', text)
+    in_skip = re.search(r"按默认硬线 (\d+) 分钟", text)
+    values = {"the timetable's 硬线 row": hard_row, "the 0.1 code block": int(in_code.group(1)) if in_code else None,
+              "the skip-rule paragraph": int(in_skip.group(1)) if in_skip else None}
+    if len(set(values.values())) != 1:
+        ok = False
+        print(f"    the hard line's default differs: {values}")
+    lefts = re.search(r"4\.3 为 (\d+)、4\.4 为 (\d+)", text)
+    if lefts and values["the skip-rule paragraph"] is not None:
+        want = (values["the skip-rule paragraph"] - start.get("4.3", 0), values["the skip-rule paragraph"] - start.get("4.4", 0))
+        if tuple(map(int, lefts.groups())) != want:
+            ok = False
+            print(f"    the text says left is {lefts.groups()} at 4.3 and 4.4; the default hard line minus the starts gives {want}")
+    short = re.search(r"硬线取 (\d+) 分钟时：4\.3 的 `left` 是 (\d+)，跳过；4\.4 的 `left` 是 (\d+)，也跳过；约 T\+(\d+) 恢复", text)
+    if short:
+        line, l43, l44, restore = map(int, short.groups())
+        thresholds = {re.match(number, name).group(1): threshold for name, threshold, _ in skip_rows}
+        if not (l43 == line - start.get("4.3", 0) and l44 == line - start.get("4.3", 0) and restore == start.get("4.3", 0)
+                and l43 < thresholds.get("4.3", 0) and l44 < thresholds.get("4.4", 0)):
+            ok = False
+            print(f"    the '{line}-minute' example does not follow from the timetable and the skip table")
+    check(ok and hard_row is not None and in_code and in_skip,
+          "suites: timetable: every row equals its heading's T+a to T+b and minutes, rows join end to start, the minutes sum to "
+          f"the stated {stated}, each skip rule's threshold is the sum of the timeouts it names, and the hard line's default "
+          f"({values['the skip-rule paragraph']}) is the same in the timetable row, the 0.1 block and the skip rules")
+
+
+def simulate_drop(body: str) -> None:
+    """Check 8: the 4.1 body with HOME redirected. The fake ssh runs ``-n <node> <command>`` locally and
+    exports FAKE_NODE; the fake sudo drops -n; the drop script is a Python stand-in that prints the real
+    format and exits with FAKE_DROP_RC_<node with - as _> (0 when unset); a node named in FAKE_DROP_DOWN
+    is unreachable (ssh prints nothing, exits 255)."""
+    nodes = ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")
+    fake_drop = '''#!/usr/bin/env python3
+import os, sys
+node = os.environ.get("FAKE_NODE", "unknown")
+print(f"drop-engram-packed: node={node} uid=0 mode=apply")
+print("drop-engram-packed: spark-ds41f container: absent")
+for layer in (1, 14):
+    print(f"drop-engram-packed: packed engram-layer{layer}-tp4-rank0.packed bytes=26214780928 sha256=0123456789abcdef mtime=1760000000")
+print("drop-engram-packed: candidates=2 (two per node are expected)")
+for layer in (1, 14):
+    print(f"drop-engram-packed: removed engram-layer{layer}-tp4-rank0.packed")
+print("drop-engram-packed: directory holds no *.packed file")
+sys.exit(int(os.environ.get("FAKE_DROP_RC_" + node.replace("-", "_"), "0")))
+'''
+    ssh_log: list[str] = []
+    # label, environment, expected rc, expected ABORT, a file state to assert (path, content or None for absent)
+    cases = [
+        ("four nodes exit 0", {}, 0, False, ("drop-1017.spark-eb1a.txt", "ends with rc=0")),
+        ("one node exits 2 (refused)", {"FAKE_DROP_RC_spark_2fe7": "2"}, 3, True, None),
+        ("one node exits 3 (a file remains)", {"FAKE_DROP_RC_spark_a89f": "3"}, 3, True, None),
+        ("one node unreachable (its file holds only rc=255)", {"FAKE_DROP_DOWN": "spark-141e"}, 3, True, ("drop-1017.spark-141e.txt", "rc=255\n")),
+        ("one node's file is empty (no rc= line)", {"EMPTY_FILE": "drop-1017.spark-141e.txt"}, 3, True, ("drop-1017.spark-141e.txt", "")),
+        ("the four files do not exist (no ~/rt1215)", {"NO_RT": "1"}, 3, True, ("drop-1017.spark-eb1a.txt", None)),
+    ]
+    for label, extra, expected_rc, expected_abort, file_state in cases:
+        sim = Path(tempfile.mkdtemp(prefix="ds1214-drop-sim-"))
+        home, bin_dir, ssh_log_path = sim / "home", sim / "bin", sim / "ssh.log"
+        bin_dir.mkdir()
+        if not extra.get("NO_RT"):
+            (home / "rt1215").mkdir(parents=True)
+            (home / "rt1215/drop-engram-packed.py").write_text(fake_drop)
+            (home / "rt1215/drop-engram-packed.py").chmod(0o755)
+            if extra.get("EMPTY_FILE"):
+                target = home / "rt1215" / extra["EMPTY_FILE"]
+                target.write_text("")
+                target.chmod(0o444)  # the body's redirects fail: the file stays as it is, empty
+        (bin_dir / "ssh").write_text(f'''#!/bin/sh
+[ "$1" = -n ] && shift
+node=$1; shift
+echo "-n $node $*" >> {ssh_log_path}
+case " $FAKE_DROP_DOWN " in *" $node "*) exit 255;; esac
+FAKE_NODE=$node; export FAKE_NODE
+exec bash -c "$*" </dev/null
+''')
+        (bin_dir / "sudo").write_text('#!/bin/sh\n[ "$1" = -n ] && shift\nexec "$@"\n')
+        for name in ("ssh", "sudo"):
+            (bin_dir / name).chmod(0o755)
+        env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", FAKE_DROP_DOWN=extra.get("FAKE_DROP_DOWN", ""))
+        env.update({k: v for k, v in extra.items() if k.startswith("FAKE_DROP_RC")})
+        result = subprocess.run(["bash", "-s"], input=body + "\n", text=True, capture_output=True, env=env, check=False)
+        lines = result.stdout.splitlines()
+        ok = (result.returncode == expected_rc and (("ABORT" in result.stdout) == expected_abort)
+              and (not expected_abort and lines[-1] == "drop-1017 ok" or expected_abort))
+        if file_state:
+            path = home / "rt1215" / file_state[0]
+            content = path.read_text() if path.is_file() else None
+            ok = ok and (content is not None and content.endswith("rc=0\n") and content.startswith("drop-engram-packed: node=")
+                         if file_state[1] == "ends with rc=0" else content == file_state[1])
+        check(ok, f"suites: 4.1 body: {label}: bash -s exits {result.returncode} (expected {expected_rc}), "
+                  f"{'ABORT printed' if 'ABORT' in result.stdout else 'no ABORT'}, last line '{lines[-1] if lines else ''}'")
+        if not ok:
+            print("    " + "\n    ".join((result.stdout + result.stderr).splitlines()[-6:]))
+        if ssh_log_path.exists():
+            STUB_CALLS.extend(("4.1 simulation", line) for line in ssh_log_path.read_text().splitlines())
+        shutil.rmtree(sim, ignore_errors=True)
+
+
+def simulate_dev_mode(body: str) -> None:
+    """4.2b: the fake docker prints each node's environment; every node must show one VLLM_SERVER_DEV_MODE=1 line."""
+    log: list[str] = []
+    for label, without, expected in (("four nodes carry VLLM_SERVER_DEV_MODE=1", None, {n: 1 for n in ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")}),
+                                     ("spark-141e lacks it", "spark-141e", {"spark-eb1a": 1, "spark-141e": 0, "spark-a89f": 1, "spark-2fe7": 1})):
+        sim = Path(tempfile.mkdtemp(prefix="ds1214-dev-sim-"))
+        home, bin_dir, state = sim / "home", sim / "bin", sim / "state"
+        bin_dir.mkdir()
+        for node in expected:
+            (state / node).mkdir(parents=True)
+            (state / node / "env").write_text("PATH=/usr/bin\nSPARK_DS41F_PREFILL_CHUNK_TIER=8192\n"
+                                              + ("" if node == without else "VLLM_SERVER_DEV_MODE=1\n"))
+        (bin_dir / "ssh").write_text(f'''#!/bin/sh
+[ "$1" = -n ] && shift
+node=$1; shift
+echo "-n $node $*" >> {sim}/ssh.log
+FAKE_NODE=$node; export FAKE_NODE
+exec bash -c "$*" </dev/null
+''')
+        (bin_dir / "hostname").write_text('#!/bin/sh\nprintf "%s\\n" "$FAKE_NODE"\n')
+        (bin_dir / "docker").write_text('#!/bin/sh\ncmd=$1; shift\ncase "$*" in\n'
+                                        '  *Config.Env*) grep -v "^PATH=" "$FAKE_STATE/$FAKE_NODE/env" ;;\n'
+                                        '  *) echo "fake docker: unsupported $*" >&2; exit 9 ;;\nesac\n')
+        for name in ("ssh", "hostname", "docker"):
+            (bin_dir / name).chmod(0o755)
+        env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", FAKE_STATE=str(state), FAKE_NODE="spark-eb1a")
+        result = subprocess.run(["bash", "-s"], input=body + "\n", text=True, capture_output=True, env=env, check=False)
+        got = dict((node, int(count)) for node, count in re.findall(r"^(\S+) dev_mode_lines=(\d+)$", result.stdout, re.M))
+        check(result.returncode == 0 and got == expected and len(result.stdout.splitlines()) == 4,
+              f"suites: 4.2b body: {label}: rc={result.returncode}, lines {result.stdout.splitlines()}")
+        if (sim / "ssh.log").exists():
+            STUB_CALLS.extend(("4.2b simulation", line) for line in (sim / "ssh.log").read_text().splitlines())
+        shutil.rmtree(sim, ignore_errors=True)
+
+
+def simulate_relay_suites(pack: str, relay: str) -> None:
+    """Check 13: the second brief's 1.4 and 3.1 against a placeholder fork (a local bare repository with
+    alternates to this checkout; no GitHub). The tip under test is an empty commit on top of the branch's
+    own tip, so both 'commits over' counts are at least one whatever the branch holds."""
+    if pack is None or relay is None:
+        check(False, "suites: sim: the 1.4 and 3.1 blocks are both present (the relay simulations did not run)")
+        return
+    sim = Path(tempfile.mkdtemp(prefix="ds1214-relay-sim2-"))
+    home, stubs, bin_dir = sim / "home", sim / "stubs", sim / "bin"
+    (home / "rt1215w2").mkdir(parents=True)
+    stubs.mkdir()
+    bin_dir.mkdir()
+    for name in STUBS:
+        (bin_dir / name).write_text(f'#!/bin/sh\necho "{name} $*" >> {stubs}/{name}.log\necho "{name} stand-in" >&2\nexit {0 if name == "scp" else 97}\n')
+        (bin_dir / name).chmod(0o755)
+    bundle = str(sim / "ds1214.bundle")
+    ref = next((r for r in (f"refs/heads/{WINDOW_BRANCH_2}", f"refs/remotes/fork/{WINDOW_BRANCH_2}")
+                if git("rev-parse", "--verify", "-q", f"{r}^{{commit}}", cwd=REPO, check=False).returncode == 0), None)
+    if ref is None:
+        check(False, f"suites: sim_pack_ok: this checkout has a ref of {WINDOW_BRANCH_2} for the placeholder remote (the relay simulations did not run)")
+        shutil.rmtree(sim, ignore_errors=True)
+        return
+    branch_sha = git("rev-parse", ref, cwd=REPO).stdout.strip()
+    objects = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=REPO).stdout.strip()) / "objects"
+    identity = ("-c", "user.name=sim", "-c", "user.email=sim@example.invalid", "-c", "commit.gpgsign=false")
+
+    def with_alternates(path: Path) -> Path:
+        (path / "objects/info").mkdir(parents=True, exist_ok=True)
+        (path / "objects/info/alternates").write_text(f"{objects}\n")
+        return path
+
+    bare = sim / "fork.git"
+    git("init", "--quiet", "--bare", str(bare))
+    with_alternates(bare)
+    git("fetch", "--quiet", str(REPO), f"+{ref}:refs/heads/{WINDOW_BRANCH_2}", cwd=bare)
+    wt = sim / "wt"
+    git("init", "--quiet", str(wt))
+    with_alternates(wt)
+    git("remote", "add", "fork", str(bare), cwd=wt)
+    git("fetch", "--quiet", str(bare), f"+refs/heads/{WINDOW_BRANCH_2}:refs/sim/branch", cwd=wt)  # the branch's objects, for the plumbing below
+
+    def stub_lines(name: str) -> list:
+        path = stubs / f"{name}.log"
+        return path.read_text().splitlines() if path.exists() else []
+
+    def clear_stubs() -> None:
+        for name in STUBS:
+            (stubs / f"{name}.log").write_text("")
+
+    def run(block: str, cwd: Path, sha: str, tail: str = ""):
+        body = "\n".join(line if OUTWARD.search(line) else line.replace(BUNDLE, bundle) for line in block.splitlines())
+        env = dict(os.environ, HOME=str(home), PATH=f"{bin_dir}:{os.environ.get('PATH', '')}", WINDOW_SHA=sha)
+        return subprocess.run(["bash", "-s"], input=body + "\n" + tail, text=True, capture_output=True, env=env,
+                              cwd=cwd, check=False)
+
+    def blob(sha: str, path: str) -> bytes:
+        return subprocess.run(["git", "-C", str(wt), "show", f"{sha}:{path}"], capture_output=True, check=False,
+                              stdin=subprocess.DEVNULL).stdout
+
+    def sha256(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()
+
+    def set_branch(sha: str) -> None:
+        git("push", "--quiet", "--force", str(bare), f"{sha}:refs/heads/{WINDOW_BRANCH_2}", cwd=wt)
+
+    def changed(path: str, extra: bytes, parent: str) -> str:
+        """A commit on top of `parent` whose `path` has `extra` appended (plumbing only)."""
+        git("read-tree", parent, cwd=wt)
+        mode = git("ls-tree", parent, "--", path, cwd=wt).stdout.split()[0]
+        new_blob = subprocess.run(["git", "-C", str(wt), "hash-object", "-w", "--stdin"], input=blob(parent, path) + extra,
+                                  capture_output=True, check=True).stdout.decode().strip()
+        git("update-index", "--cacheinfo", f"{mode},{new_blob},{path}", cwd=wt)
+        tree = git("write-tree", cwd=wt).stdout.strip()
+        return git(*identity, "commit-tree", tree, "-p", parent, "-m", f"sim: {path} changed", cwd=wt).stdout.strip()
+
+    tree = git("rev-parse", f"{branch_sha}^{{tree}}", cwd=wt).stdout.strip()
+    tip = git(*identity, "commit-tree", tree, "-p", branch_sha, "-m", "sim: empty commit on the branch tip", cwd=wt).stdout.strip()
+    set_branch(tip)
+    h_drop, h_restore, h_dev = (sha256(blob(tip, p)) for p in (f"{SCRIPTS}/drop-engram-packed.py", f"{SCRIPTS}/restore.sh", DEV_ARM))
+    wrong = tip[:-1] + ("0" if tip[-1] != "0" else "1")
+    over = re.compile(r"commits over (3b6d47277|cf8984402|7a20e793d): (\d+)")
+
+    clear_stubs()
+    result = run(pack, wt, tip, '\necho "H_DROP=$H_DROP"\necho "H_RESTORE=$H_RESTORE"\necho "H_DEV=$H_DEV"\necho "bundle_head=$bundle_head"\n')
+    listed = git("bundle", "list-heads", bundle, cwd=wt, check=False).stdout.split()
+    receipt_path = home / "rt1215w2/1-relay-local.txt"
+    receipt = receipt_path.read_text() if receipt_path.exists() else ""
+    counts = {m.group(1): int(m.group(2)) for m in over.finditer(result.stdout)}
+    packed = (result.returncode == 0 and counts.get("3b6d47277", -1) >= 1 and counts.get("cf8984402", -1) >= 1 and counts.get("7a20e793d", -1) >= 1
+          and len(counts) == 3 and f"bundle_head={tip}" in result.stdout and listed[:1] == [tip]
+          and f"H_DROP={h_drop}" in result.stdout and f"H_RESTORE={h_restore}" in result.stdout and f"H_DEV={h_dev}" in result.stdout
+          and (h_drop, h_restore, h_dev) == (H_DROP_W1, H_RESTORE_W1, H_DEV)
+          and f"bundle_head={tip}" in receipt and f"H_DROP={h_drop} H_RESTORE={h_restore} H_DEV={h_dev}" in receipt
+          and f"commits_over_cf8984402={counts.get('cf8984402')}" in receipt and f"commits_over_7a20e793d={counts.get('7a20e793d')}" in receipt)
+    check(packed,
+          "suites: sim_pack_ok: pack_window_commit returns 0 for a descendant of 7a20e793d with the two scripts and the dev arm "
+          "unchanged; prints the three 'commits over' counts (each at least 1), bundle_head equal to WINDOW_SHA, H_DROP, H_RESTORE and "
+          "H_DEV equal to sha256 of git show at WINDOW_SHA (the first two are the first window's scripts), and 1-relay-local.txt "
+          "carries the same values" + f"; counts {counts}"
+          + ("" if packed else f"; bash -s exit {result.returncode}; stdout tail: " + result.stdout[-800:] + "; stderr tail: " + result.stderr[-300:]
+             + ("" if f"bundle_head={tip}" in receipt else "; receipt: " + receipt[-300:])))
+
+    result = run(pack, wt, wrong)
+    left = git("for-each-ref", "--format=%(refname)", "refs/ds1214-window/", cwd=wt).stdout.strip()
+    check(result.returncode == 1 and "relay tip is" in result.stdout and not left,
+          "suites: sim_pack_wrong_sha: a WINDOW_SHA off by one digit returns 1, prints 'relay tip is' and leaves no temporary ref"
+          + ("" if result.returncode == 1 else f"; stdout tail: {result.stdout[-300:]}"))
+
+    missing_wt = sim / "wt-missing"
+    git("init", "--quiet", str(missing_wt))
+    git("remote", "add", "fork", str(sim / "no-such-remote.git"), cwd=missing_wt)
+    result = run(pack, missing_wt, tip)
+    check(result.returncode == 1 and "fetch failed" in result.stdout,
+          "suites: sim_pack_fetch_fails: a remote path that does not exist returns 1 and prints 'fetch failed'")
+
+    orphan = sim / "orphan"
+    git("init", "--quiet", str(orphan))
+    git(*identity, "commit", "--quiet", "--allow-empty", "-m", "outside the base", cwd=orphan)
+    orphan_sha = git("rev-parse", "HEAD", cwd=orphan).stdout.strip()
+    outside = sim / "orphan.git"
+    git("init", "--quiet", "--bare", str(outside))
+    git("push", "--quiet", str(outside), f"HEAD:refs/heads/{WINDOW_BRANCH_2}", cwd=orphan)
+    outside_wt = sim / "wt-outside"
+    git("init", "--quiet", str(outside_wt))
+    git("remote", "add", "fork", str(outside), cwd=outside_wt)
+    result = run(pack, outside_wt, orphan_sha)
+    check(result.returncode == 1 and "does not descend from 3b6d47277" in result.stdout,
+          "suites: sim_pack_not_descendant: a remote branch whose tip is not under 3b6d47277 returns 1 and prints that message")
+
+    full = git("rev-parse", "--verify", f"{W1_PARENT}^{{commit}}", cwd=REPO).stdout.strip()
+    for label, sha, message in (("sim_pack_not_descendant_of_first_window", full, "does not descend from the first window's commit"),
+                                ("sim_pack_not_descendant_of_dev_arm", W1_COMMIT, "does not descend from the dev arm commit 7a20e793d")):
+        set_branch(sha)
+        result = run(pack, wt, sha)
+        check(result.returncode == 1 and message in result.stdout,
+              f"suites: {label}: a tip that is not under it ({sha[:9]}) returns 1 and prints '{message}'"
+              + ("" if result.returncode == 1 and message in result.stdout else f"; rc={result.returncode}; stdout tail: {result.stdout[-400:]}"))
+
+    for label, path, extra, message in (
+            ("sim_pack_drop_script_changed", f"{SCRIPTS}/drop-engram-packed.py", b"\n", "not the script that ran in the first window"),
+            ("sim_pack_dev_arm_changed", DEV_ARM, b" ", "not the dev arm")):
+        sha = changed(path, extra, tip)
+        set_branch(sha)
+        result = run(pack, wt, sha)
+        check(result.returncode == 1 and message in result.stdout,
+              f"suites: {label}: a tip whose {path.rsplit('/', 1)[-1]} differs by one byte returns 1 and prints '{message}'")
+    touched = {name: len(stub_lines(name)) for name in STUBS}
+    check(not any(touched.values()),
+          "suites: sim_pack_touches_no_stub: after every pack simulation the ssh, scp, sftp and rsync logs are empty"
+          + (f"; lines: {touched}" if any(touched.values()) else ""))
+
+    set_branch(tip)
+    run(pack, wt, tip)
+    clear_stubs()
+    result = run(relay, wt, tip)
+    check(result.returncode == 0 and stub_lines("scp") == ["scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle"]
+          and not stub_lines("ssh") and not stub_lines("sftp") and not stub_lines("rsync"),
+          "suites: sim_relay_bundle_sends_once: relay_bundle returns 0 for the bundle made from WINDOW_SHA, the scp stub logged "
+          "exactly 'scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle', and ssh, sftp and rsync logged nothing")
+    STUB_CALLS.extend(("relay simulation", line) for line in stub_lines("scp"))
+    clear_stubs()
+    result = run(relay, wt, wrong)
+    check(result.returncode == 1 and "not sending it" in result.stdout and not stub_lines("scp"),
+          "suites: sim_relay_bundle_wrong_head: a WINDOW_SHA the bundle does not hold returns 1, prints 'not sending it', and scp is not called")
+    shutil.rmtree(sim, ignore_errors=True)
+
+
+def suite_lines_cases() -> None:
+    """Check 11: suite_lines.py on the real records and on copies with one change each."""
+    script = HERE / "suite_lines.py"
+    records = REPO / "manifests/suites"
+    single = records / "2026-12-01-spark-ds41f-1201-tp4-switched-single-stream"
+    sampled = records / "2026-12-01-spark-ds41f-1201-tp4-switched-sampled"
+    old = subprocess.run(["git", "show", f"{W1_COMMIT}:{EXP}/scripts/suite_lines.py"], cwd=REPO, capture_output=True, check=True,
+                         stdin=subprocess.DEVNULL).stdout
+    w1_script = Path(tempfile.mkdtemp(prefix="ds1214-suite-lines-")) / "suite_lines_w1.py"
+    w1_script.write_bytes(old)
+
+    def lines(run_dir: Path, *rest: str):
+        result = subprocess.run([sys.executable, str(script), str(run_dir), *rest], cwd=REPO, capture_output=True, text=True,
+                                check=False, stdin=subprocess.DEVNULL)
+        return result.returncode, result.stdout
+
+    def copy_of(source: Path, name: str) -> Path:
+        target = w1_script.parent / name
+        shutil.copytree(source, target)
+        return target
+
+    def rewrite(path: Path, change) -> None:
+        data = json.loads(path.read_text())
+        change(data)
+        path.write_text(json.dumps(data))
+
+    def set_mean(run_dir: Path, step: str, value: float) -> None:
+        rewrite(run_dir / f"{step}.json", lambda data: data["summary"]["output_tps"].__setitem__("mean", value))
+
+    print("suite_lines on records (exit status, then the lines):")
+    for label, run_dir, expected_rc, figures in (
+            ("single-stream record against itself", single, 0, ["86.75"]),
+            ("sampled record against itself", sampled, 0, ["269.66", "204.86", "84.46"])):
+        code, out = lines(run_dir)
+        print(f"  {label}: rc={code}\n" + "\n".join("    " + line[:160] for line in out.splitlines()))
+        check(code == expected_rc and all(f" {figure} tok/s" in out for figure in figures) and "BELOW" not in out,
+              f"suites: suite_lines: {label}: rc={code} (expected {expected_rc}), prints {', '.join(figures)} tok/s")
+    no_c8 = copy_of(sampled, "no-c8")
+    (no_c8 / "c8.json").unlink()
+    code, out = lines(no_c8)
+    check(code == 3 and "UNMEASURED or not successful: c8" in out,
+          f"suites: suite_lines: sampled copy without c8.json: rc={code} (expected 3) and names c8")
+    bad_digest = copy_of(sampled, "bad-digest")
+    def flip(data: dict) -> None:
+        digest = data["suite_sha256"]
+        data["suite_sha256"] = digest[:-1] + ("0" if digest[-1] != "0" else "1")
+    rewrite(bad_digest / "suite.json", flip)
+    code, out = lines(bad_digest)
+    check(code == 2 and "differs from the reference's" in out,
+          f"suites: suite_lines: sampled copy with one digit of suite_sha256 changed: rc={code} (expected 2)")
+    failed_step = copy_of(sampled, "failed-step")
+    rewrite(failed_step / "suite.json", lambda data: data["steps"][1].__setitem__("exit", 1))  # steps[1] is c8
+    code, out = lines(failed_step)
+    check(code == 3 and "UNMEASURED or not successful: c8" in out,
+          f"suites: suite_lines: sampled copy with c8's exit set to 1: rc={code} (expected 3) and names c8")
+    low = copy_of(single, "low-c1")
+    set_mean(low, "c1", 70)
+    code, out = lines(low)
+    check(code == 1 and "hard line 78.1 -> BELOW" in out,
+          f"suites: suite_lines: single-stream copy with c1 mean 70: rc={code} (expected 1) and prints 'hard line 78.1 -> BELOW'")
+    fine = copy_of(sampled, "c16-250")
+    set_mean(fine, "c16", 250)
+    code, out = lines(fine)
+    check(code == 0 and "250.00 tok/s" in out and "BELOW" not in out,
+          f"suites: suite_lines: sampled copy with c16 mean 250: rc={code} (expected 0)")
+    for name in ("2026-12-01-spark-ds41f-1201-tp4-switched", "2026-11-29-spark-ds41f-1129-tp4-switched"):
+        run_dir = records / name
+        new = subprocess.run([sys.executable, str(script), str(run_dir)], cwd=REPO, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+        old_run = subprocess.run([sys.executable, str(w1_script), str(run_dir)], cwd=REPO, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+        check((new.returncode, new.stdout) == (old_run.returncode, old_run.stdout) and new.stdout,
+              f"suites: suite_lines: release-eb1a record {name}: the new script's stdout and exit status equal the first window's "
+              f"(rc={new.returncode})")
+    shutil.rmtree(w1_script.parent, ignore_errors=True)
+
+
+def check_suites(text: str) -> None:
+    w1_text = git("show", f"{W1_COMMIT}:{EXP}/window-brief.md", cwd=REPO).stdout
+    blocks, bodies = static_checks(text, "suites: ")
+    # 3. the outward commands of the local blocks, in document order
+    pack, relay = section_block(text, PACK_HEADING), section_block(text, RELAY_HEADING)
+    outward = [line.strip() for block in blocks if block != relay for line in local_lines(block)
+               if OUTWARD.search(line) or "got=$(ssh -n" in line]
+    check(outward == OUTWARD_18,
+          f"suites: outward commands: the local blocks start exactly the {len(OUTWARD_18)} outward lines they should (1.2 one, 1.3 three, "
+          f"2.1 one, 2.2 one, 2.3 one, 3.2 one, 4.1 to 4.2b one each, 4.3 and 4.4 one each, 5.1 one, 5.2 two, 5.3 two); found {len(outward)}"
+          + ("" if outward == OUTWARD_18 else "; first difference: " + next(
+              (f"line {i + 1}: {a!r} vs {b!r}" for i, (a, b) in enumerate(zip(outward, OUTWARD_18)) if a != b), f"lengths {len(outward)} vs {len(OUTWARD_18)}")))
+    relay_outward = [line for line in (relay or "").splitlines() if OUTWARD.search(line)]
+    check(relay_outward == [SCP_LINE], "suites: outward commands: the 3.1 block's only outward line is the one scp line (checked on its own; it is not in the 18)")
+    # 4. the reused code, byte for byte
+    for label, w1_heading, heading, there, here, heredoc in PAIRS:
+        old = comparable(nth_block(w1_text, w1_heading, there) or "", heredoc)
+        new = comparable(nth_block(text, heading, here) or "", heredoc)
+        check(old is not None and old == new,
+              f"suites: reused code byte for byte: {label}: '{heading}' block {here} equals '{w1_heading}' block {there} of window-brief.md at cf8984402"
+              + ("" if old == new else f"; first difference: {next(((i + 1, a, b) for i, (a, b) in enumerate(zip((old or '').splitlines(), (new or '').splitlines())) if a != b), 'lengths')}"))
+    old42, new42 = (heredoc_body(nth_block(w1_text, H42_W1, 1) or "") or "").splitlines(), (heredoc_body(nth_block(text, H42_NEW, 1) or "") or "").splitlines()
+    diff = [(a, b) for a, b in zip(old42, new42) if a != b]
+    check(len(old42) == len(new42) and diff == [(ARM_LINE_OLD, ARM_LINE_NEW)],
+          f"suites: 4.2 differs by one line: the boot block's body equals window-brief.md's 4.2 except the ARM line, which names the dev arm"
+          + ("" if diff == [(ARM_LINE_OLD, ARM_LINE_NEW)] else f"; differing lines: {diff[:3]}"))
+    # 5. 4.1 differs by one deleted line and two added lines
+    old41 = (heredoc_body(nth_block(w1_text, H41_W1, 1) or "") or "").splitlines()
+    new41 = (heredoc_body(nth_block(text, H41_NEW, 1) or "") or "").splitlines()
+    changes = [(tag, old41[i1:i2], new41[j1:j2]) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old41, new41, autojunk=False).get_opcodes() if tag != "equal"]
+    check(changes == [("replace", [OLD_41], NEW_41)],
+          "suites: 4.1 differs by one line: the body equals window-brief.md's 4.1 except that the grep -L line is gone and the two "
+          "rc=0-counting lines are in" + ("" if changes == [("replace", [OLD_41], NEW_41)] else f"; changes: {changes}"))
+    # 6. no grep whose exit status is judged with -L or -l
+    hits = version_dependent_grep(bodies)
+    check(not hits, "suites: no grep -L, -l or --files-without-match is judged by an if, &&, || or while (their exit status "
+                    "depends on the grep version)" + (f"; lines: {hits}" if hits else ""))
+    # 7. the stop gate
+    stop = [body for body in bodies if "in_flight" in body and "cluster stop" in body]
+    check(len(stop) == 1, "suites: one stop-gate body found")
+    if stop:
+        simulate(stop[0], "suites: ")
+    # 8. the 4.1 body
+    simulate_drop(heredoc_body(nth_block(text, H41_NEW, 1) or "") or "")
+    simulate_dev_mode(heredoc_body(nth_block(text, H42_NEW, 2) or "") or "")
+    # 9. the restore simulation
+    restore = subprocess.run(["bash", str(HERE / "restore_sim.sh")], cwd=REPO, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+    print("restore_sim.sh (ten scenarios):")
+    print("\n".join("    " + line[:170] for line in restore.stdout.splitlines()))
+    check(restore.returncode == 0 and restore.stdout.count(" PASS ") == 10 and "FAIL" not in restore.stdout.replace("FAILURES", ""),
+          f"suites: restore simulation: restore_sim.sh over its ten scenarios exits {restore.returncode} (expected 0)")
+    # 10. the suite commands
+    suite_lines_found = [line.strip() for block in blocks for line in block.splitlines() if "bench --suite" in line]
+    compare_ok = []
+    for line in suite_lines_found:
+        compare = re.search(r"--compare (\S+)", line)
+        suite = re.search(r"--suite (\S+)", line)
+        record = REPO / compare.group(1) if compare else None
+        name = json.loads((record / "suite.json").read_text())["suite"]["name"] if record and (record / "suite.json").is_file() else None
+        compare_ok.append(bool(suite and name == suite.group(1)))
+    check(suite_lines_found == [SS_LINE, SAMPLED_LINE] and all(compare_ok) and len(compare_ok) == 2
+          and all("--cool-below 60 --cool-timeout 900" in line and f"--cluster-config $ARM" in line for line in suite_lines_found),
+          "suites: suite commands: exactly two bench --suite lines, verbatim the 4.3 and 4.4 commands (dev arm through $ARM, "
+          "--compare the two 1201 records, --cool-below 60 --cool-timeout 900, label 1214-b3); each --compare directory exists and "
+          "its suite.json names the --suite of its line" + ("" if suite_lines_found == [SS_LINE, SAMPLED_LINE] else f"; found {len(suite_lines_found)} lines, first: {suite_lines_found[:1]}"))
+    check(all(f"ARM={DEV_ARM}" in block for block in blocks if "bench --suite" in block),
+          "suites: suite commands: both suite blocks set ARM to the dev arm")
+    # 11. suite_lines.py on the records
+    suite_lines_cases()
+    # 12. the scripts are the first window's
+    for script in ("drop-engram-packed.py", "restore.sh"):
+        at_w1 = git("rev-parse", f"{W1_COMMIT}:{SCRIPTS}/{script}", cwd=REPO).stdout.strip()
+        at_head = git("rev-parse", f"HEAD:{SCRIPTS}/{script}", cwd=REPO).stdout.strip()
+        at_work = git("hash-object", str(HERE / script), cwd=REPO).stdout.strip()
+        check(at_w1 == at_head == at_work and bool(at_w1),
+              f"suites: {script} unchanged: its blob at HEAD and in the working tree equals the blob at cf8984402 ({at_w1[:12]})")
+    tests = subprocess.run([sys.executable, "-m", "unittest", "tests.test_ds1214_drop_engram_packed"], cwd=REPO, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+    summary = re.findall(r"^Ran (?:\d+) tests.*$|^OK.*$|^FAILED.*$", tests.stderr, re.M)
+    check(tests.returncode == 0 and re.search(r"^Ran 19 tests", tests.stderr, re.M) and "OK" in summary,
+          f"suites: tests/test_ds1214_drop_engram_packed.py: {'; '.join(summary)}")
+    # 13. the relay
+    simulate_relay_suites(pack, relay)
+    # 14. the timetable
+    timetable_check(text)
+
+
+def main() -> int:
+    global BRIEF
+    parser = argparse.ArgumentParser(description="Offline check of the two item 100 window briefs; nothing here reaches a node.")
+    parser.add_argument("first", nargs="?", help="the first brief (default: the repository's window-brief.md; a copy under /tmp for a mutation)")
+    parser.add_argument("--first", dest="first_option", help="a copy of the first brief to check instead of the repository's")
+    parser.add_argument("--suites", help="a copy of the second brief to check instead of the repository's (mutations)")
+    parser.add_argument("--only", choices=("first", "suites"), help="check only one of the two")
+    options = parser.parse_args()
+    BRIEF = Path(options.first_option or options.first or HERE.parent / "window-brief.md").resolve()
+    suites_brief = Path(options.suites).resolve() if options.suites else SUITES_BRIEF
+    # Refusing stubs first on PATH for every child of this check; the simulations put their own fakes in front.
+    stubs = Path(tempfile.mkdtemp(prefix="ds1214-check-stubs-"))
+    for name in STUBS:
+        (stubs / name).write_text(f'#!/bin/sh\necho "{name} $*" >> {stubs}/{name}.log\necho "{name} REFUSED by brief_check" >&2\nexit 97\n')
+        (stubs / name).chmod(0o755)
+    os.environ["PATH"] = f"{stubs}:{os.environ.get('PATH', '')}"
+    if options.only != "suites":
+        print(f"brief: {BRIEF}")
+        check_first(BRIEF.read_text())
+        print("first brief: " + ("every check passed" if not FAILED else f"{len(FAILED)} FAILED"))
+    if options.only != "first":
+        print(f"brief: {suites_brief}")
+        check_suites(suites_brief.read_text())
+    # 15. every call the refusing stubs and the simulations' ssh stand-ins saw
+    refused = [line for name in STUBS for line in (stubs / f"{name}.log").read_text().splitlines()] if any((stubs / f"{name}.log").exists() for name in STUBS) else []
+    calls = [(name, line) for name, line in STUB_CALLS]
+    print(f"calls the refusing stubs saw outside the simulations: {len(refused)}")
+    for line in refused:
+        print("    " + line[:170])
+    print(f"calls the simulations' ssh stand-ins saw: {len(calls)}")
+    for name, line in calls:
+        print(f"    [{name}] {line[:150]}")
+    inner = re.compile(r"^-n spark-(eb1a|141e|a89f|2fe7) ")
+    others = [line for line in refused] + [line for name, line in calls if name != "relay simulation" and not inner.match(line)]
+    check(not others, "suites: stubs: nothing reached a refusing stub, and every call a simulation's ssh stand-in saw is a body's "
+                      "own inner ssh -n <node> line (the relay simulation's one scp stand-in is the 3.1 line)"
+                      + (f"; others: {others[:4]}" if others else ""))
+    shutil.rmtree(stubs, ignore_errors=True)
     print("brief check: " + ("every check passed" if not FAILED else f"{len(FAILED)} FAILED"))
     return 1 if FAILED else 0
 

@@ -53,15 +53,82 @@ guard is under test).
 | | |
 | --- | --- |
 | `tp4-switched-1214.json` | the arm |
-| `window-brief.md` | the window's task for a one-off worker (ten steps, timetable, pre-authorised deviations) |
+| `tp4-switched-1214-dev.json` | the dev arm (the arm plus `VLLM_SERVER_DEV_MODE=1`), for `release-eb1a`'s engine grid and the second window |
+| `window-brief.md` | the first window's task for a one-off worker (ten steps, timetable, pre-authorised deviations) |
+| `suites-window-brief.md` | the second window's task: `single-stream` and `sampled` on the dev arm, then restore |
 | `scripts/drop-engram-packed.py` | removes one node's packed Engram files, with the guards above |
 | `scripts/restore.sh` | re-entrant restoration of production 1017: stop, checkouts back, move failed-start logs out, delete, start, verify |
-| `scripts/restore_sim.sh` | offline simulation of `restore.sh` over seven entry states |
+| `scripts/restore_sim.sh` | offline simulation of `restore.sh` over ten entry states (`RESTORE_SCRIPT` names a copy under test) |
 | `scripts/det_compare.py` | the determinism judge over the six runs of one or two boots |
-| `scripts/suite_lines.py` | a `release-eb1a` run against the 1017 reference with the hard line |
-| `scripts/brief_check.py` | offline check of the brief: `bash -n`, stdin discipline, verbatim commands, the stop gate's three refusals |
+| `scripts/suite_lines.py` | a `release-eb1a`, `single-stream` or `sampled` run against its 1201 record, with the hard lines |
+| `scripts/brief_check.py` | offline check of both briefs: `bash -n`, stdin discipline, verbatim commands, the stop gate, the relay, the second brief's 4.1 and 4.2b bodies, the timetable |
 | `scripts/mutation_check.py` | mutation check of the drop script's guards |
+| `scripts/suites_mutation_check.py` | ten mutations of the second brief and of `restore.sh`, each shown to fail its check |
 | `receipts/` | one directory a step, each with what the window worker puts there; `receipts/prep/` is the preparation's own evidence |
+
+## The second window: single-stream and sampled
+
+Status: kit prepared 2026-12-15; the window has not run. Its task for a one-off worker is
+`suites-window-brief.md`, self-contained like the first one. Owner's choice of 2026-12-15: record the
+two missing suites before any switch.
+
+**What it runs.** Same image (`spark-ds41f:1201`), same 1214 weights, dev arm
+`tp4-switched-1214-dev.json` (commit `7a20e793d`: the production-shape arm plus
+`VLLM_SERVER_DEV_MODE=1`). Ruling of 15:04: window 1's `release-eb1a` runs and both suites here are
+measured on the dev arm, as 1201's three records were. Sequence: read-only pre-check (with an archive
+of window 1's receipts on the head node) → hold and stop → relay → delete 1017's `.packed` → start
+1214 (Engram repacks; 4.2b checks the dev variable on all four containers) → `single-stream` →
+`sampled` → restore production 1017 (the restore script deletes 1214's eight `.packed`, 1017 repacks) →
+close out and fetch the evidence. No `release-eb1a`, no determinism, no quality, no harness.
+
+**Reused byte for byte** (each compared by `scripts/brief_check.py` with `window-brief.md` at
+`cf8984402`): the 1.2 aliases block, the 1.3 pre-check and Engram-hash blocks, 2.1, 2.2, 2.3, 3.1
+(`relay_bundle`), 3.2 (distribution), 5.1 (the restore line) and the 5.2 hold block; plain blocks
+without their local `| tee` (the Mac's receipts move to `~/rt1215w2/`). `drop-engram-packed.py`
+(sha256 `46cb482a…b7e6`) and `restore.sh` (`ef3c2f63…8726`) are the blobs of `cf8984402`, and the 1.4
+pack function refuses a relay tip whose copies differ.
+
+**Changed: 4.1's closing check.** Window 1's line `if grep -L '^rc=0$' ~/rt1215/drop-1017.*.txt; then
+echo "ABORT …"; exit 3; fi` aborts when all four nodes succeed: GNU grep 3.11's `-L` lists no file yet
+exits 0 (BSD grep on the Mac does the same); the owner reproduced it on the head node (item 100,
+comment e831). The second brief counts the `rc=0` lines (`ZERO=$(cat … | grep -c '^rc=0$')`, then
+`[ "$ZERO" = 4 ] || { …; exit 3; }`): only grep's printed count and a string compare. Safety is the
+same, since the drop script exits 0 only when the directory holds no `*.packed`. It passed the first
+kit because `brief_check.py` never executed that line; now check 8 runs the body (four nodes at 0 →
+`drop-1017 ok`; one node at 2 or 3, unreachable, an empty file, or no files → `ABORT`, exit 3), check
+5 pins the difference to that one line, and check 6 refuses any `grep -L` or `-l` whose exit status is
+judged. The 4.2 boot block differs from window 1's by its one `ARM=` line (the dev arm).
+
+**New.** The archive block (window 1's receipts on the head node move to `~/rt1215/prev-<time>/`,
+nothing deleted). The two suite blocks: the commands and every parameter are those of
+`experiments/2026-12-01-sched-yield-qual/receipts/scripts/suites.sh` lines 39–40
+(`--allow-mismatch --cool-below 60 --cool-timeout 900`; the timeout is the record's own), with only
+the arm path, the label `1214-b3`, the output directory and the `--compare` reference (the previous
+release 1201's record instead of 1129's) changed. 5.3 fetches the evidence read-only. The pack
+function gains two guards (a descendant of `7a20e793d`; the dev arm file's sha256) and prints three
+commit counts instead of pinning one. `scripts/suite_lines.py` reads `suite.name` and knows the three
+suites (hard lines below). `scripts/restore_sim.sh` gained `one-node-drop-fails`,
+`one-node-verify-fails` and `start-fails`. `scripts/brief_check.py --suites` checks the second brief
+(15 checks) beside the first (its 79 unchanged); `scripts/suites_mutation_check.py` shows ten
+mutations each failing its check (`receipts/prep/f-suites/`).
+
+**Hard lines**, the rule of window 1's release suite (10 % below the 1201 record on 1017):
+single-stream c1 86.75 → 78.1 tok/s; sampled c16 269.66 → 242.7, c8 204.86 → 184.4, c1 84.46 →
+76.0 tok/s. `lines rc=1` at 4.3 means 4.4 is not run; both go on to restore.
+
+**Timetable**: 51 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
+come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;
+relay 34 s; drop 25 s; API ready +117.6 s with the repack), 4.3 and 4.4 from the 1201 records (6 min
+01 s; 21 min 45 s), 5.1 is a placeholder until window 1's restore is measured, 5.2 is 12-13's minute
+for the hold refresh and tables plus an unmeasured fetch.
+
+**Suite digests**: single-stream `7c59b27e8503a6be…` and sampled `ab647d3850241f3f…` on the window
+checkout equal the two 1201 records' `suite_sha256` (computed by 集群研发 at 15:13 on 2026-12-15; not
+recomputed here), so `--compare` will not be refused for the digest.
+
+**Still open**: the restore row's duration (window 1, step 6); both suites' duration on 1214; the
+dev-arm boot's duration (not measured yet); the list-mode step is a placeholder (the coordinator gives
+the command at dispatch); window 1's receipts on the head node are archived by 1.3, not fetched.
 
 ## Results (filled by the window worker)
 

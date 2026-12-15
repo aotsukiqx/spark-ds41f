@@ -1,0 +1,270 @@
+# brief_check.py (both briefs), 2026-12-15T07:59:06Z; PATH: ssh scp sftp rsync refusing stubs first (.work/nossh), their log after the run: 0 lines
+brief: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-15-ds1214-qualification/window-brief.md
+brief: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-15-ds1214-qualification/window-brief.md
+22 sh blocks
+PASS block 1: bash -n
+PASS block 2: bash -n
+PASS block 3: bash -n
+PASS block 4: bash -n
+PASS block 4: heredoc body bash -n
+PASS block 4: the body keeps no opener line
+PASS block 5: bash -n
+PASS block 5: heredoc body bash -n
+PASS block 5: the body keeps no opener line
+PASS block 6: bash -n
+PASS block 7: bash -n
+PASS block 8: bash -n
+PASS block 8: heredoc body bash -n
+PASS block 8: the body keeps no opener line
+PASS block 8: the PY heredoc compiles
+PASS block 9: bash -n
+PASS block 9: heredoc body bash -n
+PASS block 9: the body keeps no opener line
+PASS block 10: bash -n
+PASS block 11: bash -n
+PASS block 11: heredoc body bash -n
+PASS block 11: the body keeps no opener line
+PASS block 12: bash -n
+PASS block 12: heredoc body bash -n
+PASS block 12: the body keeps no opener line
+PASS block 13: bash -n
+PASS block 13: heredoc body bash -n
+PASS block 13: the body keeps no opener line
+PASS block 14: bash -n
+PASS block 14: heredoc body bash -n
+PASS block 14: the body keeps no opener line
+PASS block 15: bash -n
+PASS block 15: heredoc body bash -n
+PASS block 15: the body keeps no opener line
+PASS block 16: bash -n
+PASS block 16: heredoc body bash -n
+PASS block 16: the body keeps no opener line
+PASS block 17: bash -n
+PASS block 17: heredoc body bash -n
+PASS block 17: the body keeps no opener line
+PASS block 18: bash -n
+PASS block 18: heredoc body bash -n
+PASS block 18: the body keeps no opener line
+PASS block 19: bash -n
+PASS block 20: bash -n
+PASS block 21: bash -n
+PASS block 21: heredoc body bash -n
+PASS block 21: the body keeps no opener line
+PASS block 21: the PY heredoc compiles
+PASS block 22: bash -n
+13 heredoc bodies
+PASS 40 stdin-reading command lines, all with </dev/null
+PASS the six determinism commands appear verbatim, twice, in order: [0, 0, 2, 2, 4, 5, 0, 0, 2, 2, 4, 5]
+PASS both token_determinism_text.py lines of both boots carry --tokens 192 --long-lines 700 --wide
+PASS two suite commands, both with --compare none --allow-mismatch --cool-below 60 and no --cool-timeout
+PASS restore.sh exists beside this check
+PASS drop-engram-packed.py exists beside this check
+PASS det_compare.py exists beside this check
+PASS suite_lines.py exists beside this check
+PASS step1_pack_block_present: the 1.4 block is there, creates /tmp/ds1214.bundle and compares bundle_head with $WINDOW_SHA
+PASS step1_pack_no_outward_command: no ssh, scp, sftp or rsync command starts in the 1.4 block
+PASS step1_pack_guards_empty_hash: the 1.4 block has the case line that stops on the sha256 of empty input
+PASS step3_local_single_outward_command: the 3.1 block's only outward command is the one scp line, and it has no git fetch
+PASS step3_distribution_unchanged: the 3.2 block equals lines 282-292 of the brief at 10784d3086, byte for byte
+PASS sim_pack_ok: pack_window_commit returns 0, prints commits over 3b6d47277: 3, bundle_head and the bundle's list-heads equal WINDOW_SHA, H_DROP and H_RESTORE equal sha256 of git show at WINDOW_SHA and neither is the sha256 of empty input, and 1-relay-local.txt carries the same values
+PASS sim_pack_wrong_sha: a WINDOW_SHA off by one digit returns 1, prints 'relay tip is' and leaves no temporary ref
+PASS sim_pack_fetch_fails: a remote path that does not exist returns 1 and prints 'fetch failed'
+PASS sim_pack_not_descendant: a remote branch whose tip is not under 3b6d47277 returns 1 and prints 'does not descend'
+PASS sim_pack_missing_script: a WINDOW_SHA whose tree lacks drop-engram-packed.py returns 1 and prints 'sha256 of empty input'
+PASS sim_pack_touches_no_stub: after every pack simulation the ssh, scp, sftp and rsync logs are empty
+PASS sim_relay_bundle_sends_once: relay_bundle returns 0 for the bundle made from WINDOW_SHA, the scp stub logged exactly 'scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle', and ssh, sftp and rsync logged nothing
+PASS sim_relay_bundle_wrong_head: a WINDOW_SHA the bundle does not hold returns 1, prints 'not sending it', and scp is not called
+PASS one stop-gate body found
+PASS stop gate: metrics unreachable: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS stop gate: one metric line missing: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS stop gate: in flight 3: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3']
+PASS stop gate: drained to 0: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['0']
+PASS stop gate: drains after three busy polls: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['3', '3', '3', '0']
+PASS stop gate: production already stopped: rc=0 (expected 0), cluster stop called 0 time(s) (expected 0), in_flight readings []
+ssh calls refused by the stub during the simulation: 2
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+PASS no call to a real alias was attempted (only the body's inner node loop reached the stub)
+first brief: every check passed
+brief: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-15-ds1214-qualification/suites-window-brief.md
+21 sh blocks
+PASS suites: block 1: bash -n
+PASS suites: block 2: bash -n
+PASS suites: block 3: bash -n
+PASS suites: block 4: bash -n
+PASS suites: block 4: heredoc body bash -n
+PASS suites: block 4: the body keeps no opener line
+PASS suites: block 5: bash -n
+PASS suites: block 5: heredoc body bash -n
+PASS suites: block 5: the body keeps no opener line
+PASS suites: block 6: bash -n
+PASS suites: block 6: heredoc body bash -n
+PASS suites: block 6: the body keeps no opener line
+PASS suites: block 7: bash -n
+PASS suites: block 8: bash -n
+PASS suites: block 9: bash -n
+PASS suites: block 9: heredoc body bash -n
+PASS suites: block 9: the body keeps no opener line
+PASS suites: block 9: the PY heredoc compiles
+PASS suites: block 10: bash -n
+PASS suites: block 10: heredoc body bash -n
+PASS suites: block 10: the body keeps no opener line
+PASS suites: block 11: bash -n
+PASS suites: block 12: bash -n
+PASS suites: block 12: heredoc body bash -n
+PASS suites: block 12: the body keeps no opener line
+PASS suites: block 13: bash -n
+PASS suites: block 13: heredoc body bash -n
+PASS suites: block 13: the body keeps no opener line
+PASS suites: block 14: bash -n
+PASS suites: block 14: heredoc body bash -n
+PASS suites: block 14: the body keeps no opener line
+PASS suites: block 15: bash -n
+PASS suites: block 15: heredoc body bash -n
+PASS suites: block 15: the body keeps no opener line
+PASS suites: block 16: bash -n
+PASS suites: block 16: heredoc body bash -n
+PASS suites: block 16: the body keeps no opener line
+PASS suites: block 17: bash -n
+PASS suites: block 17: heredoc body bash -n
+PASS suites: block 17: the body keeps no opener line
+PASS suites: block 18: bash -n
+PASS suites: block 19: bash -n
+PASS suites: block 19: heredoc body bash -n
+PASS suites: block 19: the body keeps no opener line
+PASS suites: block 19: the PY heredoc compiles
+PASS suites: block 20: bash -n
+PASS suites: block 21: bash -n
+12 heredoc bodies
+PASS suites: 23 stdin-reading command lines, all with </dev/null>
+PASS suites: outward commands: the local blocks start exactly the 18 outward lines they should (1.2 one, 1.3 three, 2.1 one, 2.2 one, 2.3 one, 3.2 one, 4.1 to 4.2b one each, 4.3 and 4.4 one each, 5.1 one, 5.2 two, 5.3 two); found 18
+PASS suites: outward commands: the 3.1 block's only outward line is the one scp line (checked on its own; it is not in the 18)
+PASS suites: reused code byte for byte: 1.2 aliases: '### 1.2 四个别名各打到哪个主机' block 1 equals '### 1.2 四个别名各打到哪个主机' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 1.3 precheck: '### 1.3 头节点上的归档与只读预检' block 2 equals '### 1.3 头节点上的只读预检' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 1.3 Engram hashes: '### 1.3 头节点上的归档与只读预检' block 3 equals '### 1.3 头节点上的只读预检' block 2 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 2.1: '### 2.1 自愈（若 1.3 里是 `active`）' block 1 equals '### 2.1 自愈（若 1.3 里是 `active`）' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 2.2: '### 2.2 写 hold 与心跳' block 1 equals '### 2.2 写 hold 与心跳' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 2.3: '### 2.3 在途门，然后停产' block 1 equals '### 2.3 在途门，然后停产' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 3.1: '### 3.1 本机到头节点（本机唯一一条对外命令）' block 1 equals '### 3.1 本机到头节点（本机唯一一条对外命令）' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 3.2: '### 3.2 头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）' block 1 equals '### 3.2 头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 5.1: '### 5.1 跑恢复脚本（T+39 到 T+49，预计 10 分钟）' block 1 equals '### 6.1 跑恢复脚本' block 1 of window-brief.md at cf8984402
+PASS suites: reused code byte for byte: 5.2 hold: '### 5.2 收尾（T+49 到 T+51，预计 2 分钟）' block 1 equals '### 6.2 收尾' block 1 of window-brief.md at cf8984402
+PASS suites: 4.2 differs by one line: the boot block's body equals window-brief.md's 4.2 except the ARM line, which names the dev arm
+PASS suites: 4.1 differs by one line: the body equals window-brief.md's 4.1 except that the grep -L line is gone and the two rc=0-counting lines are in
+PASS suites: no grep -L, -l or --files-without-match is judged by an if, &&, || or while (their exit status depends on the grep version)
+PASS suites: one stop-gate body found
+PASS suites: stop gate: metrics unreachable: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS suites: stop gate: one metric line missing: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS suites: stop gate: in flight 3: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3']
+PASS suites: stop gate: drained to 0: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['0']
+PASS suites: stop gate: drains after three busy polls: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['3', '3', '3', '0']
+PASS suites: stop gate: production already stopped: rc=0 (expected 0), cluster stop called 0 time(s) (expected 0), in_flight readings []
+ssh calls refused by the stub during the simulation: 2
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+PASS suites: no call to a real alias was attempted (only the body's inner node loop reached the stub)
+PASS suites: 4.1 body: four nodes exit 0: bash -s exits 0 (expected 0), no ABORT, last line 'drop-1017 ok'
+PASS suites: 4.1 body: one node exits 2 (refused): bash -s exits 3 (expected 3), ABORT printed, last line 'ABORT: nodes whose removal ended with rc=0: 3 of 4'
+PASS suites: 4.1 body: one node exits 3 (a file remains): bash -s exits 3 (expected 3), ABORT printed, last line 'ABORT: nodes whose removal ended with rc=0: 3 of 4'
+PASS suites: 4.1 body: one node unreachable (its file holds only rc=255): bash -s exits 3 (expected 3), ABORT printed, last line 'ABORT: nodes whose removal ended with rc=0: 3 of 4'
+PASS suites: 4.1 body: one node's file is empty (no rc= line): bash -s exits 3 (expected 3), ABORT printed, last line 'ABORT: nodes whose removal ended with rc=0: 3 of 4'
+PASS suites: 4.1 body: the four files do not exist (no ~/rt1215): bash -s exits 3 (expected 3), ABORT printed, last line 'ABORT: nodes whose removal ended with rc=0: 0 of 4'
+PASS suites: 4.2b body: four nodes carry VLLM_SERVER_DEV_MODE=1: rc=0, lines ['spark-eb1a dev_mode_lines=1', 'spark-141e dev_mode_lines=1', 'spark-a89f dev_mode_lines=1', 'spark-2fe7 dev_mode_lines=1']
+PASS suites: 4.2b body: spark-141e lacks it: rc=0, lines ['spark-eb1a dev_mode_lines=1', 'spark-141e dev_mode_lines=0', 'spark-a89f dev_mode_lines=1', 'spark-2fe7 dev_mode_lines=1']
+restore_sim.sh (ten scenarios):
+    production-running   exit=0 (expected 0) PASS stop=0 start=0 drop=0 doctor=1
+        ok: a running production is only verified: no stop, no start, no removal
+    1214-running         exit=0 (expected 0) PASS stop=1 start=1 drop=4 doctor=1
+        ok: stop once, remove on four nodes, start once, every node back at the production commit serving 1017
+    fresh                exit=0 (expected 0) PASS stop=0 start=1 drop=4 doctor=1
+        ok: nothing running: no stop, remove on four nodes, start once
+    wrong-sha            exit=3 (expected 3) PASS stop=0 start=0 drop=0 doctor=0
+        ok: a node that cannot reach the production commit: nothing removed, nothing started
+    drop-fails           exit=4 (expected 4) PASS stop=0 start=0 drop=1 doctor=0
+        ok: a failed removal: nothing started
+    engram-reuse         exit=7 (expected 7) PASS stop=0 start=1 drop=4 doctor=1
+        ok: the start happened and stays up; the reuse is reported
+    again                exit=0 (expected 0) PASS stop=1 start=1 drop=4 doctor=2
+        ok: the second run only verifies
+    one-node-drop-fails  exit=4 (expected 4) PASS stop=0 start=0 drop=4 doctor=0
+        ok: only the last node's removal fails: the three before it ran, nothing started
+    one-node-verify-fails exit=6 (expected 6) PASS stop=0 start=1 drop=4 doctor=1
+        ok: the start happened once; one node serving 1214 fails the verification and production stays up
+    start-fails          exit=5 (expected 5) PASS stop=0 start=1 drop=4 doctor=0
+        ok: four removals, one start that fails, no verification
+    restore simulation: every scenario as expected
+PASS suites: restore simulation: restore_sim.sh over its ten scenarios exits 0 (expected 0)
+PASS suites: suite commands: exactly two bench --suite lines, verbatim the 4.3 and 4.4 commands (dev arm through $ARM, --compare the two 1201 records, --cool-below 60 --cool-timeout 900, label 1214-b3); each --compare directory exists and its suite.json names the --suite of its line
+PASS suites: suite commands: both suite blocks set ARM to the dev arm
+suite_lines on records (exit status, then the lines):
+  single-stream record against itself: rc=0
+    suite digest 7c59b27e8503a6bec126b02a58756995b0d16fec42c28989519d567b67eaaefb = the reference's; run /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds121
+    run 2026-12-01T03:10:21+00:00 to 2026-12-01T03:16:22+00:00, label cand; reference label cand
+    c1           86.75 tok/s; reference 86.75 (+0.0%); exit=0 360.6 s (reference exit=0 360.6 s); hard line 78.1 -> ok
+PASS suites: suite_lines: single-stream record against itself: rc=0 (expected 0), prints 86.75 tok/s
+  sampled record against itself: rc=0
+    suite digest ab647d3850241f3f49fb40fe9ba0408871dc705aea75e46cc1e99be82162a1cc = the reference's; run /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds121
+    run 2026-12-01T03:17:33+00:00 to 2026-12-01T03:39:18+00:00, label cand; reference label cand
+    c16         269.66 tok/s; reference 269.66 (+0.0%); exit=0 369.9 s (reference exit=0 369.9 s); hard line 242.7 -> ok
+    c8          204.86 tok/s; reference 204.86 (+0.0%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 184.4 -> ok
+    c1           84.46 tok/s; reference 84.46 (+0.0%); exit=0 361.2 s (reference exit=0 361.2 s); hard line 76.0 -> ok
+PASS suites: suite_lines: sampled record against itself: rc=0 (expected 0), prints 269.66, 204.86, 84.46 tok/s
+PASS suites: suite_lines: sampled copy without c8.json: rc=3 (expected 3) and names c8
+PASS suites: suite_lines: sampled copy with one digit of suite_sha256 changed: rc=2 (expected 2)
+PASS suites: suite_lines: sampled copy with c8's exit set to 1: rc=3 (expected 3) and names c8
+PASS suites: suite_lines: single-stream copy with c1 mean 70: rc=1 (expected 1) and prints 'hard line 78.1 -> BELOW'
+PASS suites: suite_lines: sampled copy with c16 mean 250: rc=0 (expected 0)
+PASS suites: suite_lines: release-eb1a record 2026-12-01-spark-ds41f-1201-tp4-switched: the new script's stdout and exit status equal the first window's (rc=0)
+PASS suites: suite_lines: release-eb1a record 2026-11-29-spark-ds41f-1129-tp4-switched: the new script's stdout and exit status equal the first window's (rc=0)
+PASS suites: drop-engram-packed.py unchanged: its blob at HEAD and in the working tree equals the blob at cf8984402 (ad6de6f3777e)
+PASS suites: restore.sh unchanged: its blob at HEAD and in the working tree equals the blob at cf8984402 (f2e0720967b9)
+PASS suites: tests/test_ds1214_drop_engram_packed.py: Ran 19 tests in 1.883s; OK
+PASS suites: sim_pack_ok: pack_window_commit returns 0 for a descendant of 7a20e793d with the two scripts and the dev arm unchanged; prints the three 'commits over' counts (each at least 1), bundle_head equal to WINDOW_SHA, H_DROP, H_RESTORE and H_DEV equal to sha256 of git show at WINDOW_SHA (the first two are the first window's scripts), and 1-relay-local.txt carries the same values; counts {'3b6d47277': 5, 'cf8984402': 2, '7a20e793d': 1}
+PASS suites: sim_pack_wrong_sha: a WINDOW_SHA off by one digit returns 1, prints 'relay tip is' and leaves no temporary ref
+PASS suites: sim_pack_fetch_fails: a remote path that does not exist returns 1 and prints 'fetch failed'
+PASS suites: sim_pack_not_descendant: a remote branch whose tip is not under 3b6d47277 returns 1 and prints that message
+PASS suites: sim_pack_not_descendant_of_first_window: a tip that is not under it (10784d308) returns 1 and prints 'does not descend from the first window's commit'
+PASS suites: sim_pack_not_descendant_of_dev_arm: a tip that is not under it (cf8984402) returns 1 and prints 'does not descend from the dev arm commit 7a20e793d'
+PASS suites: sim_pack_drop_script_changed: a tip whose drop-engram-packed.py differs by one byte returns 1 and prints 'not the script that ran in the first window'
+PASS suites: sim_pack_dev_arm_changed: a tip whose tp4-switched-1214-dev.json differs by one byte returns 1 and prints 'not the dev arm'
+PASS suites: sim_pack_touches_no_stub: after every pack simulation the ssh, scp, sftp and rsync logs are empty
+PASS suites: sim_relay_bundle_sends_once: relay_bundle returns 0 for the bundle made from WINDOW_SHA, the scp stub logged exactly 'scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle', and ssh, sftp and rsync logged nothing
+PASS suites: sim_relay_bundle_wrong_head: a WINDOW_SHA the bundle does not hold returns 1, prints 'not sending it', and scp is not called
+PASS suites: timetable: every row equals its heading's T+a to T+b and minutes, rows join end to start, the minutes sum to the stated 51, each skip rule's threshold is the sum of the timeouts it names, and the hard line's default (120) is the same in the timetable row, the 0.1 block and the skip rules
+calls the refusing stubs saw outside the simulations: 0
+calls the simulations' ssh stand-ins saw: 32
+    [stop gate] -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    [stop gate] -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    [stop gate] -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    [stop gate] -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    [4.1 simulation] -n spark-2fe7 sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-141e sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-eb1a sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-a89f sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-141e sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-eb1a sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-2fe7 sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-a89f sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-a89f sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-eb1a sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-2fe7 sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-141e sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-2fe7 sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-eb1a sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-141e sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-a89f sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-eb1a sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-a89f sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.1 simulation] -n spark-2fe7 sudo -n python3 ~/rt1215/drop-engram-packed.py --apply
+    [4.2b simulation] -n spark-eb1a echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-141e echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-a89f echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-2fe7 echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-eb1a echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-141e echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-a89f echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [4.2b simulation] -n spark-2fe7 echo "$(hostname) dev_mode_lines=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^VLLM_SERV
+    [relay simulation] scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle
+PASS suites: stubs: nothing reached a refusing stub, and every call a simulation's ssh stand-in saw is a body's own inner ssh -n <node> line (the relay simulation's one scp stand-in is the 3.1 line)
+brief check: every check passed
+exit=0

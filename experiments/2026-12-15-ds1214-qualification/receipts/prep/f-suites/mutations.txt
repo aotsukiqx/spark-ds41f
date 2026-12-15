@@ -1,0 +1,35 @@
+# suites_mutation_check.py, 2026-12-15T07:53:14Z: each mutation runs brief_check.py --only suites --suites <copy> (the first brief is untouched by every mutation; the unmutated second brief passes 107 checks, brief-check.txt)
+grep-L-back-in-4.1: brief_check rc=1 killed; 4 FAIL line(s):
+    FAIL suites: 4.1 differs by one line: the body equals window-brief.md's 4.1 except that the grep -L line is gone and the two rc=0-counting lines are in
+    FAIL suites: no grep -L, -l or --files-without-match is judged by an if, &&, || or while (their exit status depends on the grep version)
+    FAIL suites: 4.1 body: four nodes exit 0: bash -s exits 3 (expected 0), ABORT printed, last line 'ABORT: a node did not remove its files'
+    FAIL suites: 4.1 body: the four files do not exist (no ~/rt1215): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+stop-gate-sleep-11: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: reused code byte for byte: 2.3: '### 2.3 在途门，然后停产' block 1 equals '### 2.3 在途门，然后停产' block 1 of window-brief.md at cf8984402
+single-stream-without-cool-timeout: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: suite commands: exactly two bench --suite lines, verbatim the 4.3 and 4.4 commands (dev arm through $ARM, --compare the two 1201 records, --cool-below 60 --cool-timeout 900, label 1214-b3
+sampled-compare-directory-misspelt: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: suite commands: exactly two bench --suite lines, verbatim the 4.3 and 4.4 commands (dev arm through $ARM, --compare the two 1201 records, --cool-below 60 --cool-timeout 900, label 1214-b3
+ssh-in-1.1: brief_check rc=1 killed; 2 FAIL line(s):
+    FAIL suites: 24 stdin-reading command lines, all with </dev/null>
+    FAIL suites: outward commands: the local blocks start exactly the 18 outward lines they should (1.2 one, 1.3 three, 2.1 one, 2.2 one, 2.3 one, 3.2 one, 4.1 to 4.2b one each, 4.3 and 4.4 one each, 5.1 
+timetable-4.4-starts-at-20: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: timetable: every row equals its heading's T+a to T+b and minutes, rows join end to start, the minutes sum to the stated 51, each skip rule's threshold is the sum of the timeouts it names,
+4.1-judgement-always-true: brief_check rc=1 killed; 6 FAIL line(s):
+    FAIL suites: 4.1 differs by one line: the body equals window-brief.md's 4.1 except that the grep -L line is gone and the two rc=0-counting lines are in
+    FAIL suites: 4.1 body: one node exits 2 (refused): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+    FAIL suites: 4.1 body: one node exits 3 (a file remains): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+    FAIL suites: 4.1 body: one node unreachable (its file holds only rc=255): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+    FAIL suites: 4.1 body: one node's file is empty (no rc= line): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+    FAIL suites: 4.1 body: the four files do not exist (no ~/rt1215): bash -s exits 0 (expected 3), no ABORT, last line 'drop-1017 ok'
+restore-without-repacked-judgement: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: restore simulation: restore_sim.sh over its ten scenarios exits 1 (expected 0)
+    restore_sim.sh engram-reuse with the copy: rc=1; engram-reuse         exit=0 (expected 7) FAIL stop=0 start=1 drop=4 doctor=1
+single-stream-on-the-production-arm: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: suite commands: both suite blocks set ARM to the dev arm
+dev-arm-hash-literal-changed: brief_check rc=1 killed; 1 FAIL line(s):
+    FAIL suites: sim_pack_ok: pack_window_commit returns 0 for a descendant of 7a20e793d with the two scripts and the dev arm unchanged
+unmutated: brief_check --only suites rc=0, 0 FAIL line(s)
+refusing stubs called during the mutations: none
+mutations surviving: 0 of 10
+exit=0

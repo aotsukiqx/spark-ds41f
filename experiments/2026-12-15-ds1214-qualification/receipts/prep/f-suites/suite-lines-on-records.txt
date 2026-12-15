@@ -1,0 +1,55 @@
+# suite_lines.py on the 1201 records and on copies with one change (check 11 of brief_check.py), 2026-12-15T07:59:42Z
+# first the check's own output (from brief-check.txt), then the same runs by hand
+suite_lines on records (exit status, then the lines):
+  single-stream record against itself: rc=0
+    suite digest 7c59b27e8503a6bec126b02a58756995b0d16fec42c28989519d567b67eaaefb = the reference's; run /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds121
+    run 2026-12-01T03:10:21+00:00 to 2026-12-01T03:16:22+00:00, label cand; reference label cand
+    c1           86.75 tok/s; reference 86.75 (+0.0%); exit=0 360.6 s (reference exit=0 360.6 s); hard line 78.1 -> ok
+PASS suites: suite_lines: single-stream record against itself: rc=0 (expected 0), prints 86.75 tok/s
+  sampled record against itself: rc=0
+    suite digest ab647d3850241f3f49fb40fe9ba0408871dc705aea75e46cc1e99be82162a1cc = the reference's; run /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds121
+    run 2026-12-01T03:17:33+00:00 to 2026-12-01T03:39:18+00:00, label cand; reference label cand
+    c16         269.66 tok/s; reference 269.66 (+0.0%); exit=0 369.9 s (reference exit=0 369.9 s); hard line 242.7 -> ok
+    c8          204.86 tok/s; reference 204.86 (+0.0%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 184.4 -> ok
+    c1           84.46 tok/s; reference 84.46 (+0.0%); exit=0 361.2 s (reference exit=0 361.2 s); hard line 76.0 -> ok
+PASS suites: suite_lines: sampled record against itself: rc=0 (expected 0), prints 269.66, 204.86, 84.46 tok/s
+PASS suites: suite_lines: sampled copy without c8.json: rc=3 (expected 3) and names c8
+PASS suites: suite_lines: sampled copy with one digit of suite_sha256 changed: rc=2 (expected 2)
+PASS suites: suite_lines: sampled copy with c8's exit set to 1: rc=3 (expected 3) and names c8
+PASS suites: suite_lines: single-stream copy with c1 mean 70: rc=1 (expected 1) and prints 'hard line 78.1 -> BELOW'
+PASS suites: suite_lines: sampled copy with c16 mean 250: rc=0 (expected 0)
+PASS suites: suite_lines: release-eb1a record 2026-12-01-spark-ds41f-1201-tp4-switched: the new script's stdout and exit status equal the first window's (rc=0)
+PASS suites: suite_lines: release-eb1a record 2026-11-29-spark-ds41f-1129-tp4-switched: the new script's stdout and exit status equal the first window's (rc=0)
+
+## the same runs by hand
+$ suite_lines.py manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-single-stream
+suite digest 7c59b27e8503a6bec126b02a58756995b0d16fec42c28989519d567b67eaaefb = the reference's; run manifests/suites/2026-12-01-spark-ds41f-1201-tp4-
+run 2026-12-01T03:10:21+00:00 to 2026-12-01T03:16:22+00:00, label cand; reference label cand
+c1           86.75 tok/s; reference 86.75 (+0.0%); exit=0 360.6 s (reference exit=0 360.6 s); hard line 78.1 -> ok
+rc=0
+$ suite_lines.py manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched-sampled
+suite digest ab647d3850241f3f49fb40fe9ba0408871dc705aea75e46cc1e99be82162a1cc = the reference's; run manifests/suites/2026-12-01-spark-ds41f-1201-tp4-
+run 2026-12-01T03:17:33+00:00 to 2026-12-01T03:39:18+00:00, label cand; reference label cand
+c16         269.66 tok/s; reference 269.66 (+0.0%); exit=0 369.9 s (reference exit=0 369.9 s); hard line 242.7 -> ok
+c8          204.86 tok/s; reference 204.86 (+0.0%); exit=0 365.5 s (reference exit=0 365.5 s); hard line 184.4 -> ok
+c1           84.46 tok/s; reference 84.46 (+0.0%); exit=0 361.2 s (reference exit=0 361.2 s); hard line 76.0 -> ok
+rc=0
+$ copy without c8.json
+c8        unmeasured (no file); exit=0 365.5 s (reference exit=0 365.5 s)
+c1           84.46 tok/s; reference 84.46 (+0.0%); exit=0 361.2 s (reference exit=0 361.2 s); hard line 76.0 -> ok
+UNMEASURED or not successful: c8
+rc=3
+$ copy with one digit of suite_sha256 changed
+ERROR: suite digest ab647d3850241f3f49fb40fe9ba0408871dc705aea75e46cc1e99be82162a1c0 differs from the reference's ab647d3850241f3f49fb40fe9ba0408871dc
+rc=2
+$ copy with c8's exit set to 1
+c1           84.46 tok/s; reference 84.46 (+0.0%); exit=0 361.2 s (reference exit=0 361.2 s); hard line 76.0 -> ok
+UNMEASURED or not successful: c8
+rc=3
+$ single-stream copy with c1 mean 70
+run 2026-12-01T03:10:21+00:00 to 2026-12-01T03:16:22+00:00, label cand; reference label cand
+c1           70.00 tok/s; reference 86.75 (-19.3%); exit=0 360.6 s (reference exit=0 360.6 s); hard line 78.1 -> BELOW
+rc=1
+$ sampled copy with c16 mean 250
+c16         250.00 tok/s; reference 269.66 (-7.3%); exit=0 369.9 s (reference exit=0 369.9 s); hard line 242.7 -> ok
+rc=0
