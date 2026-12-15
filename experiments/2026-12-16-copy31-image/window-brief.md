@@ -202,8 +202,8 @@ pack_window_commit() {
   [ "$H_GATE" = 4a5c2f2c0d60d4ce4e5b41ea9a40283144455850f9d59e95a26481259da447fb ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_DET" = cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5 ] || { echo "det_record.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DET)"; return 1; }
   [ "$H_ARMGATE" = c28b40dc7fd86225e240260a0ed73063300e9c0ab8c1ced6725bc21a73900d78 ] || { echo "arm_gate.py at WINDOW_SHA is not the script this brief checked (sha256 $H_ARMGATE)"; return 1; }
-  [ "$H_RTB" = e8cc17479c48c5a8220e26056be48e9b94b356e9f9e92095e55507f17025c04c ] || { echo "rt_bundles.py at WINDOW_SHA is not the script this brief checked (sha256 $H_RTB)"; return 1; }
-  [ "$H_RTC" = 101ba4715d61f6d678b0337ad8a0c7e57c0024263a4ae24fd2ef2651f72489e6 ] || { echo "rt_collect.py at WINDOW_SHA is not the script this brief checked (sha256 $H_RTC)"; return 1; }
+  [ "$H_RTB" = 9272e4c7a398ebd864d84da773e4040608c03b5c5d942de5cf932a7adf5dabed ] || { echo "rt_bundles.py at WINDOW_SHA is not the script this brief checked (sha256 $H_RTB)"; return 1; }
+  [ "$H_RTC" = 583e2d5ff01407269125555d549bdde5a7e5d7a43000f476b8a9506646cbdeee ] || { echo "rt_collect.py at WINDOW_SHA is not the script this brief checked (sha256 $H_RTC)"; return 1; }
   [ "$H_LOCK" = 5ca360e3270b0c1423508c9d3c0bd5eb8e05cfb5c5be16a00384655a7e54b4f7 ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
   [ "$H_ARM0" = 6963a1e103528c2620c6e29218336fec720e40f125770bddc167ca022dd1c603 ] || { echo "tp4-switched-arm0-dev.json at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM0)"; return 1; }
   [ "$H_ARM1" = e19d67815f85cb7ffae53a109c52186a57d01619c68286a77dce002280134968 ] || { echo "tp4-switched-arm1-dev.json at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM1)"; return 1; }

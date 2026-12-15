@@ -105,7 +105,7 @@ def main(argv: list[str]) -> int:
         except json.JSONDecodeError as error:
             print(f"ERROR: {argv[2]}: {error}")
             return 2
-    if len(argv) != 3:
+    if len(argv) != 4:
         print(__doc__.splitlines()[0])
         return 2
     label, rtdir, out = argv[1], argv[2], Path(argv[3]).expanduser()

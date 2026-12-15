@@ -78,9 +78,9 @@ SCRIPTS = ("boot-arm.sh", "boot-gate.sh", "det_record.py", "arm_gate.py", "rt_bu
 PACK_HEADING = "### 1.4 本机：取窗口提交、打 bundle（停产之前做）"
 RELAY_HEADING = "### 3.1 本机到头节点"
 STOP_HEADING = "### 2.3 在途门，然后停产"
-HASHED = ("scripts/boot-arm.sh", "scripts/boot-gate.sh", "scripts/det_record.py", "scripts/arm_gate.py",
-          "scripts/rt_bundles.py", "scripts/rt_collect.py", "upstreams.lock.json", "tp4-switched-arm0-dev.json",
-          "tp4-switched-arm1-dev.json")
+HASHED = {"BOOT": "scripts/boot-arm.sh", "GATE": "scripts/boot-gate.sh", "DET": "scripts/det_record.py", "ARMGATE": "scripts/arm_gate.py",
+          "RTB": "scripts/rt_bundles.py", "RTC": "scripts/rt_collect.py", "LOCK": "upstreams.lock.json", "ARM0": "tp4-switched-arm0-dev.json",
+          "ARM1": "tp4-switched-arm1-dev.json"}
 STUBS = ("ssh", "scp", "sftp", "rsync")
 EXPECTED_TREE = "a3fc638f0867c49f88a97484b66815d8f4b75126"
 PATCHES = {"0875-concave-copy31-and-marginal-dead-rows-tau.patch": "f05830453a5fe8366592a4df0397f5cdfecb302885d399fe5263a8722300d9f4",
@@ -344,6 +344,7 @@ def relay(text: str):
     sim = Path(tempfile.mkdtemp(prefix="item101-relay-"))
     home, bin_dir = sim / "home", sim / "bin"
     (home / "rt1216ci").mkdir(parents=True)
+    bin_dir.mkdir()
     for name in STUBS:
         (bin_dir / name).write_text(f'#!/bin/sh\necho "{name} $*" >> {sim}/{name}.log\necho "{name} stand-in" >&2\nexit {0 if name == "scp" else 97}\n')
         (bin_dir / name).chmod(0o755)
@@ -390,7 +391,7 @@ def relay(text: str):
     bare = placeholder("fork.git")
     git("fetch", "--quiet", str(REPO), f"+{window_ref}:refs/heads/{WINDOW_BRANCH}", cwd=bare)
     wt = workdir(bare)
-    expected = {name: sha256(git_bytes("show", f"{window_sha}:experiments/{NAME}/{name}")) for name in HASHED}
+    expected = {var: sha256(git_bytes("show", f"{window_sha}:experiments/{NAME}/{path}")) for var, path in HASHED.items()}
     wrong = window_sha[:-1] + ("0" if window_sha[-1] != "0" else "1")
     over = int(git("rev-list", "--count", f"{BASE}..{window_sha}").stdout.strip())
     clear()
@@ -452,6 +453,7 @@ def load_module(name: str, path: Path):
 
 
 def scripts_on_real_lines():
+    sys.path.insert(0, str(REPO))
     receipts = REPO / "experiments/2026-12-15-ds1214-qualification/receipts"
     record = receipts / "04-6-det-b2/4-det2.txt"
     det = EXP / "scripts/det_record.py"
@@ -494,17 +496,19 @@ def scripts_on_real_lines():
           and "release gate: PASS" in result.stdout,
           "arm_gate.py release with the second Arm 1 boot lacking prefill.json: that pair is left out and said so, the gate judges the first")
     (temp / "arm1-b2/poisson.json").unlink()
-    result = run(str(gate), "release", str(temp / "arm1-b2"), str(b1))
+    result = run(str(gate), "release", str(temp / "arm1-b2"), str(temp / "arm1-b2"), str(b1), str(b1))
     check(result.returncode == 2 and "no boot pair" in result.stdout, "arm_gate.py release with no usable boot pair: rc 2")
     shutil.rmtree(temp, ignore_errors=True)
     module = load_module("arm_gate", gate)
     table = [(("c16", -1.0, -2.0), -1.00, "pass"), (("c16", -1.0, -2.0), -1.01, "stop"), (("c16", -1.0, -2.0), -1.99, "stop"),
-             (("c16", -1.0, -2.0), -2.00, "fail"), (("c8", -1.0, -2.0), 0.5, "pass"), (("poisson", 0.0, -1.5), 0.0, "pass"),
-             (("poisson", 0.0, -1.5), -0.01, "stop"), (("poisson", 0.0, -1.5), -1.49, "stop"), (("poisson", 0.0, -1.5), -1.50, "fail")]
+             (("c16", -1.0, -2.0), -2.00, "stop"),
+             (("c16", -1.0, -2.0), -2.01, "fail"), (("c8", -1.0, -2.0), 0.5, "pass"), (("poisson", 0.0, -1.5), 0.0, "pass"),
+             (("poisson", 0.0, -1.5), -0.01, "stop"), (("poisson", 0.0, -1.5), -1.49, "stop"), (("poisson", 0.0, -1.5), -1.50, "stop"),
+             (("poisson", 0.0, -1.5), -1.51, "fail")]
     verdicts = all(module.band(step, value, pass_at, fail_below) == wanted for (step, pass_at, fail_below), value, wanted in table)
-    check(verdicts, "arm_gate.py's decode bands: >= pass bound pass, down to the fail bound stop, below fail (nine cases)")
-    ptable = [(-2.00, "pass"), (2.00, "pass"), (-2.01, "stop"), (2.01, "stop"), (-3.00, "fail")]
-    check(all(module.prefill_band(value) == wanted for value, wanted in ptable), "arm_gate.py's prefill bands: five cases")
+    check(verdicts, "arm_gate.py's decode bands: at or above the pass bound pass, from the fail bound up to it stop, below fail (eleven cases)")
+    ptable = [(-2.00, "pass"), (2.00, "pass"), (-2.01, "stop"), (2.01, "stop"), (-3.00, "stop"), (-3.01, "fail")]
+    check(all(module.prefill_band(value) == wanted for value, wanted in ptable), "arm_gate.py's prefill bands: six cases")
     temp = Path(tempfile.mkdtemp(prefix="item101-proxy-"))
     c1 = REPO / "experiments/2026-12-13-copy31-dead-rows-starvation/receipts/rt1213w/suites/ctrl-ss/ctrl/c1.json"
     dirs = []
@@ -524,7 +528,7 @@ def scripts_on_real_lines():
     shutil.rmtree(temp, ignore_errors=True)
     suite = json.loads((EXP / "c1-tool-proxy/suite.json").read_text())
     check(sonar.module("suite").check(suite) == [] and suite["steps"][0]["args"]["natural_length"] is True
-          and suite["steps"][0]["args"]["concurrency"] == 1 and "tools" not in json.dumps(suite),
+          and suite["steps"][0]["args"]["concurrency"] == 1 and "tools" not in json.dumps(suite["steps"][0]["args"]),
           "c1-tool-proxy/suite.json passes Sonar's suite check: one run step, one stream, natural length, no tools in the request")
     tree = REPO / ".work/item101-tree"
     if tree.is_dir():
@@ -637,10 +641,14 @@ def facts(text: str):
             renders[key] = subprocess.run([str(REPO / "bin/spark"), "--cluster-config", arm, "render", "spark-eb1a"], cwd=REPO, text=True,
                                           capture_output=True, stdin=subprocess.DEVNULL,
                                           env=dict(os.environ, PATH=f"{os.environ.get('PATH', '')}")).stdout.split()
-        control, arm0, arm1 = (set(renders[k]) for k in ("control", "arm0", "arm1"))
-        check(renders["control"] and arm0 - control == {"spark-ds41f:copy31-image-1"} and control - arm0 == {"spark-ds41f:1201"},
+        import collections
+        counter = {k: collections.Counter(v) for k, v in renders.items()}
+        control, arm0, arm1 = (counter[k] for k in ("control", "arm0", "arm1"))
+        check(renders["control"] and arm0 - control == {"spark-ds41f:copy31-image-1": 1} and control - arm0 == {"spark-ds41f:1201": 1},
               "render: Arm 0 against the control differs in the image name only")
-        check(arm1 - arm0 == SWITCHES | {"--env"} and not (arm0 - arm1), "render: Arm 1 against Arm 0 differs in the seven switch variables (each with --env) only")
+        wanted = collections.Counter({**{s: 1 for s in SWITCHES}, "--env": 7})
+        check(arm1 - arm0 == wanted and not (arm0 - arm1), "render: Arm 1 against Arm 0 differs in the seven switch variables (each with --env) only"
+              + ("" if arm1 - arm0 == wanted else f"; arm1 - arm0 = {dict(arm1 - arm0)}, arm0 - arm1 = {dict(arm0 - arm1)}"))
     else:
         print("SKIP render checks: config/nodes-switched.local.json (the site's node map) is not in this checkout")
     timetable(text)
@@ -656,11 +664,14 @@ def timetable(text: str):
     headings_ok = all((int(b) and (int(a), int(b)) in table) or int(a) in single for a, b in heads if a)
     total = int(rows[-1][2])
     point = re.findall(r"^\| (.+?) \| T\+(\d+) \| <1 min \| (\d+) min \|", text, re.M)
-    neighbours = [(a, b) for _, a, b, _, _ in rows if int(a) <= int(point[0][1]) == int(point[0][1]) <= int(b)] if point else []
+    point_at = int(point[0][1]) if point else -1
+    neighbours = [(a, b) for _, a, b, _, _ in rows if int(a) <= point_at <= int(b)]
     check(len(rows) == 19 and len(point) == 1 and chained and minutes and headings_ok and rows[0][1] == "0" and total == 403
-          and [int(a) for a, _ in neighbours] == [102],
+          and [int(a) for a, _ in neighbours] == [79, 102],
           f"timetable: 19 spanned rows from T+0 plus one point row (6.3, at T+{point[0][1] if point else '?'} between its neighbours), "
-          f"chained end to start, each row's minutes equal its span, every step heading in the table, last row ends at T+{total}")
+          f"chained end to start, each row's minutes equal its span, every step heading in the table, last row ends at T+{total}; "
+          f"detail rows={len(rows)} point={len(point)} chained={chained} minutes={minutes} headings={headings_ok} first={rows[0][1]} "
+          f"neighbours={[a for a, _ in neighbours]} outside={[h for h in heads if h[1] and (int(h[0]), int(h[1])) not in table]}")
     check(f"T+{total}" in text and '| 硬线（默认） | T+540 |' in text and 'WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-540}"' in text,
           "the stated total (403 minutes) and the default hard line (540) agree between section 11 and the 0.1 block")
 

@@ -37,7 +37,7 @@ def run(*command: str) -> subprocess.CompletedProcess:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 5:
+    if len(argv) != 6:
         print(__doc__.splitlines()[0])
         return 2
     tree, image, label, snapshot, out = argv[1], argv[2], argv[3], argv[4], Path(argv[5]).expanduser()
