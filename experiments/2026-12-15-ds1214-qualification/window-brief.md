@@ -61,7 +61,7 @@ mkdir -p ~/rt1215
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "QUALITY_HARNESS=${QUALITY_HARNESS:-<unset>}"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; } | tee ~/rt1215/0-dispatch.txt
 ```
 
-`WINDOW_SHA` 是窗口分支 `aotsukiqx/ds1214-qualification-window` 上那个提交的完整 SHA（`3b6d47277` 加一个提交）。
+`WINDOW_SHA` 是窗口分支 `aotsukiqx/ds1214-qualification-window` 上那个提交的完整 SHA（`3b6d47277` 加两个提交：备件，和对任务书的一处修正）。
 `QUALITY_HARNESS` 是含 `.work/quality-eval-prep` 的本机检出路径，没有就留空。`WINDOW_HARD_MIN` 是生产必须回来的硬线（分钟）。
 
 ## 1. 准备与只读预检（T+0 到 T+8，预计 8 分钟）
@@ -249,26 +249,33 @@ EOF
 ## 3. 中继窗口提交到四个节点（T+11 到 T+14，预计 3 分钟）
 
 四个节点都要检出窗口提交：臂文件和两个脚本都在它里面。走 git bundle，不走 `git pull`、不走 `cluster sync`。bundle 的基是
-`3b6d47277`（四节点都有），范围 `3b6d47277..$WINDOW_SHA`，正好一个提交。bundle 必须用一个引用名创建（给裸 SHA 时 git
-报 `cannot create empty bundle`），所以先取到一个临时引用，打完包删掉它。
+`3b6d47277`（四节点都有），范围 `3b6d47277..$WINDOW_SHA`。bundle 必须用一个引用名创建（给裸 SHA 时 git 报
+`cannot create empty bundle`），所以先取到一个临时引用，打完包删掉它。整段放在一个函数里：检查不过时它打印原因并返回，
+不会关掉你的 shell（此时生产已停，`T0` 和三个变量还要用）。
 
 本机，在任意含 `fork` 远端的检出里（当前目录就是它）：
 
 ```sh
 S=experiments/2026-12-15-ds1214-qualification/scripts
-git fetch fork +aotsukiqx/ds1214-qualification-window:refs/ds1214-window/head </dev/null
-[ "$(git rev-parse refs/ds1214-window/head)" = "$WINDOW_SHA" ] || { echo "relay tip is $(git rev-parse refs/ds1214-window/head), not WINDOW_SHA"; exit 1; }
-[ "$(git rev-list --count 3b6d4727775487669019d6c3d74c008cd61b75c0..$WINDOW_SHA)" = 1 ] || { echo "WINDOW_SHA is not one commit over 3b6d47277"; exit 1; }
-git bundle create /tmp/ds1214.bundle 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head
-git bundle list-heads /tmp/ds1214.bundle
-git update-ref -d refs/ds1214-window/head
-H_DROP=$(git show $WINDOW_SHA:$S/drop-engram-packed.py | shasum -a 256 | cut -c1-64)
-H_RESTORE=$(git show $WINDOW_SHA:$S/restore.sh | shasum -a 256 | cut -c1-64)
-echo "H_DROP=$H_DROP H_RESTORE=$H_RESTORE" | tee ~/rt1215/3-relay-local.txt
-scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null
+relay_pack() {
+  git fetch fork +aotsukiqx/ds1214-qualification-window:refs/ds1214-window/head </dev/null || { echo "fetch failed"; return 1; }
+  tip=$(git rev-parse refs/ds1214-window/head)
+  [ "$tip" = "$WINDOW_SHA" ] || { git update-ref -d refs/ds1214-window/head; echo "relay tip is $tip, not WINDOW_SHA"; return 1; }
+  git merge-base --is-ancestor 3b6d4727775487669019d6c3d74c008cd61b75c0 refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; echo "the relay tip does not descend from 3b6d47277"; return 1; }
+  echo "commits over 3b6d47277: $(git rev-list --count 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head)"
+  git bundle create /tmp/ds1214.bundle 3b6d4727775487669019d6c3d74c008cd61b75c0..refs/ds1214-window/head || { git update-ref -d refs/ds1214-window/head; return 1; }
+  git bundle list-heads /tmp/ds1214.bundle
+  git update-ref -d refs/ds1214-window/head
+  H_DROP=$(git show "$WINDOW_SHA:$S/drop-engram-packed.py" | shasum -a 256 | cut -c1-64)
+  H_RESTORE=$(git show "$WINDOW_SHA:$S/restore.sh" | shasum -a 256 | cut -c1-64)
+  echo "H_DROP=$H_DROP H_RESTORE=$H_RESTORE" | tee ~/rt1215/3-relay-local.txt
+  scp /tmp/ds1214.bundle sparkeb1a:/tmp/ds1214.bundle </dev/null
+}
+relay_pack
 ```
 
-期望：`list-heads` 一行，`$WINDOW_SHA refs/ds1214-window/head`。两个哈希取自提交本身（`git show`），不依赖工作树。
+期望：`commits over 3b6d47277: 2`；`list-heads` 一行，`$WINDOW_SHA refs/ds1214-window/head`。两个哈希取自提交本身（`git show`），不依赖工作树。
+检查不过（函数打印原因、返回 1）：停，问协调员，不要往下走。
 头节点分发、四节点检出、两个脚本拷到检出之外（恢复时检出已经退回，检出里的副本就没了）：
 
 ```sh
