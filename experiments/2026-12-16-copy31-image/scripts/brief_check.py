@@ -193,6 +193,8 @@ def static(text: str):
     local_tees = set()
     inside = set()
     for block in re.findall(r"```sh\n(.*?)\n```", text, re.S):
+        # a tee on a heredoc's opener line runs on the Mac (the body is the remote part): a local receipt
+        local_tees |= set(re.findall(r"<<'EOF'[^\n]*tee ~/rt1216ci/([0-9a-z-]+)\.txt", block))
         local_part = re.sub(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", lambda m: "\n" * m.group(1).count("\n"), block + "\n", flags=re.S)
         local_tees |= set(re.findall(r"tee ~/rt1216ci/([0-9a-z-]+)\.txt", local_part))
         for body in re.finditer(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", block + "\n", re.S):
