@@ -1,0 +1,21 @@
+recipe.py:overlay line -> ['cluster = _merge(base, arm.get("set", {}))']
+recipe.py:_merge body -> ['out[key] = _merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) else copy.deepcopy(value)']
+
+base models  : ['v41-flash', 'v41-flash-1017', 'v41-flash-1017-local']
+set.models   : ['v41-flash-1214-local']
+merged models: ['v41-flash', 'v41-flash-1017', 'v41-flash-1017-local', 'v41-flash-1214-local']
+base entries kept unchanged: True
+new entry present: {'hub': '{home}/nvmodels', 'snapshot': 'DeepSeek-V4.1-Flash-1214'}
+selected model: v41-flash-1214-local
+
+if set.models REPLACED the dict, models would be: ['v41-flash-1214-local']
+
+  benchmark_reference: 'manifests/suites/2026-12-01-spark-ds41f-1201-tp4-switched' -> '<absent>'
+  model: 'v41-flash-1017-local' -> 'v41-flash-1214-local'
+  models.v41-flash-1214-local.hub: '<absent>' -> '{home}/nvmodels'
+  models.v41-flash-1214-local.snapshot: '<absent>' -> 'DeepSeek-V4.1-Flash-1214'
+  notes: '<absent>' -> "Qualification arm: the production shape tp4-switched-eb1a of config/cluster.json (image spark-ds41f:1201, SPARK_DS41F_PREFILL_CHUNK_TIER=8192, the two production mounts) serving the 1214 weights instead of 1017. It overlays the production shape, not experiments/2026-11-29-site-on-main/tp4-switched.json: that site arm renders spark-ds41f:onmain-c77-1, an image the 2026-12-15 disk cleanup removed from every node, and carries no 8192 prefill tier, so a start from it would neither boot nor match production. The only change is the model: a new entry added beside the recipe's three (set.models merges), pointing at the node-local DeepSeek-V4.1-Flash-1214 snapshot. The 1017 Engram .packed files must be deleted before every start from this arm (scripts/drop-engram-packed.py): the reader reuses any file of the expected size regardless of the weights that produced it."
+  serve_args[0]: '/hub/DeepSeek-V4.1-Flash-1017' -> '/hub/DeepSeek-V4.1-Flash-1214'
+  shape: 'tp4-switched-eb1a' -> '<absent>'
+
+popped from the arm by overlay() -> shape: None  benchmark_reference: None
