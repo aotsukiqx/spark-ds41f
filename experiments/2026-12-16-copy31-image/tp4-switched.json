@@ -1,0 +1,16 @@
+{
+  "notes": "spark-eb1a site arm: the spark-ds41f-1214 recipe (config/cluster.json, shape tp4-switched-eb1a, the 1214 weights) on a candidate image: 1201's stack with vLLM 0875 (env-gated concave c1 copy31 + unclamped marginal dead-rows tau, ported from upstream #1361) and vLLM 0876 (always-on DeadRows/OnlineAcceptanceEstimator starvation escape, ported from upstream #1396): vLLM 0001..0876 (748 patches) on local-inference-lab/vllm 19f2c20e. The seven #1361 variables are unset here (default off); tp4-switched-arm1-dev.json sets them.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:copy31-image-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "a3fc638f0867c49f88a97484b66815d8f4b75126"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-16-copy31-image/upstreams.lock.json"
+  }
+}

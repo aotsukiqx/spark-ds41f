@@ -1,0 +1,11 @@
+{
+  "notes": "Arm 0 (default-invariance control, dev mode for the release-eb1a engine grid step): the candidate image tp4-switched.json with no SPARK_DS41F_* variable of #1361 set, plus VLLM_SERVER_DEV_MODE=1. Against experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json (the same-day control: production 1214 with VLLM_SERVER_DEV_MODE=1) its render differs in the image name only.",
+  "extends": {
+    "config": "experiments/2026-12-16-copy31-image/tp4-switched.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}
