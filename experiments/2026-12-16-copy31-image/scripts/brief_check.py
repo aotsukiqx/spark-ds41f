@@ -163,7 +163,7 @@ def static(text: str):
                                        input=inner.group(1) + "\n", text=True, capture_output=True).stderr.strip()
                 check(not error, f"block {index}: the PY heredoc compiles" + (f": {error}" if error else ""))
     readers = [line for line in lines if STDIN_READERS.search(line) and not line.lstrip().startswith("#") and "<<'" not in line]
-    naked = [line for line in readers if "</dev/null>" not in line]
+    naked = [line for line in readers if "</dev/null" not in line]
     check(bool(readers) and not naked, f"{len(readers)} stdin-reading command lines, all with </dev/null"
           + (f"; naked: {naked}" if naked else ""))
     found = [re.sub(r"\s*> \S+ </dev/null\s*$", "", line.strip()) for line in lines
@@ -184,15 +184,27 @@ def static(text: str):
     check(labels == ["arm0-r1", "arm0-r2", "arm1-r1", "arm1-r2", "ctrl-r1", "ctrl-r2"], f"the six proxy runs' labels: {labels}")
     sudo = [line.strip() for line in lines if re.search(r"(^|[;&|]\s*)sudo\b", line) and not line.lstrip().startswith("#")]
     check(not sudo, "sudo command lines in the sh blocks: 0" + (f"; found: {sudo}" if sudo else ""))
-    applies = [line.strip() for line in lines if "--apply" in line]
-    strangers = [line for line in applies if line not in APPLY_LINES and not line.startswith("nohup setsid bash ")]
+    unquote = lambda line: re.sub(r'"[^"]*"', '""', line.strip())
+    applies = [line for line in lines if "--apply" in unquote(line)]
+    allowed = {unquote(line) for line in APPLY_LINES}
+    strangers = [line for line in applies if unquote(line) not in allowed and not line.strip().startswith("nohup setsid bash ")]
     check(not strangers and len(applies) == 5, f"{len(applies)} --apply lines, each one of the five the brief means"
           + (f"; others: {strangers}" if strangers else ""))
-    tees = set(re.findall(r"tee ~/rt1216ci/([0-9a-z-]+)\.txt", text))
+    local_tees = set()
+    inside = set()
+    for block in re.findall(r"```sh\n(.*?)\n```", text, re.S):
+        local_part = re.sub(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", lambda m: "\n" * m.group(1).count("\n"), block + "\n", flags=re.S)
+        local_tees |= set(re.findall(r"tee ~/rt1216ci/([0-9a-z-]+)\.txt", local_part))
+        for body in re.finditer(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", block + "\n", re.S):
+            inside |= set(re.findall(r"tee ~/rt1216ci/([0-9a-z-]+)\.txt", body.group(1)))
     section12 = text[text.find("## 12. 回执落盘"):]
-    listed = set(re.findall(r"`([0-9a-z-]+)`", section12.split("- 头节点")[0]))
-    missing = sorted(tee for tee in tees if tee not in listed)
-    check(not missing, f"{len(tees)} local receipts teed to, every one named in section 12" + (f"; not named: {missing}" if missing else ""))
+    local_list = set(re.findall(r"`([0-9a-z-]+)`", section12.split("- 头节点")[0]))
+    head_list = set(re.findall(r"([0-9a-z-]+)\.txt", section12.split("- 头节点")[1])) if "- 头节点" in section12 else set()
+    missing_local = sorted(t for t in local_tees if t not in local_list)
+    missing_head = sorted(t for t in inside if t not in head_list and t not in local_list)
+    check(not missing_local and not missing_head,
+          f"{len(local_tees)} local receipts teed to, each named in section 12's local list; {len(inside)} head-side receipts, each named there"
+          + (f"; local not named: {missing_local}" if missing_local else "") + (f"; head not named: {missing_head}" if missing_head else ""))
     for needle in ("不是上游的 c1_edit", "+34.4 %", "`256.6`", "业主 12-16 裁定不补", "reused_true=8", "written_positive=0",
                    "reused_false=0", "不可比", "0e9623b89"):
         check(needle in text, f"the brief carries: {needle}")
@@ -206,6 +218,8 @@ def simulate_stop(body: str):
     (home / "nvmodels/spark-ds41f/bin").mkdir(parents=True)
     bin_dir.mkdir()
     calls = sim / "spark-calls.log"
+    ssh_log = sim / "ssh-attempts.log"
+    (bin_dir / "ssh").write_text(f'#!/bin/sh\necho "$*" >> {ssh_log}\necho "ssh REFUSED: $*" >&2\nexit 255\n')
     (bin_dir / "docker").write_text('#!/bin/sh\ncase "$*" in\n  *State.Running*) echo "${DOCKER_RUNNING:-true}";;\n  *) exit 0;;\nesac\n')
     (bin_dir / "nvidia-smi").write_text("#!/bin/sh\nexit 0\n")
     (bin_dir / "curl").write_text('''#!/usr/bin/env python3
@@ -297,7 +311,8 @@ if [ "$wf" = 1 ]; then echo "Engram packed rows layerY reused=True written_bytes
         ("the start itself failed", {"SIM_START_RC": "1"}, "0", 1, False),
     ]
     for label, extra, switches, expected_rc, expect_ok in cases:
-        env = dict(base, SIM_SWITCH="0", **extra)
+        env = dict(base, SIM_SWITCH="0")
+        env.update(extra)
         result = subprocess.run(["bash", str(checkout / f"experiments/{NAME}/scripts/boot-arm.sh"), arm, "arm0-b1",
                                  "spark-ds41f:copy31-image-1", switches], text=True, capture_output=True, env=env, check=False,
                                 stdin=subprocess.DEVNULL, cwd=str(checkout))
