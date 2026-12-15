@@ -1,0 +1,32 @@
+drwxrwxr-x  2 colin colin  4096 Dec 15 14:40 .
+drwxr-x--- 37 colin colin  4096 Dec 15 14:37 ..
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-141e.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-a89f.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-eb1a.txt
+-rwxrwxr-x  1 colin colin 10389 Dec 15 14:38 drop-engram-packed.py
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-141e.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-a89f.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-eb1a.txt
+-rw-rw-r--  1 colin colin     0 Dec 15 14:37 hb.log
+-rw-rw-r--  1 colin colin   392 Dec 15 14:37 hold.py
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-141e.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-a89f.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-eb1a.txt
+-rwxrwxr-x  1 colin colin  9628 Dec 15 14:38 restore.sh
+--- grep version: grep (GNU grep) 3.11
+--- rerun of the brief's guard
+grep -L rc=0
+--- per-file count of lines matching ^rc=0$
+/home/colin/rt1215/drop-1017.spark-141e.txt:1
+/home/colin/rt1215/drop-1017.spark-2fe7.txt:1
+/home/colin/rt1215/drop-1017.spark-a89f.txt:1
+/home/colin/rt1215/drop-1017.spark-eb1a.txt:1
+--- files listed by -L count: 0
+--- per-node: container state and engram directory listing (no sudo)
+spark-eb1a containers_all=spark-ds41f exited; packed_files=0 dir: 
+spark-141e containers_all=spark-ds41f exited; packed_files=0 dir: 
+spark-a89f containers_all=spark-ds41f exited; packed_files=0 dir: 
+spark-2fe7 containers_all=spark-ds41f exited; packed_files=0 dir: 

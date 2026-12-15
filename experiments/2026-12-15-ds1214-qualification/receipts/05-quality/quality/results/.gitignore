@@ -1,0 +1,5 @@
+# The root *.log rule would hide the runner's log, each client's watch.py transcript and the slow-down rule's log.
+!chain.log
+!traffic.log
+!*/client.log
+!traffic-watch.log

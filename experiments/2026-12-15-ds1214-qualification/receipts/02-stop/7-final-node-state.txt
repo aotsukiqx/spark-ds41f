@@ -1,0 +1,51 @@
+30M	.
+total 116
+drwxrwxr-x  7 colin colin  4096 Dec 15 17:46 .
+drwxr-x--- 37 colin colin  4096 Dec 15 17:00 ..
+-rw-rw-r--  1 colin colin  2828 Dec 15 15:07 boot-dev1-engram.txt
+-rw-rw-r--  1 colin colin  2868 Dec 15 14:45 boot1-engram.txt
+-rw-rw-r--  1 colin colin  2828 Dec 15 16:15 boot2-engram.txt
+drwxrwxr-x  2 colin colin  4096 Dec 15 14:55 det-b1
+drwxrwxr-x  2 colin colin  4096 Dec 15 15:16 det-b2
+drwxrwxr-x  2 colin colin  4096 Dec 15 16:24 det-b3
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-141e.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-a89f.txt
+-rw-rw-r--  1 colin colin   718 Dec 15 14:41 drop-1017.spark-eb1a.txt
+-rwxrwxr-x  1 colin colin 10389 Dec 15 15:05 drop-engram-packed.py
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-141e.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-a89f.txt
+-rw-rw-r--  1 colin colin   418 Dec 15 14:36 engram-before.spark-eb1a.txt
+drwxrwxr-x  2 colin colin  4096 Dec 15 17:46 failed-starts
+-rw-rw-r--  1 colin colin     0 Dec 15 14:37 hb.log
+-rw-rw-r--  1 colin colin   392 Dec 15 14:37 hold.py
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-141e.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-2fe7.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-a89f.txt
+-rw-rw-r--  1 colin colin   532 Dec 15 14:39 list-1017.spark-eb1a.txt
+-rwxrwxr-x  1 colin colin  9628 Dec 15 15:05 restore.sh
+drwxrwxr-x  3 colin colin  4096 Dec 15 14:57 suites
+/home/colin/rt1215/failed-starts
+total 8
+drwxrwxr-x 2 colin colin 4096 Dec 15 17:46 .
+drwxrwxr-x 7 colin colin 4096 Dec 15 17:46 ..
+no runs dir in checkout
+spark-eb1a HEAD=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 branch=0 bundles=/tmp/ds1214-dev-7a20e793d.bundle /tmp/ds1214.bundle 
+spark-141e HEAD=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 branch=0 bundles=/tmp/ds1214-dev-7a20e793d.bundle /tmp/ds1214.bundle 
+spark-a89f HEAD=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 branch=0 bundles=/tmp/ds1214-dev-7a20e793d.bundle /tmp/ds1214.bundle 
+spark-2fe7 HEAD=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 branch=0 bundles=/tmp/ds1214-dev-7a20e793d.bundle /tmp/ds1214.bundle 
+=== remove my two /tmp bundles on four nodes (no sudo) 2026-12-15T09:52:42Z
+spark-eb1a bundles_now=0
+spark-141e bundles_now=0
+spark-a89f bundles_now=0
+spark-2fe7 bundles_now=0
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_766514f5c8a5",
+  "since": "2026-12-15T06:37:00Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-15T09:52:00Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the 1214-weights qualification on the 1201 image (item 100); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "production restored at 2026-12-15T09:51:47Z; awaiting coordinator confirmation"
+4100549 python3 /home/colin/rt1215/hold.py

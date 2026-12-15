@@ -1,0 +1,4 @@
+WINDOW_SHA=cf89844029a2e8cbc2085caa2baa821a570c5a14
+QUALITY_HARNESS=/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness
+WINDOW_HARD_MIN=270
+T0 changed by the coordinator's instruction (msg_19191b798577, item 100): the brief's T0 was the start of step 1.1 at 2026-12-15T06:33:03Z; the precheck then paused for the owner's ruling on the two read-only sudo lines of section 1.3, so T0 is now the hold-writing time 2026-12-15T06:36:59Z (hold since 2026-12-15T06:37:00Z). Hard line = T0 + WINDOW_HARD_MIN = 2026-12-15T11:06:59Z.

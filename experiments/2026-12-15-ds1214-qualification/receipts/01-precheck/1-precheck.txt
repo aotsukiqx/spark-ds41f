@@ -1,0 +1,50 @@
+2026-12-15T06:35:47Z
+NO HOLD
+NO REQUEST
+== spark-eb1a up up 2 weeks, 4 days, 8 hours, 59 minutes
+3b6d4727775487669019d6c3d74c008cd61b75c0
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 47 hours
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f running true started 2026-12-13T07:53:44.228503311Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1017
+1214 weights present
+drwxr-xr-x 2 root root 4096 Nov 29 14:54 /home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+== spark-141e up up 2 weeks, 4 days, 8 hours, 59 minutes
+3b6d4727775487669019d6c3d74c008cd61b75c0
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 47 hours
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f running true started 2026-12-13T07:53:43.292407748Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1017
+1214 weights present
+drwxr-xr-x 2 root root 4096 Nov 29 14:54 /home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+== spark-a89f up up 2 weeks, 4 days, 8 hours, 59 minutes
+3b6d4727775487669019d6c3d74c008cd61b75c0
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 47 hours
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f running true started 2026-12-13T07:53:43.300155997Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1017
+1214 weights present
+drwxr-xr-x 2 root root 4096 Nov 29 14:54 /home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+== spark-2fe7 up up 2 weeks, 4 days, 8 hours, 59 minutes
+3b6d4727775487669019d6c3d74c008cd61b75c0
+dirty=0
+ps spark-ds41f spark-ds41f:1201 Up 47 hours
+image spark-ds41f:1201 sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f running true started 2026-12-13T07:53:43.538748956Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1017
+1214 weights present
+drwxr-xr-x 2 root root 4096 Nov 29 14:54 /home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+health 200
+models 200
+"root":"/hub/DeepSeek-V4.1-Flash-1017"
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+inactive
+spark-eb1a no probe process
+spark-141e no probe process
+spark-a89f no probe process
+spark-2fe7 no probe process
+/dev/nvme0n1p2  3.7T  1.5T  2.0T  43% /
