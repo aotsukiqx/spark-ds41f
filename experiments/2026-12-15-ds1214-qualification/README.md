@@ -133,7 +133,7 @@ one decimal, ROUND_HALF_UP), here, in the brief's two sentences and in `suite_li
 
 **Timetable**: 48 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
 come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;
-relay 34 s; API ready +117.6 s with the repack). For 4.1 (the drop), the coordinator's ruling of 2026-12-15: expected 3 minutes = the previous 2 + 1; the extra minute covers the drop script's list mode (window 1, about 25 s, head node 14:39:52) and the hash gate (milliseconds).
+relay 34 s; API ready +117.6 s with the repack). For 4.1 (the drop), the coordinator's ruling of 2026-12-15: expected 3 minutes = the previous 2 + 1; the extra minute covers the drop script's list mode (window 1, about 25 s, head node 06:39:52Z) and the hash gate (milliseconds).
 4.3 and 4.4 come from the 1201 records (6 min 01 s; 21 min 45 s), 5.1 from window 1's restore
 (measured 4 min 37 s, 09:46:52Z to 09:51:29Z; expected 6 minutes), 5.2 is 12-13's minute for the
 hold refresh and tables plus an unmeasured fetch. Skip rule (the coordinator's ruling of 2026-12-15):
