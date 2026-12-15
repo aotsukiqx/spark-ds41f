@@ -1,0 +1,25 @@
+test_absent_target_is_nothing_to_do (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_absent_target_is_nothing_to_do) ... ok
+test_list_mode_removes_nothing_and_consults_no_docker (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_list_mode_removes_nothing_and_consults_no_docker) ... ok
+test_other_packed_name_remains_and_fails (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_other_packed_name_remains_and_fails) ... ok
+test_other_running_labelled_container_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_other_running_labelled_container_refuses) ... ok
+test_protected_1017_weights_refuse (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_protected_1017_weights_refuse) ... ok
+test_protected_1214_weights_refuse (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_protected_1214_weights_refuse) ... ok
+test_protected_dsv41_engram_refuse (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_protected_dsv41_engram_refuse) ... ok
+test_protected_target_directory_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_protected_target_directory_refuses)
+The whole checkout is a link into ~/dsv41-engram: every file to remove lies under it. ... ok
+test_removes_only_the_two_files_and_prints_size_and_hash (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_removes_only_the_two_files_and_prints_size_and_hash) ... ok
+test_root_home_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_root_home_refuses) ... ok
+test_running_container_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_running_container_refuses) ... ok
+test_stopped_container_allows (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_stopped_container_allows) ... ok
+test_sudo_user_home_is_used (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_sudo_user_home_is_used) ... ok
+test_symlink_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_symlink_refuses) ... ok
+test_target_that_is_a_file_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_target_that_is_a_file_refuses) ... ok
+test_unreachable_docker_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_unreachable_docker_refuses) ... ok
+test_unwritable_target_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_unwritable_target_refuses) ... ok
+test_without_a_home_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_without_a_home_refuses) ... ok
+test_without_docker_refuses (tests.test_ds1214_drop_engram_packed.DropEngramPackedTests.test_without_docker_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.864s
+
+OK

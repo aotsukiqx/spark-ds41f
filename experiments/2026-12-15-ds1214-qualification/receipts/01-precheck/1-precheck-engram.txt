@@ -1,0 +1,16 @@
+spark-eb1a: -rw-r--r-- 1 root root 26214780928 2026-11-29T14:53:46Z engram-layer1-tp4-rank0.packed
+spark-eb1a: -rw-r--r-- 1 root root 26215489536 2026-11-29T14:54:00Z engram-layer14-tp4-rank0.packed
+spark-eb1a: 9871f52eddddfa79d6d22526a3632e03c4816ccfa106ef42bbc97070f2688dbf  engram-layer1-tp4-rank0.packed
+spark-eb1a: 38dfc5689687aa5b547033a79b32cc305a8eed9bb74627c66d6fe93a467b1b2d  engram-layer14-tp4-rank0.packed
+spark-a89f: -rw-r--r-- 1 root root 26214809600 2026-11-29T14:53:46Z engram-layer1-tp4-rank1.packed
+spark-a89f: -rw-r--r-- 1 root root 26215530496 2026-11-29T14:54:00Z engram-layer14-tp4-rank1.packed
+spark-a89f: 11ec63f66587742a70dde02bab9db14391f60c6a308a3a20b455673b6fb85fb5  engram-layer1-tp4-rank1.packed
+spark-a89f: e02502c87044568c79378a00e53ead62ec7eb8b7523e4729e64a92c218b3901c  engram-layer14-tp4-rank1.packed
+spark-2fe7: -rw-r--r-- 1 root root 26214830080 2026-11-29T14:53:46Z engram-layer1-tp4-rank2.packed
+spark-2fe7: -rw-r--r-- 1 root root 26215563264 2026-11-29T14:54:00Z engram-layer14-tp4-rank2.packed
+spark-2fe7: b2ca69ca23d169cdba893d73bc8fac66ac0f928a35952696b1d684b51e446671  engram-layer1-tp4-rank2.packed
+spark-2fe7: ad1158b5fcb0a13f85b1410cf776e95c122891d419580729b6e315b5b2421ead  engram-layer14-tp4-rank2.packed
+spark-141e: -rw-r--r-- 1 root root 26214871040 2026-11-29T14:53:45Z engram-layer1-tp4-rank3.packed
+spark-141e: -rw-r--r-- 1 root root 26215579648 2026-11-29T14:54:00Z engram-layer14-tp4-rank3.packed
+spark-141e: ffcd97a354a9c6bb530e138e12526c23775def3578b53fcb3b1e22ad3860bdeb  engram-layer1-tp4-rank3.packed
+spark-141e: d7dbfa427bcc7446894f177901cbe49ddedabd0ef9d233858d0371c9ef62243f  engram-layer14-tp4-rank3.packed

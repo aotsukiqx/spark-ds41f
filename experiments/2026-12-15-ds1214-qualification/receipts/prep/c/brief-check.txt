@@ -1,0 +1,71 @@
+21 sh blocks
+PASS block 1: bash -n
+PASS block 2: bash -n
+PASS block 3: bash -n
+PASS block 4: bash -n
+PASS block 4: heredoc body bash -n
+PASS block 4: the body keeps no opener line
+PASS block 5: bash -n
+PASS block 5: heredoc body bash -n
+PASS block 5: the body keeps no opener line
+PASS block 6: bash -n
+PASS block 7: bash -n
+PASS block 7: heredoc body bash -n
+PASS block 7: the body keeps no opener line
+PASS block 7: the PY heredoc compiles
+PASS block 8: bash -n
+PASS block 8: heredoc body bash -n
+PASS block 8: the body keeps no opener line
+PASS block 9: bash -n
+PASS block 10: bash -n
+PASS block 10: heredoc body bash -n
+PASS block 10: the body keeps no opener line
+PASS block 11: bash -n
+PASS block 11: heredoc body bash -n
+PASS block 11: the body keeps no opener line
+PASS block 12: bash -n
+PASS block 12: heredoc body bash -n
+PASS block 12: the body keeps no opener line
+PASS block 13: bash -n
+PASS block 13: heredoc body bash -n
+PASS block 13: the body keeps no opener line
+PASS block 14: bash -n
+PASS block 14: heredoc body bash -n
+PASS block 14: the body keeps no opener line
+PASS block 15: bash -n
+PASS block 15: heredoc body bash -n
+PASS block 15: the body keeps no opener line
+PASS block 16: bash -n
+PASS block 16: heredoc body bash -n
+PASS block 16: the body keeps no opener line
+PASS block 17: bash -n
+PASS block 17: heredoc body bash -n
+PASS block 17: the body keeps no opener line
+PASS block 18: bash -n
+PASS block 19: bash -n
+PASS block 20: bash -n
+PASS block 20: heredoc body bash -n
+PASS block 20: the body keeps no opener line
+PASS block 20: the PY heredoc compiles
+PASS block 21: bash -n
+13 heredoc bodies
+PASS 40 stdin-reading command lines, all with </dev/null
+PASS the six determinism commands appear verbatim, twice, in order: [0, 0, 2, 2, 4, 5, 0, 0, 2, 2, 4, 5]
+PASS both token_determinism_text.py lines of both boots carry --tokens 192 --long-lines 700 --wide
+PASS two suite commands, both with --compare none --allow-mismatch --cool-below 60 and no --cool-timeout
+PASS restore.sh exists beside this check
+PASS drop-engram-packed.py exists beside this check
+PASS det_compare.py exists beside this check
+PASS suite_lines.py exists beside this check
+PASS one stop-gate body found
+PASS stop gate: metrics unreachable: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS stop gate: one metric line missing: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown', 'unknown']
+PASS stop gate: in flight 3: rc=2 (expected 2), cluster stop called 0 time(s) (expected 0), in_flight readings ['3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3']
+PASS stop gate: drained to 0: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['0']
+PASS stop gate: drains after three busy polls: rc=255 (expected 255), cluster stop called 1 time(s) (expected 1), in_flight readings ['3', '3', '3', '0']
+PASS stop gate: production already stopped: rc=0 (expected 0), cluster stop called 0 time(s) (expected 0), in_flight readings []
+ssh calls refused by the stub during the simulation: 2
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+    -n spark-eb1a echo "$(hostname) containers=$(docker ps -q | wc -l) apps=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l)"
+PASS no call to a real alias was attempted (only the body's inner node loop reached the stub)
+brief check: every check passed

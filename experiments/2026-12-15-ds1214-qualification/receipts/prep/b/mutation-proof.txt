@@ -1,0 +1,18 @@
+script experiments/2026-12-15-ds1214-qualification/scripts/drop-engram-packed.py
+unmutated: rc=0 Ran 19 tests in 1.862s; OK
+no-protection-1017: rc=1 killed; failed: test_protected_1017_weights_refuse
+    AssertionError: 'protected' not found in 'drop-engram-packed: REFUSED: not a regular file, a symbolic link: /private/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/ds1214-drop-7287d_qa/home/nvmodels/
+no-protection-1214: rc=1 killed; failed: test_protected_1214_weights_refuse
+    AssertionError: 'protected' not found in 'drop-engram-packed: REFUSED: not a regular file, a symbolic link: /private/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/ds1214-drop-fmq8aoa_/home/nvmodels/
+no-protection-dsv41-engram: rc=1 killed; failed: test_protected_dsv41_engram_refuse, test_protected_target_directory_refuses
+    AssertionError: 'protected' not found in 'drop-engram-packed: REFUSED: not a regular file, a symbolic link: /private/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/ds1214-drop-1zoqcc8s/home/nvmodels/
+    AssertionError: 'protected' not found in 'drop-engram-packed: REFUSED: the target directory resolves elsewhere: /private/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/ds1214-drop-a085ntfj/home/nvmod
+no-running-container-refusal: rc=1 killed; failed: test_running_container_refuses
+    AssertionError: 0 != 2 : 
+no-running-labelled-container-refusal: rc=1 killed; failed: test_other_running_labelled_container_refuses
+    AssertionError: 0 != 2 : 
+no-symlink-refusal: rc=1 killed; failed: test_symlink_refuses
+    AssertionError: 0 != 2 : 
+no-exact-target: rc=1 killed; failed: test_protected_target_directory_refuses
+    AssertionError: 'resolves elsewhere' not found in 'drop-engram-packed: REFUSED: protected /private/var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/ds1214-drop-77cl63lv/home/dsv41-engram: the target di
+mutations surviving: 0 of 7

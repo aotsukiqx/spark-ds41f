@@ -1,0 +1,8 @@
+drop-engram-packed: node=spark-eb1a uid=1000 mode=list
+drop-engram-packed: home=/home/colin
+drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+drop-engram-packed: packed engram-layer1-tp4-rank0.packed bytes=26214780928 sha256=9871f52eddddfa79 mtime=1795935226
+drop-engram-packed: packed engram-layer14-tp4-rank0.packed bytes=26215489536 sha256=38dfc5689687aa5b mtime=1795935240
+drop-engram-packed: candidates=2 (two per node are expected)
+drop-engram-packed: list only: nothing removed
+rc=0

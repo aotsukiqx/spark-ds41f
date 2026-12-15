@@ -1,6 +1,32 @@
 # Current state
 
-Production on this site is **spark-ds41f-1201** ([config/cluster.json](../config/cluster.json), frozen in
+Production on this site is **spark-ds41f-1214** ([config/cluster.json](../config/cluster.json), frozen in
+[releases/spark-ds41f-1214](../releases/spark-ds41f-1214/)), serving DeepSeek-V4.1-Flash-1214 from node-local
+weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
+and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-15 as
+[`2026-12-15-spark-ds41f-1214`](../manifests/baselines/2026-12-15-spark-ds41f-1214.json)
+([record](../experiments/2026-12-15-ds1214-qualification/README.md)): `1201`'s image, stack and patch series
+unchanged, the weights alone swapped from 1017 to 1214 (`v41-flash-1214-local`,
+`{home}/nvmodels/DeepSeek-V4.1-Flash-1214` on every node); nothing was built. Image `spark-ds41f:1201`
+(`sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f`, built 2026-12-01; its in-image gate
+is `1201`'s). The GLP vector is still the 1017 one; there is no 1214 vector. Qualified in two windows on
+2026-12-15 on the production image: the first 1214 start repacked the eight Engram files (`reused=False` on
+every line, `written_bytes` above zero); temperature-0 outputs are identical over six runs on each of three
+boots and equal across the boots (not compared with `1017`'s digests, the weights having changed). Against
+`1201`'s record with `release-eb1a` on two boots: `c16` `275.517` / `274.823` against `274.937` and `c8`
+`208.107` / `207.723` against `208.120` output tok/s (the two boots differ by `0.25 %` and `0.18 %`), engine
+decode grid `+0.30%` ±`0.09%` on both boots (`same` against the recorded A/A floor, `0.37 %`; `worse` as a
+single pair), prefill `32K..262K` `-0.01..+0.68%` on boot 1 and `+1.25..+1.90%` on boot 2. `single-stream c1
++0.83%` ±`2.85%` (`same`); sampled `c16 +0.46%`, `c8 -0.99%`, `c1 +1.59%` (`same`). tool-eval-bench `90`
+against `1017`'s `92` (the bench's scaled scores; raw `187` against `192` of `208` over the same `104`
+scenarios, each run once, no repeat: nine scenarios moved, six down and three up); LongBench v2 pilot `9/12`
+against `9/12`. In the second release boot's watch (`conditions.json`) the lowest `MemAvailable` is `18.90 GiB`
+on the head with `0.0 GiB` swap growth. Rollback is `site/on-main` at `3b6d47277` with `spark-ds41f:1201` on
+the 1017 weights, after deleting 1214's `.packed` files (the reader reuses a packed file whatever weights
+produced it). The paragraphs below describe the upstream repository's releases; every other shape keeps their
+references.
+
+Before `spark-ds41f-1214`, this site's production was **spark-ds41f-1201** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1201](../releases/spark-ds41f-1201/)), serving DeepSeek-V4.1-Flash-1017 from node-local
 weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
 and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-01 as
@@ -31,8 +57,7 @@ on the bench's thermal guard on `spark-141e` (80 C); run by hand through Sonar's
 (183.7 against 183.5 tok/s), and the 8,192 tier did not run it. In the 8,192 boot's watch (`conditions.json`)
 the lowest `MemAvailable` is `18.91 GiB` on the head with `0.0 GiB` swap growth, and `spark-141e`'s GPU at
 most `78 C` with `0 ms` in thermal slowdown; API ready at `+78.3 s`, the memory guards on every node at
-`+78.6 s`. Rollback is `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`. The paragraphs below describe the
-upstream repository's releases; every other shape keeps their references.
+`+78.6 s`. Rollback is `site/on-main` at `dcebc4d5b` with `spark-ds41f:1129`.
 
 Before `spark-ds41f-1201`, this site's production was **spark-ds41f-1129** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1129](../releases/spark-ds41f-1129/)), serving DeepSeek-V4.1-Flash-1017 from node-local
@@ -416,8 +441,8 @@ rollback.
 <!-- BEGIN GENERATED: active-settings -->
 | Setting | Active value |
 | --- | --- |
-| Promoted baseline | `2026-12-01-spark-ds41f-1201` (`spark-ds41f-1201`, frozen in `releases/spark-ds41f-1201/`); default shape `tp4-ring` |
-| Served models | `deepseek-v4.1-flash` (`deepseek-ai/DeepSeek-V4.1-Flash-1017`, revision `1bae0e10`) and per-request GLP-steered `deepseek-v4.1-flash-weightless` (`msuiche/DeepSeek-V4.1-Flash-1017-abliterated-cyber-GLP-27-L11-37-a3.5`, revision `4d570926`) |
+| Promoted baseline | `2026-12-15-spark-ds41f-1214` (`spark-ds41f-1214`, frozen in `releases/spark-ds41f-1214/`); default shape `tp4-ring` |
+| Served models | `deepseek-v4.1-flash` (`deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `8108c1f4`) and per-request GLP-steered `deepseek-v4.1-flash-weightless` (`msuiche/DeepSeek-V4.1-Flash-1017-abliterated-cyber-GLP-27-L11-37-a3.5`, revision `4d570926`) |
 | Kernel backend | TileLang only (`kernel_backend: tilelang`, vLLM 0493-0496): TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (`16c9ce75`), DeepSeek TileKernels 2.0.0 (`cb2fa41c`), sparknet 0.6.0 (`98425414`) one-shot RoCE collectives; every serving kernel is TileLang including the vision tower, CED row selection, RoPE, compressor, KV writers, Engram gate/hash/gather, sparse MLA, WO projection, drafter context-KV, sampling and block verification |
 | Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-11-30-sched-yield/vllm/series` (746 patches, patch head `18dafa86`, tree `e57e1f2f`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
 | Image | `spark-ds41f:1201` (built as `spark-ds41f:sched-yield-2`, `sha256:c289f4feda3f`), one digest on all ranks, built by `bin/spark build` |

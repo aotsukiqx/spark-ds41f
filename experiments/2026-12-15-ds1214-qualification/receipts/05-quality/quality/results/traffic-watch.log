@@ -1,0 +1,9 @@
+{"at": "2026-12-15T17:18:43+08:00", "interval_s": 3.5, "why": "start"}
+Traceback (most recent call last):
+  File "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/traffic_watch.py", line 66, in <module>
+    main()
+    ~~~~^^
+  File "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/traffic_watch.py", line 44, in main
+    with open(args.metrics, 'rb') as handle:
+         ~~~~^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/colin/rt1215/quality/results/metrics.jsonl'

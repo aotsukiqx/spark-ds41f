@@ -1,0 +1,183 @@
+2026-12-15T09:46:52Z restore: start on spark-eb1a (uid 1000), checkout /home/colin/nvmodels/spark-ds41f
+node=spark-eb1a host=spark-eb1a sha=7a20e793d2d1613d4e20e69f281430f23d18a3f8 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+node=spark-141e host=spark-141e sha=7a20e793d2d1613d4e20e69f281430f23d18a3f8 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+node=spark-a89f host=spark-a89f sha=7a20e793d2d1613d4e20e69f281430f23d18a3f8 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+node=spark-2fe7 host=spark-2fe7 sha=7a20e793d2d1613d4e20e69f281430f23d18a3f8 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+2026-12-15T09:46:54Z stopping the engine that runs (whichever profile started it)
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1201, started from experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+2026-12-15T09:47:02Z cluster stop rc=0
+2026-12-15T09:47:02Z node spark-eb1a is at 7a20e793d2d1613d4e20e69f281430f23d18a3f8: checking out 3b6d4727775487669019d6c3d74c008cd61b75c0
+spark-eb1a: spark-eb1a 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:47:03Z node spark-141e is at 7a20e793d2d1613d4e20e69f281430f23d18a3f8: checking out 3b6d4727775487669019d6c3d74c008cd61b75c0
+spark-141e: spark-141e 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:47:03Z node spark-a89f is at 7a20e793d2d1613d4e20e69f281430f23d18a3f8: checking out 3b6d4727775487669019d6c3d74c008cd61b75c0
+spark-a89f: spark-a89f 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:47:04Z node spark-2fe7 is at 7a20e793d2d1613d4e20e69f281430f23d18a3f8: checking out 3b6d4727775487669019d6c3d74c008cd61b75c0
+spark-2fe7: spark-2fe7 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:47:05Z node spark-eb1a: node=spark-eb1a host=spark-eb1a sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=false image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+2026-12-15T09:47:05Z node spark-141e: node=spark-141e host=spark-141e sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=false image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+2026-12-15T09:47:06Z node spark-a89f: node=spark-a89f host=spark-a89f sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=false image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+2026-12-15T09:47:06Z node spark-2fe7: node=spark-2fe7 host=spark-2fe7 sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=false image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+2026-12-15T09:47:06Z node spark-eb1a: removing packed Engram files
+spark-eb1a: drop-engram-packed: node=spark-eb1a uid=0 mode=apply
+spark-eb1a: drop-engram-packed: home=/home/colin
+spark-eb1a: drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+spark-eb1a: drop-engram-packed: spark-ds41f container: present and stopped
+spark-eb1a: drop-engram-packed: packed engram-layer1-tp4-rank0.packed bytes=26214780928 sha256=d3e5abbd10d0d07b mtime=1797317103
+spark-eb1a: drop-engram-packed: packed engram-layer14-tp4-rank0.packed bytes=26215489536 sha256=eef407cb90bee010 mtime=1797317128
+spark-eb1a: drop-engram-packed: candidates=2 (two per node are expected)
+spark-eb1a: drop-engram-packed: removed engram-layer1-tp4-rank0.packed
+spark-eb1a: drop-engram-packed: removed engram-layer14-tp4-rank0.packed
+spark-eb1a: drop-engram-packed: directory holds no *.packed file
+2026-12-15T09:47:36Z node spark-141e: removing packed Engram files
+spark-141e: drop-engram-packed: node=spark-141e uid=0 mode=apply
+spark-141e: drop-engram-packed: home=/home/colin
+spark-141e: drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+spark-141e: drop-engram-packed: spark-ds41f container: present and stopped
+spark-141e: drop-engram-packed: packed engram-layer1-tp4-rank3.packed bytes=26214871040 sha256=599219b11cf91690 mtime=1797317102
+spark-141e: drop-engram-packed: packed engram-layer14-tp4-rank3.packed bytes=26215579648 sha256=356dc1561c7c4193 mtime=1797317126
+spark-141e: drop-engram-packed: candidates=2 (two per node are expected)
+spark-141e: drop-engram-packed: removed engram-layer1-tp4-rank3.packed
+spark-141e: drop-engram-packed: removed engram-layer14-tp4-rank3.packed
+spark-141e: drop-engram-packed: directory holds no *.packed file
+2026-12-15T09:48:06Z node spark-a89f: removing packed Engram files
+spark-a89f: drop-engram-packed: node=spark-a89f uid=0 mode=apply
+spark-a89f: drop-engram-packed: home=/home/colin
+spark-a89f: drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+spark-a89f: drop-engram-packed: spark-ds41f container: present and stopped
+spark-a89f: drop-engram-packed: packed engram-layer1-tp4-rank1.packed bytes=26214809600 sha256=a92decfded602ef8 mtime=1797317103
+spark-a89f: drop-engram-packed: packed engram-layer14-tp4-rank1.packed bytes=26215530496 sha256=0f9901cc7e777b38 mtime=1797317121
+spark-a89f: drop-engram-packed: candidates=2 (two per node are expected)
+spark-a89f: drop-engram-packed: removed engram-layer1-tp4-rank1.packed
+spark-a89f: drop-engram-packed: removed engram-layer14-tp4-rank1.packed
+spark-a89f: drop-engram-packed: directory holds no *.packed file
+2026-12-15T09:48:36Z node spark-2fe7: removing packed Engram files
+spark-2fe7: drop-engram-packed: node=spark-2fe7 uid=0 mode=apply
+spark-2fe7: drop-engram-packed: home=/home/colin
+spark-2fe7: drop-engram-packed: target=/home/colin/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1
+spark-2fe7: drop-engram-packed: spark-ds41f container: present and stopped
+spark-2fe7: drop-engram-packed: packed engram-layer1-tp4-rank2.packed bytes=26214830080 sha256=bcf42354b7d076aa mtime=1797317103
+spark-2fe7: drop-engram-packed: packed engram-layer14-tp4-rank2.packed bytes=26215563264 sha256=73d6a87a4964ff1b mtime=1797317124
+spark-2fe7: drop-engram-packed: candidates=2 (two per node are expected)
+spark-2fe7: drop-engram-packed: removed engram-layer1-tp4-rank2.packed
+spark-2fe7: drop-engram-packed: removed engram-layer14-tp4-rank2.packed
+spark-2fe7: drop-engram-packed: directory holds no *.packed file
+2026-12-15T09:49:05Z starting production from config/cluster.json
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1201, started from experiments/2026-12-15-ds1214-qualification/tp4-switched-1214-dev.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:1201
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-eb1a: MemAvailable 116.6 GiB after the old engine stopped
+spark-141e: MemAvailable 116.9 GiB after the old engine stopped
+spark-a89f: MemAvailable 116.9 GiB after the old engine stopped
+spark-2fe7: MemAvailable 116.9 GiB after the old engine stopped
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 72c59f7eb36cac5eb8057bbf8968a39df5e5bc8cf9fffb0397da9f0f55a3210f (+6.5s)
+spark-2fe7: launched dc8dcea4ae3151c99fdec4c320749f38473c2736c8d2cef65f4e24ef1fd55648 (+6.5s)
+spark-141e: launched a15f42daf72a99f97b261bc637dc288cf98b562044a71e501185eae9837e4d0f (+6.5s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 0e2814df58968a92c1afab17f5c3e910bbc289fcedc02c0bca8f6c3755a15fed (+7.3s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +113.1s
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+113.5s)
+2026-12-15T09:51:10Z cluster start rc=0
+spark-eb1a: (Worker_TP0 pid=136) INFO 12-15 09:50:35 [engram.py:791] Engram packed rows layer=1 tp=4 rank=0 layout=264-v1 bytes=26214780928 written_bytes=26214780928 reused=False pack_s=15.410714 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank0.packed
+spark-eb1a: (Worker_TP0 pid=136) INFO 12-15 09:50:51 [engram.py:791] Engram packed rows layer=14 tp=4 rank=0 layout=264-v1 bytes=26215489536 written_bytes=26215489536 reused=False pack_s=13.705927 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank0.packed
+spark-141e: (Worker_TP3 pid=1) INFO 12-15 09:50:36 [engram.py:791] Engram packed rows layer=1 tp=4 rank=3 layout=264-v1 bytes=26214871040 written_bytes=26214871040 reused=False pack_s=16.241796 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank3.packed
+spark-141e: (Worker_TP3 pid=1) INFO 12-15 09:50:51 [engram.py:791] Engram packed rows layer=14 tp=4 rank=3 layout=264-v1 bytes=26215579648 written_bytes=26215579648 reused=False pack_s=13.825092 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank3.packed
+spark-a89f: (Worker_TP1 pid=1) INFO 12-15 09:50:37 [engram.py:791] Engram packed rows layer=1 tp=4 rank=1 layout=264-v1 bytes=26214809600 written_bytes=26214809600 reused=False pack_s=16.982283 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank1.packed
+spark-a89f: (Worker_TP1 pid=1) INFO 12-15 09:50:51 [engram.py:791] Engram packed rows layer=14 tp=4 rank=1 layout=264-v1 bytes=26215530496 written_bytes=26215530496 reused=False pack_s=13.770227 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank1.packed
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-15 09:50:34 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=26214830080 reused=False pack_s=14.361678 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-15 09:50:51 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=26215563264 reused=False pack_s=13.738970 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+2026-12-15T09:51:13Z Engram packed rows: reused=False lines=8 (8 expected), reused=True lines=0 (0 expected), reused=False with written_bytes=0: 0 (0 expected)
+2026-12-15T09:51:14Z node spark-eb1a: node=spark-eb1a host=spark-eb1a sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=config/cluster.json
+2026-12-15T09:51:14Z PASS spark-eb1a checkout HEAD = 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:51:14Z PASS spark-eb1a uncommitted files = 0
+2026-12-15T09:51:14Z PASS spark-eb1a container running = true
+2026-12-15T09:51:14Z PASS spark-eb1a container image tag = spark-ds41f:1201
+2026-12-15T09:51:14Z PASS spark-eb1a container image id = sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+2026-12-15T09:51:14Z PASS spark-eb1a container profile label = config/cluster.json
+2026-12-15T09:51:14Z node spark-eb1a: cmd1017=1 cmd1214=0 tier=1 dev=0 containers=1 binds=/home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+2026-12-15T09:51:14Z PASS spark-eb1a command names DeepSeek-V4.1-Flash-1017
+2026-12-15T09:51:14Z PASS spark-eb1a command names 1214 (times) = 0
+2026-12-15T09:51:14Z PASS spark-eb1a SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (lines) = 1
+2026-12-15T09:51:14Z PASS spark-eb1a VLLM_SERVER_DEV_MODE (lines) = 0
+2026-12-15T09:51:14Z PASS spark-eb1a containers running on the node = 1
+2026-12-15T09:51:14Z PASS spark-eb1a binds = /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+2026-12-15T09:51:15Z PASS spark-eb1a bench and determinism processes = 0
+2026-12-15T09:51:15Z node spark-141e: node=spark-141e host=spark-141e sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=config/cluster.json
+2026-12-15T09:51:15Z PASS spark-141e checkout HEAD = 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:51:15Z PASS spark-141e uncommitted files = 0
+2026-12-15T09:51:15Z PASS spark-141e container running = true
+2026-12-15T09:51:15Z PASS spark-141e container image tag = spark-ds41f:1201
+2026-12-15T09:51:15Z PASS spark-141e container image id = sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+2026-12-15T09:51:15Z PASS spark-141e container profile label = config/cluster.json
+2026-12-15T09:51:15Z node spark-141e: cmd1017=1 cmd1214=0 tier=1 dev=0 containers=1 binds=/home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+2026-12-15T09:51:15Z PASS spark-141e command names DeepSeek-V4.1-Flash-1017
+2026-12-15T09:51:15Z PASS spark-141e command names 1214 (times) = 0
+2026-12-15T09:51:15Z PASS spark-141e SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (lines) = 1
+2026-12-15T09:51:15Z PASS spark-141e VLLM_SERVER_DEV_MODE (lines) = 0
+2026-12-15T09:51:15Z PASS spark-141e containers running on the node = 1
+2026-12-15T09:51:15Z PASS spark-141e binds = /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+2026-12-15T09:51:16Z PASS spark-141e bench and determinism processes = 0
+2026-12-15T09:51:16Z node spark-a89f: node=spark-a89f host=spark-a89f sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=config/cluster.json
+2026-12-15T09:51:16Z PASS spark-a89f checkout HEAD = 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:51:16Z PASS spark-a89f uncommitted files = 0
+2026-12-15T09:51:16Z PASS spark-a89f container running = true
+2026-12-15T09:51:16Z PASS spark-a89f container image tag = spark-ds41f:1201
+2026-12-15T09:51:16Z PASS spark-a89f container image id = sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+2026-12-15T09:51:16Z PASS spark-a89f container profile label = config/cluster.json
+2026-12-15T09:51:16Z node spark-a89f: cmd1017=1 cmd1214=0 tier=1 dev=0 containers=1 binds=/home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+2026-12-15T09:51:16Z PASS spark-a89f command names DeepSeek-V4.1-Flash-1017
+2026-12-15T09:51:16Z PASS spark-a89f command names 1214 (times) = 0
+2026-12-15T09:51:16Z PASS spark-a89f SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (lines) = 1
+2026-12-15T09:51:16Z PASS spark-a89f VLLM_SERVER_DEV_MODE (lines) = 0
+2026-12-15T09:51:16Z PASS spark-a89f containers running on the node = 1
+2026-12-15T09:51:16Z PASS spark-a89f binds = /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+2026-12-15T09:51:17Z PASS spark-a89f bench and determinism processes = 0
+2026-12-15T09:51:17Z node spark-2fe7: node=spark-2fe7 host=spark-2fe7 sha=3b6d4727775487669019d6c3d74c008cd61b75c0 dirty=0 state=true image=spark-ds41f:1201 id=sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f profile=config/cluster.json
+2026-12-15T09:51:17Z PASS spark-2fe7 checkout HEAD = 3b6d4727775487669019d6c3d74c008cd61b75c0
+2026-12-15T09:51:17Z PASS spark-2fe7 uncommitted files = 0
+2026-12-15T09:51:17Z PASS spark-2fe7 container running = true
+2026-12-15T09:51:17Z PASS spark-2fe7 container image tag = spark-ds41f:1201
+2026-12-15T09:51:17Z PASS spark-2fe7 container image id = sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f
+2026-12-15T09:51:17Z PASS spark-2fe7 container profile label = config/cluster.json
+2026-12-15T09:51:18Z node spark-2fe7: cmd1017=1 cmd1214=0 tier=1 dev=0 containers=1 binds=/home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+2026-12-15T09:51:18Z PASS spark-2fe7 command names DeepSeek-V4.1-Flash-1017
+2026-12-15T09:51:18Z PASS spark-2fe7 command names 1214 (times) = 0
+2026-12-15T09:51:18Z PASS spark-2fe7 SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (lines) = 1
+2026-12-15T09:51:18Z PASS spark-2fe7 VLLM_SERVER_DEV_MODE (lines) = 0
+2026-12-15T09:51:18Z PASS spark-2fe7 containers running on the node = 1
+2026-12-15T09:51:18Z PASS spark-2fe7 binds = /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw
+2026-12-15T09:51:18Z PASS spark-2fe7 bench and determinism processes = 0
+2026-12-15T09:51:18Z PASS health = 200
+2026-12-15T09:51:18Z PASS models = 200
+2026-12-15T09:51:18Z PASS models root = "root":"/hub/DeepSeek-V4.1-Flash-1017"
+WARN: recommend: install 64kb page kernel (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo scripts/install-64k-kernel
+WARN: recommend: install memory-saver (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-memory-saver
+WARN: recommend: management port off wireless (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo nmcli radio wifi off
+WARN: recommend: install fan-control (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-fan-control
+WARN: recommend: disable idle desktop services and boot splash (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/host-recovery apply
+WARN: recommend: defragment model weight shards (spark-eb1a) -> run: bin/spark doctor --fragmentation-commands
+configuration OK; live cluster matches with 6 warnings
+2026-12-15T09:51:29Z PASS doctor --live rc = 0
+2026-12-15T09:51:29Z production restored and verified: config/cluster.json at 3b6d4727775487669019d6c3d74c008cd61b75c0 on four nodes
+restore rc=0
