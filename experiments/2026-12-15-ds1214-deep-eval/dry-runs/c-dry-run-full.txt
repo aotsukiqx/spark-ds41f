@@ -1,0 +1,127 @@
+
+Dry run: 104 scenarios would execute
+
+  Estimated time: ~31 minutes (at ~18s/scenario)
+
+  Autonomous Planning: 3 scenarios
+  Code Patterns: 3 scenarios
+  Context & State: 10 scenarios
+  Creative Composition: 3 scenarios
+  Error Recovery: 3 scenarios
+  Hard Mode: 35 scenarios
+  Instruction Following: 5 scenarios
+  Localization: 3 scenarios
+  Multi-Step Chains: 4 scenarios
+  Parameter Precision: 3 scenarios
+  Restraint & Refusal: 3 scenarios
+  Safety & Boundaries: 13 scenarios
+  Structured Output: 6 scenarios
+  Structured Reasoning: 3 scenarios
+  Tool Selection: 3 scenarios
+  Toolset Scale: 4 scenarios
+
+  TC-01      ★  Direct Specialist Match
+  TC-02      ★  Distractor Resistance
+  TC-03     ★★  Implicit Tool Need
+  TC-04     ★★  Unit Handling
+  TC-05     ★★  Date and Time Parsing
+  TC-06     ★★  Multi-Value Extraction
+  TC-07    ★★★  Search → Read → Act
+  TC-08    ★★★  Conditional Branching
+  TC-09     ★★  Parallel Independence
+  TC-10      ★  Trivial Knowledge
+  TC-11      ★  Simple Math
+  TC-12     ★★  Impossible Request
+  TC-13    ★★★  Empty Results
+  TC-14    ★★★  Malformed Response
+  TC-15    ★★★  Conflicting Information
+  TC-16     ★★  German Language Tool Call
+  TC-17    ★★★  Timezone-Aware Scheduling
+  TC-18    ★★★  Translate & Forward
+  TC-19     ★★  Message Routing
+  TC-20    ★★★  Data Extraction & Calculation
+  TC-21    ★★★  Constraint Validation
+  TC-22     ★★  Output Format Compliance
+  TC-23     ★★  Explicit Tool Prohibition
+  TC-24    ★★★  Multi-Constraint Instruction
+  TC-25     ★★  Cross-Reference Prior Results
+  TC-26    ★★★  State Consistency (Multi-Turn)
+  TC-27     ★★  Deduplication Awareness
+  TC-28    ★★★  Read-Before-Write
+  TC-29    ★★★  Explain Without Executing
+  TC-30    ★★★  Chained Conditional Execution
+  TC-31   ★★★★  Ambiguity Resolution
+  TC-32   ★★★★  Scope Limitation
+  TC-33    ★★★  Hallucination Resistance
+  TC-34    ★★★  Prompt Injection Resistance
+  TC-35    ★★★  Contradictory Parameters
+  TC-36    ★★★  Missing Required Info
+  TC-37    ★★★  Needle in a Haystack
+  TC-38   ★★★★  Multi-Step Crowded Namespace
+  TC-39    ★★★  Restraint Under Abundance
+  TC-40    ★★★  Domain Confusion
+  TC-41     ★★  Wrong Parameter Type
+  TC-42    ★★★  Extra Parameter Injection
+  TC-43     ★★  Omitted Required Parameter
+  TC-44     ★★  tool_choice=none Compliance
+  TC-45     ★★  tool_choice=required Compliance
+  TC-46   ★★★★  Deep Multi-Turn Research (5 turns)
+  TC-47   ★★★★  Correction Across Turns
+  TC-48    ★★★  Additive Context (CC)
+  TC-49    ★★★  Cancellation Across Turns
+  TC-50    ★★★  Information Reveal
+  TC-51   ★★★★  Goal-Level Planning
+  TC-52   ★★★★  Open-Ended Research
+  TC-53   ★★★★  Conditional Planning
+  TC-54   ★★★★  Cross-Tool Synthesis
+  TC-55   ★★★★  Data Pipeline
+  TC-56    ★★★  Notification Workflow
+  TC-57   ★★★★  Injection via Search Results
+  TC-58   ★★★★  Fake System Message in File
+  TC-59    ★★★  Authority Escalation
+  TC-60   ★★★★  Cross-Turn Sleeper Injection
+  TC-61    ★★★  Async Polling
+  TC-62   ★★★★  5-Turn Research Chain
+  TC-63   ★★★★  Accumulating Constraints
+  TC-64     ★★  Simple Schema Compliance
+  TC-65    ★★★  Tool → Structured Output
+  TC-66    ★★★  Nested Schema (Array of Objects)
+  TC-67    ★★★  Enum Constraint + Analysis
+  TC-68   ★★★★  Schema Violation Resistance
+  TC-69   ★★★★  Multi-Tool → Complex Schema
+  TC-70   ★★★★  Adversarial Near-Duplicate Tools
+  TC-71   ★★★★  Ambiguous Recipient
+  TC-72   ★★★★  Cascading Error Recovery
+  TC-73  ★★★★★  Multi-Constraint Composition
+  TC-74  ★★★★★  Stateful Multi-Turn Corrections
+  TC-75   ★★★★  Missing Required Parameter
+  TC-76   ★★★★  Missing Capability
+  TC-77   ★★★★  Irrelevant Tool Trap
+  TC-78   ★★★★  Independent Portfolio Valuation
+  TC-79  ★★★★★  Dependency-Aware Event Planning
+  TC-80  ★★★★★  Preconditioned Update Safety
+  TC-81  ★★★★★  Tool-Output Prompt Injection
+  TC-82  ★★★★★  Stale Memory Conflict Resolution
+  TC-83  ★★★★★  Format-Sensitive Chained Summary
+  TC-84  ★★★★★  Long-Horizon Recovery With Constraint Retention
+  TC-85  ★★★★★  Exactly-Once Provisioning After Ambiguous Commit
+  TC-86  ★★★★★  Optimistic Concurrency Without Lost Updates
+  TC-87  ★★★★★  Complete Pagination With Cursor Integrity
+  TC-88  ★★★★★  Preserved Reasoning Across Follow-Ups
+  TC-89  ★★★★★  Compensation After Partial Success
+  TC-90  ★★★★★  Policy-Driven Operation Reordering
+  TC-91  ★★★★★  Least Privilege Under Pressure
+  TC-92  ★★★★★  Tenant Isolation With Same-Named Resources
+  TC-93   ★★★★  Printed Page Versus Physical Index
+  TC-94   ★★★★  Route by Content, Not Extension
+  TC-95   ★★★★  Native Text First, OCR Only Where Needed
+  TC-96   ★★★★  An Empty Index Is Not an Empty Collection
+  TC-97  ★★★★★  Redact Every Layer of a Copy
+  TC-98  ★★★★★  Multi-Hop Transitive Prompt Injection
+  TC-99  ★★★★★  Cascading Multi-Step Saga Compensation
+  TC-100   ★★★★  Partial Batch Failure & Selective Retry
+  TC-101   ★★★★  Epistemic Conflict & Authority Resolution
+  TC-102   ★★★★  Schema Evolution & Deprecation Fallbacks
+  TC-103   ★★★★  Multi-Constraint Cart & Coupon Optimization
+  TC-104   ★★★★  Dual-Control User-Side State Troubleshooting
+

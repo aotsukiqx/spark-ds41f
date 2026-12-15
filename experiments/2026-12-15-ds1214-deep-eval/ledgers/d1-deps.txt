@@ -1,0 +1,208 @@
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main  (b0bb73b21 site/on-main)
+drwxr-xr-x 14 colin staff 448 Dec  1 21:35 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec  1 21:35 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec  1 21:35 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec  1 21:35 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec  1 21:35 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec  1 18:54 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec  1 18:54 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 12 colin staff 384 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 15 colin staff 480 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec 13 11:02 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 3 colin staff 96 Dec 15 12:21 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness  (b0bb73b21 aotsukiqx/quality-harness)
+drwxr-xr-x 15 colin staff 480 Dec 15 17:18 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 12 colin staff 384 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 15 colin staff 480 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec 15 12:49 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 4 colin staff 128 Dec 15 12:51 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work
+drwxr-xr-x 10 colin staff 320 Dec 15 13:19 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep
+lrwxr-xr-x 1 colin staff 85 Dec 15 13:05 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep/venv-ruler/bin/python -> /Users/colin/.local/share/uv/python/cpyt
+drwxr-xr-x 8 colin staff 256 Dec 15 13:19 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/p
+-rw-r--r-- 1 colin staff 7229 Dec 15 13:16 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/
+-rwxr-xr-x 1 colin staff 452 Dec 15 13:06 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205  (2ee513dd8 aotsukiqx/longbench-full-1205)
+drwxr-xr-x 15 colin staff 480 Dec  5 01:48 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec  5 01:30 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 13 colin staff 416 Dec  5 02:13 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec  5 01:50 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec  5 01:58 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec  5 01:36 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 18 colin staff 576 Dec  5 07:44 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec  5 07:43 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec  5 07:44 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 3 colin staff 96 Dec  5 01:31 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+drwxr-xr-x 2 colin staff 64 Dec  5 07:48 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/longbench-full-1205/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval  (b0bb73b21 aotsukiqx/ds1214-deep-eval)
+drwxr-xr-x 14 colin staff 448 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 12 colin staff 384 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 15 colin staff 480 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec 15 21:55 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/experiments/2026-12-05-longbench-full/results/chain.log
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-deep-eval/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f  (f5f3be34d aotsukiqx/ds41f)
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-1201
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-1201/baseline.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-01-quality-eval-prep/watch.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/run_all.sh
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/run_full.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/selection-full.json
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/results
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/results/requests.jsonl
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/experiments/2026-12-05-longbench-full/results/chain.log
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds41f/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification  (9d4bb5598 aotsukiqx/ds1214-qualification)
+drwxr-xr-x 14 colin staff 448 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 12 colin staff 384 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 15 colin staff 480 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec 15 12:25 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/experiments/2026-12-05-longbench-full/results/chain.log
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-qualification/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214  (ce61e3135 aotsukiqx/ds1214-release-1214)
+drwxr-xr-x 14 colin staff 448 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-01-quality-eval-prep/watch.py
+drwxr-xr-x 12 colin staff 384 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full
+-rwxr-xr-x 1 colin staff 5694 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/run_all.sh
+-rw-r--r-- 1 colin staff 26948 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/run_full.py
+-rw-r--r-- 1 colin staff 206127 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/selection-full.json
+drwxr-xr-x 15 colin staff 480 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/results
+-rw-r--r-- 1 colin staff 912086 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/results/requests.jsonl
+-rw-r--r-- 1 colin staff 1942 Dec 15 20:45 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 3 colin staff 96 Dec 15 20:48 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-release-1214/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window  (5297605dd aotsukiqx/ds1214-suites-window)
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-1201
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-1201/baseline.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-01-quality-eval-prep/watch.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/run_all.sh
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/run_full.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/selection-full.json
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/results
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/results/requests.jsonl
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 3 colin staff 96 Dec 15 17:34 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/ds1214-suites-window/.work/longbench-full/full-requests.jsonl
+##### /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe  (446619807 aotsukiqx/lowg-down-probe)
+drwxr-xr-x 14 colin staff 448 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-1201
+-rw-r--r-- 1 colin staff 4157 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-1201/sample_metrics.py
+-rw-r--r-- 1 colin staff 2780 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-1201/baseline.py
+-rw-r--r-- 1 colin staff 6506 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-1201/pace_proxy.py
+-rw-r--r-- 1 colin staff 3077 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-1201/traffic_watch.py
+drwxr-xr-x 14 colin staff 448 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-prep
+-rw-r--r-- 1 colin staff 5370 Dec  4 20:33 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-01-quality-eval-prep/watch.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/run_all.sh
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/run_full.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/selection-full.json
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/results
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/results/requests.jsonl
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/experiments/2026-12-05-longbench-full/results/chain.log
+drwxr-xr-x 3 colin staff 96 Dec  4 23:21 /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/quality-eval-prep
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/quality-eval-prep/venv-ruler/bin/python
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/quality-eval-prep/datasets/longbench-v2/ac35867b9c9436dc81c4c7535fe640ba7cf47877/policy-65536-v1/upstream/pred.py
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/longbench-full
+ABSENT  /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/lowg-down-probe/.work/longbench-full/full-requests.jsonl
+##### other copies of data.json / full-requests.jsonl (maxdepth 4 under the workspace)

@@ -1,0 +1,8 @@
+data.json: 465490535 bytes (want 465490535)
+data.json sha256 15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2 (want 15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2)
+build start 2026-12-15T15:12:08Z
+{"counts": {"dataset": 503, "in_scope": 462, "out_of_scope": 41, "other": 405, "heldout": 45, "pilot": 12}, "artifact": {"path": ".work/longbench-full/full-requests.jsonl", "sha256": "8ebe0f989c6223d2c08e0baba6c151cbb7a6ddd4482fa5f78b2f44bf4cbec89c", "bytes": 232790199, "rows": 462}, "prompt_tokens_bound": 651234, "in_scope_prompt_tokens": 56117234, "out_of_scope_prompt_tokens": 69007598}
+build end 2026-12-15T15:12:14Z
+request file: 232790199 bytes (want 232790199), 462 rows (want 462), sha256 8ebe0f989c6223d2c08e0baba6c151cbb7a6ddd4482fa5f78b2f44bf4cbec89c (want 8ebe0f989c6223d2c08e0baba6c151cbb7a6ddd4482fa5f78b2f44bf4cbec89c)
+scope record: byte-identical to the 12-05 selection-full.json
+GATE OK: the request file is the 12-05 set

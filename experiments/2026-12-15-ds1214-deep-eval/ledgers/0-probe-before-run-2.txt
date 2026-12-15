@@ -1,0 +1,214 @@
+probe at 2026-12-15T14:13:21Z on spark-eb1a
+health http=200
+{"object": "list", "data": [{"id": "deepseek-v4.1-flash", "object": "model", "created": 1797344002, "owned_by": "vllm", "root": "/hub/DeepSeek-V4.1-Flash-1214", "parent": null, "max_model_len": 716800, "permission": [{"id": "modelperm-9c7b0b88be74ea0f", "object": "model_permission", "created": 1797344002, "allow_create_engine": false, "allow_sampling": true, "allow_logprobs": true, "allow_search_indices": false, "allow_view": true, "allow_fine_tuning": false, "organization": "*", "group": null, "is_blocking": false}]}]}
+--- metrics (selected)
+# HELP vllm:spec_decode_num_drafts_created Number of spec decoding drafts.
+# TYPE vllm:spec_decode_num_drafts_created gauge
+vllm:spec_decode_num_drafts_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505185578e+09
+# HELP vllm:spec_decode_num_draft_tokens_created Number of verified draft tokens.
+# TYPE vllm:spec_decode_num_draft_tokens_created gauge
+vllm:spec_decode_num_draft_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505185745e+09
+# HELP vllm:spec_decode_num_accepted_tokens_created Number of accepted tokens.
+# TYPE vllm:spec_decode_num_accepted_tokens_created gauge
+vllm:spec_decode_num_accepted_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505185833e+09
+# HELP vllm:spec_decode_num_accepted_tokens_per_pos_created Accepted tokens per draft position.
+# TYPE vllm:spec_decode_num_accepted_tokens_per_pos_created gauge
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="0"} 1.7973424505185974e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="1"} 1.7973424505186007e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="2"} 1.7973424505186036e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="3"} 1.7973424505186062e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="4"} 1.7973424505186088e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="5"} 1.7973424505186114e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="6"} 1.7973424505186143e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="7"} 1.7973424505186167e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="8"} 1.7973424505186188e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="9"} 1.7973424505186217e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="10"} 1.7973424505186243e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="11"} 1.7973424505186272e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="12"} 1.7973424505186298e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="13"} 1.7973424505186322e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="14"} 1.7973424505186348e+09
+vllm:spec_decode_num_accepted_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="15"} 1.7973424505186374e+09
+# HELP vllm:spec_decode_num_draft_tokens_per_pos_created Verified draft tokens per draft position.
+# TYPE vllm:spec_decode_num_draft_tokens_per_pos_created gauge
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="0"} 1.7973424505186443e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="1"} 1.7973424505186467e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="2"} 1.7973424505186493e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="3"} 1.7973424505186517e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="4"} 1.797342450518654e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="5"} 1.7973424505186565e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="6"} 1.797342450518659e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="7"} 1.7973424505186613e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="8"} 1.797342450518664e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="9"} 1.7973424505186665e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="10"} 1.797342450518669e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="11"} 1.7973424505186715e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="12"} 1.797342450518674e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="13"} 1.7973424505186765e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="14"} 1.7973424505186791e+09
+vllm:spec_decode_num_draft_tokens_per_pos_created{engine="0",model_name="deepseek-v4.1-flash",position="15"} 1.7973424505186815e+09
+# HELP vllm:estimated_flops_per_gpu_created Estimated number of floating point operations per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_flops_per_gpu_created gauge
+vllm:estimated_flops_per_gpu_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518694e+09
+# HELP vllm:estimated_read_bytes_per_gpu_created Estimated number of bytes read from memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_read_bytes_per_gpu_created gauge
+vllm:estimated_read_bytes_per_gpu_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505187006e+09
+# HELP vllm:estimated_write_bytes_per_gpu_created Estimated number of bytes written to memory per GPU (for Model Flops Utilization calculations).
+# TYPE vllm:estimated_write_bytes_per_gpu_created gauge
+vllm:estimated_write_bytes_per_gpu_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518707e+09
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:scheduler_compute_seconds_created Model-execution time charged to each service class.
+# TYPE vllm:scheduler_compute_seconds_created gauge
+vllm:scheduler_compute_seconds_created{class="decode",engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505187705e+09
+vllm:scheduler_compute_seconds_created{class="prefill",engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505187733e+09
+vllm:num_requests_waiting_by_reason{engine="0",model_name="deepseek-v4.1-flash",reason="capacity"} 0.0
+vllm:num_requests_waiting_by_reason{engine="0",model_name="deepseek-v4.1-flash",reason="deferred"} 0.0
+vllm:kv_cache_usage_perc{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:sink_flagged_rows_created Sampled rows the attention-sink detector flagged, by row: draft_zero (the input is the token the request's previous step sampled), drafter (a drafter token) or pr
+# TYPE vllm:sink_flagged_rows_created gauge
+vllm:sink_flagged_rows_created{engine="0",model_name="deepseek-v4.1-flash",row="draft_zero"} 1.7973424505188305e+09
+vllm:sink_flagged_rows_created{engine="0",model_name="deepseek-v4.1-flash",row="drafter"} 1.7973424505188336e+09
+vllm:sink_flagged_rows_created{engine="0",model_name="deepseek-v4.1-flash",row="prompt"} 1.7973424505188363e+09
+# HELP vllm:sink_draft_zero_rejections_created Sunk draft zeros replaced by the next alternate of the draw that produced them (sink rejection).
+# TYPE vllm:sink_draft_zero_rejections_created gauge
+vllm:sink_draft_zero_rejections_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505188434e+09
+# HELP vllm:sink_draft_cuts_created Verifications cut at a sunk drafter token (sink rejection).
+# TYPE vllm:sink_draft_cuts_created gauge
+vllm:sink_draft_cuts_created{engine="0",model_name="deepseek-v4.1-flash"} 1.79734245051885e+09
+# HELP vllm:sink_fallthroughs_created Sunk draft zeros past their alternates, committed as they were (sink rejection).
+# TYPE vllm:sink_fallthroughs_created gauge
+vllm:sink_fallthroughs_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518856e+09
+# HELP vllm:prefix_cache_queries_created Prefix cache queries, in terms of number of queried tokens.
+# TYPE vllm:prefix_cache_queries_created gauge
+vllm:prefix_cache_queries_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518864e+09
+# HELP vllm:prefix_cache_hits_created Prefix cache hits, in terms of number of cached tokens.
+# TYPE vllm:prefix_cache_hits_created gauge
+vllm:prefix_cache_hits_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505188708e+09
+# HELP vllm:external_prefix_cache_queries_created External prefix cache queries from KV connector cross-instance cache sharing, in terms of number of queried tokens.
+# TYPE vllm:external_prefix_cache_queries_created gauge
+vllm:external_prefix_cache_queries_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505189567e+09
+# HELP vllm:external_prefix_cache_hits_created External prefix cache hits from KV connector cross-instance cache sharing, in terms of number of cached tokens.
+# TYPE vllm:external_prefix_cache_hits_created gauge
+vllm:external_prefix_cache_hits_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505189629e+09
+# HELP vllm:mm_cache_queries_created Multi-modal cache queries, in terms of number of queried items.
+# TYPE vllm:mm_cache_queries_created gauge
+vllm:mm_cache_queries_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518969e+09
+# HELP vllm:mm_cache_hits_created Multi-modal cache hits, in terms of number of cached items.
+# TYPE vllm:mm_cache_hits_created gauge
+vllm:mm_cache_hits_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505189757e+09
+vllm:num_preemptions_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:num_preemptions_created Cumulative number of preemption from the engine.
+# TYPE vllm:num_preemptions_created gauge
+vllm:num_preemptions_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450518985e+09
+vllm:prompt_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:prompt_tokens_created Number of prefill tokens processed.
+# TYPE vllm:prompt_tokens_created gauge
+vllm:prompt_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505189915e+09
+# HELP vllm:prompt_tokens_by_source_created Number of prompt tokens by source.
+# TYPE vllm:prompt_tokens_by_source_created gauge
+vllm:prompt_tokens_by_source_created{engine="0",model_name="deepseek-v4.1-flash",source="local_compute"} 1.797342450518999e+09
+vllm:prompt_tokens_by_source_created{engine="0",model_name="deepseek-v4.1-flash",source="local_cache_hit"} 1.797342450519002e+09
+vllm:prompt_tokens_by_source_created{engine="0",model_name="deepseek-v4.1-flash",source="external_kv_transfer"} 1.7973424505190046e+09
+# HELP vllm:prompt_tokens_cached_created Number of cached prompt tokens (local + external).
+# TYPE vllm:prompt_tokens_cached_created gauge
+vllm:prompt_tokens_cached_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505190115e+09
+vllm:generation_tokens_total{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:generation_tokens_created Number of generation tokens processed.
+# TYPE vllm:generation_tokens_created gauge
+vllm:generation_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505190182e+09
+vllm:request_success_total{engine="0",finished_reason="stop",model_name="deepseek-v4.1-flash"} 0.0
+vllm:request_success_total{engine="0",finished_reason="length",model_name="deepseek-v4.1-flash"} 0.0
+vllm:request_success_total{engine="0",finished_reason="abort",model_name="deepseek-v4.1-flash"} 0.0
+vllm:request_success_total{engine="0",finished_reason="error",model_name="deepseek-v4.1-flash"} 0.0
+vllm:request_success_total{engine="0",finished_reason="repetition",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:request_success_created Count of successfully processed requests.
+# TYPE vllm:request_success_created gauge
+vllm:request_success_created{engine="0",finished_reason="stop",model_name="deepseek-v4.1-flash"} 1.797342450519031e+09
+vllm:request_success_created{engine="0",finished_reason="length",model_name="deepseek-v4.1-flash"} 1.7973424505190344e+09
+vllm:request_success_created{engine="0",finished_reason="abort",model_name="deepseek-v4.1-flash"} 1.7973424505190377e+09
+vllm:request_success_created{engine="0",finished_reason="error",model_name="deepseek-v4.1-flash"} 1.7973424505190406e+09
+vllm:request_success_created{engine="0",finished_reason="repetition",model_name="deepseek-v4.1-flash"} 1.797342450519044e+09
+vllm:request_prompt_tokens_count{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:request_prompt_tokens_created Number of prefill tokens processed.
+# TYPE vllm:request_prompt_tokens_created gauge
+vllm:request_prompt_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519072e+09
+vllm:request_generation_tokens_count{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+# HELP vllm:request_generation_tokens_created Number of generation tokens processed.
+# TYPE vllm:request_generation_tokens_created gauge
+vllm:request_generation_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519101e+09
+# HELP vllm:iteration_tokens_total_created Histogram of number of tokens per engine_step.
+# TYPE vllm:iteration_tokens_total_created gauge
+vllm:iteration_tokens_total_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519121e+09
+# HELP vllm:request_max_num_generation_tokens_created Histogram of maximum number of requested generation tokens.
+# TYPE vllm:request_max_num_generation_tokens_created gauge
+vllm:request_max_num_generation_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519138e+09
+# HELP vllm:request_params_n_created Histogram of the n request parameter.
+# TYPE vllm:request_params_n_created gauge
+vllm:request_params_n_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505191576e+09
+# HELP vllm:request_params_max_tokens_created Histogram of the max_tokens request parameter.
+# TYPE vllm:request_params_max_tokens_created gauge
+vllm:request_params_max_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.79734245051917e+09
+# HELP vllm:time_to_first_token_seconds_created Histogram of time to first token in seconds.
+# TYPE vllm:time_to_first_token_seconds_created gauge
+vllm:time_to_first_token_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519192e+09
+# HELP vllm:inter_token_latency_seconds_created Histogram of inter-token latency in seconds.
+# TYPE vllm:inter_token_latency_seconds_created gauge
+vllm:inter_token_latency_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519216e+09
+# HELP vllm:request_time_per_output_token_seconds_created Histogram of time_per_output_token_seconds per request.
+# TYPE vllm:request_time_per_output_token_seconds_created gauge
+vllm:request_time_per_output_token_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519236e+09
+# HELP vllm:e2e_request_latency_seconds_created Histogram of e2e request latency in seconds.
+# TYPE vllm:e2e_request_latency_seconds_created gauge
+vllm:e2e_request_latency_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.797342450519256e+09
+# HELP vllm:request_queue_time_seconds_created Histogram of time spent in WAITING phase for request.
+# TYPE vllm:request_queue_time_seconds_created gauge
+vllm:request_queue_time_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505192766e+09
+# HELP vllm:request_inference_time_seconds_created Histogram of time spent in RUNNING phase for request.
+# TYPE vllm:request_inference_time_seconds_created gauge
+vllm:request_inference_time_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505192974e+09
+# HELP vllm:request_prefill_time_seconds_created Histogram of time spent in PREFILL phase for request.
+# TYPE vllm:request_prefill_time_seconds_created gauge
+vllm:request_prefill_time_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505193427e+09
+# HELP vllm:request_decode_time_seconds_created Histogram of time spent in DECODE phase for request.
+# TYPE vllm:request_decode_time_seconds_created gauge
+vllm:request_decode_time_seconds_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505193691e+09
+# HELP vllm:request_num_preemptions_created Histogram of the number of times a request was preempted.
+# TYPE vllm:request_num_preemptions_created gauge
+vllm:request_num_preemptions_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505193892e+09
+# HELP vllm:request_prefill_kv_computed_tokens_created Histogram of new KV tokens computed during prefill (excluding cached tokens).
+# TYPE vllm:request_prefill_kv_computed_tokens_created gauge
+vllm:request_prefill_kv_computed_tokens_created{engine="0",model_name="deepseek-v4.1-flash"} 1.7973424505194023e+09
+# HELP http_requests_created Total number of requests by method, status and handler.
+# TYPE http_requests_created gauge
+http_requests_created{handler="/v1/models",method="GET",status="2xx"} 1.7973424509709017e+09
+# HELP http_request_size_bytes_created Content length of incoming requests by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_request_size_bytes_created gauge
+http_request_size_bytes_created{handler="/v1/models"} 1.7973424509709167e+09
+# HELP http_response_size_bytes_created Content length of outgoing responses by handler. Only value of header is respected. Otherwise ignored. No percentile calculated. 
+# TYPE http_response_size_bytes_created gauge
+http_response_size_bytes_created{handler="/v1/models"} 1.7973424509709294e+09
+# HELP http_request_duration_highr_seconds_created Latency with many buckets but no API specific labels. Made for more accurate percentile calculations. 
+# TYPE http_request_duration_highr_seconds_created gauge
+http_request_duration_highr_seconds_created 1.7973424506563632e+09
+# HELP http_request_duration_seconds_created Latency with only few buckets by handler. Made to be only used if aggregation by handler is important. 
+# TYPE http_request_duration_seconds_created gauge
+http_request_duration_seconds_created{handler="/v1/models",method="GET"} 1.797342450970947e+09
+# HELP vllm:tool_call_parser_invocations_created Total number of ToolParser invocations. Non-streaming increments once per choice; streaming increments once per delta.
+# TYPE vllm:tool_call_parser_invocations_created gauge
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="chat_completions"} 1.7973424506566398e+09
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="responses"} 1.7973424506566453e+09
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="other"} 1.79734245065665e+09
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="chat_completions"} 1.7973424506566541e+09
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="responses"} 1.7973424506566577e+09
+vllm:tool_call_parser_invocations_created{mode="streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="other"} 1.7973424506566615e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="chat_completions"} 1.7973424506566653e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="responses"} 1.7973424506566694e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="tool_call",request_type="other"} 1.797342450656673e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="chat_completions"} 1.7973424506566768e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="responses"} 1.7973424506566803e+09
+vllm:tool_call_parser_invocations_created{mode="non_streaming",model_name="deepseek-v4.1-flash",outcome="no_tool_call",request_type="other"} 1.7973424506566844e+09
+--- docker logs tail 3
+(APIServer pid=1) INFO:     127.0.0.1:35542 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:35556 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:35566 - "GET /metrics HTTP/1.1" 200 OK

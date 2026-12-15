@@ -1,0 +1,6 @@
+# The bench's SQLite (the root *.sqlite rule) and the per-request responses stay on the Mac, as the 12-01,
+# 12-05 and window 1 receipts did.
+**/data/
+**/private/
+# Evidence the root *.log rule would hide: every log under this experiment.
+!**/*.log

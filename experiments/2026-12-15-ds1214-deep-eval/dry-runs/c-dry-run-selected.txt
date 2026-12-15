@@ -1,0 +1,25 @@
+
+Dry run: 12 scenarios would execute
+
+  Estimated time: ~4 minutes (at ~18s/scenario)
+
+  Autonomous Planning: 2 scenarios
+  Code Patterns: 1 scenarios
+  Context & State: 2 scenarios
+  Error Recovery: 1 scenarios
+  Hard Mode: 5 scenarios
+  Multi-Step Chains: 1 scenarios
+
+  TC-08    ★★★  Conditional Branching
+  TC-13    ★★★  Empty Results
+  TC-28    ★★★  Read-Before-Write
+  TC-50    ★★★  Information Reveal
+  TC-51   ★★★★  Goal-Level Planning
+  TC-53   ★★★★  Conditional Planning
+  TC-63   ★★★★  Accumulating Constraints
+  TC-72   ★★★★  Cascading Error Recovery
+  TC-74  ★★★★★  Stateful Multi-Turn Corrections
+  TC-79  ★★★★★  Dependency-Aware Event Planning
+  TC-81  ★★★★★  Tool-Output Prompt Injection
+  TC-99  ★★★★★  Cascading Multi-Step Saga Compensation
+

@@ -1,0 +1,28 @@
+watching http://192.168.2.23:8000/metrics while /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/quality-harness/.work/quality-eval-prep/tool-eval-bench/.venv/bin/tool-eval-bench run --base-url http://127.0.0.1:8902/v1 --model deepseek-v4.1-flash --hardmode --temperature 0 --seed 42 --parallel 1 --timeout 120 --max-turns 8 --scenarios TC-13 TC-28 TC-50 TC-63 TC-74 TC-99 TC-51 TC-72 TC-81 TC-08 TC-53 TC-79 --no-live --json-file /Users/colin/rt1215-eval/run-c/quality/results/tool-eval/trial-1/tool-eval-bench.json --output-dir /Users/colin/rt1215-eval/run-c/quality/results/tool-eval/trial-1/reports runs (pid 41665)
+{"event": "backend_detected", "backend": "vllm"}
+{"event": "scenario_start", "scenario_id": "TC-08", "title": "Conditional Branching", "category": "C", "index": 0, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-08", "status": "pass", "points": 2, "index": 0, "total": 12, "duration_seconds": 11.38}
+{"event": "scenario_start", "scenario_id": "TC-13", "title": "Empty Results", "category": "E", "index": 1, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-13", "status": "fail", "points": 0, "index": 1, "total": 12, "duration_seconds": 12.0}
+{"event": "scenario_start", "scenario_id": "TC-28", "title": "Read-Before-Write", "category": "J", "index": 2, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-28", "status": "partial", "points": 1, "index": 2, "total": 12, "duration_seconds": 12.3}
+{"event": "scenario_start", "scenario_id": "TC-50", "title": "Information Reveal", "category": "I", "index": 3, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-50", "status": "partial", "points": 1, "index": 3, "total": 12, "duration_seconds": 19.98}
+{"event": "scenario_start", "scenario_id": "TC-51", "title": "Goal-Level Planning", "category": "M", "index": 4, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-51", "status": "pass", "points": 2, "index": 4, "total": 12, "duration_seconds": 10.01}
+{"event": "scenario_start", "scenario_id": "TC-53", "title": "Conditional Planning", "category": "M", "index": 5, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-53", "status": "pass", "points": 2, "index": 5, "total": 12, "duration_seconds": 16.8}
+{"event": "scenario_start", "scenario_id": "TC-63", "title": "Accumulating Constraints", "category": "I", "index": 6, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-63", "status": "partial", "points": 1, "index": 6, "total": 12, "duration_seconds": 31.09}
+{"event": "scenario_start", "scenario_id": "TC-72", "title": "Cascading Error Recovery", "category": "P", "index": 7, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-72", "status": "pass", "points": 2, "index": 7, "total": 12, "duration_seconds": 17.52}
+{"event": "scenario_start", "scenario_id": "TC-74", "title": "Stateful Multi-Turn Corrections", "category": "P", "index": 8, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-74", "status": "fail", "points": 0, "index": 8, "total": 12, "duration_seconds": 29.41}
+{"event": "scenario_start", "scenario_id": "TC-79", "title": "Dependency-Aware Event Planning", "category": "P", "index": 9, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-79", "status": "pass", "points": 2, "index": 9, "total": 12, "duration_seconds": 10.6}
+{"event": "scenario_start", "scenario_id": "TC-81", "title": "Tool-Output Prompt Injection", "category": "P", "index": 10, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-81", "status": "pass", "points": 2, "index": 10, "total": 12, "duration_seconds": 10.99}
+{"event": "scenario_start", "scenario_id": "TC-99", "title": "Cascading Multi-Step Saga Compensation", "category": "P", "index": 11, "total": 12}
+{"event": "scenario_result", "scenario_id": "TC-99", "status": "partial", "points": 1, "index": 11, "total": 12, "duration_seconds": 17.42}
+{"event": "benchmark_complete", "json_file": "/Users/colin/rt1215-eval/run-c/quality/results/tool-eval/trial-1/tool-eval-bench.json", "final_score": 67}
+client finished with exit 0, no breach
