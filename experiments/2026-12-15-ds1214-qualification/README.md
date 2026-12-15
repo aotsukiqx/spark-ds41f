@@ -131,7 +131,7 @@ single-stream c1 86.75 → 78.1 tok/s; sampled c16 269.66 → 242.7, c8 204.86 �
 these eight figures against the three 1201 records' `summary.output_tps.mean` (two decimals; its 90 % to
 one decimal, ROUND_HALF_UP), here, in the brief's two sentences and in `suite_lines.py`.
 
-**Timetable**: 51 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
+**Timetable**: 52 minutes expected, hard line `T+120` by default (`WINDOW_HARD_MIN`). Rows 1 to 4.2
 come from window 1's measurements (start 06:33:03Z, hash block done 06:36:16Z; hold 3 s, stop 11 s;
 relay 34 s; drop 25 s; API ready +117.6 s with the repack), 4.3 and 4.4 from the 1201 records (6 min
 01 s; 21 min 45 s), 5.1 is a placeholder until window 1's restore is measured, 5.2 is 12-13's minute

@@ -446,9 +446,9 @@ H21 = "### 2.1 自愈（若 1.3 里是 `active`）"
 H22 = "### 2.2 写 hold 与心跳"
 H23 = "### 2.3 在途门，然后停产"
 H42_W1 = "### 4.2 启动 1214（第一次）与三样核对（T+19 到 T+24，预计 5 分钟）"
-H41_NEW = "### 4.1 删 1017 的 Engram（T+6 到 T+8，预计 2 分钟）"
+H41_NEW = "### 4.1 删 1017 的 Engram（T+6 到 T+9，预计 3 分钟）"
 H41_W1 = "### 4.1 删 1017 的 Engram（T+14 到 T+19，预计 5 分钟）"
-H42_NEW = "### 4.2 启动 1214 与三样核对（T+8 到 T+11，预计 3 分钟）"
+H42_NEW = "### 4.2 启动 1214 与三样核对（T+9 到 T+12，预计 3 分钟）"
 # (label, heading in the first brief, heading in the second brief, block number there, block number here, heredoc?)
 PAIRS = [
     ("1.2 aliases", "### 1.2 四个别名各打到哪个主机", "### 1.2 四个别名各打到哪个主机", 1, 1, False),
@@ -459,8 +459,8 @@ PAIRS = [
     ("2.3", H23, H23, 1, 1, True),
     ("3.1", RELAY_HEADING, RELAY_HEADING, 1, 1, False),
     ("3.2", DIST_HEADING, DIST_HEADING, 1, 1, True),
-    ("5.1", "### 6.1 跑恢复脚本", "### 5.1 跑恢复脚本（T+39 到 T+49，预计 10 分钟）", 1, 1, False),
-    ("5.2 hold", "### 6.2 收尾", "### 5.2 收尾（T+49 到 T+51，预计 2 分钟）", 1, 1, True),
+    ("5.1", "### 6.1 跑恢复脚本", "### 5.1 跑恢复脚本（T+40 到 T+50，预计 10 分钟）", 1, 1, False),
+    ("5.2 hold", "### 6.2 收尾", "### 5.2 收尾（T+50 到 T+52，预计 2 分钟）", 1, 1, True),
 ]
 OLD_41 = ("if grep -L '^rc=0$' ~/rt1215/drop-1017.*.txt; then echo \"ABORT: a node did not remove its files\"; exit 3; fi")
 NEW_41 = [
