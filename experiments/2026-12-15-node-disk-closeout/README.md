@@ -1,7 +1,7 @@
 # Node disk close-out (2026-12-15)
 
-The four nodes of the `tp4-switched-eb1a` site were inventoried and cleaned on
-2026-12-15 (09:07-09:50 CST) under the owner's ruling of 10:15; production
+The four nodes of the `tp4-switched-eb1a` site were inventoried 09:07-09:13 and cleaned
+09:22-09:50 CST on 2026-12-15 under the owner's ruling; production
 `spark-ds41f:1201` served throughout. This record holds the receipts that the
 repository's records cite and that were only on the nodes, and says where the rest of
 the archive is. The rules that come out of it are in
