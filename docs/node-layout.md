@@ -53,7 +53,7 @@ A window closes in this order: restore production, remove the hold, then:
    inputs).
 
 Source: a window said where receipts were written (`~/rt<date><letter>`) and not where
-they go afterwards. Of the 1,940 receipt files archived from the head node, 1,497 were
+they go afterwards. Of the 1,940 receipt files archived from the head node, 1,473 were
 already in the repository byte for byte and the rest stayed on the node; 20-odd candidate
 images built between `1107` and `1201` stayed on all four nodes (265 images deleted,
 about 1,312 GiB); 13 build trees and 11 lock leftovers from the `1107`-`1129` era took
