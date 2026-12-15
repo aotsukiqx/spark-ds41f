@@ -19,7 +19,7 @@ tool-eval-bench（`experiments/2026-12-01-quality-eval-1201/`）与 LongBench v2
 在 43 个结构上必须串行的场景里，因此失分的是上面 3 个。
 
 **Q3 LongBench v2 全量分数是多少？** 462 题答对 310 题（67.1 %），1017 是 300 题（64.9 %），多 10 题；分领域：Single-Document QA -2 题、Multi-Document QA -2 题、Long In-context Learning +7 题、Long-dialogue History Understanding +6 题、Long Structured Data Understanding +2 题、Code Repository Understanding -1 题（`longbench/results/summary.json` 第 26 行；`experiments/2026-12-05-longbench-full/results/summary.json` 第 26 行）。
-题集、截断规则与请求文件和 12-05 相同；这一题集两版各只跑了一次。两版都有最终答案的 458 题里答案不同的 69 题：1214 对而 1017 错的 32 题，1017 对而 1214 错的 23 题，两版都错的 14 题（逐题比 `longbench/results/requests.jsonl` 与 `experiments/2026-12-05-longbench-full/results/requests.jsonl` 的 `predicted`）。
+题集、截断规则与请求文件和 12-05 相同；这一题集两版各只跑了一次。462 题逐题比 `correct`：1214 对而 1017 错的 33 题，1017 对而 1214 错的 23 题，两版都对的 277 题，两版都错的 129 题（逐题比 `longbench/results/requests.jsonl` 与 `experiments/2026-12-05-longbench-full/results/requests.jsonl` 的 `correct`；净差 33 − 23 = 10，与上面的 310 对 300 一致）。
 
 ## 2. tool-eval-bench
 
