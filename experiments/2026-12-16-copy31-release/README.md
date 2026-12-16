@@ -40,8 +40,8 @@ on the 1214 weights (the candidate brief's restore and verification blocks, reus
 design.
 
 The timetable is 125 minutes for everything (each row cites the candidate window's measurement or the 12-15 windows', or
-an estimate); the default hard line is `WINDOW_HARD_MIN=200`, a dispatch variable. With the default, `single-stream` falls
-to the skip rule (`left` 113 at its start against 122 needed); at 215 all three suites run.
+an estimate); the default hard line is `WINDOW_HARD_MIN=200`, a dispatch variable. With the default all three suites run;
+at a hard line of 130 minutes, `single-stream` and `sampled` fall to the skip rule.
 
 ## The checker
 

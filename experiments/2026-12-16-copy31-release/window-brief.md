@@ -791,12 +791,12 @@ EOF
 
 | 要开始的步 | 条件 | 依据（它之后必须做的最坏时长） |
 | --- | --- | --- |
-| 5.7 sampled | `left >= 84` | sampled 45 + 6.1 的 10 + 6.2 的 5 + 收尾 4 + 恢复 15 + 收尾 4（最坏时吞吐门之后还要恢复一次） |
-| 5.6 single-stream | `left >= 122` | single-stream 15 + sampled 45 + 10 + 5 + 4 + 15 + 4 |
-| 5.4 release-eb1a | `left >= 54` | release 95 按比例不缩；`left` 小于 54 时硬线已不可能守住：照跑，到线按硬规则第 8 条 |
+| 5.7 sampled | `left >= 64` | sampled 的超时线 45 + 之后必须做的 6.1 的 10、6.2 的 5、收尾 4（到线则改成第 8 节的 15 加收尾 4，同是 19） |
+| 5.6 single-stream | `left >= 79` | single-stream 的超时线 15 + 上一行 sampled 的 64 |
 
-按默认硬线 200 分钟和预计时长，各步开始时的 `left` 是：5.4 的 release 165、5.6 的 single-stream 113、5.7 的 sampled 105，5.6 小于
-122，**按预计会跳过 single-stream**；硬线取 215 分钟时三份都跑（5.6 开始时 `left` 是 128）。大都督定 `WINDOW_HARD_MIN` 时按这张表。
+5.4 的 release-eb1a 不跳：它是硬门。按默认硬线 200 分钟和预计时长，各步开始时的 `left` 是：5.4 的 release 165、5.6 的
+single-stream 113、5.7 的 sampled 105，都在条件之上，三份都跑。硬线取 130 分钟时：5.6 开始时 `left` 是 43，小于 79，single-stream
+与 sampled 都跳过，约 T+91 切到生产形状。大都督定 `WINDOW_HARD_MIN` 时按这张表。
 
 ## 12. 回执落盘与带回证据
 
