@@ -200,6 +200,7 @@
   "tests/v1/executor/test_b12x_terminal.py": "startup without a controlling terminal and with warm-up disabled (autotune tests deselected)",
   "tests/v1/spec_decode/test_acceptance_estimator.py": "speculative acceptance estimator and online IRLS confidence calibration (changed by the series)",
   "tests/v1/spec_decode/test_adaptive_verification.py": "adaptive verification budget, cost curves and compaction (on in production)",
+  "tests/v1/spec_decode/test_concave_copy31_marginal_tau.py": "concave c1 copy31 and marginal dead-rows tau behind their SPARK_DS41F_* variables, default off (vLLM 0875, added by the series)",
   "tests/v1/spec_decode/test_copy_drafts.py": "copy drafts: the copy_match and copy_select kernels and the proposer, per request (changed by the series)",
   "tests/v1/spec_decode/test_dflash_dcp.py": "DFlashSpeculator.propose, DSpark's production path",
   "tests/v1/spec_decode/test_dflash_prepare_inputs.py": "the DFlash input preparation kernel DSpark's propose launches",

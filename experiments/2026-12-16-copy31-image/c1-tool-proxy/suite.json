@@ -1,0 +1,25 @@
+{
+ "name": "c1-tool-proxy",
+ "version": 1,
+ "description": "Proxy for the upstream record's c1_edit column, not that workload: one stream over 64 tool-call-shaped edit prompts (experiments/2026-12-16-copy31-image/c1-tool-proxy/prompts.jsonl: a file of about 500 words with six misspelled words, answered by one JSON apply_edit call whose new_text carries the whole corrected file), greedy, thinking off, natural length with a 4,096-token cap, 60 s warm-up and 300 s measured. The requests carry no tools: the call is written as text, because Sonar's stream accounting counts a chunk as output only when it carries text or token ids, which is not verified for tool_calls deltas. The prompt definition of the upstream c1_edit is in no tree, so these tok/s compare arms of this window with each other only and never with the upstream +34.4%.",
+ "steps": [
+  {
+   "id": "c1_tool",
+   "command": "run",
+   "args": {
+    "mode": "closed",
+    "concurrency": 1,
+    "warmup": 60,
+    "duration": 300,
+    "max_tokens": 4096,
+    "natural_length": true,
+    "prompts": "experiments/2026-12-16-copy31-image/c1-tool-proxy/prompts.jsonl",
+    "extra_body": {
+     "chat_template_kwargs": {
+      "thinking": false
+     }
+    }
+   }
+  }
+ ]
+}

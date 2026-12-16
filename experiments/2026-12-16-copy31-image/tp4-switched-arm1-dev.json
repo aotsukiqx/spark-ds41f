@@ -1,0 +1,18 @@
+{
+  "notes": "Arm 1 (candidate, dev mode for the release-eb1a engine grid step): the candidate image tp4-switched.json with all seven #1361 environment variables enabled (the values of experiments/2026-12-13-copy31-dead-rows-starvation/screen-1201-arm1-dev.json), plus VLLM_SERVER_DEV_MODE=1.",
+  "extends": {
+    "config": "experiments/2026-12-16-copy31-image/tp4-switched.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1",
+      "SPARK_DS41F_COPY_MIN_MATCH": "16",
+      "SPARK_DS41F_COPY_MAX_DRAFTS": "31",
+      "SPARK_DS41F_COPY_INITIAL_DRAFTS": "8",
+      "SPARK_DS41F_C1_CONCAVE_COPY": "1",
+      "SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU": "1",
+      "SPARK_DS41F_MARGINAL_TAU": "1",
+      "SPARK_DS41F_MARGINAL_TAU_CAP": "0.25"
+    }
+  }
+}

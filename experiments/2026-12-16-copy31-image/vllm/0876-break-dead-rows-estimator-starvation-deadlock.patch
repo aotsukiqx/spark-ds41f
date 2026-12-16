@@ -1,0 +1,370 @@
+From 84ec2335b0fd1131f1b44c30a08b5230cbbe8928 Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Sun, 13 Dec 2026 11:15:56 +0800
+Subject: [PATCH] spec_decode: break DeadRows/OnlineAcceptanceEstimator
+ starvation deadlock
+
+---
+ .../spec_decode/test_adaptive_verification.py | 263 ++++++++++++++++++
+ .../gpu/spec_decode/adaptive_verification.py  |  56 +++-
+ 2 files changed, 304 insertions(+), 15 deletions(-)
+
+diff --git a/tests/v1/spec_decode/test_adaptive_verification.py b/tests/v1/spec_decode/test_adaptive_verification.py
+index 92035577b..32b7eb798 100644
+--- a/tests/v1/spec_decode/test_adaptive_verification.py
++++ b/tests/v1/spec_decode/test_adaptive_verification.py
+@@ -1537,3 +1537,266 @@ def test_pp_adaptive_verification_validation_and_apply_confidences():
+     np.testing.assert_allclose(
+         mgr._stale_confidences[mgr._stale_idx].np, conf_slice[0].numpy()
+     )
++
++
++def test_calibrated_c1_dead_rows_starvation_explores_without_dead_rows():
++    """Calibrated c1 delegates pruning to GPU DeadRows (keeping host draft_budget=5);
++    when un-shrunk confidences stay below tau for EXPLORE_AFTER_IDLE_STEPS steps,
++    one exploration step must disable DeadRows so the estimator can observe drafts."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    confs = np.full((1, 5), 0.01, dtype=np.float32)
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.req_states.req_id_to_index = {"r0": 0}
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    mgr._has_admitted_drafts = True
++    mgr._confidence_probs = torch.full((1, 5), 0.01, dtype=torch.float32)
++    mgr._dead_row_cut = torch.zeros(1, dtype=torch.int32)
++
++    dead_enabled = []
++    budgets = []
++    for _ in range(2 * idle):
++        mgr.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        budgets.append(mgr._batch_budget[2])
++        dead = mgr.dead_row_args(torch.zeros(6, dtype=torch.uint8), 1)
++        dead_enabled.append(dead is not None)
++
++    assert budgets == [5] * (2 * idle)
++    assert dead_enabled == ([True] * (idle - 1) + [False]) * 2
++
++
++def test_step_dead_rows_tau_boundary_starvation_explores_without_dead_rows():
++    """On our tau-only stack (no utility _step_dead_rows_rc branch), starvation
++    triggers whenever raw_p0 < _step_dead_rows_tau and does not trigger when
++    raw_p0 >= _step_dead_rows_tau."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    mgr_hi = make_manager(np.full((1, 5), 0.20, dtype=np.float32), row_cost=0.035)
++    mgr_hi.req_states.req_id_to_index = {"r0": 0}
++    mgr_hi.calibrated_confidence = True
++    mgr_hi.dead_rows_tau = 0.20
++    mgr_hi._has_admitted_drafts = True
++    mgr_hi._confidence_probs = torch.full((1, 5), 0.20, dtype=torch.float32)
++    mgr_hi._dead_row_cut = torch.zeros(1, dtype=torch.int32)
++    tau = mgr_hi.effective_dead_rows_tau(num_reqs=1)
++
++    # Strictly at or above tau: never starves, DeadRows stays enabled.
++    for _ in range(idle + 2):
++        mgr_hi.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        assert mgr_hi.dead_row_args(torch.zeros(6, dtype=torch.uint8), 1) is not None
++    assert mgr_hi._steps_without_drafts == 0
++
++    # Strictly below tau: starves and disables DeadRows on step idle.
++    below = np.float32(max(tau * 0.5, 1e-4))
++    mgr_lo = make_manager(np.full((1, 5), below, dtype=np.float32), row_cost=0.035)
++    mgr_lo.req_states.req_id_to_index = {"r0": 0}
++    mgr_lo.calibrated_confidence = True
++    mgr_lo.dead_rows_tau = 0.20
++    mgr_lo._has_admitted_drafts = True
++    mgr_lo._confidence_probs = torch.full((1, 5), float(below), dtype=torch.float32)
++    mgr_lo._dead_row_cut = torch.zeros(1, dtype=torch.int32)
++
++    dead_enabled = []
++    for _ in range(idle + 1):
++        mgr_lo.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        dead_enabled.append(
++            mgr_lo.dead_row_args(torch.zeros(6, dtype=torch.uint8), 1) is not None
++        )
++    assert dead_enabled == [True] * (idle - 1) + [False, True]
++
++
++def test_calibrated_c2_dead_rows_starvation_drops_shrink_and_explores():
++    """At c2+, stale first-draft shrink must not mask persistent DeadRows
++    starvation or waste graph rows; after 2 starved steps host budget drops to 0,
++    and at EXPLORE_AFTER_IDLE_STEPS it probes with DeadRows disabled."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    confs = np.full((2, 5), 0.001, dtype=np.float32)
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.req_states.req_id_to_index = {"r0": 0, "r1": 1}
++    mgr.req_states.num_computed_tokens_np = np.ones(2, dtype=np.int32)
++    mgr.req_states.prefill_len = SimpleNamespace(np=np.ones(2, dtype=np.int32))
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    mgr._confidence_probs = torch.full((2, 5), 0.001, dtype=torch.float32)
++    mgr._dead_row_cut = torch.zeros(2, dtype=torch.int32)
++
++    budgets = []
++    dead_enabled = []
++    for _ in range(idle):
++        mgr.get_num_tokens(
++            {"r0": 6, "r1": 6}, {"r0": [1, 2, 3, 4, 5], "r1": [1, 2, 3, 4, 5]}
++        )
++        budget = mgr._batch_budget[2]
++        budgets.append(budget)
++        mgr._has_admitted_drafts = budget > 0
++        dead = mgr.dead_row_args(torch.zeros(2 + budget, dtype=torch.uint8), 2)
++        dead_enabled.append(dead is not None)
++
++    # First 2 steps allow transient stale shrink; steps 3..idle-1 drop to budget 0;
++    # step idle probes 1 draft per request with DeadRows disabled.
++    assert budgets[2:-1] == [0] * (idle - 3)
++    assert budgets[-1] == 2
++    assert dead_enabled[-1] is False
++
++
++def test_mixed_copy_and_starved_dspark_explores_dspark_request():
++    """CopyDrafter hits must not prevent a starved DSpark request from exploring,
++    and the exploration budget must reach past the copy slots to the DSpark slot."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    confs = np.zeros((2, 16), dtype=np.float32)
++    confs[0, :] = 0.95  # CopyDrafter request
++    confs[1, :5] = 0.001  # Starved DSpark request
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.num_draft_steps = 5
++    mgr.req_states.req_id_to_index = {"copy": 0, "dspark": 1}
++    mgr.req_states.num_computed_tokens_np = np.ones(2, dtype=np.int32)
++    mgr.req_states.prefill_len = SimpleNamespace(np=np.ones(2, dtype=np.int32))
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    mgr._has_admitted_drafts = True
++    mgr._confidence_probs = torch.from_numpy(confs.copy())
++    mgr._dead_row_cut = torch.zeros(2, dtype=torch.int32)
++
++    # Run idle-1 mixed steps; CopyDrafter activity must not reset DSpark idle.
++    for _ in range(idle - 1):
++        mgr.get_num_tokens(
++            {"copy": 17, "dspark": 6},
++            {"copy": list(range(16)), "dspark": [1, 2, 3, 4, 5]},
++        )
++        assert mgr.dead_row_args(torch.zeros(23, dtype=torch.uint8), 2) is not None
++
++    # A CopyDrafter-only step in between must not clear the accumulated idle count.
++    mgr.get_num_tokens({"copy": 17}, {"copy": list(range(16))})
++    assert mgr._steps_without_drafts == idle - 1
++
++    # Next mixed step hits EXPLORE_AFTER_IDLE_STEPS: budgets copy(16) + dspark(1)
++    # and disables DeadRows so the DSpark slot verifies and grades the estimator.
++    mgr.get_num_tokens(
++        {"copy": 17, "dspark": 6},
++        {"copy": list(range(16)), "dspark": [1, 2, 3, 4, 5]},
++    )
++    assert mgr._batch_budget[2] >= 17
++    assert mgr.dead_row_args(torch.zeros(23, dtype=torch.uint8), 2) is None
++
++
++def test_dead_rows_estimator_recovers_after_zero_acceptance_burst():
++    """End-to-end regression test for the OnlineAcceptanceEstimator <-> DeadRows
++    deadlock: a sustained 0%-acceptance request drives calibrated p_0 below tau,
++    and subsequent healthy traffic must recover to live multi-draft verification."""
++    from vllm.v1.worker.gpu.spec_decode.acceptance_estimator import (
++        OnlineAcceptanceEstimator,
++    )
++
++    est = OnlineAcceptanceEstimator.for_confidence_head(
++        4, 5, torch.device("cpu"), warm_start=True
++    )
++    est.reset_for_confidence_head(warm_start=True, with_margin=True)
++
++    confs = np.ones((1, 5), dtype=np.float32)
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.req_states.req_id_to_index = {"r0": 0}
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    mgr._has_admitted_drafts = True
++    mgr._confidence_probs = torch.ones((1, 5), dtype=torch.float32)
++    mgr._dead_row_cut = torch.zeros(1, dtype=torch.int32)
++
++    slots = torch.tensor([0], dtype=torch.int32)
++    feat = torch.tensor([4.5, 4.0, 3.8, 3.6, 3.5], dtype=torch.float32)
++    tau = mgr.effective_dead_rows_tau(num_reqs=1)
++
++    def run_step(true_acc: int) -> tuple[int, bool]:
++        est.features[0] = feat
++        probs = torch.sigmoid(est.slope[0] * feat + est.intercepts)
++        est.predictions[0] = probs
++        mgr._stale_confidences[0].np[0] = probs.numpy()
++        mgr.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        dead = mgr.dead_row_args(torch.zeros(6, dtype=torch.uint8), 1)
++        if dead is None:
++            cut = 5
++            dead_cut = None
++        else:
++            surv = torch.cumprod(probs, dim=0)
++            cut = int((surv >= tau).sum().item())
++            dead_cut = torch.tensor([cut], dtype=torch.int32)
++        n_acc = min(cut, true_acc)
++        est.step(
++            slots,
++            torch.tensor([n_acc + 1], dtype=torch.int32),
++            torch.tensor([5 - n_acc], dtype=torch.int32),
++            dead_row_cut=dead_cut,
++        )
++        return cut, dead is None
++
++    # Phase 1: 800 steps of 0% acceptance drive p_0 below tau (cut drops to 0).
++    saw_zero_cut = False
++    for _ in range(800):
++        cut, explored = run_step(true_acc=0)
++        if cut == 0 and not explored:
++            saw_zero_cut = True
++    assert saw_zero_cut
++    assert float(torch.sigmoid(est.slope[0] * feat[0] + est.intercepts[0])) < tau
++
++    # Phase 2: healthy traffic (3 drafts accepted) must recover to non-explore cut>=2.
++    recovered_step = None
++    for step in range(1, 501):
++        cut, explored = run_step(true_acc=3)
++        if not explored and cut >= 2:
++            recovered_step = step
++            break
++    assert recovered_step is not None, (
++        f"Estimator failed to recover: slope={est.slope.item():.3f}, "
++        f"intercepts={est.intercepts.tolist()}"
++    )
++
++
++def test_calibrated_c2_starvation_idle_threshold_boundary():
++    """Patch 2 intentionally changes calibrated multi-request get_num_tokens
++    starting at idle >= 2 (skipping stale first-draft shrink via `and idle < 2`),
++    while idle in (0, 1) matches pre-patch 746 behaviour."""
++    rng = np.random.default_rng(7)
++    confs = []
++    for sh in [(1, 1), (1, 2), (1, 5), (2, 1), (2, 3), (4, 5), (16, 3)]:
++        confs.append(np.full(sh, 0.5, dtype=np.float32))
++        confs.append(rng.random(sh, dtype=np.float32))
++    conf = confs[11]  # shape (4, 5), rng(7) random where low has p0 < tau
++
++    results = {}
++    for k in (0, 1, 2, 3):
++        mgr = make_manager(conf.copy(), row_cost=0.035)
++        mgr.req_states.device = torch.device("cpu")
++        mgr._steps_without_drafts = 0
++        mgr._is_calibrated = lambda: True
++        mgr.high_row_cost_knee = 16
++        mgr.dead_rows_tau = 0.2
++        for _ in range(k):
++            mgr.get_num_tokens({"low": 31}, {"low": [0, 1, 2]})
++        results[k] = int(
++            mgr.get_num_tokens({"low": 31, "high": 31}, {"low": [0, 1, 2]})
++        )
++
++    assert results[0] == 61
++    assert results[1] == 61
++    assert results[2] == 59
++    assert results[3] == 59
++
++
++def test_calibrated_c1_starvation_keeps_budget_until_explore():
++    """On a single-request (c1) calibrated step, get_num_tokens always keeps
++    max_draft_budget (6 total tokens for 5 drafts) and _step_dead_rows_tau == tau
++    for idle < EXPLORE_AFTER_IDLE_STEPS, only clearing _step_dead_rows_tau to 0.0
++    on the exploration step."""
++    idle = adaptive_module.EXPLORE_AFTER_IDLE_STEPS
++    confs = np.full((1, 5), 0.01, dtype=np.float32)
++    mgr = make_manager(confs, row_cost=0.035)
++    mgr.req_states.req_id_to_index = {"r0": 0}
++    mgr.calibrated_confidence = True
++    mgr.dead_rows_tau = 0.20
++    tau = mgr.effective_dead_rows_tau(num_reqs=1)
++
++    for step in range(1, idle + 1):
++        n_tok = mgr.get_num_tokens({"r0": 6}, {"r0": [1, 2, 3, 4, 5]})
++        assert n_tok == 6
++        if step < idle:
++            assert mgr._step_dead_rows_tau == pytest.approx(tau)
++        else:
++            assert mgr._step_dead_rows_tau == 0.0
+diff --git a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py b/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
+index 3a950b0b6..f9f8504fa 100644
+--- a/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
++++ b/vllm/v1/worker/gpu/spec_decode/adaptive_verification.py
+@@ -687,6 +687,15 @@ class AdaptiveVerificationManager:
+         if _PP_USE_ENGINE_REQS:
+             eff_reqs = max(eff_reqs, len(self.req_states.req_id_to_index))
+         tau = self.effective_dead_rows_tau(num_reqs=eff_reqs)
++        idle = getattr(self, "_steps_without_drafts", 0)
++        dspark_verifying = verifying_mask & (eligible_drafts <= num_draft_steps)
++        if getattr(self, "_pp_async_copy_pending", False):
++            with gpu_sync_allowed():
++                self._copy_events[self._stale_idx].synchronize()
++            self._pp_async_copy_pending = False
++        stale_confidences = self._stale_confidences[self._stale_idx].np[
++            slots, :step_steps
++        ]
+         if (
+             num_reqs == 1
+             and self._is_calibrated()
+@@ -700,15 +709,8 @@ class AdaptiveVerificationManager:
+             draft_budget = max_draft_budget
+             self._step_dead_rows_tau = tau
+         else:
+-            if getattr(self, "_pp_async_copy_pending", False):
+-                with gpu_sync_allowed():
+-                    self._copy_events[self._stale_idx].synchronize()
+-                self._pp_async_copy_pending = False
+-            stale_confidences = self._stale_confidences[self._stale_idx].np[
+-                slots, :step_steps
+-            ]
+             stale_f64 = stale_confidences.astype(np.float64, copy=True)
+-            if self._is_calibrated() and stale_f64.shape[1] > 0:
++            if self._is_calibrated() and stale_f64.shape[1] > 0 and idle < 2:
+                 dspark_mask = eligible_drafts <= num_draft_steps
+                 shrink0 = float(
+                     getattr(
+@@ -788,16 +790,40 @@ class AdaptiveVerificationManager:
+             else:
+                 self._step_dead_rows_tau = tau
+         # The confidences come from an estimator that learns only from admitted
+-        # drafts, so a long run of empty budgets would leave it without the
+-        # evidence to ever admit one again. Periodically verify one draft per
+-        # request to keep it grounded.
+-        idle = getattr(self, "_steps_without_drafts", 0)
+-        if draft_budget == 0 and max_draft_budget > 0:
++        # live drafts, so a long run of empty budgets -- or of device DeadRows
++        # pruning every DSpark draft to 0 -- would leave it without the evidence
++        # to ever admit one again. Periodically verify with DeadRows disabled
++        # to keep it grounded.
++        step_tau = getattr(self, "_step_dead_rows_tau", None)
++        dead_cutoff = (
++            float(step_tau) if step_tau is not None and step_tau > 0.0 else 0.0
++        )
++
++        has_dspark_verifying = bool(np.any(dspark_verifying))
++        dead_rows_starved = False
++        if (
++            dead_cutoff > 0.0
++            and has_dspark_verifying
++            and stale_confidences.shape[1] > 0
++        ):
++            raw_p0 = stale_confidences[dspark_verifying, 0]
++            dead_rows_starved = bool(np.all(~(raw_p0 >= dead_cutoff)))
++
++        if (draft_budget == 0 and max_draft_budget > 0) or dead_rows_starved:
+             idle += 1
+             if idle >= EXPLORE_AFTER_IDLE_STEPS:
+-                draft_budget = min(num_reqs, max_draft_budget)
++                if draft_budget == 0:
++                    draft_budget = min(num_reqs, max_draft_budget)
++                elif dead_rows_starved and num_reqs > 1:
++                    copy_drafts = int(eligible_drafts[~dspark_verifying].sum())
++                    min_dspark_budget = min(
++                        copy_drafts + int(np.count_nonzero(dspark_verifying)),
++                        max_draft_budget,
++                    )
++                    draft_budget = max(draft_budget, min_dspark_budget)
++                self._step_dead_rows_tau = 0.0
+                 idle = 0
+-        else:
++        elif max_draft_budget > 0 and (dead_cutoff <= 0.0 or has_dspark_verifying):
+             idle = 0
+         self._steps_without_drafts = idle
+         logger.debug(
+-- 
+2.56.1
+

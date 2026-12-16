@@ -1,0 +1,3 @@
+include ../../2026-11-30-sched-yield/vllm/series
+0875-concave-copy31-and-marginal-dead-rows-tau.patch
+0876-break-dead-rows-estimator-starvation-deadlock.patch
