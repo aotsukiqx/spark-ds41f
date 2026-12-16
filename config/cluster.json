@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "promoted_baseline": "2026-12-15-spark-ds41f-1214",
+  "promoted_baseline": "2026-12-16-spark-ds41f-1214-copy31",
   "model": "v41-flash-1017",
   "models": {
     "v41-flash": {
@@ -43,9 +43,9 @@
   },
   "container": {
     "name": "spark-ds41f",
-    "image": "spark-ds41f:1201",
+    "image": "spark-ds41f:copy31-image-1",
     "expected_labels": {
-      "local.spark-ds41f.vllm.tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac",
+      "local.spark-ds41f.vllm.tree": "a3fc638f0867c49f88a97484b66815d8f4b75126",
       "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
       "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
       "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
@@ -308,7 +308,7 @@
       "benchmark_reference": "manifests/benchmarks/2026-11-20-spark-ds41f-1120-switched.json"
     },
     "tp4-switched-eb1a": {
-      "notes": "The spark-eb1a site: four nodes through the switch on the 4 KiB-page kernel without Memory Saver, node-local 1017 weights, 16 streams, 716,800 context, a 10.5 GiB KV pool, 2 MiB NCCL buffers, and full-width one-shot collectives behind the one-shot eligibility cap; it serves from this site's checkout and without GLP steering.",
+      "notes": "The spark-eb1a site: four nodes through the switch on the 4 KiB-page kernel without Memory Saver, node-local 1214 weights, 16 streams, 716,800 context, a 10.5 GiB KV pool, 2 MiB NCCL buffers, and full-width one-shot collectives behind the one-shot eligibility cap, on the copy31 image (vLLM 0875 + 0876) with the seven copy31 switches on; it serves from this site's checkout and without GLP steering.",
       "extends": "tp4-switched",
       "model": "v41-flash-1214-local",
       "deployment": {
@@ -332,9 +332,16 @@
         "NCCL_BUFFSIZE": "2097152",
         "SPARKNET_ROCE_COLLECTIVE_BLOCKS": "0",
         "SPARK_DS41F_ONESHOT_MAX_BYTES": "4194304",
-        "SPARK_DS41F_PREFILL_CHUNK_TIER": "8192"
+        "SPARK_DS41F_PREFILL_CHUNK_TIER": "8192",
+        "SPARK_DS41F_COPY_MIN_MATCH": "16",
+        "SPARK_DS41F_COPY_MAX_DRAFTS": "31",
+        "SPARK_DS41F_COPY_INITIAL_DRAFTS": "8",
+        "SPARK_DS41F_C1_CONCAVE_COPY": "1",
+        "SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU": "1",
+        "SPARK_DS41F_MARGINAL_TAU": "1",
+        "SPARK_DS41F_MARGINAL_TAU_CAP": "0.25"
       },
-      "benchmark_reference": "manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched"
+      "benchmark_reference": "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched"
     },
     "tp5-switched": {
       "notes": "Five nodes cabled through a switch (two ConnectX-7 paths per port); 32 streams, 32K batched tokens, 24.00 GiB KV pool, disk Engram, and uneven TP shard padding.",

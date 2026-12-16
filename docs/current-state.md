@@ -1,6 +1,38 @@
 # Current state
 
-Production on this site is **spark-ds41f-1214** ([config/cluster.json](../config/cluster.json), frozen in
+Production on this site is **spark-ds41f-1214-copy31** ([config/cluster.json](../config/cluster.json), frozen in
+[releases/spark-ds41f-1214-copy31](../releases/spark-ds41f-1214-copy31/)), serving DeepSeek-V4.1-Flash-1214 from node-local
+weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
+and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-16 as
+[`2026-12-16-spark-ds41f-1214-copy31`](../manifests/baselines/2026-12-16-spark-ds41f-1214-copy31.json)
+([record](../experiments/2026-12-16-copy31-image/README.md)): the 1214 weights, the sizing and every other source of
+the lock unchanged; the image and the vLLM stack changed. Image `spark-ds41f:copy31-image-1`
+(`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`, built 2026-12-15 on the head node from
+`dd2b247861`) with vLLM `0875` (the concave c1 copy31 and the marginal dead-rows tau, behind seven environment
+variables) and `0876` (the DeadRows estimator's starvation escape, always on): 748 patches, tree `a3fc638f`. The
+shape turns the seven on: `SPARK_DS41F_COPY_MIN_MATCH=16`, `SPARK_DS41F_COPY_MAX_DRAFTS=31`,
+`SPARK_DS41F_COPY_INITIAL_DRAFTS=8`, `SPARK_DS41F_C1_CONCAVE_COPY=1`, `SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1`,
+`SPARK_DS41F_MARGINAL_TAU=1`, `SPARK_DS41F_MARGINAL_TAU_CAP=0.25`. Qualified in the candidate window of 2026-12-15/16:
+the image's in-image release tests (175 files, `12110` passed, `0` failed, `0` error, `356` skipped; no count moved
+outside the two files the series changes); every boot reused its Engram rows (`reused=True` on eight lines,
+`written_bytes=0`); temperature-0 outputs of the image with the switches off are identical over two boots and equal
+the `1214` record on all twelve lines, and the switches-on arm's first boot equals it on its six runs. Against the
+same-day control (production `1214` on `spark-ds41f:1201`, two boots each) with `release-eb1a`: paired decode
+`c16 +0.80%`, `c8 +1.69%`, `poisson +3.25%`, prefill `+0.34%`, `+0.32%`, `+0.41%` at `32K`, `131K`, `262K`. Against
+the `1214` record, raw output tok/s: `c16 277.660` / `277.503` against `274.823`, `c8 211.770` / `211.130` against
+`207.723`, `poisson 179.923` / `179.990` against `179.850`; sampled `c16 273.600` against `270.913`, `c8 209.233`
+against `202.827`, `c1 86.187` against `85.803`. A c1 tool-call proxy workload reads the switches-on arm against the
+switches-off one `+0.25%` (not upstream's `c1_edit`). The suite arm carried `VLLM_SERVER_DEV_MODE=1` for the engine
+grid; production does not. In the release boot's watch (`conditions.json`) the lowest `MemAvailable` is `18.08 GiB`
+on the head with `0.0 GiB` swap growth. Left to the switch window
+([`experiments/2026-12-16-copy31-release/window-brief.md`](../experiments/2026-12-16-copy31-release/window-brief.md)):
+cross-boot determinism of the production shape with the switches on, `single-stream`, and a same-day re-test
+against the `1214` record. Rollback is `site/on-main` at `4f3a148a4` with `spark-ds41f:1201` on the 1214 weights
+(the nodes run that recipe at `ce61e3135`, the `1214` window's commit); no `.packed` file is deleted either way, the
+weights being the same. The paragraphs below describe the upstream repository's releases; every other shape keeps their
+references.
+
+Before `spark-ds41f-1214-copy31`, this site's production was **spark-ds41f-1214** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1214](../releases/spark-ds41f-1214/)), serving DeepSeek-V4.1-Flash-1214 from node-local
 weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
 and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-15 as
@@ -23,8 +55,7 @@ scenarios, each run once, no repeat: nine scenarios moved, six down and three up
 against `9/12`. In the second release boot's watch (`conditions.json`) the lowest `MemAvailable` is `18.90 GiB`
 on the head with `0.0 GiB` swap growth. Rollback is `site/on-main` at `3b6d47277` with `spark-ds41f:1201` on
 the 1017 weights, after deleting 1214's `.packed` files (the reader reuses a packed file whatever weights
-produced it). The paragraphs below describe the upstream repository's releases; every other shape keeps their
-references.
+produced it).
 
 Before `spark-ds41f-1214`, this site's production was **spark-ds41f-1201** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1201](../releases/spark-ds41f-1201/)), serving DeepSeek-V4.1-Flash-1017 from node-local
@@ -441,11 +472,11 @@ rollback.
 <!-- BEGIN GENERATED: active-settings -->
 | Setting | Active value |
 | --- | --- |
-| Promoted baseline | `2026-12-15-spark-ds41f-1214` (`spark-ds41f-1214`, frozen in `releases/spark-ds41f-1214/`); default shape `tp4-ring` |
+| Promoted baseline | `2026-12-16-spark-ds41f-1214-copy31` (`spark-ds41f-1214-copy31`, frozen in `releases/spark-ds41f-1214-copy31/`); default shape `tp4-ring` |
 | Served models | `deepseek-v4.1-flash` (`deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `8108c1f4`) and per-request GLP-steered `deepseek-v4.1-flash-weightless` (`msuiche/DeepSeek-V4.1-Flash-1017-abliterated-cyber-GLP-27-L11-37-a3.5`, revision `4d570926`) |
 | Kernel backend | TileLang only (`kernel_backend: tilelang`, vLLM 0493-0496): TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (`16c9ce75`), DeepSeek TileKernels 2.0.0 (`cb2fa41c`), sparknet 0.6.0 (`98425414`) one-shot RoCE collectives; every serving kernel is TileLang including the vision tower, CED row selection, RoPE, compressor, KV writers, Engram gate/hash/gather, sparse MLA, WO projection, drafter context-KV, sampling and block verification |
-| Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-11-30-sched-yield/vllm/series` (746 patches, patch head `18dafa86`, tree `e57e1f2f`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
-| Image | `spark-ds41f:1201` (built as `spark-ds41f:sched-yield-2`, `sha256:c289f4feda3f`), one digest on all ranks, built by `bin/spark build` |
+| Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-12-16-copy31-image/vllm/series` (748 patches, patch head `27b970e7`, tree `a3fc638f`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
+| Image | `spark-ds41f:copy31-image-1` (built as `spark-ds41f:copy31-image-1`, `sha256:b159c80f8a3a`), one digest on all ranks, built by `bin/spark build` |
 | Decode tiles & PDL | block-32 FP8 decode rows on 16-, 32- or 64-row tiles by row count and split-K tiles up to 128 rows for 16-stream steps, programmatic dependent launch (PDL) along the decode chain (vLLM 0520-0525), attention front in one launch (0543-0544), 64-row prefill MoE tiles and panel rasterization past L2 (0043) |
 | Batch invariance | temperature-0 outputs do not depend on the batch: rank-order FP32 reductions with one rounding, compressor projection one TileLang arithmetic at every row count, aligned prefill chunks (`--long-prefill-token-threshold` 16,192 on `tp4-ring`, 6,048 on `tp3-triangle`, 4,048 on `tp3-triangle-4k`), CED replays a prompt's last 128 rows wherever its chunks end (0526-0527), and mixed steps run sparse MLA per request |
 | Hosts | DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS), kernel `7.0.0-1019-nvidia (4 KiB pages)`, driver 580.178.04, `multi-user.target`, `--cpuset-cpus=5-9,15-19`, glibc malloc pinned (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=1048576`) |
