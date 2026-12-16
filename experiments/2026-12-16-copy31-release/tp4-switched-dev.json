@@ -1,0 +1,12 @@
+{
+  "notes": "The release's production shape (config/cluster.json, tp4-switched-eb1a: the copy31 image with the seven copy31 switches on) with VLLM_SERVER_DEV_MODE=1 for the release-eb1a engine grid: the switch window's suites run from it. Its render differs from the production shape's by that one variable; production itself never carries it.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}
