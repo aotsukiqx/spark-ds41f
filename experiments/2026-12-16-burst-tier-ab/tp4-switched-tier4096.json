@@ -1,0 +1,12 @@
+{
+  "notes": "The release's production shape (config/cluster.json, tp4-switched-eb1a: the copy31 image with the seven copy31 switches on) with SPARK_DS41F_PREFILL_CHUNK_TIER=4096 instead of 8192. One variable. For the burst A/B of 2026-12-16: does a smaller prefill chunk shorten the time decode is displaced while long prompts prefill beside it.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_PREFILL_CHUNK_TIER": "4096"
+    }
+  }
+}
