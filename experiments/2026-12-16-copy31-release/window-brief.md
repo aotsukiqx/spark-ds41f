@@ -15,7 +15,7 @@ Engram**：每次启动都必须看到 8 行 `reused=True`、`written_bytes=0`�
 
 流程：只读预检 → 取分支打 bundle（停产之前）→ hold 与停产 → 中继四节点 → 镜像门 → 生产形状两次启动各六次确定性（硬门一）→
 dev 臂启动、release-eb1a 一次对 12-15 的 1214 参考记录（硬门二）→ single-stream、sampled 各一次（只记录）→ 切到生产形状并核对四节点
-→ 收尾（先停心跳、再删 hold）。两道硬门任一不过、或任何即停条件成立：第 8 节恢复当前生产（`PROD_SHA` + `spark-ds41f:1201` + 1214），
+→ 收尾（先停心跳、再删 hold）。**终点**：新版本在服，大都督核对四节点之后窗口结束。两道硬门任一不过、或任何即停条件成立：第 8 节恢复当前生产（`PROD_SHA` + `spark-ds41f:1201` + 1214），
 不切换。
 
 **两个臂，同一个渲染加一个变量**（都从 `WINDOW_SHA` 的检出启动；生产形状就是 release 的冻结配方）：
@@ -811,3 +811,5 @@ single-stream 113、5.7 的 sampled 105，都在条件之上，三份都跑。�
   四行与两个 `gate ok`；每次启动的 `reused_true=…` 行与 `boot gate ok`；六次确定性的起止时间、5.3 的 `det-compare.txt` 全文与两个
   `rc=`；5.4 的 `suite rc=`、5.5 的 `ref-gate.txt` 全文；5.6、5.7 的 `suite rc=`；6.2 的每行 `PASS`/`FAIL`、`switch verify ok`、Engram
   三行；7.2 的两行；每一步的起止时间与 rc；偏离、跳过和没做的步骤。
+- **终点**：6.2 核对过、7 节做完之后，新版本在服。把 6.2 的每行 `PASS`/`FAIL`、`switch verify ok` 与 7.2 的两行原样抄进汇报，
+  大都督核对四节点之后窗口结束；汇报发出后不要再动集群。
