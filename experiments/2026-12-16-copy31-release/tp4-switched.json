@@ -1,0 +1,7 @@
+{
+  "notes": "The release spark-ds41f-1214-copy31's production shape, tp4-switched-eb1a of its frozen recipe: the copy31 image (vLLM 0875 + 0876) with the seven copy31 switches on. This is the arm the 2026-12-16 candidate window measured as Arm 1 (experiments/2026-12-16-copy31-image/tp4-switched-arm1-dev.json: the same image and the same seven switches) without VLLM_SERVER_DEV_MODE=1, which the release-eb1a engine grid needs and production does not carry; the two render alike apart from that variable. It extends the frozen recipe, so a later promotion does not move it.",
+  "extends": {
+    "config": "releases/spark-ds41f-1214-copy31/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  }
+}

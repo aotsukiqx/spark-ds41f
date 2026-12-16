@@ -132,10 +132,17 @@
           "model": "v41-flash-1017-local"
         },
         "unset": [
-          "models.v41-flash-1214-local"
+          "models.v41-flash-1214-local",
+          "environment.SPARK_DS41F_COPY_MIN_MATCH",
+          "environment.SPARK_DS41F_COPY_MAX_DRAFTS",
+          "environment.SPARK_DS41F_COPY_INITIAL_DRAFTS",
+          "environment.SPARK_DS41F_C1_CONCAVE_COPY",
+          "environment.SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU",
+          "environment.SPARK_DS41F_MARGINAL_TAU",
+          "environment.SPARK_DS41F_MARGINAL_TAU_CAP"
         ]
       },
-      "why": "config/cluster.json promoted to 2026-12-15-spark-ds41f-1214 on 2026-12-15; the 1201 arm extends the live config, so it would otherwise resolve to the 1214 weights and inherit the v41-flash-1214-local models entry"
+      "why": "config/cluster.json promoted to 2026-12-15-spark-ds41f-1214 on 2026-12-15 and to 2026-12-16-spark-ds41f-1214-copy31 on 2026-12-16; the 1201 arm extends the live config, so it would otherwise resolve to the 1214 weights, inherit the v41-flash-1214-local models entry, and carry the seven copy31 switches the copy31 release turned on in this shape"
     }
   ],
   "previous_baseline": "spark-ds41f-1129 (manifests/baselines/2026-11-29-spark-ds41f-1129.json)",

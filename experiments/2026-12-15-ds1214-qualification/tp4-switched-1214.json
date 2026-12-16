@@ -1,6 +1,6 @@
 {
   "notes": "Qualification arm: the production shape tp4-switched-eb1a of config/cluster.json (image spark-ds41f:1201, SPARK_DS41F_PREFILL_CHUNK_TIER=8192, the two production mounts) serving the 1214 weights instead of 1017. It overlays the production shape, not experiments/2026-11-29-site-on-main/tp4-switched.json: that site arm renders spark-ds41f:onmain-c77-1, an image the 2026-12-15 disk cleanup removed from every node, and carries no 8192 prefill tier, so a start from it would neither boot nor match production. The only change is the model: a new entry added beside the recipe's three (set.models merges), pointing at the node-local DeepSeek-V4.1-Flash-1214 snapshot. The 1017 Engram .packed files must be deleted before every start from this arm (scripts/drop-engram-packed.py): the reader reuses any file of the expected size regardless of the weights that produced it.",
-  "extends": {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"},
+  "extends": {"config": "releases/spark-ds41f-1214/cluster.json", "shape": "tp4-switched-eb1a"},
   "set": {
     "model": "v41-flash-1214-local",
     "models": {

@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://switchle.ss/">
   <meta property="og:site_name" content="switchless">
-  <meta property="og:image" content="https://switchle.ss/og.png?v=881536df36">
+  <meta property="og:image" content="https://switchle.ss/og.png?v=c670413fb0">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="switchless* · DeepSeek V4.1 Flash on DGX Spark">
   <meta name="twitter:description" content="Native weights, a million tokens of context, correctness first, then speed. No switch required.*">
-  <meta name="twitter:image" content="https://switchle.ss/og.png?v=881536df36">
+  <meta name="twitter:image" content="https://switchle.ss/og.png?v=c670413fb0">
   <meta name="theme-color" content="#0f0d0b">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9460,8 +9460,8 @@ bin/spark --cluster-config config/cluster.json \
       "transport": "oneshot-ring4"
     }
   ],
-  "built_as": "spark-ds41f:sched-yield-2",
-  "built_utc": "2026-12-01T01:27:03Z",
+  "built_as": "spark-ds41f:copy31-image-1",
+  "built_utc": "2026-12-15T23:24:10Z",
   "capabilities": [
     "packed-bf16-lm-head",
     "streamed-vocabulary-weights",
@@ -9659,14 +9659,14 @@ bin/spark --cluster-config config/cluster.json \
     "sysctl": "vm.watermark_boost_factor=15000 (the site's default; upstream's shapes run 0)",
     "uvm_leaf_packing": "N/A (4 KiB pages)"
   },
-  "image_id": "sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f",
-  "image_tag": "spark-ds41f:1201",
+  "image_id": "sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1",
+  "image_tag": "spark-ds41f:copy31-image-1",
   "kernel_backend": "tilelang",
   "model_repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
   "model_revision": "8108c1f4",
-  "promoted_baseline": "2026-12-15-spark-ds41f-1214",
-  "promoted_date": "2026-12-15",
-  "promoted_short": "spark-ds41f-1214",
+  "promoted_baseline": "2026-12-16-spark-ds41f-1214-copy31",
+  "promoted_date": "2026-12-16",
+  "promoted_short": "spark-ds41f-1214-copy31",
   "runtime_choices": {
     "chat_template_defaults": "none: thinking is the default when a request names neither key",
     "collective_policy": "full-width one-shot collectives behind SPARK_DS41F_ONESHOT_MAX_BYTES=4194304 (vLLM 0872); SPARKNET_ROCE_COLLECTIVE_BLOCKS=0; SPARKNET_ROCE_ALLGATHER_MAX_BYTES=4194304",
@@ -9693,7 +9693,7 @@ bin/spark --cluster-config config/cluster.json \
     "pipeline_parallelism": "not served on this site; upstream's pp2-tp2-* shapes keep intra-stage SP and async zero-sync PP verification",
     "prefill": "sequence-parallel above one-shot RoCE all-reduce; 64k chunked prefill with L2 prefetch",
     "prefill_chunks_beside_decode": "vLLM 0873: with --prefill-yield short and a runnable decode, a prefill chunk is 8,192 tokens at every context below 512K (2,048 from 512K) instead of 16,288 below 256K; a waiting turn whose new tokens fit one full chunk is admitted at the next 8,192 boundary and keeps the step until its prefill ends; a solo prefill keeps full chunks. The tier is the shape's SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (the image's default, unset, is 4,096; both measured in the qualifying window)",
-    "speculative": "DSpark, 5 tokens, draft TP equal to TP, greedy drafting with block verification"
+    "speculative": "DSpark, 5 tokens, draft TP equal to TP, greedy drafting with block verification; the seven copy31 switches on (vLLM 0875 + 0876): SPARK_DS41F_COPY_MIN_MATCH=16, SPARK_DS41F_COPY_MAX_DRAFTS=31, SPARK_DS41F_COPY_INITIAL_DRAFTS=8, SPARK_DS41F_C1_CONCAVE_COPY=1, SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1, SPARK_DS41F_MARGINAL_TAU=1, SPARK_DS41F_MARGINAL_TAU_CAP=0.25"
   },
   "served_models": [
     "deepseek-v4.1-flash",
@@ -9833,7 +9833,7 @@ bin/spark --cluster-config config/cluster.json \
       "transport": "oneshot-switched"
     },
     {
-      "benchmark_reference": "manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched",
+      "benchmark_reference": "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched",
       "default": false,
       "display_carveout": false,
       "kernel_release": "7.0.0-1019-nvidia",
@@ -9863,31 +9863,31 @@ bin/spark --cluster-config config/cluster.json \
       "max_num_batched_tokens": 16384,
       "max_num_seqs": 16,
       "memory": {
-        "cluster_min_available_gib": 18.9,
-        "head_min_available_gib": 18.9,
-        "headroom_above_startup_guard_gib": 13.9,
-        "headroom_above_steady_guard_gib": 15.9,
+        "cluster_min_available_gib": 18.08,
+        "head_min_available_gib": 18.08,
+        "headroom_above_startup_guard_gib": 13.08,
+        "headroom_above_steady_guard_gib": 15.08,
         "max_swap_growth_gib": 0.0,
         "per_node": {
           "spark-141e": {
-            "min_available_gib": 20.53,
+            "min_available_gib": 19.77,
             "swap_growth_gib": 0.0
           },
           "spark-2fe7": {
-            "min_available_gib": 20.53,
+            "min_available_gib": 19.76,
             "swap_growth_gib": 0.0
           },
           "spark-a89f": {
-            "min_available_gib": 20.45,
+            "min_available_gib": 19.76,
             "swap_growth_gib": 0.0
           },
           "spark-eb1a": {
-            "min_available_gib": 18.9,
+            "min_available_gib": 18.08,
             "swap_growth_gib": 0.0
           }
         },
-        "worker_max_available_gib": 20.53,
-        "worker_min_available_gib": 20.45
+        "worker_max_available_gib": 19.77,
+        "worker_min_available_gib": 19.76
       },
       "memory_saver_required": false,
       "name": "tp4-switched-eb1a",
@@ -9895,7 +9895,7 @@ bin/spark --cluster-config config/cluster.json \
       "page_size_bytes": 4096,
       "page_size_label": "4 KiB",
       "prefix_cache_retention_interval": 8192,
-      "qualified_release": "spark-ds41f-1214",
+      "qualified_release": "spark-ds41f-1214-copy31",
       "transport": "oneshot-switched"
     },
     {
@@ -26740,9 +26740,1219 @@ bin/spark --cluster-config config/cluster.json \
         }
       ],
       "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-01-spark-ds41f-1201-tp4-switched (recorded) -> 1214-b2, with no repeat and the \u00b195% the table prints where it prints one; the single-stream suite's release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-01-spark-ds41f-1201-tp4-switched-single-stream (recorded) -> 1214-b3, with no repeat and the \u00b195% the table prints where it prints one"
+    },
+    {
+      "date": "2026-12-16",
+      "grid": {
+        "geomean_ms": 19.541,
+        "shape_count": 20,
+        "shapes": [
+          {
+            "ci95_pct": 0.48,
+            "context_len": 4096,
+            "label": "decode 1x2 rows @4K",
+            "num_reqs": 1,
+            "num_tokens": 2,
+            "step_ms": 13.663
+          },
+          {
+            "ci95_pct": 0.57,
+            "context_len": 4096,
+            "label": "decode 4x8 rows @4K",
+            "num_reqs": 4,
+            "num_tokens": 8,
+            "step_ms": 15.515
+          },
+          {
+            "ci95_pct": 0.36,
+            "context_len": 4096,
+            "label": "decode 8x16 rows @4K",
+            "num_reqs": 8,
+            "num_tokens": 16,
+            "step_ms": 17.554
+          },
+          {
+            "ci95_pct": 0.41,
+            "context_len": 4096,
+            "label": "decode 16x32 rows @4K",
+            "num_reqs": 16,
+            "num_tokens": 32,
+            "step_ms": 23.591
+          },
+          {
+            "ci95_pct": 0.43,
+            "context_len": 4096,
+            "label": "decode 1x3 rows @4K",
+            "num_reqs": 1,
+            "num_tokens": 3,
+            "step_ms": 13.891
+          },
+          {
+            "ci95_pct": 0.55,
+            "context_len": 4096,
+            "label": "decode 4x12 rows @4K",
+            "num_reqs": 4,
+            "num_tokens": 12,
+            "step_ms": 16.331
+          },
+          {
+            "ci95_pct": 0.32,
+            "context_len": 4096,
+            "label": "decode 8x24 rows @4K",
+            "num_reqs": 8,
+            "num_tokens": 24,
+            "step_ms": 20.125
+          },
+          {
+            "ci95_pct": 0.32,
+            "context_len": 4096,
+            "label": "decode 16x48 rows @4K",
+            "num_reqs": 16,
+            "num_tokens": 48,
+            "step_ms": 28.254
+          },
+          {
+            "ci95_pct": 0.61,
+            "context_len": 4096,
+            "label": "decode 1x6 rows @4K",
+            "num_reqs": 1,
+            "num_tokens": 6,
+            "step_ms": 14.85
+          },
+          {
+            "ci95_pct": 0.73,
+            "context_len": 4096,
+            "label": "decode 2x12 rows @4K",
+            "num_reqs": 2,
+            "num_tokens": 12,
+            "step_ms": 16.521
+          },
+          {
+            "ci95_pct": 0.27,
+            "context_len": 4096,
+            "label": "decode 4x24 rows @4K",
+            "num_reqs": 4,
+            "num_tokens": 24,
+            "step_ms": 19.557
+          },
+          {
+            "ci95_pct": 0.21,
+            "context_len": 4096,
+            "label": "decode 8x48 rows @4K",
+            "num_reqs": 8,
+            "num_tokens": 48,
+            "step_ms": 26.788
+          },
+          {
+            "ci95_pct": 0.32,
+            "context_len": 4096,
+            "label": "decode 12x72 rows @4K",
+            "num_reqs": 12,
+            "num_tokens": 72,
+            "step_ms": 36.223
+          },
+          {
+            "ci95_pct": 0.2,
+            "context_len": 4096,
+            "label": "decode 16x96 rows @4K",
+            "num_reqs": 16,
+            "num_tokens": 96,
+            "step_ms": 41.16
+          },
+          {
+            "ci95_pct": 0.78,
+            "context_len": 65536,
+            "label": "decode 1x3 rows @64K",
+            "num_reqs": 1,
+            "num_tokens": 3,
+            "step_ms": 13.869
+          },
+          {
+            "ci95_pct": 0.22,
+            "context_len": 65536,
+            "label": "decode 8x24 rows @64K",
+            "num_reqs": 8,
+            "num_tokens": 24,
+            "step_ms": 20.078
+          },
+          {
+            "ci95_pct": 0.33,
+            "context_len": 65536,
+            "label": "decode 16x48 rows @64K",
+            "num_reqs": 16,
+            "num_tokens": 48,
+            "step_ms": 28.078
+          },
+          {
+            "ci95_pct": 0.56,
+            "context_len": 262144,
+            "label": "decode 1x3 rows @256K",
+            "num_reqs": 1,
+            "num_tokens": 3,
+            "step_ms": 13.885
+          },
+          {
+            "ci95_pct": 0.21,
+            "context_len": 262144,
+            "label": "decode 8x24 rows @256K",
+            "num_reqs": 8,
+            "num_tokens": 24,
+            "step_ms": 20.066
+          },
+          {
+            "ci95_pct": 0.53,
+            "context_len": 708608,
+            "label": "decode 1x3 rows @692K",
+            "num_reqs": 1,
+            "num_tokens": 3,
+            "step_ms": 13.935
+          }
+        ]
+      },
+      "id": "2026-12-16-spark-ds41f-1214-copy31-tp4-switched",
+      "image": "spark-ds41f:copy31-image-1",
+      "path": "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched",
+      "prefill": [
+        {
+          "ci95_pct": 0.24,
+          "prompt_tokens": 32761,
+          "size": 32768,
+          "tps": 9253.7
+        },
+        {
+          "ci95_pct": 0.64,
+          "prompt_tokens": 131900,
+          "size": 131072,
+          "tps": 9694.3
+        },
+        {
+          "ci95_pct": 0.45,
+          "prompt_tokens": 262554,
+          "size": 262144,
+          "tps": 9666.4
+        }
+      ],
+      "release": "spark-ds41f-1214-copy31",
+      "runs": {
+        "c1": {
+          "accepted_per_draft": 1.486,
+          "concurrency": 1,
+          "coverage": [
+            1.0,
+            0.686,
+            0.393,
+            0.214,
+            0.123
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 2.356,
+          "output_tps": 87.85,
+          "output_tps_ci95_pct": 2.37,
+          "per_user_tps_p50": 88.72,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 2.54,
+          "slo_attainment_pct": null,
+          "steps_per_s": 37.3,
+          "survival": [
+            0.705,
+            0.396,
+            0.209,
+            0.111,
+            0.065
+          ],
+          "tpot_p50_ms": 11.27,
+          "tpot_p99_ms": 13.87,
+          "tps_by_style": {
+            "code": {
+              "requests": 15,
+              "tps": 119.5
+            },
+            "prose": {
+              "requests": 79,
+              "tps": 82.9
+            }
+          },
+          "ttft_p50_s": 0.105,
+          "ttft_p99_s": 0.129
+        },
+        "c16": {
+          "accepted_per_draft": 1.469,
+          "concurrency": 16,
+          "coverage": [
+            1.0,
+            0.609,
+            0.329,
+            0.164,
+            0.092
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 35.099,
+          "output_tps": 277.5,
+          "output_tps_ci95_pct": 0.52,
+          "per_user_tps_p50": 17.42,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 37.88,
+          "slo_attainment_pct": null,
+          "steps_per_s": 7.91,
+          "survival": [
+            0.734,
+            0.384,
+            0.197,
+            0.097,
+            0.056
+          ],
+          "tpot_p50_ms": 57.38,
+          "tpot_p99_ms": 75.06,
+          "tps_by_style": {
+            "code": {
+              "requests": 39,
+              "tps": 27.1
+            },
+            "prose": {
+              "requests": 250,
+              "tps": 16.3
+            }
+          },
+          "ttft_p50_s": 0.399,
+          "ttft_p99_s": 0.453
+        },
+        "c8": {
+          "accepted_per_draft": 1.438,
+          "concurrency": 8,
+          "coverage": [
+            1.0,
+            0.606,
+            0.32,
+            0.158,
+            0.088
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 17.441,
+          "output_tps": 211.13,
+          "output_tps_ci95_pct": 0.83,
+          "per_user_tps_p50": 26.95,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 18.83,
+          "slo_attainment_pct": null,
+          "steps_per_s": 12.12,
+          "survival": [
+            0.726,
+            0.376,
+            0.189,
+            0.093,
+            0.053
+          ],
+          "tpot_p50_ms": 37.1,
+          "tpot_p99_ms": 50.85,
+          "tps_by_style": {
+            "code": {
+              "requests": 28,
+              "tps": 41.0
+            },
+            "prose": {
+              "requests": 196,
+              "tps": 24.9
+            }
+          },
+          "ttft_p50_s": 0.271,
+          "ttft_p99_s": 0.34
+        },
+        "poisson": {
+          "accepted_per_draft": 1.439,
+          "concurrency": 8,
+          "coverage": [
+            1.0,
+            0.603,
+            0.316,
+            0.154,
+            0.083
+          ],
+          "goodput_rps": 0.68,
+          "mode": "poisson",
+          "output_tokens_per_step": 11.716,
+          "output_tps": 179.99,
+          "output_tps_ci95_pct": 15.55,
+          "per_user_tps_p50": 33.5,
+          "rate": 0.7,
+          "scheduled_tokens_per_step": 12.64,
+          "slo_attainment_pct": 96.2,
+          "steps_per_s": 17.92,
+          "survival": [
+            0.728,
+            0.377,
+            0.19,
+            0.093,
+            0.051
+          ],
+          "tpot_p50_ms": 29.73,
+          "tpot_p99_ms": 67.24,
+          "tps_by_style": {
+            "code": {
+              "requests": 25,
+              "tps": 46.5
+            },
+            "prose": {
+              "requests": 168,
+              "tps": 27.6
+            }
+          },
+          "ttft_p50_s": 0.23,
+          "ttft_p99_s": 3.291
+        }
+      },
+      "sampled": {
+        "c1": {
+          "accepted_per_draft": 1.43,
+          "concurrency": 1,
+          "coverage": [
+            1.0,
+            0.656,
+            0.376,
+            0.2,
+            0.114
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 2.297,
+          "output_tps": 86.19,
+          "output_tps_ci95_pct": 2.2,
+          "per_user_tps_p50": 85.65,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 2.48,
+          "slo_attainment_pct": null,
+          "steps_per_s": 37.55,
+          "survival": [
+            0.692,
+            0.375,
+            0.198,
+            0.104,
+            0.06
+          ],
+          "tpot_p50_ms": 11.67,
+          "tpot_p99_ms": 13.61,
+          "tps_by_style": {
+            "code": {
+              "requests": 15,
+              "tps": 113.1
+            },
+            "prose": {
+              "requests": 77,
+              "tps": 81.8
+            }
+          },
+          "ttft_p50_s": 0.106,
+          "ttft_p99_s": 0.123
+        },
+        "c16": {
+          "accepted_per_draft": 1.423,
+          "concurrency": 16,
+          "coverage": [
+            1.0,
+            0.597,
+            0.309,
+            0.159,
+            0.087
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 34.4,
+          "output_tps": 273.6,
+          "output_tps_ci95_pct": 0.54,
+          "per_user_tps_p50": 17.07,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 37.14,
+          "slo_attainment_pct": null,
+          "steps_per_s": 7.96,
+          "survival": [
+            0.721,
+            0.372,
+            0.183,
+            0.095,
+            0.053
+          ],
+          "tpot_p50_ms": 58.57,
+          "tpot_p99_ms": 75.28,
+          "tps_by_style": {
+            "code": {
+              "requests": 39,
+              "tps": 25.7
+            },
+            "prose": {
+              "requests": 247,
+              "tps": 16.1
+            }
+          },
+          "ttft_p50_s": 0.395,
+          "ttft_p99_s": 0.458
+        },
+        "c8": {
+          "accepted_per_draft": 1.389,
+          "concurrency": 8,
+          "coverage": [
+            1.0,
+            0.586,
+            0.296,
+            0.152,
+            0.084
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 17.079,
+          "output_tps": 209.23,
+          "output_tps_ci95_pct": 0.72,
+          "per_user_tps_p50": 26.44,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 18.43,
+          "slo_attainment_pct": null,
+          "steps_per_s": 12.26,
+          "survival": [
+            0.716,
+            0.358,
+            0.175,
+            0.09,
+            0.05
+          ],
+          "tpot_p50_ms": 37.82,
+          "tpot_p99_ms": 49.26,
+          "tps_by_style": {
+            "code": {
+              "requests": 27,
+              "tps": 38.3
+            },
+            "prose": {
+              "requests": 194,
+              "tps": 24.8
+            }
+          },
+          "ttft_p50_s": 0.267,
+          "ttft_p99_s": 0.313
+        }
+      },
+      "stalls": {
+        "stall-11": {
+          "during_mean_s": 0.43,
+          "during_p90_s": 1.044,
+          "during_p99_s": 1.1,
+          "prefill_tps": 5860.6,
+          "probe_ttft_max_s": 0.991,
+          "probe_ttft_p50_s": 0.758,
+          "size": 131072,
+          "streams": 11
+        },
+        "stall-15": {
+          "during_mean_s": 0.448,
+          "during_p90_s": 1.035,
+          "during_p99_s": 1.094,
+          "prefill_tps": 6193.7,
+          "probe_ttft_max_s": 0.0,
+          "probe_ttft_p50_s": 0.0,
+          "size": 131072,
+          "streams": 15
+        },
+        "stall-3": {
+          "during_mean_s": 0.37,
+          "during_p90_s": 0.995,
+          "during_p99_s": 1.038,
+          "prefill_tps": 6624.3,
+          "probe_ttft_max_s": 1.373,
+          "probe_ttft_p50_s": 0.926,
+          "size": 131072,
+          "streams": 3
+        }
+      },
+      "started_utc": "2026-12-16T03:59:47+00:00",
+      "suite_version": 4,
+      "topology": "TP4-SWITCHED",
+      "transport": "oneshot-switched",
+      "verdicts": [
+        {
+          "change": "+0.21%",
+          "ci95": "0.44%",
+          "metric": "grid: decode 1x2 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.08%",
+          "ci95": "0.22%",
+          "metric": "grid: decode 4x8 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.22%",
+          "ci95": "0.31%",
+          "metric": "grid: decode 8x16 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.35%",
+          "ci95": "0.58%",
+          "metric": "grid: decode 16x32 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.42%",
+          "ci95": "0.65%",
+          "metric": "grid: decode 1x3 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.13%",
+          "ci95": "0.70%",
+          "metric": "grid: decode 4x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.23%",
+          "ci95": "0.26%",
+          "metric": "grid: decode 8x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.13%",
+          "ci95": "0.67%",
+          "metric": "grid: decode 16x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.56%",
+          "ci95": "1.14%",
+          "metric": "grid: decode 1x6 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.06%",
+          "ci95": "1.45%",
+          "metric": "grid: decode 2x12 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.06%",
+          "ci95": "0.15%",
+          "metric": "grid: decode 4x24 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.18%",
+          "ci95": "0.34%",
+          "metric": "grid: decode 8x48 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.16%",
+          "ci95": "0.47%",
+          "metric": "grid: decode 12x72 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.25%",
+          "ci95": "0.50%",
+          "metric": "grid: decode 16x96 rows @4K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.50%",
+          "ci95": "0.58%",
+          "metric": "grid: decode 1x3 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.12%",
+          "ci95": "0.21%",
+          "metric": "grid: decode 8x24 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.13%",
+          "ci95": "0.64%",
+          "metric": "grid: decode 16x48 rows @64K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.30%",
+          "ci95": "0.41%",
+          "metric": "grid: decode 1x3 rows @256K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.01%",
+          "ci95": "0.12%",
+          "metric": "grid: decode 8x24 rows @256K",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.29%",
+          "ci95": "1.01%",
+          "metric": "grid: decode 1x3 rows @692K",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.10%",
+          "ci95": "0.09%",
+          "metric": "grid: decode geometric mean (20)",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+0.98%",
+          "ci95": "0.76%",
+          "metric": "c16: output tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+0.96%",
+          "ci95": "0.31%",
+          "metric": "c16: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+2.33%",
+          "ci95": "2.04%",
+          "metric": "c16: engine steps/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-1.32%",
+          "ci95": "2.23%",
+          "metric": "c16: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.51%",
+          "ci95": "4.79%",
+          "metric": "c16: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.57%",
+          "ci95": null,
+          "metric": "c16: TTFT p50 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-3.03%",
+          "ci95": null,
+          "metric": "c16: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-2.47%",
+          "ci95": "0.69%",
+          "metric": "c16: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.55%",
+          "ci95": null,
+          "metric": "c16: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.43%",
+          "ci95": null,
+          "metric": "c16: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.50%",
+          "ci95": null,
+          "metric": "c16: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+1.64%",
+          "ci95": "1.20%",
+          "metric": "c8: output tok/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+1.54%",
+          "ci95": "0.59%",
+          "metric": "c8: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+4.85%",
+          "ci95": "2.67%",
+          "metric": "c8: engine steps/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-3.04%",
+          "ci95": "3.34%",
+          "metric": "c8: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.53%",
+          "ci95": "6.07%",
+          "metric": "c8: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-4.50%",
+          "ci95": null,
+          "metric": "c8: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-2.28%",
+          "ci95": null,
+          "metric": "c8: TTFT p99 s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-4.36%",
+          "ci95": "0.95%",
+          "metric": "c8: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.00%",
+          "ci95": null,
+          "metric": "c8: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-1.36%",
+          "ci95": null,
+          "metric": "c8: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+2.09%",
+          "ci95": null,
+          "metric": "c8: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.08%",
+          "ci95": "20.31%",
+          "metric": "poisson: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+4.17%",
+          "ci95": "0.71%",
+          "metric": "poisson: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "+9.16%",
+          "ci95": "25.35%",
+          "metric": "poisson: engine steps/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-7.18%",
+          "ci95": "57.91%",
+          "metric": "poisson: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+2.01%",
+          "ci95": "7.07%",
+          "metric": "poisson: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-7.14%",
+          "ci95": null,
+          "metric": "poisson: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-7.17%",
+          "ci95": null,
+          "metric": "poisson: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-8.61%",
+          "ci95": "2.48%",
+          "metric": "poisson: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-4.78%",
+          "ci95": null,
+          "metric": "poisson: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-0.85%",
+          "ci95": null,
+          "metric": "poisson: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+4.79%",
+          "ci95": null,
+          "metric": "poisson: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "+0.49%",
+          "ci95": null,
+          "metric": "poisson: goodput req/s",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.43%",
+          "ci95": "8.30%",
+          "metric": "stall-3: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.94%",
+          "ci95": "7.63%",
+          "metric": "stall-3: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.17%",
+          "ci95": "7.70%",
+          "metric": "stall-3: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-54.61%",
+          "ci95": "96.05%",
+          "metric": "stall-3: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.70%",
+          "ci95": "0.69%",
+          "metric": "stall-3: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "+0.04%",
+          "ci95": "2.99%",
+          "metric": "stall-3: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.42%",
+          "ci95": "6.06%",
+          "metric": "stall-3: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+3.29%",
+          "ci95": "9.54%",
+          "metric": "stall-3: short request TTFT p50 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.73%",
+          "ci95": "5.73%",
+          "metric": "stall-3: short request TTFT max during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.42%",
+          "ci95": "1.73%",
+          "metric": "stall-11: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.09%",
+          "ci95": "10.00%",
+          "metric": "stall-11: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.28%",
+          "ci95": "5.93%",
+          "metric": "stall-11: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-20.21%",
+          "ci95": "37.39%",
+          "metric": "stall-11: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+1.53%",
+          "ci95": "3.06%",
+          "metric": "stall-11: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.83%",
+          "ci95": "4.77%",
+          "metric": "stall-11: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.32%",
+          "ci95": "4.31%",
+          "metric": "stall-11: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.43%",
+          "ci95": "35.30%",
+          "metric": "stall-11: short request TTFT p50 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-2.19%",
+          "ci95": "14.86%",
+          "metric": "stall-11: short request TTFT max during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+3.47%",
+          "ci95": "3.41%",
+          "metric": "stall-15: worst decode wait during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "+2.47%",
+          "ci95": "13.66%",
+          "metric": "stall-15: decode step p99 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.01%",
+          "ci95": "4.33%",
+          "metric": "stall-15: decode step mean during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+20.85%",
+          "ci95": "74.36%",
+          "metric": "stall-15: decode before 131,072 prefill's first chunk (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.71%",
+          "ci95": "0.81%",
+          "metric": "stall-15: decode step p90 during 131,072 prefill (s)",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-1.09%",
+          "ci95": "2.02%",
+          "metric": "stall-15: share of decode steps a chunk held during 131,072 prefill",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.55%",
+          "ci95": "4.23%",
+          "metric": "stall-15: prefill 131,072 tok/s under decode",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-0.73%",
+          "ci95": "0.59%",
+          "metric": "prefill: prefill 32,768 tok/s",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-0.96%",
+          "ci95": "0.52%",
+          "metric": "prefill: prefill 131,072 tok/s",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "-0.92%",
+          "ci95": "0.37%",
+          "metric": "prefill: prefill 262,144 tok/s",
+          "repeat": null,
+          "verdict": "worse"
+        },
+        {
+          "change": "+0.43%",
+          "ci95": "3.00%",
+          "metric": "c1: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.29%",
+          "ci95": "0.66%",
+          "metric": "c1: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+3.46%",
+          "ci95": "1.53%",
+          "metric": "c1: engine steps/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.93%",
+          "ci95": "4.34%",
+          "metric": "c1: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.77%",
+          "ci95": "6.37%",
+          "metric": "c1: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-4.42%",
+          "ci95": null,
+          "metric": "c1: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-4.38%",
+          "ci95": null,
+          "metric": "c1: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-4.32%",
+          "ci95": "0.59%",
+          "metric": "c1: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.39%",
+          "ci95": null,
+          "metric": "c1: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.78%",
+          "ci95": null,
+          "metric": "c1: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.50%",
+          "ci95": null,
+          "metric": "c1: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        }
+      ],
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-15-spark-ds41f-1214-tp4-switched (recorded) -> arm1-b2, with no repeat and the \u00b195% the table prints where it prints one; the single-stream suite's release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-15-spark-ds41f-1214-tp4-switched-single-stream (recorded) -> copy31, with no repeat and the \u00b195% the table prints where it prints one"
     }
   ],
   "timeline": [
+    {
+      "benchmark_reference": "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched",
+      "captured_at": "20261216T061830Z",
+      "change_from_previous": "Image and switches, nothing else: the shape tp4-switched-eb1a serves from spark-ds41f:copy31-image-1 (sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1, built 2026-12-15 from dd2b2478618de714819ca39d97a10e98d5d7b20b) instead of spark-ds41f:1201 (sha256:c289f4feda3fbcdc077677aee0c786fcd6e0aac5101e306409042e96f115758f), with the vLLM stack at 0001..0876 (748 patches, patch head 27b970e7f23a, tree a3fc638f0867) instead of 0001..0873 (746 patches, head 18dafa86d889, tree e57e1f2f4937): 0875 adds the concave c1 copy31 and the marginal dead-rows tau behind seven environment variables (default off), 0876 the DeadRows/OnlineAcceptanceEstimator starvation escape (always on). The same shape's environment turns the seven on: SPARK_DS41F_COPY_MIN_MATCH=16, SPARK_DS41F_COPY_MAX_DRAFTS=31, SPARK_DS41F_COPY_INITIAL_DRAFTS=8, SPARK_DS41F_C1_CONCAVE_COPY=1, SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1, SPARK_DS41F_MARGINAL_TAU=1, SPARK_DS41F_MARGINAL_TAU_CAP=0.25. The weights are unchanged (node-local 1214, v41-flash-1214-local, hub revision 8108c1f477ea07125394e8be834696f6f9b13cfe), and so are the GLP vector (still the 1017 one), the sizing, the KV pool, the prefill tier and every other source of the lock (NCCL, TileLang, TileKernels, sparknet, CUDA 13.5.37). The arm it qualified on is this release's production shape; it was measured in the candidate window of 2026-12-15/16 as Arm 1 with VLLM_SERVER_DEV_MODE=1 (the engine grid step needs it; experiments/2026-12-16-copy31-image/tp4-switched-arm1-dev.json), which differs from experiments/2026-12-16-copy31-release/tp4-switched.json by that one variable: the switch window's two determinism boots run the production shape itself. Readings of that window (record experiments/2026-12-16-copy31-image/window-brief.md; receipts on the Mac that ran it, ~/rt1216ci/): the image's release tests, 175 files, 12110 passed, 0 failed, 0 error, 356 skipped, the 1201 baseline's 174 all measured and no count moved outside the two files the series changes; Arm 1 against the same-day control (production 1214 on spark-ds41f:1201, two boots each), Sonar's paired comparison of the two boot pairs: c16 +0.80 %, c8 +1.69 %, poisson +3.25 % decode tok/s and prefill +0.34 %, +0.32 %, +0.41 % at 32,768 / 131,072 / 262,144 tokens, every line inside the window's bands. Raw readings, release-eb1a c16 277.660 / 277.503 against 274.823, c8 211.770 / 211.130 against 207.723, poisson 179.923 / 179.990 against 179.850 output tok/s (boot 1 / boot 2 against the 1214 record's second boot); prefill 9,313.0 / 9,253.7 against 9,321.8, 9,758.4 / 9,694.3 against 9,788.7, 9,730.7 / 9,666.4 against 9,756.2 tok/s; sampled c16 273.600 against 270.913, c8 209.233 against 202.827, c1 86.187 against 85.803; the two Arm 1 boots differ by 0.06 % at c16 and 0.30 % at c8. Temperature-0 outputs: Arm 0 (the same image, switches off) is identical across its two boots and equals the 12-15 record on all twelve lines; Arm 1's first boot equals the record on its six runs; Arm 1's second boot ran no determinism, so the cross-boot determinism of this release's shape with the switches on is the first gate of its switch window (experiments/2026-12-16-copy31-release/window-brief.md), on the production shape without dev mode. single-stream was not measured on any arm in that window; the switch window records it. A c1 tool-call proxy workload of that window (not upstream's c1_edit, not comparable with its +34.4 %) reads Arm 1 - Arm 0 +0.25 % over two runs each, with Arm 0 - control +0.04 %. capacity below is 1214's copy of 1017's startup-line reading of 2026-12-01: the sizing is unchanged and it was not re-measured.",
+      "date": "2026-12-16",
+      "evidence_summary": "One image build, one window. spark-ds41f:copy31-image-1 (sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1, built 2026-12-15 23:12-23:24 UTC as recorded under build) carries vLLM 0875 and 0876 on top of the 1201 image's stack. The candidate window of 2026-12-15/16 on spark-eb1a, spark-141e, spark-a89f and spark-2fe7 (T0 2026-12-15T23:03:49Z, close-out 2026-12-16T05:31:38Z; window commit dd2b2478618de714819ca39d97a10e98d5d7b20b; brief experiments/2026-12-16-copy31-image/window-brief.md; receipts in ~/rt1216ci/ on the Mac that ran it) passed four gates and restored production 1214 on spark-ds41f:1201 (ce61e3135, restore verify ok, problems=0) before closing: the release-test gate on the image (175 files, 12110 passed, 0 failed, 0 error, 356 skipped; 0 bundles off rc=0; 0 files not ok; the 1201 baseline's 174 files all measured; 0 count differences outside the two exempt files; the new test file measured and ok); Arm 0's determinism hard gate (the image with the switches off: det_compare.py rc 0 over its two boots, det_record.py 12 of 12 lines equal to the 12-15 record); Arm 1 (the seven switches on) against the same-day control on release-eb1a, two boots each, arm_gate.py release: c16 +0.80 %, c8 +1.69 %, poisson +3.25 % paired decode tok/s (pass at or above -1.00 / -1.00 / 0.00 %), prefill +0.34 %, +0.32 %, +0.41 % (pass within +-2 %), release gate: PASS; the proxy workload's gate, Arm 0 - control +0.04 % (pass within +-2 %), Arm 1 - Arm 0 +0.25 % reported with no line. Every boot of the window (seven of seven) read reused_true=8 written_zero=8 written_positive=0 reused_false=0. Raw readings, release-eb1a c16 277.660 / 277.503 against 274.823, c8 211.770 / 211.130 against 207.723, poisson 179.923 / 179.990 against 179.850 output tok/s (boot 1 / boot 2 against the 1214 record's second boot); prefill 9,313.0 / 9,253.7 against 9,321.8, 9,758.4 / 9,694.3 against 9,788.7, 9,730.7 / 9,666.4 against 9,756.2 tok/s; sampled c16 273.600 against 270.913, c8 209.233 against 202.827, c1 86.187 against 85.803. Determinism on Arm 1's first boot: 6 of 6 runs equal the record (det_record.py --one); its second boot ran none, so cross-boot determinism with the switches on, the single-stream suite and the production shape without dev mode are left to the switch window: experiments/2026-12-16-copy31-release/window-brief.md. The suite records are copied into manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched and -sampled; -single-stream is recorded by the switch window.",
+      "experiments": [
+        "experiments/2026-12-16-copy31-image/",
+        "experiments/2026-12-15-ds1214-qualification/",
+        "experiments/2026-12-13-copy31-dead-rows-starvation/"
+      ],
+      "image_id": "sha256:b159c80f8a3a",
+      "image_tag": "spark-ds41f:copy31-image-1",
+      "is_promoted": true,
+      "previous_baseline": "spark-ds41f-1214 (manifests/baselines/2026-12-15-spark-ds41f-1214.json)",
+      "shape": "tp4-switched-eb1a",
+      "short_name": "spark-ds41f-1214-copy31",
+      "status": "promoted-baseline",
+      "stem": "2026-12-16-spark-ds41f-1214-copy31",
+      "vllm_patch_head": "27b970e7",
+      "vllm_tree": "a3fc638f"
+    },
     {
       "benchmark_reference": "manifests/suites/2026-12-15-spark-ds41f-1214-tp4-switched",
       "captured_at": "20261215T131454Z",
@@ -26757,7 +27967,7 @@ bin/spark --cluster-config config/cluster.json \
       ],
       "image_id": "sha256:c289f4feda3f",
       "image_tag": "spark-ds41f:1201",
-      "is_promoted": true,
+      "is_promoted": false,
       "previous_baseline": "spark-ds41f-1201 (manifests/baselines/2026-12-01-spark-ds41f-1201.json)",
       "shape": "tp4-switched-eb1a",
       "short_name": "spark-ds41f-1214",
@@ -27635,12 +28845,12 @@ bin/spark --cluster-config config/cluster.json \
     {
       "kind": "git",
       "name": "vllm",
-      "patch_count": 746,
-      "patch_head": "18dafa86d8898e07b1914d1aa62722190d0f4f53",
-      "patch_series": "experiments/2026-11-30-sched-yield/vllm/series",
+      "patch_count": 748,
+      "patch_head": "27b970e7f23ab3f58664beac5a33866b92ccd416",
+      "patch_series": "experiments/2026-12-16-copy31-image/vllm/series",
       "revision": "19f2c20ed4d64ae22bd009ceacadd85e2a81e354",
       "role": "serving source: Local Inference Lab's DS4.1 integration branch, used unchanged; canonical vllm-project/vllm main is parked",
-      "tree": "e57e1f2f493750a1765c3f2cb705e49ae766ddac",
+      "tree": "a3fc638f0867c49f88a97484b66815d8f4b75126",
       "upstream": "https://github.com/local-inference-lab/vllm.git",
       "version": null
     },
