@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://switchle.ss/">
   <meta property="og:site_name" content="switchless">
-  <meta property="og:image" content="https://switchle.ss/og.png?v=5c5a62e633">
+  <meta property="og:image" content="https://switchle.ss/og.png?v=c670413fb0">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="2400">
   <meta property="og:image:height" content="1260">
@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="switchless* · DeepSeek V4.1 Flash on DGX Spark">
   <meta name="twitter:description" content="Native weights, a million tokens of context, correctness first, then speed. No switch required.*">
-  <meta name="twitter:image" content="https://switchle.ss/og.png?v=5c5a62e633">
+  <meta name="twitter:image" content="https://switchle.ss/og.png?v=c670413fb0">
   <meta name="theme-color" content="#0f0d0b">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26934,6 +26934,48 @@ bin/spark --cluster-config config/cluster.json \
       ],
       "release": "spark-ds41f-1214-copy31",
       "runs": {
+        "c1": {
+          "accepted_per_draft": 1.486,
+          "concurrency": 1,
+          "coverage": [
+            1.0,
+            0.686,
+            0.393,
+            0.214,
+            0.123
+          ],
+          "goodput_rps": null,
+          "mode": "closed",
+          "output_tokens_per_step": 2.356,
+          "output_tps": 87.85,
+          "output_tps_ci95_pct": 2.37,
+          "per_user_tps_p50": 88.72,
+          "rate": 1.0,
+          "scheduled_tokens_per_step": 2.54,
+          "slo_attainment_pct": null,
+          "steps_per_s": 37.3,
+          "survival": [
+            0.705,
+            0.396,
+            0.209,
+            0.111,
+            0.065
+          ],
+          "tpot_p50_ms": 11.27,
+          "tpot_p99_ms": 13.87,
+          "tps_by_style": {
+            "code": {
+              "requests": 15,
+              "tps": 119.5
+            },
+            "prose": {
+              "requests": 79,
+              "tps": 82.9
+            }
+          },
+          "ttft_p50_s": 0.105,
+          "ttft_p99_s": 0.129
+        },
         "c16": {
           "accepted_per_draft": 1.469,
           "concurrency": 16,
@@ -27806,9 +27848,86 @@ bin/spark --cluster-config config/cluster.json \
           "metric": "prefill: prefill 262,144 tok/s",
           "repeat": null,
           "verdict": "worse"
+        },
+        {
+          "change": "+0.43%",
+          "ci95": "3.00%",
+          "metric": "c1: output tok/s",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.29%",
+          "ci95": "0.66%",
+          "metric": "c1: decode tok/s, paired",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+3.46%",
+          "ci95": "1.53%",
+          "metric": "c1: engine steps/s",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-2.93%",
+          "ci95": "4.34%",
+          "metric": "c1: output tokens/step",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "+0.77%",
+          "ci95": "6.37%",
+          "metric": "c1: accepted/draft",
+          "repeat": null,
+          "verdict": "same"
+        },
+        {
+          "change": "-4.42%",
+          "ci95": null,
+          "metric": "c1: TTFT p50 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-4.38%",
+          "ci95": null,
+          "metric": "c1: TTFT p99 s",
+          "repeat": null,
+          "verdict": "better (no interval)"
+        },
+        {
+          "change": "-4.32%",
+          "ci95": "0.59%",
+          "metric": "c1: TTFT, paired",
+          "repeat": null,
+          "verdict": "better"
+        },
+        {
+          "change": "-0.39%",
+          "ci95": null,
+          "metric": "c1: TPOT p50 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "-0.78%",
+          "ci95": null,
+          "metric": "c1: TPOT p99 ms",
+          "repeat": null,
+          "verdict": "same (no interval)"
+        },
+        {
+          "change": "+0.50%",
+          "ci95": null,
+          "metric": "c1: per-user tok/s p50",
+          "repeat": null,
+          "verdict": "same (no interval)"
         }
       ],
-      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-15-spark-ds41f-1214-tp4-switched (recorded) -> arm1-b2, with no repeat and the \u00b195% the table prints where it prints one"
+      "verdicts_note": "release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-15-spark-ds41f-1214-tp4-switched (recorded) -> arm1-b2, with no repeat and the \u00b195% the table prints where it prints one; the single-stream suite's release-table.txt prints no verdicts block (no candidate repeat): each row is one pair of 2026-12-15-spark-ds41f-1214-tp4-switched-single-stream (recorded) -> copy31, with no repeat and the \u00b195% the table prints where it prints one"
     }
   ],
   "timeline": [
