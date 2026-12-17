@@ -1,0 +1,2 @@
+include ../../2026-12-16-copy31-image/vllm/series
+0877-sched-prefill-chunks-beside-decode-streams-paced-by-a-time-budget.patch

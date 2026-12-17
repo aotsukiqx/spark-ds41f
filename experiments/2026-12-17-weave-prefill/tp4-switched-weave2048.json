@@ -1,0 +1,11 @@
+{
+  "notes": "Weave 2048 (candidate with the budget at its floor): the candidate image tp4-switched.json with SPARK_DS41F_PREFILL_WEAVE_MS=300. At the site's 9,500 tokens per second 300 ms fits 2,850 tokens, so the share is one 2,048-token grid cell beside decode streams (about 215 ms a chunk); SPARK_DS41F_PREFILL_CHUNK_TIER stays at production's 8,192, the ceiling the share is taken from. Against tp4-switched.json its render differs in this one variable only.",
+  "extends": {
+    "config": "experiments/2026-12-17-weave-prefill/tp4-switched.json"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_PREFILL_WEAVE_MS": "300"
+    }
+  }
+}
