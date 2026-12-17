@@ -33,8 +33,10 @@ COUNTS = ("passed", "failed", "error", "skipped")
 # The two source files the patches change under vllm/ and the gate tests that read what they change:
 # 0876 changes tests/v1/spec_decode/test_adaptive_verification.py itself (it adds a test), and
 # tests/v1/structured_output/test_copy_draft_bitmask_rows.py reads the copy-draft configuration fields that
-# 0875 adds to vllm/config/speculative.py. Their counts may differ from the baseline's; no other file's may.
-EXEMPT = ("tests/v1/spec_decode/test_adaptive_verification.py", "tests/v1/structured_output/test_copy_draft_bitmask_rows.py")
+# 0875 adds to vllm/config/speculative.py. 0877 changes vllm/v1/core/sched/scheduler.py and its gate test is
+# tests/v1/core/test_prefill_yield.py. Their counts may differ from the baseline's; no other file's may.
+EXEMPT = ("tests/v1/spec_decode/test_adaptive_verification.py", "tests/v1/structured_output/test_copy_draft_bitmask_rows.py",
+          "tests/v1/core/test_prefill_yield.py")
 NEW = "tests/v1/spec_decode/test_concave_copy31_marginal_tau.py"
 
 
