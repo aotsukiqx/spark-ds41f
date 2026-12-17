@@ -202,7 +202,7 @@ pack_window_commit() {
   case "$H_ARM $H_OVERLAY $H_BOOT $H_GATE $H_RESTORE $H_SAMPLE $H_SUMMARY" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a script or arm is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
   [ "$H_ARM" = dc5ade1ff6584aaf36d07eca22b5b4fdcbe07afd7c5ae280e32b788cfc15298f ] || { echo "arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM)"; return 1; }
   [ "$H_OVERLAY" = 087bc17892b6c11af4e59ad78492512ce93d3b36cdf4defe1cb2434029176494 ] || { echo "overlay at WINDOW_SHA is not the overlay this brief checked (sha256 $H_OVERLAY)"; return 1; }
-  [ "$H_BOOT" = de66d9faa1d3bf3a0bb4fab9716b75814dce43af8c0c4b9afa24e82603bc98fd ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
+  [ "$H_BOOT" = ff1d0603f0ba77ce212f30fc027d20fd4266ebebfc495afb2999ba40fd8d16b3 ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
   [ "$H_GATE" = c37b501077d20e06c5a80d8abd0cbc03186263d2780a6e1373cf055c68f6a6c8 ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_RESTORE" = 974a0ad0a616867cfa47545988ef2666c296ea5c417426a09ddbcf1440c1f7f0 ] || { echo "restore-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_RESTORE)"; return 1; }
   [ "$H_SAMPLE" = 042d02a705858529e27c4974659a307a1c28223919218567ea469c3f7c194d30 ] || { echo "sample-window.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_SAMPLE)"; return 1; }

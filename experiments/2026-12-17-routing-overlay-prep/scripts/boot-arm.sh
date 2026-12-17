@@ -19,7 +19,7 @@ date -u +%FT%TZ
 echo "$ARM" > ~/rt1217rs/active-arm.txt
 : > "$F"
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n "$n" "NODE=$n bash -s" <<'NODE' >> "$F"
+  ssh "$n" "NODE=$n bash -s" <<'NODE' >> "$F"
 N="${NODE:?}"
 inspect=$(docker inspect spark-ds41f --format 'created {{.Created}} running {{.State.Running}} image {{.Config.Image}} id {{.Image}} profile {{index .Config.Labels "spark.cluster-config"}}' </dev/null)
 echo "node=$N $inspect"
