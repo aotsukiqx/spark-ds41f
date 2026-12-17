@@ -207,15 +207,15 @@ pack_window_commit() {
   H_W2048=$(git show "$WINDOW_SHA:$E/tp4-switched-weave2048.json" | shasum -a 256 | cut -c1-64)
   H_W4096=$(git show "$WINDOW_SHA:$E/tp4-switched-weave4096.json" | shasum -a 256 | cut -c1-64)
   case "$H_BOOT $H_GATE $H_REPLAY $H_BURSTGATE $H_DET $H_LOCK $H_CAND $H_W2048 $H_W4096" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a script is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
-  [ "$H_BOOT" = __H_BOOT__ ] || { echo "scripts/boot-arm.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_BOOT)"; return 1; }
-  [ "$H_GATE" = __H_GATE__ ] || { echo "scripts/boot-gate.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_GATE)"; return 1; }
-  [ "$H_REPLAY" = __H_REPLAY__ ] || { echo "scripts/replay.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_REPLAY)"; return 1; }
-  [ "$H_BURSTGATE" = __H_BURSTGATE__ ] || { echo "scripts/burst_gate.py at WINDOW_SHA is not the file this brief checked (sha256 $H_BURSTGATE)"; return 1; }
-  [ "$H_DET" = __H_DET__ ] || { echo "scripts/det_record.py at WINDOW_SHA is not the file this brief checked (sha256 $H_DET)"; return 1; }
-  [ "$H_LOCK" = __H_LOCK__ ] || { echo "upstreams.lock.json at WINDOW_SHA is not the file this brief checked (sha256 $H_LOCK)"; return 1; }
-  [ "$H_CAND" = __H_CAND__ ] || { echo "tp4-switched.json at WINDOW_SHA is not the file this brief checked (sha256 $H_CAND)"; return 1; }
-  [ "$H_W2048" = __H_W2048__ ] || { echo "tp4-switched-weave2048.json at WINDOW_SHA is not the file this brief checked (sha256 $H_W2048)"; return 1; }
-  [ "$H_W4096" = __H_W4096__ ] || { echo "tp4-switched-weave4096.json at WINDOW_SHA is not the file this brief checked (sha256 $H_W4096)"; return 1; }
+  [ "$H_BOOT" = 88d0e543c716af37f8d715e28bd1a5d33e5ba4e67c8aac70ee46c5c3605f2093 ] || { echo "scripts/boot-arm.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_BOOT)"; return 1; }
+  [ "$H_GATE" = 35fa47fd8043e973183ca63a3290a0b84b91f3211060e896ccd1af2c50c4e98e ] || { echo "scripts/boot-gate.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_GATE)"; return 1; }
+  [ "$H_REPLAY" = d5bb7edfee0ad68133a4a1e5845ec215e5e7dcaeb01f0c4741255c3ba7ff6c6b ] || { echo "scripts/replay.sh at WINDOW_SHA is not the file this brief checked (sha256 $H_REPLAY)"; return 1; }
+  [ "$H_BURSTGATE" = 0ea47f713f96613ffebb4e02dc834185879604053e22db1334b26907c994a5a0 ] || { echo "scripts/burst_gate.py at WINDOW_SHA is not the file this brief checked (sha256 $H_BURSTGATE)"; return 1; }
+  [ "$H_DET" = cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5 ] || { echo "scripts/det_record.py at WINDOW_SHA is not the file this brief checked (sha256 $H_DET)"; return 1; }
+  [ "$H_LOCK" = 6233b51727f383d449db5db5d9b4551d6849a4e3a3bb93cf0e9df8a0a308212c ] || { echo "upstreams.lock.json at WINDOW_SHA is not the file this brief checked (sha256 $H_LOCK)"; return 1; }
+  [ "$H_CAND" = 75af47c22924df5a3c006d8cf82d5c99d6240d487769c86f0d58d1de7cc37720 ] || { echo "tp4-switched.json at WINDOW_SHA is not the file this brief checked (sha256 $H_CAND)"; return 1; }
+  [ "$H_W2048" = e3b38157fd82389d95d24a62cdd872df420fbef72b20306e7d9cff6805dc3ac9 ] || { echo "tp4-switched-weave2048.json at WINDOW_SHA is not the file this brief checked (sha256 $H_W2048)"; return 1; }
+  [ "$H_W4096" = 4eabca2ee7ca40a26055abf4389e1560adbb6e0b333080fb91d430a3c57e5298 ] || { echo "tp4-switched-weave4096.json at WINDOW_SHA is not the file this brief checked (sha256 $H_W4096)"; return 1; }
   echo "bundle_head=$bundle_head commits_over_79bcacbfc6=$(git rev-list --count 79bcacbfc6c59f7f27774a30dab8d9dacf708f76..$WINDOW_SHA) H_BOOT=$H_BOOT H_GATE=$H_GATE H_REPLAY=$H_REPLAY H_BURSTGATE=$H_BURSTGATE H_DET=$H_DET H_LOCK=$H_LOCK H_CAND=$H_CAND H_W2048=$H_W2048 H_W4096=$H_W4096" | tee ~/rt1217wp/1-relay-local.txt
 }
 pack_window_commit
