@@ -1,0 +1,12 @@
+{
+  "notes": "Same-day control arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, image spark-ds41f:copy31-image-1, seven copy31 switches, 16,288 threshold, 8,192 decode-paced tier) with VLLM_SERVER_DEV_MODE=1 for the engine grid step. No decode deadline variables.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

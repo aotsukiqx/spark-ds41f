@@ -1,0 +1,529 @@
+From 9be527d0bc240bdf749063b44f7be32ab5345095 Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Fri, 18 Dec 2026 07:49:28 +0800
+Subject: [PATCH] spec_decode: cap draft rows on the decode deadline
+
+Add an opt-in scheduler decode deadline (SPARK_DS41F_DECODE_DEADLINE_MS, guard SPARK_DS41F_DECODE_DEADLINE_GUARD_MS, default 6 ms). The scheduler tracks each runnable decode request's enqueue time (Request.decode_enqueued_at, updated when its decode step is scheduled and cleared when it finishes or is preempted), takes the oldest, and computes slack = target_ms - guard_ms - (now - oldest) * 1000. When slack <= 0 the step's speculative draft rows are capped to zero: running decode requests' spec tokens are trimmed to at most draft zero under sink rejection (the held sampled token, not a drafter draft; none otherwise), spec-decode padding and copy widening are skipped, and SchedulerOutput.num_spec_tokens_to_schedule is 0 so no drafts are proposed for the next step. When slack > 0 the step is unchanged and the worker's copy31 MARGINAL_TAU/DeadRows logic trims as today. With SPARK_DS41F_DECODE_DEADLINE_MS unset or 0 the scheduler touches no path and emits no timestamps or log line.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354 with the spark-ds41f site series through 0876.
+Rationale: under prefill chunks the oldest decode request can wait past its deadline; capping the step's speculative draft rows at zero is a time-based hard cap on top of copy31's expected-value trimming (MARGINAL_TAU/DeadRows) and bounds the decode step width.
+Quality: greedy speculative verification is lossless (every accepted draft matches the target argmax; with no drafts the bonus token is the same argmax). The deadline is wall-clock based, so the draft-row count can differ between boots and the target forward pass can see different batch shapes; the determinism gate (six runs, candidate vs control) is the proof.
+Tests: tests/v1/core/test_prefill_yield.py covers off-by-default over a six-step grid, expired capping and recovery, sink draft zero kept as the only spec row, oldest enqueue tracking with finish/preemption clearing, oldest-based decision, and env parsing; existing scheduler tests unchanged.
+Upstream status: local candidate, not submitted.
+---
+ tests/v1/core/test_prefill_yield.py | 261 ++++++++++++++++++++++++++++
+ vllm/v1/core/sched/scheduler.py     | 142 ++++++++++++++-
+ vllm/v1/request.py                  |   5 +
+ 3 files changed, 407 insertions(+), 1 deletion(-)
+
+diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
+index f8b92d86d..19ea858ae 100644
+--- a/tests/v1/core/test_prefill_yield.py
++++ b/tests/v1/core/test_prefill_yield.py
+@@ -678,3 +678,264 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+             monkeypatch.setenv(TIER_ENV, str(value))
+             assert resolve(16288) == (TIER, str(value))
+     assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
++
++
++# Decode deadline: SPARK_DS41F_DECODE_DEADLINE_MS caps the speculative draft
++# rows of a step to zero once the oldest runnable decode request has waited
++# past target - guard. Off (default 0) touches no path.
++
++DECODE_DEADLINE_ENV = "SPARK_DS41F_DECODE_DEADLINE_MS"
++DECODE_DEADLINE_GUARD_ENV = "SPARK_DS41F_DECODE_DEADLINE_GUARD_MS"
++SPEC_DRAFTS = 5
++
++
++def _deadline_scheduler(
++    monkeypatch,
++    tmp_path,
++    *,
++    target_ms=None,
++    guard_ms=None,
++    async_scheduling=True,
++    sink=False,
++    max_num_seqs=4,
++    budget=2048,
++):
++    utils = pytest.importorskip("tests.v1.core.utils")
++    monkeypatch.delenv(DECODE_DEADLINE_ENV, raising=False)
++    monkeypatch.delenv(DECODE_DEADLINE_GUARD_ENV, raising=False)
++    if target_ms is not None:
++        monkeypatch.setenv(DECODE_DEADLINE_ENV, str(target_ms))
++    if guard_ms is not None:
++        monkeypatch.setenv(DECODE_DEADLINE_GUARD_ENV, str(guard_ms))
++    monkeypatch.setenv("VLLM_SINK_REJECTION", "1" if sink else "0")
++    if sink:
++        monkeypatch.setenv("VLLM_SINK_DETECTOR_COLUMN", "2455")
++        monkeypatch.setenv("VLLM_SINK_DETECTOR_THRESHOLD", "85000")
++    else:
++        monkeypatch.delenv("VLLM_SINK_DETECTOR_COLUMN", raising=False)
++        monkeypatch.delenv("VLLM_SINK_DETECTOR_THRESHOLD", raising=False)
++    monkeypatch.setattr(
++        utils,
++        "SchedulerConfig",
++        functools.partial(
++            utils.SchedulerConfig,
++            align_prefill_chunks=True,
++            prefill_yield="short",
++            prefill_yield_limit_s=10.0,
++        ),
++    )
++    (tmp_path / "config.json").write_text(json.dumps(_OPT_CONFIG))
++    threshold = budget - max_num_seqs * (1 + SPEC_DRAFTS)
++    return utils, utils.create_scheduler(
++        model=str(tmp_path),
++        max_num_seqs=max_num_seqs,
++        max_num_batched_tokens=budget,
++        long_prefill_token_threshold=threshold,
++        max_model_len=8192,
++        skip_tokenizer_init=True,
++        device="cpu",
++        num_speculative_tokens=SPEC_DRAFTS,
++        speculative_method="ngram_gpu" if async_scheduling else "ngram",
++        async_scheduling=async_scheduling,
++        use_v2_model_runner=True,
++    )
++
++
++def _sampled_output(scheduler_output):
++    from vllm.v1.outputs import ModelRunnerOutput
++
++    req_ids = list(scheduler_output.num_scheduled_tokens)
++    return ModelRunnerOutput(
++        req_ids=req_ids,
++        req_id_to_index={req_id: i for i, req_id in enumerate(req_ids)},
++        sampled_token_ids=[
++            [7]
++            * (len(scheduler_output.scheduled_spec_decode_tokens.get(req_id, ())) + 1)
++            for req_id in req_ids
++        ],
++        logprobs=None,
++        prompt_logprobs_dict={},
++        pooler_output=[],
++    )
++
++
++def _drive_steps(scheduler, requests, advances, clock):
++    from collections import deque
++
++    for request in requests:
++        scheduler.add_request(request)
++    queue = deque()
++    seen = []
++    for advance in advances:
++        clock[0] += advance
++        output = scheduler.schedule()
++        seen.append(output)
++        queue.append(output)
++        if len(queue) == 2:
++            done = queue.popleft()
++            scheduler.update_from_output(done, _sampled_output(done))
++    return seen
++
++
++@pytest.mark.parametrize("raw_target", [None, "", "0"])
++def test_decode_deadline_off_keeps_the_step_grid_unchanged(
++    monkeypatch, tmp_path, raw_target
++):
++    utils, scheduler = _deadline_scheduler(monkeypatch, tmp_path, target_ms=raw_target)
++    assert not scheduler._decode_deadline_enabled
++    clock = [100.0]
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: clock[0])
++    (request,) = utils.create_requests(
++        num_requests=1, num_tokens=20, max_tokens=100, req_ids=["dec"]
++    )
++    seen = _drive_steps(scheduler, [request], [0.0, 0.0, 0.2, 0.2, 0.2, 0.2], clock)
++    # Prefill, then every decode step keeps the full placeholder block despite
++    # 200 ms gaps that would expire a 96/6 deadline if it were on.
++    assert [len(out.scheduled_spec_decode_tokens.get("dec", [])) for out in seen] == [
++        0,
++        5,
++        5,
++        5,
++        5,
++        5,
++    ]
++    assert all(out.num_spec_tokens_to_schedule == SPEC_DRAFTS for out in seen)
++    assert request.decode_enqueued_at is None
++
++
++def test_decode_deadline_expired_caps_draft_rows_to_zero_and_recovers(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _deadline_scheduler(
++        monkeypatch, tmp_path, target_ms=96, guard_ms=6
++    )
++    assert scheduler._decode_deadline_enabled
++    clock = [100.0]
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: clock[0])
++    (request,) = utils.create_requests(
++        num_requests=1, num_tokens=20, max_tokens=100, req_ids=["dec"]
++    )
++    seen = _drive_steps(
++        scheduler, [request], [0.0, 0.0, 0.05, 0.15, 0.0, 0.0], clock
++    )
++    # step 0 prefill; step 1 decode at 0 ms and step 2 at 50 ms (< 90 ms) keep
++    # the drafts; step 3 at 150 ms (>= 90 ms) trims this step's specs and
++    # resolves 0 for the next; step 4 resolves 5 again but its placeholders
++    # came from step 3 (0); step 5 has the full block back.
++    assert [len(out.scheduled_spec_decode_tokens.get("dec", [])) for out in seen] == [
++        0,
++        5,
++        5,
++        0,
++        0,
++        5,
++    ]
++    assert [out.num_spec_tokens_to_schedule for out in seen] == [5, 5, 5, 0, 5, 5]
++
++
++@pytest.mark.parametrize(
++    ("advance_ms", "spec_len", "resolve_k"),
++    [(50.0, 6, SPEC_DRAFTS), (150.0, 1, 0)],
++)
++def test_decode_deadline_keeps_sink_draft_zero_as_the_only_spec_row(
++    monkeypatch, tmp_path, advance_ms, spec_len, resolve_k
++):
++    utils, scheduler = _deadline_scheduler(
++        monkeypatch,
++        tmp_path,
++        target_ms=96,
++        guard_ms=6,
++        async_scheduling=False,
++        sink=True,
++    )
++    assert scheduler.sink_rejection
++    clock = [100.0]
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: clock[0])
++    (request,) = utils.create_requests(
++        num_requests=1, num_tokens=20, max_tokens=100, req_ids=["dec"]
++    )
++    scheduler.add_request(request)
++    prefill = scheduler.schedule()
++    assert prefill.num_scheduled_tokens == {"dec": 20}
++    assert request.sink_draft_zero
++    scheduler.update_from_output(prefill, _sampled_output(prefill))
++    assert request.sink_provisional == 7
++    from vllm.v1.outputs import DraftTokenIds
++
++    scheduler.update_draft_token_ids(DraftTokenIds(["dec"], [[1, 2, 3, 4, 5]]))
++    assert request.spec_token_ids == [7, 1, 2, 3, 4, 5]
++    clock[0] += advance_ms / 1000.0
++    decode = scheduler.schedule()
++    assert len(decode.scheduled_spec_decode_tokens["dec"]) == spec_len
++    assert decode.sink_draft_zero_req_ids == {"dec"}
++    if spec_len == 1:
++        # Only draft zero (the held sampled token) remains: zero drafter rows.
++        assert decode.scheduled_spec_decode_tokens["dec"] == [7]
++    assert decode.num_spec_tokens_to_schedule == resolve_k
++
++
++def test_decode_enqueue_time_is_the_oldest_and_clears_when_finished(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _deadline_scheduler(
++        monkeypatch, tmp_path, target_ms=96, guard_ms=6, async_scheduling=False
++    )
++    clock = [100.0]
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: clock[0])
++    old, new = utils.create_requests(
++        num_requests=2, num_tokens=20, max_tokens=100, req_ids=["old", "new"]
++    )
++    scheduler.add_request(old)
++    scheduler.add_request(new)
++    scheduler.schedule()
++    assert old.decode_enqueued_at == 100.0 and new.decode_enqueued_at == 100.0
++    # A request enqueued later does not clear the older minimum.
++    new.decode_enqueued_at = 100.05
++    assert old.decode_enqueued_at == 100.0
++    assert scheduler._oldest_decode_enqueue_time(100.10) == 100.0
++    scheduler.finish_requests("old", RequestStatus.FINISHED_ABORTED)
++    assert old.decode_enqueued_at is None
++    assert scheduler._oldest_decode_enqueue_time(100.10) == 100.05
++    scheduler.finish_requests("new", RequestStatus.FINISHED_STOPPED)
++    assert new.decode_enqueued_at is None
++    assert scheduler._oldest_decode_enqueue_time(100.10) is None
++
++
++def test_decode_deadline_decision_uses_the_oldest_decode_request(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _deadline_scheduler(
++        monkeypatch, tmp_path, target_ms=96, guard_ms=6, async_scheduling=False
++    )
++    clock = [100.0]
++    monkeypatch.setattr(scheduler_module.time, "monotonic", lambda: clock[0])
++    old, new = utils.create_requests(
++        num_requests=2, num_tokens=20, max_tokens=100, req_ids=["old", "new"]
++    )
++    scheduler.add_request(old)
++    scheduler.add_request(new)
++    scheduler.schedule()
++    old.decode_enqueued_at = 100.0
++    new.decode_enqueued_at = 100.05
++    # At 100.1 the old request waited 100 ms (past 90 ms), the new one 50 ms.
++    clock[0] = 100.1
++    output = scheduler.schedule()
++    assert output.num_spec_tokens_to_schedule == 0
++
++
++def test_decode_deadline_env_values(monkeypatch, caplog):
++    resolve = scheduler_module.Scheduler._resolve_decode_deadline
++    monkeypatch.delenv(DECODE_DEADLINE_ENV, raising=False)
++    monkeypatch.delenv(DECODE_DEADLINE_GUARD_ENV, raising=False)
++    assert resolve() == (0.0, 6.0)
++    monkeypatch.setenv(DECODE_DEADLINE_ENV, "96")
++    monkeypatch.setenv(DECODE_DEADLINE_GUARD_ENV, "4.5")
++    assert resolve() == (96.0, 4.5)
++    with caplog.at_level(logging.WARNING):
++        for raw in ("", " ", "0", "-1", "nan", "inf", "abc"):
++            monkeypatch.setenv(DECODE_DEADLINE_ENV, raw)
++            assert resolve()[0] == 0.0
++        monkeypatch.setenv(DECODE_DEADLINE_ENV, "96")
++        monkeypatch.setenv(DECODE_DEADLINE_GUARD_ENV, "oops")
++        assert resolve() == (96.0, 6.0)
++    assert len([r for r in caplog.records if r.levelno == logging.WARNING]) >= 5
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index 85ba732fb..dfdd56e2f 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -183,6 +183,12 @@ class Scheduler(SchedulerInterface):
+     _PREFILL_STEP_MARGINAL_S_PER_TOK: float = 1.969e-4
+     _PREFILL_STEP_ATTN_S_PER_TOK2: float = 2.044e-9
+     _PREFILL_WALL_CLOCK_MIN_S: float = 0.05
++    # Decode deadline (SPARK_DS41F_DECODE_DEADLINE_MS): the oldest runnable
++    # decode request's wait past (target - guard) caps the step's speculative
++    # draft rows to zero. Off (0 or unset) leaves every path unchanged.
++    _DECODE_DEADLINE_MS_ENV: str = "SPARK_DS41F_DECODE_DEADLINE_MS"
++    _DECODE_DEADLINE_GUARD_MS_ENV: str = "SPARK_DS41F_DECODE_DEADLINE_GUARD_MS"
++    _DECODE_DEADLINE_DEFAULT_GUARD_MS: float = 6.0
+ 
+     def __init__(
+         self,
+@@ -552,6 +558,23 @@ class Scheduler(SchedulerInterface):
+             self.scheduler_config.long_prefill_token_threshold,
+             "short" if self.prefill_yield else "off",
+         )
++        # Decode deadline: fixed once at start-up; off (0) touches no path.
++        # When on, the oldest runnable decode request's wait past
++        # target - guard caps this step's speculative draft rows to zero.
++        self._decode_deadline_ms, self._decode_deadline_guard_ms = (
++            self._resolve_decode_deadline()
++        )
++        self._decode_deadline_enabled = self._decode_deadline_ms > 0.0
++        if self._decode_deadline_enabled:
++            logger.info(
++                "decode deadline: target %.1f ms, guard %.1f ms "
++                "(SPARK_DS41F_DECODE_DEADLINE_MS=%s, "
++                "SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=%s)",
++                self._decode_deadline_ms,
++                self._decode_deadline_guard_ms,
++                os.environ.get("SPARK_DS41F_DECODE_DEADLINE_MS"),
++                os.environ.get("SPARK_DS41F_DECODE_DEADLINE_GUARD_MS"),
++            )
+         # Requests whose last prefill chunk is scheduled and whose first decode
+         # step is not: that step releases their held first token.
+         self._first_decode_due: set[str] = set()
+@@ -920,6 +943,41 @@ class Scheduler(SchedulerInterface):
+             and request.num_computed_tokens < request.num_tokens - 1
+         )
+ 
++    def _oldest_decode_enqueue_time(self, now: float) -> float | None:
++        """Earliest decode enqueue time among the runnable decode requests.
++
++        A runnable decode request without an enqueue time yet (it just became
++        decodable) enqueues at ``now``. Finished and preempted requests are not
++        in ``running`` and their time is cleared, so they cannot hold the
++        minimum; a new request's later time never clears an older one.
++        """
++        oldest: float | None = None
++        for request in self.running:
++            if not self._request_is_runnable_decode(request):
++                continue
++            if request.decode_enqueued_at is None:
++                request.decode_enqueued_at = now
++            if oldest is None or request.decode_enqueued_at < oldest:
++                oldest = request.decode_enqueued_at
++        return oldest
++
++    def _trim_decode_drafts(self, request: Request) -> None:
++        """Cap this decode step's speculative draft rows to zero.
++
++        With sink rejection the request's scheduled spec tokens lead with
++        draft zero (its previous step's held sampled token), which is not a
++        drafter draft and must stay; every token after it is dropped. Without
++        sink rejection the list is cleared. The caller also sets
++        num_spec_tokens_to_schedule to 0 so the drafter proposes none for the
++        next step.
++        """
++        if not request.spec_token_ids:
++            return
++        if self.sink_rejection and request.sink_draft_zero:
++            del request.spec_token_ids[1:]
++        else:
++            request.spec_token_ids = []
++
+     def _request_is_runnable_decode(
+         self, request: Request, *, scheduling_step: int | None = None
+     ) -> bool:
+@@ -1085,6 +1143,52 @@ class Scheduler(SchedulerInterface):
+         )
+         return default, raw
+ 
++    @staticmethod
++    def _resolve_decode_deadline() -> tuple[float, float]:
++        """The decode deadline target and guard (ms), read once at start-up.
++
++        SPARK_DS41F_DECODE_DEADLINE_MS unset, empty, zero, negative or not a
++        finite number disables the deadline (target 0.0). The guard defaults
++        to 6 ms (SPARK_DS41F_DECODE_DEADLINE_GUARD_MS); an invalid value warns
++        and keeps the default. A guard larger than the target makes every
++        step with a decode request overdue (slack <= 0 at elapsed 0).
++        """
++        default_guard = Scheduler._DECODE_DEADLINE_DEFAULT_GUARD_MS
++        raw_target = os.environ.get(Scheduler._DECODE_DEADLINE_MS_ENV)
++        if raw_target is None or not raw_target.strip():
++            target_ms = 0.0
++        else:
++            try:
++                target_ms = float(raw_target)
++            except ValueError:
++                target_ms = -1.0
++            if not math.isfinite(target_ms) or target_ms < 0.0:
++                logger.warning(
++                    "%s=%s is not a finite non-negative number of "
++                    "milliseconds: decode deadline off",
++                    Scheduler._DECODE_DEADLINE_MS_ENV,
++                    raw_target,
++                )
++                target_ms = 0.0
++        raw_guard = os.environ.get(Scheduler._DECODE_DEADLINE_GUARD_MS_ENV)
++        if raw_guard is None or not raw_guard.strip():
++            guard_ms = default_guard
++        else:
++            try:
++                guard_ms = float(raw_guard)
++            except ValueError:
++                guard_ms = -1.0
++            if not math.isfinite(guard_ms) or guard_ms < 0.0:
++                logger.warning(
++                    "%s=%s is not a finite non-negative number of "
++                    "milliseconds: using %.1f ms",
++                    Scheduler._DECODE_DEADLINE_GUARD_MS_ENV,
++                    raw_guard,
++                    default_guard,
++                )
++                guard_ms = default_guard
++        return target_ms, guard_ms
++
+     def _context_aware_chunk_threshold(
+         self, num_computed_tokens: int, num_runnable_decodes: int = 0
+     ) -> int:
+@@ -1309,6 +1413,25 @@ class Scheduler(SchedulerInterface):
+ 
+     def schedule(self, throttle_prefills: bool = False) -> SchedulerOutput:
+         self.current_step += 1
++        decode_deadline_expired = False
++        decode_deadline_now: float | None = None
++        if self._decode_deadline_enabled:
++            decode_deadline_now = time.monotonic()
++            oldest_decode_at = self._oldest_decode_enqueue_time(decode_deadline_now)
++            if oldest_decode_at is not None:
++                slack_ms = (
++                    self._decode_deadline_ms
++                    - self._decode_deadline_guard_ms
++                    - (decode_deadline_now - oldest_decode_at) * 1000.0
++                )
++                decode_deadline_expired = slack_ms <= 0.0
++            if decode_deadline_expired:
++                # Cap this step's decode draft rows to zero before the running
++                # pass reads request.spec_token_ids for num_new_tokens and
++                # scheduled_spec_decode_tokens.
++                for request in self.running:
++                    if not request.is_prefill_chunk:
++                        self._trim_decode_drafts(request)
+         # NOTE(woosuk) on the scheduling algorithm:
+         # There's no "decoding phase" nor "prefill phase" in the scheduler.
+         # Each request just has the num_computed_tokens and
+@@ -1731,7 +1854,7 @@ class Scheduler(SchedulerInterface):
+                     req_index += 1
+                     continue
+ 
+-                if self.copy_drafts:
++                if self.copy_drafts and not decode_deadline_expired:
+                     copy_rows_left -= self._widen_copy_placeholders(
+                         request, copy_rows_left
+                     )
+@@ -2394,6 +2517,7 @@ class Scheduler(SchedulerInterface):
+                         and num_new_tokens == 1
+                         and not boundary_logits_only
+                         and not prefill_scheduled
++                        and not decode_deadline_expired
+                         and (scheduled_running_reqs or num_computed_tokens > 0)
+                     ):
+                         padded_num_tokens = 1 + self.num_spec_tokens
+@@ -2897,6 +3021,11 @@ class Scheduler(SchedulerInterface):
+             )
+         elif self.dynamic_sd_lookup is not None and batch_size > 0:
+             num_spec_tokens_to_schedule = self.dynamic_sd_lookup[batch_size]
++        if decode_deadline_expired:
++            # Overdue decode: no speculative drafts proposed after this step
++            # either (the async scheduler lays out zero placeholders from this
++            # resolved value; the worker proposes zero drafts).
++            num_spec_tokens_to_schedule = 0
+ 
+         scheduled_encoder_input_stats = None
+         if (
+@@ -3011,6 +3140,15 @@ class Scheduler(SchedulerInterface):
+ 
+         with record_function_or_nullcontext("schedule: update_after_schedule"):
+             self._update_after_schedule(scheduler_output)
++        if decode_deadline_now is not None:
++            # A decode request scheduled in this step enqueues its next turn
++            # now; a request whose prompt just finished prefilling becomes a
++            # decode request now. Skipped decode requests keep their older
++            # time, so their wait keeps growing.
++            for req_id in scheduler_output.num_scheduled_tokens:
++                request = self.requests[req_id]
++                if not request.is_prefill_chunk:
++                    request.decode_enqueued_at = decode_deadline_now
+         controller = self.compute_share_controller
+         if controller is not None and controller.auto_enabled:
+             # Sample after cache lookup and request-state transitions. Before
+@@ -3220,6 +3358,7 @@ class Scheduler(SchedulerInterface):
+         self._inflight_prefills.discard(request)
+         self._short_inflight_prefills.discard(request.request_id)
+         self._first_decode_due.discard(request.request_id)
++        request.decode_enqueued_at = None
+         request.status = RequestStatus.PREEMPTED
+         request.num_computed_tokens = 0
+         if request.spec_token_ids:
+@@ -4736,6 +4875,7 @@ class Scheduler(SchedulerInterface):
+         self.prefill_interleave_controller.forget(request.request_id)
+         self._first_decode_due.discard(request.request_id)
+         self._yielding_since.pop(request.request_id, None)
++        request.decode_enqueued_at = None
+         connector_delay_free_blocks, kv_xfer_params = self._connector_finished(request)
+ 
+         # EC Connector: mirror the KV hook. The contract requires firing
+diff --git a/vllm/v1/request.py b/vllm/v1/request.py
+index 48a2c843d..6676362fc 100644
+--- a/vllm/v1/request.py
++++ b/vllm/v1/request.py
+@@ -207,6 +207,11 @@ class Request:
+         self.spec_token_ids: list[int] = []
+         self.num_computed_tokens = 0
+         self.cache_salt: str | None = cache_salt
++        # Wall-clock (monotonic) time at which this request's decode turn
++        # became due; updated by the scheduler only when the opt-in decode
++        # deadline (SPARK_DS41F_DECODE_DEADLINE_MS) is on, and cleared when
++        # the request finishes or is preempted.
++        self.decode_enqueued_at: float | None = None
+ 
+         # Multi-modal related
+         self.mm_features = mm_features or []
+-- 
+2.56.1
+
