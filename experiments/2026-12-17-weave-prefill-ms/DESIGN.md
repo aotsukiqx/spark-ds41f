@@ -159,27 +159,31 @@ run under production's 8,192 always started a share on a cell boundary. *Measure
 ```
 
 A 700-token turn becomes a 512-token chunk (about 250 ms, nearly all fixed cost) and a 188-token
-one. Rule: **the share applies to a prompt only when its new tokens exceed one full chunk**; a
-prompt whose new tokens fit one `long_prefill_token_threshold` keeps the full threshold. 0873
-already names such a prompt short and admits it ahead of long chunks (`_prefill_fits_one_chunk`,
-`:1279-1304`, and `_short_inflight_prefills`); 0878 gives the short prompt the full threshold
-instead of the share. *Measured* with that rule (probe `probe_short_exempt.py`):
+one. Rule, as the coordinator ruled it on 2026-12-17: **the share applies to a prompt only when its
+new tokens exceed one full chunk**; a prompt whose new tokens fit one `long_prefill_token_threshold`
+is not paced by the budget and takes production's unpaced threshold, **capped at the tier** (8,192
+on the site), not the full 16,288. 0873 already names such a prompt short and admits it ahead of
+long chunks (`_prefill_fits_one_chunk`, `:1279-1304`, and `_short_inflight_prefills`). The cap is
+what the ruling adds: a turn is then chunk for chunk what production gives it (a 12,000-token
+delta is `[8192, 3808]`, never one 12,000-token chunk that would hold the decode streams for
+about 2.0 s), and a turn that fits one tier takes one chunk under any budget. *Measured* with the
+capped rule (probe `probe_short_cap.py`, 300-ms budget, block grid):
 
 ```
-[production           ] hit=16384 delta=7200 short=True chunks=[7200] n=1
-[0878 proto short-exempt] hit=16384 delta=7200 short=True chunks=[7200] n=1
-[production           ] hit=16384 delta=9000 short=True chunks=[8192, 808] n=2
-[0878 proto short-exempt] hit=16384 delta=9000 short=True chunks=[9000] n=1
-[production           ] hit=8192 delta=20000 short=False chunks=[8192, 8192, 3616] n=3
-[0878 proto short-exempt] hit=8192 delta=20000 short=False chunks=[256, 2816, 2816, 2816, 2816, 2816, 2816, 2816, 32] n=9
+[production        ] hit=16384 new=700 one_chunk=True chunks=[700] n=1
+[0878 proto capped] hit=16384 new=700 one_chunk=True chunks=[700] n=1
+[production        ] hit=16384 new=7200 one_chunk=True chunks=[7200] n=1
+[0878 proto capped] hit=16384 new=7200 one_chunk=True chunks=[7200] n=1
+[production        ] hit=16384 new=12000 one_chunk=True chunks=[8192, 3808] n=2
+[0878 proto capped] hit=16384 new=12000 one_chunk=True chunks=[8192, 3808] n=2
+[production        ] hit=8192 new=20000 one_chunk=False chunks=[8192, 8192, 3616] n=3
+[0878 proto capped] hit=8192 new=20000 one_chunk=False chunks=[256, 2816, 2816, 2816, 2816, 2816, 2816, 2816, 32] n=9
 ```
 
-Deltas up to one full chunk take one chunk again under any budget. Between 8,192 and 16,288 a short
-delta takes **one** chunk where production takes two (9,000 and 12,000 above): the short prompt is no longer
-held to the 8,192 tier. That is a behaviour change on the common path in the *favourable* direction
-(fewer fixed costs), and it holds one decode step for up to 16,288 tokens' cost (about 2.0 s). The
-owner rules whether 0878 shorts may exceed the tier; the default below is that they may not, and the
-patch takes a line from the coordinator before it is written either way.
+Every turn within one full chunk is now production's, chunk for chunk: a 7,200-token delta takes one
+chunk under any budget, a 12,000-token one `[8192, 3808]` exactly as in production (the first
+design gave `[12000]`; the cap removes that). A turn over one full chunk takes the budget share
+(the 20,000-token line), and on the block grid that pays the price at both ends described next.
 
 **The long prompt pays the block grid's price at both ends.** The last two lines above are the long
 prompt the short-prompt rule does not cover: on the block grid its first chunk is
@@ -358,7 +362,8 @@ pair.
 
 ## 8. What the patch will do, in one list
 
-For the coordinator's ruling before code:
+Ruled by the coordinator on 2026-12-17: items 4 and the two arms of section 9. Awaiting the owner:
+whether this round is made to the table's expectation or measures the fixed cost first (section 9).
 
 1. Grid = the KV block (256); alignment untouched (`_aligned_prefill_chunk` ends chunks at the
    share's absolute multiples).
@@ -369,9 +374,16 @@ For the coordinator's ruling before code:
    the window is not there to tune F. Unset or empty: the schedule is 0877-unset's, which is
    production's, step for step.
 3. Floor 1,024 tokens; tier the ceiling; 2,048 from 512K unchanged.
-4. A prompt whose new tokens fit one full chunk is not paced (takes the full threshold).
-   **Ruling needed:** may such a short prompt exceed the tier (one 9,000-token chunk instead of
-   8,192 + 808)?
+4. A prompt whose new tokens fit one full chunk is not paced by the budget; its threshold is
+   production's unpaced one, **capped at the tier** (ruled: yes, with the cap). A prompt over one
+   full chunk behaves as this design's long prompt (the budget share). Two tests pin the two ends
+   of the rule, beside a decode stream, on a cached prefix, with a budget that would otherwise cut
+   the turn into pieces (300 ms on the block grid, share 2,816):
+   - a 7,200-token delta is one chunk, `[7200]`;
+   - a 12,000-token delta is `[8192, 3808]`, chunk for chunk production's (the first design's rule
+     gave `[12000]`; the cap removes that).
+   Both are measured on the prototype (`probe_short_cap.py`, section 2); the patch's test file
+   carries them as its own.
 5. One share per prompt, resolved at its first chunk.
 6. No tail split; 0751's interleave untouched.
 
@@ -388,15 +400,22 @@ two boots:
 | ms-a | 650 | 4,096 | +17.5 % (the edge of the band) |
 | ms-b | 800 | 5,376 | +9.1 % |
 
+Ruled on 2026-12-17: two arms at 650 and 800 ms, as in the table.
+
 Two arms and not one, because the table is a prediction: if the site's fixed cost is higher than
 0.192 s the band's floor moves up, and a second point tells the difference between "the model's F is
 low" and "the share did not take". A third arm below 619 ms (the floor, at 300 ms) is the
 control for the prediction and not a candidate for promotion: the brief may carry it if time
 allows, marked so.
 
-**Ruling needed before code:** (i) section 2's short-prompt rule and whether a short prompt may
-exceed the tier; (ii) the two budgets of this section, or others the owner prefers from the table;
-(iii) whether the table's conclusion, that the fixed cost bounds what any budget can gain, is
-acceptable as this round's expected result, or whether the round should instead measure the fixed
-cost itself (one arm at 16,288, the solo chunk, beside decode streams) before building a budget
-around it.
+**Awaiting the owner's choice** (the coordinator has put it to him; no code until he answers):
+
+- **(甲) Make the round to the table's expectation.** The fixed cost bounds what any budget can
+  gain; the expected result is "the decoding streams gain under a fifth of the chunk's time, the
+  long prompts take 9 % to 17.5 % longer", and the window measures that expectation in.
+- **(乙) Measure the fixed cost first.** Add an arm at 16,288 (the solo chunk size) beside decode
+  streams, read whether F is real and how large, and decide afterwards whether a budget is built
+  around it.
+
+If the owner chooses (乙), the coordinator sends that arm's requirements and they are added here
+before the patch is written.
