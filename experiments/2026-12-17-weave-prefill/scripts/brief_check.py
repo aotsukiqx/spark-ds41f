@@ -811,7 +811,7 @@ def boot_calls(text: str):
         section = re.match(r"### (6\.\d+) ", heading)
         expected = SECTIONS.get(section.group(1)) if section else None
         if expected != name:
-            misplaced.append(f"line {number}: {name} under {heading[:48] or 'no heading'}, section 6.{section.group(1) if section else '?'} carries {expected}")
+            misplaced.append(f"line {number}: {name} under {heading[:48] or 'no heading'}, section {section.group(1) if section else '?'} carries {expected}")
     check(not misplaced, "every boot's name is the one its section's heading carries (6.1 ctrl-b1, 6.2 cand-b1, 6.3 cand-b2, 6.4 w2048-b1, "
                          "6.5 w2048-b2, 6.6 w4096-b1, 6.7 ctrl-b2, 6.8 cand-b3)" + (f"; {misplaced}" if misplaced else ""))
 
