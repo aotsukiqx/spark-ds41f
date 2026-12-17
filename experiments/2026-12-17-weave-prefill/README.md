@@ -157,7 +157,24 @@ shares on the 2048-token grid, the smallest 2048 tokens (SPARK_DS41F_PREFILL_WEA
   the image name only; `weave2048` against the candidate in `--env SPARK_DS41F_PREFILL_WEAVE_MS=300` only; `weave4096` in
   `--env SPARK_DS41F_PREFILL_WEAVE_MS=450` only. Note: rendering `config/cluster.json` without `--shape` gives `tp4-ring`, the default
   shape, and is **not** production; the first comparison made that mistake and read 22 differing tokens.
-- `scripts/brief_check.py`: every check passed, including the two-input run of every shell closing check (the brief's section 9).
+- `scripts/brief_check.py`: every check passed, with the refuse stubs first on PATH (their log: 0 lines): static (55 blocks and
+  their heredoc bodies), the stop gate's six cases, the boot gate's thirteen, the replay's arm check's seven, the relay against a
+  placeholder fork (the nine literal hashes equal `git show` at the branch tip), the gate scripts on the 12-16 and 12-15 receipts
+  (the burst reading reproduces 8.1 / 5.6 on `run-1217/base8192`; the burst gate stops the 4,096 tier on prompts at +25.9 % and
+  fails the 2,048 at +59.7 %), every closing check with an all-success and a one-failure input (10 of 10), and the facts (the lock's
+  seven leaves, the series' 749, the patch's sha256, 847 frozen files byte-identical to `site/on-main`, the four prompts' sha256 and
+  token counts, the three renders, the 29 reused blocks each a verbatim block of the 12-16 brief at `79bcacbfc`, the timetable's
+  21 rows, no identifier of the 12-16 window left in the brief).
+- The two-input discipline found one real gate defect: `boot-gate.sh` passed a weave arm on which a node carried another budget
+  value (it counted the matching lines, not the wrong ones). Fixed in `a3e48ac43c`: four weave lines in all, every one the value,
+  none when unset. The mutations' missing targets found two more: the prepare gate's and the image-labels gate's ABORT messages
+  named the 12-16 window's tree while their checks compared this candidate's (`d827cfa933`).
+- `scripts/mutations.py`: eighteen mutations of the brief and its scripts (sudo added, the boot gate's Engram direction inverted,
+  dev mode no longer required off, the stop gate failing open and its poll loop removed, a hash digit, the tree digit, the image rc
+  gate weakened, the prepare gate's tree check removed, the burst gate's prompt band widened tenfold, the replay's arm check
+  removed, a timetable row, a receipt renamed, the engine-line ruling removed, the lock naming another baseline, a frozen file
+  touched, a reused block edited, `--apply` added to `doctor --live`); each must make the checker exit 1. The script restores
+  the whole tree after each (a path-scoped restore once left a frozen file dirty and ate an uncommitted edit beside it).
 
 ## What can only be verified in the window
 
