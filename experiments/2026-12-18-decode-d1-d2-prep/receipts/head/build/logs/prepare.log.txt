@@ -1,0 +1,13 @@
+preparing .work/build/vllm-19f2c20ed4d6-d7479bba
+.git/rebase-apply/patch:422: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.
+vllm: prepared f22bb3283acd (tree a3645bac26b9)
+nccl: prepared eeacf1c6343f (tree 6af10aa730a6)
+tilelang: prepared 2ed9f9cf5f90 (tree 16c9ce75cead)
+tile_kernels: prepared edfa64d018bc (tree cb2fa41c8af2)
+sparknet: prepared f684d710ef99 (tree 984254146ae2)
+cutlass: prepared v4.7.1 (cb4247394dd8)
+cutlass-dsl wheels: downloaded and verified
+cuda-toolkit debs: reusing 23 verified packages
+build inputs ready: .work/build/vllm-19f2c20ed4d6-d7479bba (1 vLLM deletions)
