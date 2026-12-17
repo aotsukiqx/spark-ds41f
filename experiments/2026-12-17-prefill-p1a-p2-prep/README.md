@@ -96,7 +96,13 @@
 - `build prepare --lock --only vllm`（本机，GitHub 可达）：`官方 `build prepare --lock --only vllm` 在本机因 GitHub 拉取慢（约 80 KB/s，超时）被打断；随后在它留下的 base 检出上按 `apply_patch_series` 的同一命令（`git am --quiet --committer-date-is-author-date`、同一 committer）应用 749 补丁：HEAD `b1650520dc204940033040ea28b92192d3003305`（父提交 `27b970e7f23ab3f58664beac5a33866b92ccd416` 与 production 748 补丁头一致），tree `657e89c50f61cd478e17fccce4e1b18176943198`，`git diff --check 27b970e7 HEAD` 空，`moe.py` 与离线重建逐字节相同（`cmp` 通过）。锁/source/臂已按此写入；节点上 `build prepare --lock`的闸门期望 `vllm: prepared b1650520dc20 (tree 657e89c50f61)` 且不改写文件，若不匹配即停。`。
 - `config/release-tests.json`：**不动**。0877 不新增测试文件；已有 `tests/kernels/moe/test_deepseek_v41_tilelang_moe.py`
   仍在 gate 里，gate 文件数保持 175。
-- Render（token Counter）与离线 doctor：`@@RENDER_DOCTOR@@`。
+- Render（token Counter）与离线 doctor：`  * `./bin/spark --cluster-config experiments/2026-12-17-prefill-p1a-p2-prep/tp4-switched-control-dev.json render spark-eb1a`
+    对 `tp4-switched-p1a-dev.json`：token Counter 只差 `spark-ds41f:copy31-image-1`（1）→ `spark-ds41f:prefill-p1a-1`（1）；
+    对 `tp4-switched-p2-dev.json`：只差 `16288`（1）→ `12288`（1）；`tp4-switched-p2.json` 自己的 render 稳定。
+  * `./bin/spark --cluster-config <arm> doctor`（离线，带 `config/nodes-switched.local.json`）：`tp4-switched-p1a.json` 与
+    `tp4-switched-p1a-dev.json` → `configuration OK`（0 warning）；`tp4-switched-p2.json`、`tp4-switched-p2-dev.json`、
+    `tp4-switched-control-dev.json` → `configuration OK with 15 warnings`（与 `2026-12-16-copy31-release/tp4-switched-dev.json`
+    同样的 overlay shape-name 参考警告：overlay 丢 `shape` 名，doctor 拿纯 `tp4-switched` 配方对照；非本次改动引入）。`。
 
 ## B. P2：空闲预填充块 12,288
 
@@ -155,20 +161,41 @@
 - **只有窗口能答**：见 `window-brief.md` 第 11 节（构建/四节点镜像同 ID；P1a 是否真的被 TileLang 改写及实测差；P2 命令行与
   分块效果；套件热/内存；若选中后的发布测试与资格窗口）。
 
+## 交付四附件
+
+1. **改动清单**：分支 `aotsukiqx/prefill-p1a-p2-prep`（基于 `79bcacbfc6c59f7f27774a30dab8d9dacf708f76`，未 push）；首个提交
+   `fda1b2486e7a542213e35edbd05dca6a664d6b17` 加入本目录全部 18 个文件（`README.md`、`window-brief.md`、
+   `upstreams.lock.json`、`source.json`、`vllm/series`、`vllm/0877-grouped-moe-gemm-warp-specialization.patch`、
+   `tp4-switched-control-dev.json`、`tp4-switched-p1a.json`、`tp4-switched-p1a-dev.json`、`tp4-switched-p2.json`、
+   `tp4-switched-p2-dev.json`、`suites/screen-prefill-eb1a.json`、`scripts/{boot-arm.sh,boot-gate.sh,run-step.sh,det_same.py,arm_gate.py,brief_check.py}`）；
+   紧随的第二个提交补全本 README 的自检证据与检查器修正。未改 `config/`、`scripts/`、release、根 `upstreams.lock.json` 或上游锁。
+2. **自检证据**：见下方 D 节（命令 + 输出；`brief_check.py` 207 PASS / 0 FAIL，51 个仓库测试 OK，255 个扩展测试仅 2 个 macOS
+   平台预存错误，render/doctor、`git diff --check`、`release_tests.py check`）。
+3. **回滚路径**：见下方「回滚路径与交接」（本分支丢弃即可；窗口恢复用 `PROD_SHA=79bcacbfc…` + `config/cluster.json` +
+   `cluster start --replace --apply`，镜像保持 `spark-ds41f:copy31-image-1`，不删 `.packed`）。
+4. **window-only 清单**：见 `window-brief.md` 第 11 节（四节点 build/image/distribute 与镜像同 ID/树标签；P1a 是否真被改写及
+   确定性逐位相同与 prefill/c16/步长差；P2 命令行进容器与分块吞吐差；套件热/内存；选中后的发布测试/质量/资格窗口）。
+
 ## D. 自检证据（本机，无节点操作）
 
-- 拒绝 `ssh`/`scp`/`sftp`/`rsync` 桩在 PATH 最前；每条检查命令带桩运行，桩日志 `@@STUB_LOG@@`。
-- 仓库测试：`python3 -m unittest tests.test_recipe tests.test_kv_capacity tests.test_releases` → `@@TESTS_OK@@`。
-  `tests.test_doctor tests.test_build tests.test_kernel_backend tests.test_candidate_cli` → `@@TESTS_EXTRA@@`（2 个 macOS
+- 拒绝 `ssh`/`scp`/`sftp`/`rsync` 桩在 PATH 最前；每条检查命令带桩运行，桩日志 `检查器自带拒绝桩 `prefill-p1a-p2-stubs-*` 的 `refused.log` 为空（0 次调用）；手动自测桩目录 `/tmp/p1a_stub_dir` 只在建立时自测了 ssh/scp/rsync 各一次（返回 97），未用于任何节点操作`。
+- 仓库测试：`python3 -m unittest tests.test_recipe tests.test_kv_capacity tests.test_releases` → ``Ran 51 tests in 1.313s` / `OK``。
+  `tests.test_doctor tests.test_build tests.test_kernel_backend tests.test_candidate_cli` → ``Ran 255 tests in 12.681s` / `FAILED (errors=2)`：`tests.test_build.BuildResourcePolicyTest.test_actual_build_argv_receipt_and_smoke_bind_effective_cap` 与 `test_cap_preserves_cpu_sizing_and_memory_floor` 在 macOS 上因 `os.sched_getaffinity` 不存在报错（平台预存，与改动无关）；其余 253 通过`（2 个 macOS
   `os.sched_getaffinity` 缺失导致的预存平台错误，与本次改动无关）。
-- 渲染与 doctor：`@@RENDER_DOCTOR@@`。
-- `python3 experiments/2026-12-17-prefill-p1a-p2-prep/scripts/brief_check.py`：`@@BRIEF_CHECK@@`。
+- 渲染与 doctor：`  * `./bin/spark --cluster-config experiments/2026-12-17-prefill-p1a-p2-prep/tp4-switched-control-dev.json render spark-eb1a`
+    对 `tp4-switched-p1a-dev.json`：token Counter 只差 `spark-ds41f:copy31-image-1`（1）→ `spark-ds41f:prefill-p1a-1`（1）；
+    对 `tp4-switched-p2-dev.json`：只差 `16288`（1）→ `12288`（1）；`tp4-switched-p2.json` 自己的 render 稳定。
+  * `./bin/spark --cluster-config <arm> doctor`（离线，带 `config/nodes-switched.local.json`）：`tp4-switched-p1a.json` 与
+    `tp4-switched-p1a-dev.json` → `configuration OK`（0 warning）；`tp4-switched-p2.json`、`tp4-switched-p2-dev.json`、
+    `tp4-switched-control-dev.json` → `configuration OK with 15 warnings`（与 `2026-12-16-copy31-release/tp4-switched-dev.json`
+    同样的 overlay shape-name 参考警告：overlay 丢 `shape` 名，doctor 拿纯 `tp4-switched` 配方对照；非本次改动引入）。`。
+- `python3 experiments/2026-12-17-prefill-p1a-p2-prep/scripts/brief_check.py`：``207 PASS / 0 FAIL`，`all checks passed`，rc=0（含 47 个 sh 块与全部 heredoc `bash -n`、36 条确定性命令逐字核对、6 条套件命令与标签、stop gate 6 例、boot gate 15 例、relay 打包/拒绝 6 例、真实 receipt 上的 arm_gate/det_same、lock/patch/render/doctor/release-tests/timetable 事实、3 个静态变异）`。
 - 离线模拟：stop gate（6 例：不可达/缺行/在途 3 不停产；排空 0、三次 busy 后 0 停产；生产已停跳过）、boot gate（15 例：
   control/P1a/P2 好启动通过；reused=False、写字节、模型路径、镜像 tag、两个镜像 ID、dev 缺失、开关 6 行、tier 缺失、P2 阈值
   仍是 16288、batched 被改、容器未运行、start 失败分别 rc 3/3/4/5/5/6/6/6/8/8/7/1）、relay（占位 fork 打包 + scp 一次 +
   错误 SHA/缺 remote/不在基线上/缺脚本拒绝）、`arm_gate.py` 与 `det_same.py` 在真实 12-15/12-16 receipt 上、静态变异（删
   determinism flag、加 sudo、删 suite flag 均失败）。
-- `git diff --check`：`@@DIFF_CHECK@@`。
+- `git diff --check`：``git diff --check 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 fda1b2486e` 无输出，rc=0（`git -C .work/.../src/.vllm... diff --check 27b970e7 HEAD` 也空）`。
 
 ## 回滚路径与交接
 
@@ -181,7 +208,13 @@
 
 ### 偏离任务书之处 + 复现
 
-- `@@DEVIATIONS@@`
+- `- 本地 `build prepare --lock --only vllm` 被 280 s 时间盒打断（GitHub 拉取约 80 KB/s，base 检出 225 MB 拉不完）；转而在它留下的 base 检出上按 `apply_patch_series` 的同一条命令（`git -c user.name='Christopher Owen' -c user.email='3221756+christopherowen@users.noreply.github.com' am --quiet --committer-date-is-author-date <749 个补丁>`）应用完整系列，得到 `HEAD b1650520dc204940033040ea28b92192d3003305`（父 `27b970e7f23ab3f58664beac5a33866b92ccd416`）、`tree 657e89c50f61cd478e17fccce4e1b18176943198`，`moe.py` 与离线重建 `cmp` 一致。复现：任何能拉取 `19f2c20ed4d64ae22bd009ceacadd85e2a81e354` 的机器上 `git -C <tree> am ... $(展开 series)`，或节点上 `build prepare --lock`（门期望 `vllm: prepared b1650520dc20 (tree 657e89c50f61)` 且不改写文件）。
+- 没有跑 21 分钟的发布测试门：P1a 不新增测试文件，`config/release-tests.json` 未改；离线 `scripts/release_tests.py check` 打印 `235 selected test files: {'gate': 174, 'periodic': 0, 'excluded': 61}; 0 problems`（与 copy31 一致，gate 清单 175 文件），完整门留到资格窗口。
+- 套件自建 `screen-prefill-eb1a.json`（取 `release-eb1a` 的 grid/c16/prefill 三步与参数，去掉 model/c8/poisson/stall，约 16-18 分钟/次）；没有用现成 `screen.json`（prefill 只有 32K/256K 两档，不满足至少三档）。
+- 三个臂都用了 dev 模式（同日对照也建了 `tp4-switched-control-dev.json`）：engine grid 步骤需要 dev RPC；确定性在 dev 臂上跑与 copy31 候选窗口一致。
+- 跨臂确定性比较新增 `scripts/det_same.py`（`det_compare.py` 以目录名作键，只适合同臂 det-b1/det-b2）。
+- P2 只改 `--long-prefill-token-threshold`（方案 A）；同时改 `--max-num-batched-tokens` 的方案 B 和只改 tier 的方案 C 写在 B 节，未做成臂。
+- 窗口任务书的 `sudo` 说明保留但命令行 0 条；`hold` 沿用 copy31 的「已有 hold.py 就改写、没有就新建并起心跳」逻辑。`
 
 ### 协调者可删的新增内容
 

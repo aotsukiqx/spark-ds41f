@@ -422,8 +422,9 @@ def relay(text: str) -> None:
     git("fetch", "--quiet", str(partial), f"+HEAD:refs/heads/{WINDOW_BRANCH}", cwd=bare)
     result = run(pack, wt, partial_sha)
     check(result.returncode == 1 and "sha256 of empty input" in result.stdout, "sim_pack_missing_script: a commit lacking the scripts returns 1 on the empty-sha guard")
-    # restore the real tip for the relay simulation
+    # restore the real tip, rebuild the bundle with it, and run the relay
     git("fetch", "--quiet", str(REPO), f"+{window_ref}:refs/heads/{WINDOW_BRANCH}", cwd=bare)
+    run(pack, wt, window_sha)
     clear()
     result = run(relay_block, sim, window_sha)
     check(result.returncode == 0 and len(stub_lines("scp")) == 1 and not stub_lines("ssh") and not stub_lines("sftp") and not stub_lines("rsync"),
