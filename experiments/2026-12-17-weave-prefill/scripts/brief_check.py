@@ -217,7 +217,12 @@ def static(text: str):
     check(not missing_local and not missing_head,
           f"{len(local_tees)} local receipts teed to, each named in section 12's local list; {len(inside)} head-side receipts, each named there"
           + (f"; local not named: {missing_local}" if missing_local else "") + (f"; head not named: {missing_head}" if missing_head else ""))
-    for needle in ("它不是上游的 c1_edit，与 +34.4 % 不可比", "读数以引擎自己 10 秒一行的日志为准", "Prometheus 采样只作参考",
+    # the engine-line ruling appears twice (the gate's paragraph and the owner's ruling): each copy's own wording is pinned,
+    # so removing it from one copy fails (a needle that appears twice passes when one copy is removed: seen 2026-12-17)
+    for needle in ("它不是上游的 c1_edit，与 +34.4 % 不可比",
+                   "各自对同日对照，读数以引擎自己 10 秒一行的日志为准",
+                   "**读数的口径（业主 12-17 裁定）**：读数以引擎自己 10 秒一行的日志为准（`Avg generation throughput`",
+                   "Prometheus 采样只作参考",
                    "`reused_true=8 written_zero=8 written_positive=0 reused_false=0`", "SPARK_DS41F_PREFILL_WEAVE_MS=300", "SPARK_DS41F_PREFILL_WEAVE_MS=450",
                    "这组带是本任务书定的", "协调员可以改", "f4b945316108bc601f7be3885cf9759305a6832c", "98a6e4a419a1 (tree f4b945316108)",
                    "5fce41e4bf66caf445c7f8df6b9cca1741c7f53a", "b159c80f8a3a", "--compare none --allow-mismatch --cool-below 60 --cool-timeout 900"):

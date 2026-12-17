@@ -97,6 +97,10 @@ def receipt_renamed() -> None:
 
 
 def ruling_removed() -> None:
+    edit(BRIEF, "各自对同日对照，读数以引擎自己 10 秒一行的日志为准", "各自对同日对照，读数")
+
+
+def ruling_removed_other_copy() -> None:
     edit(BRIEF, "**读数的口径（业主 12-17 裁定）**：读数以引擎自己 10 秒一行的日志为准", "**读数的口径**：读数")
 
 
@@ -132,7 +136,8 @@ MUTATIONS = [
     ("the replay's arm check removed", replay_arm_check_removed),
     ("one timetable row's end", timetable_row),
     ("a receipt renamed in its tee only", receipt_renamed),
-    ("the engine-line ruling removed from one copy", ruling_removed),
+    ("the engine-line ruling removed from the gate's copy", ruling_removed),
+    ("the engine-line ruling removed from the owner's copy", ruling_removed_other_copy),
     ("the lock names another baseline", lock_baseline),
     ("a frozen file touched", frozen_file_touched),
     ("a reused block edited (the precheck's NO HOLD line)", reused_block_edited),
