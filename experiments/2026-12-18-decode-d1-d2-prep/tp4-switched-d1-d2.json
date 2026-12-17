@@ -1,0 +1,20 @@
+{
+  "notes": "D1+D2 candidate image arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, 1214 weights, seven copy31 switches) on candidate image spark-ds41f:decode-d1-d2-1, which adds vLLM 0880 (fused 17..32-row MoE down + route sum) and 0881 (mhc_post residual first product before the PDL wait) on top of 0876. vLLM 0001..0881 (750 patches, patch head f22bb3283acd8c00ac5dc0e2ba7ece7c47ac0bab, tree a3645bac26b9ffc31d7f38a9fff7caaad378a682).",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:decode-d1-d2-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "a3645bac26b9ffc31d7f38a9fff7caaad378a682",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+        "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-18-decode-d1-d2-prep/upstreams.lock.json"
+  }
+}
