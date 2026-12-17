@@ -1,0 +1,11 @@
+{
+  "notes": "P2 arm in dev mode (VLLM_SERVER_DEV_MODE=1) so a release-eb1a or engine-grid suite can run on it; same one serve option as tp4-switched-p2.json, on the production image spark-ds41f:copy31-image-1.",
+  "extends": {
+    "config": "experiments/2026-12-17-prefill-p1a-p2-prep/tp4-switched-p2.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

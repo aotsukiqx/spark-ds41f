@@ -1,0 +1,11 @@
+{
+  "notes": "P1a candidate image arm in dev mode (VLLM_SERVER_DEV_MODE=1) so a release-eb1a or engine-grid suite can run on it; same image and config as tp4-switched-p1a.json.",
+  "extends": {
+    "config": "experiments/2026-12-17-prefill-p1a-p2-prep/tp4-switched-p1a.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

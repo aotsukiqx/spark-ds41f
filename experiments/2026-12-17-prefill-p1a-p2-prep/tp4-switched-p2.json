@@ -1,0 +1,10 @@
+{
+  "notes": "P2 arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, image spark-ds41f:copy31-image-1) with the solo/idle prefill chunk threshold set to 12,288. Production's long_prefill_token_threshold is 16,288 (16,384 - 16 streams x 6 rows); this arm overrides only --long-prefill-token-threshold to 12,288, keeping --max-num-batched-tokens 16,384, the 96-row CUDA-graph ladder and SPARK_DS41F_PREFILL_CHUNK_TIER=8192 (the decode-paced tier, still a legal 2,048 multiple no larger than the threshold).",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "serve_options": {
+    "--long-prefill-token-threshold": "12288"
+  }
+}
