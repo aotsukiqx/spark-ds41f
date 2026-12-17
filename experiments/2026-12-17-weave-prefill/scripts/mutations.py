@@ -122,6 +122,36 @@ def apply_added() -> None:
     edit(BRIEF, "./bin/spark --cluster-config config/cluster.json doctor --live </dev/null", "./bin/spark --cluster-config config/cluster.json doctor --live --apply </dev/null")
 
 
+# the four boot-line mutations the coordinator made on 2026-12-17 (the first passed all 248 checks of the
+# checker before boot_calls() existed): each boot line is found by its boot name and its tail, never by line
+# number, so a regenerated brief keeps the targets
+W4096 = "boot-arm.sh experiments/2026-12-17-weave-prefill/tp4-switched-weave4096.json w4096-b1 spark-ds41f:weave-prefill-1 450 </dev/null"
+W2048 = "boot-arm.sh experiments/2026-12-17-weave-prefill/tp4-switched-weave2048.json w2048-b1 spark-ds41f:weave-prefill-1 300 </dev/null"
+CAND = "boot-arm.sh experiments/2026-12-17-weave-prefill/tp4-switched.json cand-b1 spark-ds41f:weave-prefill-1 unset </dev/null"
+
+
+def boot_6_6_swapped_to_2048() -> None:
+    edit(BRIEF, W4096, W4096.replace("weave4096.json", "weave2048.json"))
+
+
+def boot_6_4_swapped_to_4096() -> None:
+    edit(BRIEF, W2048, W2048.replace("weave2048.json", "weave4096.json"))
+
+
+def boot_6_6_budget_wrong() -> None:
+    edit(BRIEF, W4096, W4096.replace(" 450 </dev/null", " 300 </dev/null"))
+
+
+def boot_6_2_unset_to_300() -> None:
+    edit(BRIEF, CAND, CAND.replace(" unset </dev/null", " 300 </dev/null"))
+
+
+def boot_6_5_named_like_6_4() -> None:
+    """the second weave 2048 boot renamed to the first's name: the section check (not the weave check) catches it"""
+    edit(BRIEF, "boot-arm.sh experiments/2026-12-17-weave-prefill/tp4-switched-weave2048.json w2048-b2 spark-ds41f:weave-prefill-1 300 </dev/null",
+         "boot-arm.sh experiments/2026-12-17-weave-prefill/tp4-switched-weave2048.json w2048-b1 spark-ds41f:weave-prefill-1 300 </dev/null")
+
+
 MUTATIONS = [
     ("sudo added to the stop line", sudo_added),
     ("the boot gate's Engram direction inverted (a rewritten rank passes)", boot_gate_direction),
@@ -142,6 +172,11 @@ MUTATIONS = [
     ("a frozen file touched", frozen_file_touched),
     ("a reused block edited (the precheck's NO HOLD line)", reused_block_edited),
     ("--apply added to doctor --live", apply_added),
+    ("6.6's boot line boots the weave 2048 config (the coordinator's mutation)", boot_6_6_swapped_to_2048),
+    ("6.4's boot line boots the weave 4096 config", boot_6_4_swapped_to_4096),
+    ("6.6's boot line carries budget 300 (the config right, the budget wrong)", boot_6_6_budget_wrong),
+    ("6.2's boot line carries budget 300 where the config has no key", boot_6_2_unset_to_300),
+    ("6.5's boot named w2048-b1 (the section check)", boot_6_5_named_like_6_4),
 ]
 
 

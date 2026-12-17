@@ -106,6 +106,10 @@ APPLY_LINES = {
 RECEIPTS_1216 = Path.home() / ".orca/bots/bot-2/reports/2026-12-16-burst-latency"
 TOTAL_MIN = 179
 HARD_MIN = 240
+# the boot each section 6.x carries, by its heading (对照 ctrl, 候选默认 cand, weave 2048 w2048, weave 4096 w4096;
+# 第一次 b1, 第二次 b2, 第三次 b3): boot_calls() reads the section above each boot-arm.sh line against this
+SECTIONS = {"6.1": "ctrl-b1", "6.2": "cand-b1", "6.3": "cand-b2", "6.4": "w2048-b1",
+            "6.5": "w2048-b2", "6.6": "w4096-b1", "6.7": "ctrl-b2", "6.8": "cand-b3"}
 FAILED = []
 STUB_LOG = Path(tempfile.gettempdir()) / f"weave-stubs-{os.getpid()}"
 
@@ -755,6 +759,63 @@ def facts(text: str):
     timetable(text)
 
 
+def arm_weave_ms(config: str):
+    """The SPARK_DS41F_PREFILL_WEAVE_MS the config sets, read from the file: the string it writes into the
+    container's environment, or None when no file of its extends chain sets the key (a production config and the
+    candidate's default boot). The value is a string in the arm files, never a number, and a missing key is not
+    a key with the value "unset": boot-arm.sh's fourth argument must be "unset" exactly when this returns None."""
+    seen = set()
+    path = REPO / config
+    while True:
+        if not path.is_file() or path in seen:
+            return None
+        seen.add(path)
+        data = json.loads(path.read_text())
+        value = data.get("set", {}).get("environment", {}).get("SPARK_DS41F_PREFILL_WEAVE_MS")
+        if value is not None:
+            return str(value)
+        parent = data.get("extends", {}).get("config")
+        if not parent:
+            return None
+        path = (path.parent / parent).resolve()
+
+
+def boot_calls(text: str):
+    """Every boot-arm.sh line: its fourth argument (WEAVE, what the boot gate and the replay's arm check expect
+    the containers to carry) must equal the SPARK_DS41F_PREFILL_WEAVE_MS the config named first sets, read from
+    the config file. The brief pins the three arm files' sha256, which proves each is the file that was checked,
+    not that each step boots the arm it was written for: one step's config swapped for another arm's passed all
+    248 checks on 2026-12-17 (the boot gate would have stopped it after the stop, a needless halt in production).
+    Also the boot's name (the second argument) must be the one its section heading names."""
+    calls = []
+    for number, line in enumerate(text.splitlines(), 1):
+        match = re.match(r"bash ~/nvmodels/spark-ds41f/\S+/scripts/boot-arm\.sh (\S+) (\S+) (\S+) (\S+) </dev/null", line)
+        if match:
+            calls.append((number, *match.groups()))
+    check(len(calls) == 8, f"boot-arm.sh is called on {len(calls)} lines (8 boots expected)")
+    wrong = []
+    for number, config, name, _image, weave in calls:
+        expected = arm_weave_ms(config)
+        if (weave == "unset") != (expected is None) or (expected is not None and weave != expected):
+            wrong.append(f"line {number}: {name} boots {config} with weave {weave}, the config sets "
+                         + ("unset" if expected is None else f"SPARK_DS41F_PREFILL_WEAVE_MS={expected}"))
+    check(not wrong, "every boot-arm.sh line's fourth argument equals the SPARK_DS41F_PREFILL_WEAVE_MS its config file sets, unset exactly when the key is absent"
+          + (f"; {wrong}" if wrong else ""))
+    # the name against its section: the "### 6.x" heading above the call line is in Chinese and names the arm
+    # and the ordinal, not the boot's name, so each section is pinned to the name it must carry (the headings
+    # say 对照 / 候选默认 / weave 2048 / weave 4096, and 第一次 / 第二次 / 第三次 启动)
+    lines = text.splitlines()
+    misplaced = []
+    for number, _config, name, _image, _weave in calls:
+        heading = next((h for h in lines[number - 2::-1] if h.startswith("### ")), "")
+        section = re.match(r"### (6\.\d+) ", heading)
+        expected = SECTIONS.get(section.group(1)) if section else None
+        if expected != name:
+            misplaced.append(f"line {number}: {name} under {heading[:48] or 'no heading'}, section 6.{section.group(1) if section else '?'} carries {expected}")
+    check(not misplaced, "every boot's name is the one its section's heading carries (6.1 ctrl-b1, 6.2 cand-b1, 6.3 cand-b2, 6.4 w2048-b1, "
+                         "6.5 w2048-b2, 6.6 w4096-b1, 6.7 ctrl-b2, 6.8 cand-b3)" + (f"; {misplaced}" if misplaced else ""))
+
+
 def reused_blocks(text: str):
     """Every block the brief says it reuses from the 12-16 brief cmps against git show of that brief's
     block at 79bcacbfc apart from the substitutions reused_blocks.py names."""
@@ -817,6 +878,7 @@ def main() -> int:
     scripts_on_real_lines()
     closing_checks(text, bodies)
     facts(text)
+    boot_calls(text)
     refused = STUB_LOG.read_text().splitlines() if STUB_LOG.exists() else []
     print(f"calls refused by the session-level stubs: {len(refused)}")
     for line in refused:
