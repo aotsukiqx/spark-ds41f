@@ -382,7 +382,13 @@ whether this round is made to the table's expectation or measures the fixed cost
    - a 7,200-token delta is one chunk, `[7200]`;
    - a 12,000-token delta is `[8192, 3808]`, chunk for chunk production's (the first design's rule
      gave `[12000]`; the cap removes that).
-   Both are measured on the prototype (`probe_short_cap.py`, section 2); the patch's test file
+   A third pins the rule's far side, so that the budget's effect on a long prompt is on record as
+   intended and is not later mended as a bug: a 20,000-token delta on an 8,192 prefix (over one full
+   chunk) takes the share, nine chunks under the 300-ms budget on the block grid, the first 256
+   tokens, where production takes `[8192, 8192, 3616]`. Such a prompt is the last turn of a very
+   long conversation; its uncached delta is over one full chunk, it is paced by design, and what
+   the rule protects is every turn of 16,288 tokens or less.
+   All three are measured on the prototype (`probe_short_cap.py`, section 2); the patch's test file
    carries them as its own.
 5. One share per prompt, resolved at its first chunk.
 6. No tail split; 0751's interleave untouched.
