@@ -15,8 +15,9 @@
 | `scripts/restore-arm.sh` | 恢复块：停 active-arm、四节点 `containers=0 apps=0`、回到 `PROD_SHA` 干净检出并删 `site/routing-overlay`、从 `config/cluster.json` 启动、四节点核对（HEAD/镜像/profile/模型/无 dev/无 route env/无 overlay bind）、Engram 8/8/0/0、health/models/root、`doctor --live` rc=0。 |
 | `scripts/sample-window.sh` | 头节点采样期间每分钟读 `/metrics`（步数、生成 token、Running/Waiting）并增量统计 rank 0 的 `[route_stats]` 行数，写 `~/rt1217rs/sample-metrics.tsv` 并打印 summary。 |
 | `scripts/window_summary.py` | 采样结束后算漂移判据（基线 vs 采样中位步频/生成吞吐，`PASS` <1% / `WATCH` 1–2% / `>2%`）与样本充分性（40 层每层 ≥500 样本、`1-16`/`17-32`/`33-96` 桶各 ≥100；`>96` 只报）。 |
-| `scripts/brief_check.py` | 本窗口任务书与套件的离线检查器（静态、overlay 静态/语法/env 未设执行、arm render/doctor、boot-gate 19 个模拟、restore 10 个模拟、sample/window_summary 模拟、三处 mutation）。 |
+| `scripts/brief_check.py` | 本窗口任务书与套件的离线检查器（静态、overlay 静态/语法/env 未设执行、arm render/doctor、boot-gate 21 个模拟、restore 10 个模拟、sample/window_summary 模拟、三处 mutation、boot-arm/boot-gate 环境计数一致性检查）。 |
 | `window-brief.md` | 窗口任务书（13 节，23 个 sh 块；约 84 分钟，条件延长 30 分钟后 114 分钟，硬线默认 150 分钟；无 sudo、无镜像构建、无 promotion）。 |
+| `receipts/` | 窗口回执：`local/`（本机 `~/rt1217rs/` 小文件）与 `head/`（头节点取回的小文件 + `route-window.txt.gz`、`container.log.gz`）；来源、压缩、覆盖与缺失说明见 `receipts/README.md`。 |
 
 ## 生产 `model_runner.py` 的来源与核对
 
@@ -76,8 +77,8 @@ host 双缓冲 2×92 KB；日志字段顺序与 `parse_route_stats.py` 的 `INT_
   生产→arm 删除项 `{}`（`/hub` 与 `/cache` 挂载保持）。
 - **doctor（离线，带同一节点表）**：arm `configuration OK with 18 warnings`，rc=0。15 条是 overlay arm 丢 shape 名后与
   纯 `tp4-switched` 配方对照的既有 warning（与 prefill 套件同源），另 3 条是新增的 `SPARK_DS41F_ROUTE_STATS*` env drift warning。
-- **`scripts/brief_check.py`**（PATH 最前放拒绝 ssh/scp/sftp/rsync 的桩；带节点表运行；用时 ~21 秒）：
-  **76 PASS，0 FAIL，末行 `all checks passed`**。覆盖：
+- **`scripts/brief_check.py`**（PATH 最前放拒绝 ssh/scp/sftp/rsync 的桩；带节点表运行；用时约 24 秒）：
+  **76 PASS，0 FAIL，末行 `all checks passed`**（准备时；窗口后套件修复重跑为 79 PASS，见「窗口结果」）。覆盖：
   - 23 个 sh 块 + 每个 heredoc body 的 `bash -n`；PY heredoc 编译；naked stdin reader 0；sudo 命令行 0；唯一 `--apply` 是生产
     `cluster stop --apply --parallel`；timetable 8 行从 T+0 链到 T+84、合计 84、硬线 150、条件 114；七处固定 sha256 与文件一致；
   - overlay `py_compile`、`capture` 唯一调用 `copy_`、无 host sync/readback、日志字段==`parse_route_stats.INT_KEYS`、
@@ -85,8 +86,8 @@ host 双缓冲 2×92 KB；日志字段顺序与 `parse_route_stats.py` 的 `INT_
     `_env_int` 默认/非法/clamp、两处接线文本/AST 断言；
   - arm JSON 断言（extends/mounts/env 精确三条/无 dev/serve 选项/镜像不变）、render Counter 差异、doctor；
   - boot-arm+boot-gate 模拟：good 打印 `overlay gate ok` rc=0；last reused=False/wrote bytes →3，wrong model →4，wrong image/two
-    ids/wrong profile →5，env dev=1/route_other=1/route missing →6，not running/health 503 →7，wrong threshold →8，mount missing/
-    container sha/host sha →9，sampler head missing/worker extra →10，start rc=7 →7；
+    ids/wrong profile →5，env dev=1/route_other=1/route missing/route_every/route_full not one →6，not running/health 503 →7，
+    wrong threshold →8，mount missing/container sha/host sha →9，sampler head missing/worker extra →10，start rc=7 →7；
   - restore-arm 模拟：good `restore verify ok` rc=0；container left →3，checkout sha/dirty →4，start fail →5，doctor/route env/
     overlay bind/engram reused=False/health 503 →6；
   - sample-window.sh 模拟 2 分钟：rc=0、TSV 3 行、`route_total=80 steps_delta=200`；metrics 不可读 rc=2；
@@ -146,3 +147,142 @@ host 双缓冲 2×92 KB；日志字段顺序与 `parse_route_stats.py` 的 `INT_
   更新 overlay sha 与 brief/checker 的固定 hash。
 - 本 README 的「未核/偏离/回滚」章节可按协调员汇报需要裁剪；`window-brief.md` 的 `H_*` 固定 hash 若上游脚本改动必须同步重算
   （`brief_check.py` 会拦住旧 hash）。
+
+## 窗口结果（2026-12-17，两次尝试）
+
+**结论一句话。** 60 分钟真实生产流量采到 79,800 行 `[route_stats]`、1,995 个唯一 `step=`、40 层全写、adequacy PASS；
+每 expert 17–32 行只有 0.1799% 的 expert 实例（7,504 / 4,171,699），占 16 行 tile 工作量的 0.3591%（pooled；mean 0.2172%）
+→ D1 收益上限≈0，与受控筛选窗口 D1+D2 的 c16 配对均值 −0.03% 的无收益结果一致（PR `aotsukiqx/spark-ds41f#26`，
+分支 `aotsukiqx/decode-d1-d2-prep` `9a35dd478` 的 `experiments/2026-12-18-decode-d1-d2-prep/README.md:323`）。
+
+**采样期漂移 >2%（必须同时看这一条）。** 5.2 判定 `drift: >2%`：步频中位 257.00→797.00 步/min（+210.12%），
+生成吞吐中位 7,971.00→10,895.50 tok/min（+36.69%），`Running` 中位 8.00→4.50（去掉前 5 个预热区间后的 54 个区间；
+`receipts/local/5-summary-60.txt:3`）。采样期流量形态与预检 60 秒基线不同；下面分布只代表这 60 分钟的流量形态，
+本窗口不做性能 A/B，也不能把漂移归因于采样器开销。
+
+### 两次尝试
+
+- **第 1 次（worker `ctx_b79feabe4003`，WINDOW_SHA `b9b7f1adb`）**：停在 §4 启动门 rc=3。当次 `scripts/boot-arm.sh:22`
+  的节点循环为 `ssh -n "$n" "NODE=$n bash -s" <<'NODE'`：`-n` 把 stdin 指向 `/dev/null`，heredoc 到不了远端，节点读数全 0，
+  门误报 `Engram not reused on every rank`。按 §0 即停规则存 receipt、§7 恢复生产；§5 采样未跑。修复提交 `e4931a24d3`
+  去掉 `-n` 并重钉 `H_BOOT`。第 1 次报告见 `receipts/local/report-attempt1.md:1-3`；第 2 次覆盖了其余同名回执，只有
+  `report-attempt1.md`、`t0-attempt1.epoch`（第 1 次 T0=22:07:19Z）和 `1-wait-traffic.txt`（第 1 次 22:10:20–22:16:55Z）
+  是第 1 次残留（见 `receipts/README.md`）。
+- **第 2 次（worker `ctx_e33b9eb58122`，WINDOW_SHA `e4931a24d3`，PROD_SHA `5fce41e4b`）**：跑完全程：预检 → 停产 →
+  启动 overlay 臂（§4 门 rc=6 后协调员裁定继续）→ 60 分钟采样（adequacy PASS，未触发 30 分钟延长）→ 存日志 receipt →
+  恢复生产并四节点核对。
+
+### 第 2 次偏离清单
+
+| # | 偏离 | 出处 |
+| --- | --- | --- |
+| 1 | 1.3 Engram 路径：brief 的 `find ~/nvmodels/spark-ds41f -maxdepth 1` 到不了 `cache/` 下的 `.packed`；实际在 `~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1/`（每节点 2 个；rank：spark-eb1a 0 / spark-141e 3 / spark-a89f 1 / spark-2fe7 2）。已在本提交把 brief 1.3 路径改到实际目录。 | `receipts/local/1-precheck.txt` 无 engram 行（旧命令落空）；路径与 rank 见 `receipts/local/4-boot.txt:43-44,52-53,61-62,70-71`、`receipts/head/restore-engram.txt:1-8` |
+| 2 | 1.3b 祖先门 exit 5：生产 HEAD `5fce41e4b` 是 `79bcacbfc` 的祖先而非后代，brief 的 `merge-base --is-ancestor 79bcacbfc $SHA` 退出 5；协调员预裁定 `PROD_SHA=5fce41e4b`。 | `receipts/local/1-prod-sha.txt:5`；`receipts/head/prod-sha.txt:1` |
+| 3 | 1.3 预检无 hold（`NO HOLD`）；按派工在 2.2 新建 hold（holder via worker `ctx_e33b9eb58122`）。 | `receipts/local/1-precheck.txt:2`；`receipts/local/2-hold.txt:2-10` |
+| 4 | 2.3 在途门 120 s 未排空：12 次 poll `in_flight` 5–8（末次 6），脚本按设计 `ABORT` 不停产；协调员裁定停产，`cluster stop rc=0`；协调员记录约 6 条在途请求丢失。 | `receipts/local/2-stop.txt:2-14,15-26` |
+| 5 | §4 启动门 rc=6：`boot-arm.sh` 打印 env 计数 `route=1 route_every=1 route_full=1`，`boot-gate.sh` 却要求字面 `route_every=25 route_full=0`，`env_ok=0`；协调员亲核四节点 env/日志/`route_stats` 正常后裁定继续采样。已在本提交把两处修成计数形式。 | `receipts/local/4-boot.txt:35,40,49,58,67,74-77` |
+| 6 | §5.1 第一次 nohup-ssh 启动被工具 deadline 杀掉；kill 远端 pid 后改为 head-detached 重跑。 | 第 2 次 worker（`ctx_e33b9eb58122`）的 Orca item 112 报告；回执里只有重跑后的 `receipts/local/5-sample-60.txt` |
+| 7 | 漂移 >2%：`drift: >2% step_pct=210.12 gen_pct=36.69`（见上）；不是即停条件，照常恢复并单列。 | `receipts/local/5-summary-60.txt:3` |
+| 8 | 5.3 条件延长跳过：5.2 `summary rc=0` 且 adequacy PASS，不需要加 30 分钟。 | `receipts/local/5-summary-60.txt:4-5` |
+| 9 | 8.1 跳过：`dsv41-watchdog.service` 预检即 `inactive`，2.1 未停，无需恢复。 | `receipts/local/1-precheck.txt:49` |
+
+### 采样结果（第 2 次）
+
+- **采样窗口**：`sample-window.sh 60` 从 `2026-12-17T22:33:55Z` 到分钟 60 的 `23:34:03Z`，共 60 行分钟记录，
+  `steps_delta=48728 gen_delta=661427 route_total=76880`，`sample rc=0`（`receipts/local/5-sample-60.txt:1,2-61,62-63`）。
+- **5.2 判定**（23:34:54Z，`route-progress.txt` 快照 79,640 行）：
+  `drift: >2% ...` 与
+  `adequacy: PASS layer_samples_min=1991 steps=1991 layers=40 bucket_1_16=44280 bucket_17_32=25320 bucket_33_96=10040 bucket_over_96=0`，
+  `summary rc=0`（`receipts/local/5-summary-60.txt:1-5`）。
+- **6 收尾**（23:34:57Z）：`container.log` 与过滤后的 `route-window.txt`：`route_lines=79800`，sha256 `58d9d15f…` /
+  `4848590b…`（`receipts/local/6-receipt.txt:2-4`）；首行 `step=25` 22:33:10Z、末行 `step=49875` 23:34:57Z
+  （`receipts/local/6-receipt.txt:5-7`）。`route-progress.txt` 是 `route-window.txt` 的前缀（18,741,604 B vs 18,778,824 B，
+  本地 `cmp` 证实；不提交）；5.2 的 79,640 行快照比最终少 160 行 = 4 个采样步（3 秒内又写出 4 步）。
+- **解析**（`parse_route_stats.py` 跑在 `route-window.txt` 上 → `receipts/head/route-summary.json`）：`step_count=1995`、
+  `overall.samples=79800`、`overall.steps=1995`，`by_layer` 40 层每层 `samples=1995`（`receipts/head/route-summary.json:3781-3782,3790`；
+  逐层 `samples` 全部 1995，40 个层键齐全）。
+
+### 分布数字
+
+**overall**（`receipts/head/route-summary.json`）：
+
+| 量 | p50 | mean | p90 | max | 出处 |
+| --- | --- | --- | --- | --- | --- |
+| rows | 15 | 18.413 | 35 | 90 | `route-summary.json:3775-3779` |
+| live_rows | 13 | 16.116 | 31 | 90 | `route-summary.json:3757-3761` |
+| routes | 78 | 96.695 | 186 | 540 | `route-summary.json:3769-3773` |
+| distinct | 48 | 52.277 | 88 | 224 | `route-summary.json:3713-3717` |
+| max_per_expert | 6 | 7.53 | 14 | 68 | `route-summary.json:3763-3767` |
+| tiles16 | 48 | 52.379 | 89 | 224 | `route-summary.json:3783-3787` |
+| band_experts_17_32 | 0 | 0.094 | 0 | 8 | `route-summary.json:3705-3709` |
+
+`band_tile_share_mean=0.002172`、`band_tile_share_pooled=0.003591`（0.3591%）（`route-summary.json:3711-3712`）。
+
+**pooled expert 行数直方图**（`overall.expert_hist_pooled`，总计 4,171,699 个 expert 实例 = 各桶 experts 之和）：
+
+| 桶 | expert 实例 | share | 百分比 | 出处 |
+| --- | --- | --- | --- | --- |
+| h1（1 行） | 2,581,750 | 0.618873 | 61.8873% | `route-summary.json:3720-3722` |
+| h2（2 行） | 846,798 | 0.202986 | 20.2986% | `route-summary.json:3732-3734` |
+| h3_4（3–4 行） | 504,688 | 0.120979 | 12.0979% | `route-summary.json:3740-3742` |
+| h5_8（5–8 行） | 185,228 | 0.044401 | 4.4401% | `route-summary.json:3744-3746` |
+| h9_16（9–16 行） | 45,419 | 0.010887 | 1.0887% | `route-summary.json:3752-3754` |
+| h17_32（17–32 行） | 7,504 | 0.001799 | 0.1799% | `route-summary.json:3728-3730` |
+| h33_64（33–64 行） | 311 | 7.5e-05 | 0.0075% | `route-summary.json:3736-3738` |
+| h65_128（65–128 行） | 1 | 0.0（6 位舍入；1/4,171,699=0.000024%） | 0.000024% | `route-summary.json:3748-3750` |
+| h129p（≥129 行） | 0 | 0.0 | 0% | `route-summary.json:3724-3726` |
+
+**按 rows 桶**（`by_rows_bucket`；`>96` 桶为空：采样器跳过 `rows>96`，`5-summary-60.txt:4` 记 `bucket_over_96=0`，JSON 无该键）：
+
+| rows 桶 | samples | steps | rows p50 | distinct p50 | tiles16 mean | band_experts_17_32 mean/max | band_tile_share_pooled | h17_32 share | 出处 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1-16 | 44,440 | 1,111 | 9 | 34 | 34.458 | 0 / 0 | 0.0 | 0.0 | `route-summary.json:3522-3523,3519,3457,3526,3447-3449,3453,3470-3471` |
+| 17-32 | 25,320 | 633 | 22 | 66 | 66.659 | 0.075 / 5 | 0.002247 | 0.001125（1,896） | `route-summary.json:3608-3609,3605,3543,3612,3533-3534,3539,3556-3557` |
+| 33-96 | 10,040 | 251 | 40 | 92 | 95.692 | 0.559 / 8 | 0.011674 | 0.005875（5,608） | `route-summary.json:3694-3695,3691,3629,3698,3619-3620,3625,3642-3643` |
+
+层间（`by_layer`，40 层各 1,995 样本）：`band_tile_share_pooled` 0.000244（layer 19）到 0.015216（layer 20）；
+`distinct` p50 40（layer 24）到 61（layer 0）——由 `route-summary.json` `by_layer` 复核。
+
+### 解读
+
+- **D1 收益上限≈0。** 17–32 行 band 的 expert 实例占比 0.1799%（7,504 / 4,171,699），占 16 行 tile 工作量的 pooled
+  比例 `f_band=0.3591%`（mean 0.2172%）；按 `experiments/2026-12-17-routing-sample/README.md:254,259-263` 的公式
+  `Δstep/step ≤ S_down × f_band × (2−α)/2`，用 12-01 c16 distinct profile 推出的 `S_down ≤ 36.0%`（[推断]）和理想 α=1
+  估算整步上限 ≈ 0.36 × 0.3591% × 0.5 ≈ 0.065%（最高 rows 桶 33–96 的 `f_band=1.1674%` → ≈0.21%），都远低于该节
+  1% 步时间的立项门槛。与受控筛选窗口 D1+D2 的 c16 配对均值 −0.03% 一致（PR #26 / `decode-d1-d2-prep`）。
+- **distinct experts p50 48/384 的含义（只写可核的）。** 典型采样步-层（p50 `live_rows=13`、`routes=78`、`rows=15`）
+  命中 48 个不同 expert（均值 52.277，p90 88，最大 224）；每 expert 路由数中位 6（p90 14，最大 68），
+  行数直方图里 99.8126% 的 expert 实例 ≤16 行（h1–h9_16）→ 绝大多数 active expert 只占 1 个 16 行 tile
+  （`tiles16` p50 48、mean 52.379，与 distinct mean 52.277 接近）。随 rows 增大，distinct 与 band 都升高
+  （1-16 桶 distinct p50 34、band share 0；17-32 桶 66、0.22%；33-96 桶 92、1.17%），但最高桶的 band tile share
+  仍只有 1.17%。
+- **恢复**（`receipts/local/7-restore.txt`、`receipts/local/8-hold.txt`）：四节点回到 `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`
+  `dirty=0`、从 `config/cluster.json` 启动、镜像 `spark-ds41f:copy31-image-1`（id `sha256:b159c80f…`）、health 200、root
+  `/hub/DeepSeek-V4.1-Flash-1214`、`doctor --live rc=0`（`7-restore.txt:14-17,54-119`）；Engram `reused=True` 8 行、
+  `written_bytes=0` 8 行、`reused=False` 0 行（`7-restore.txt:106-108`）；`problems=0`、`restore verify ok`、
+  `restore rc=0`（`7-restore.txt:121-123`）；hold 已撤（`8-hold.txt:1-3`）。
+
+### 限制（这些数字不能回答什么）
+
+- **drift >2%**：采样期步频/生成吞吐与预检 60 秒基线相差 +210.12% / +36.69%，`Running` 中位 8.0→4.5；这是流量形态
+  变化，不是采样器开销的干净测量，不能当性能 A/B，也不能把分布外推到基线流量或其它并发形态。
+- **只有一段 60 分钟**（22:33:55–23:34:03Z；采样器每 25 个合格 decode 步采一次、只采 TP rank 0、40 层 target、
+  `num_toks<=96` 的 decode 步；prefill/大 mixed 步跳过；`FULL=0` 无每 expert 完整 counts 数组）。
+- **真实流量不可控**：没有按请求/并发受控的重复；`Running` 只有分钟级记录，样本分层只有 `rows` 桶；
+  高并发与稀有尾部可能采样不足（33-96 桶仅 251 步）。
+- **专家分布只属于那 60 分钟**：不回答其它权重/镜像/上下文/工作负载下的分布；by_layer 的层间差异也只是这 1,995 步。
+- **对 S1/S2 参考意义有限**：本采样只回答 40 层 target decode 的 top-k 路由计数；不含 drafter 3 层、prefill/mixed 大步、
+  gate_up/down 时间拆分、调度/KV/缓存行为，也不是 kernel 计时。
+
+### 套件修复（本提交）
+
+- `scripts/boot-gate.sh`：环境期望由字面值 `route_every=25 route_full=0` 改为 `boot-arm.sh` 实际打印的计数
+  `route_every=1 route_full=1`（`dev`/`switch`/`tier8192`/`route`/`route_every`/`route_full`/`route_other` 全是
+  `grep -c` 匹配期望 env 行的计数）；`window-brief.md` 第 4 节同步说明，重算 `H_BOOT`/`H_GATE` 并重钉（`H_BOOT` 未变，
+  `H_GATE` = `87a0b495dc3b24ef9786b291a72d0e53dff1cbe1ba2420071565dc13d1c0fe83`）；`brief_check.py` 的模拟输出、mutation
+  与 boot-arm/boot-gate 一致性检查同步。
+- `window-brief.md` 1.3：Engram 预检路径改为 `~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1/`，期望表写明每节点
+  2 个 `.packed` 与 rank 对应（spark-eb1a 0 / spark-141e 3 / spark-a89f 1 / spark-2fe7 2）。
+- 改完在干净临时 worktree（`git worktree add --detach`，拷入 gitignored `config/nodes-switched.local.json`）跑
+  `python3 experiments/2026-12-17-routing-overlay-prep/scripts/brief_check.py`：**`all checks passed`**（0 failures）。
+- 回执：`receipts/local/` 与 `receipts/head/`，布局、压缩、覆盖与缺失说明见 `receipts/README.md`。

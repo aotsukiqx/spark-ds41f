@@ -124,7 +124,7 @@ date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
 cat ~/spark-request.json 2>/dev/null || echo "NO REQUEST"
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n 'echo "== $(hostname) up $(uptime -p)"; git -C ~/nvmodels/spark-ds41f rev-parse HEAD; echo "dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l | tr -d " ")"; docker ps --format "ps {{.Names}} {{.Image}} {{.Status}}"; docker inspect spark-ds41f --format "image {{.Config.Image}} {{.Image}} running {{.State.Running}} started {{.State.StartedAt}} profile {{index .Config.Labels \"spark.cluster-config\"}}"; docker inspect spark-ds41f --format "bind {{range .HostConfig.Binds}}{{.}} {{end}}"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^SPARK_DS41F_ROUTE_STATS" | sed "s/^/route_env_lines=/"; docker inspect spark-ds41f --format "{{json .Config.Cmd}}" | grep -o "/hub/DeepSeek-V4.1-Flash-[0-9]*" | sort -u; test -d ~/nvmodels/DeepSeek-V4.1-Flash-1214 && echo "1214 weights present" || echo "1214 weights ABSENT"; ls -l --time-style=+%FT%TZ ~/nvmodels/DeepSeek-V4.1-Flash-1214/config.json 2>/dev/null || echo "1214 config ABSENT"; find ~/nvmodels/spark-ds41f -maxdepth 1 -name "engram-layer*-tp4-rank*.packed" | sort | sed "s|.*/||"' </dev/null
+  ssh -n $n 'echo "== $(hostname) up $(uptime -p)"; git -C ~/nvmodels/spark-ds41f rev-parse HEAD; echo "dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain | wc -l | tr -d " ")"; docker ps --format "ps {{.Names}} {{.Image}} {{.Status}}"; docker inspect spark-ds41f --format "image {{.Config.Image}} {{.Image}} running {{.State.Running}} started {{.State.StartedAt}} profile {{index .Config.Labels \"spark.cluster-config\"}}"; docker inspect spark-ds41f --format "bind {{range .HostConfig.Binds}}{{.}} {{end}}"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^SPARK_DS41F_ROUTE_STATS" | sed "s/^/route_env_lines=/"; docker inspect spark-ds41f --format "{{json .Config.Cmd}}" | grep -o "/hub/DeepSeek-V4.1-Flash-[0-9]*" | sort -u; test -d ~/nvmodels/DeepSeek-V4.1-Flash-1214 && echo "1214 weights present" || echo "1214 weights ABSENT"; ls -l --time-style=+%FT%TZ ~/nvmodels/DeepSeek-V4.1-Flash-1214/config.json 2>/dev/null || echo "1214 config ABSENT"; find ~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1 -maxdepth 1 -name "engram-layer*-tp4-rank*.packed" | sort | sed "s|.*/||"' </dev/null
 done
 curl -s localhost:8000/health -o /dev/null -w "health %{http_code}\n"
 curl -s localhost:8000/v1/models -o /dev/null -w "models %{http_code}\n"
@@ -150,7 +150,7 @@ EOF
 | `route_env_lines` | 0（生产未带任何 `SPARK_DS41F_ROUTE_STATS*`） |
 | 命令行里的模型路径 | `/hub/DeepSeek-V4.1-Flash-1214`（只有这一行） |
 | 1214 权重 | 四节点都 `1214 weights present` |
-| Engram 目录 | 每节点恰好两个 `.packed` 文件（每个约 26 GB）：`engram-layer1-tp4-rank<R>.packed`、`engram-layer14-tp4-rank<R>.packed`，R 是该节点的 rank（头 0、a89f 1、2fe7 2、141e 3）。少一个：停下问协调员 |
+| Engram 目录 | `~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1/` 下每节点恰好两个 `.packed` 文件（每个约 26 GB）：`engram-layer1-tp4-rank<R>.packed`、`engram-layer14-tp4-rank<R>.packed`，R 是该节点的 rank（spark-eb1a 0、spark-141e 3、spark-a89f 1、spark-2fe7 2）。少一个：停下问协调员 |
 | `/health`、`/v1/models` | `200`、`200`；`root` 是 `/hub/DeepSeek-V4.1-Flash-1214` |
 | 在途 | `vllm:num_requests_running` 与 `waiting` 都是 `0`（或 `0.0`）。不为 0：不停产，见 2.3 |
 | `dsv41-watchdog.service` | 记下状态：`active` 则 2.1 停止；`inactive` / `not-found` 跳过 |
@@ -203,7 +203,7 @@ pack_window_commit() {
   [ "$H_ARM" = dc5ade1ff6584aaf36d07eca22b5b4fdcbe07afd7c5ae280e32b788cfc15298f ] || { echo "arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM)"; return 1; }
   [ "$H_OVERLAY" = 087bc17892b6c11af4e59ad78492512ce93d3b36cdf4defe1cb2434029176494 ] || { echo "overlay at WINDOW_SHA is not the overlay this brief checked (sha256 $H_OVERLAY)"; return 1; }
   [ "$H_BOOT" = ff1d0603f0ba77ce212f30fc027d20fd4266ebebfc495afb2999ba40fd8d16b3 ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
-  [ "$H_GATE" = c37b501077d20e06c5a80d8abd0cbc03186263d2780a6e1373cf055c68f6a6c8 ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
+  [ "$H_GATE" = 87a0b495dc3b24ef9786b291a72d0e53dff1cbe1ba2420071565dc13d1c0fe83 ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_RESTORE" = 974a0ad0a616867cfa47545988ef2666c296ea5c417426a09ddbcf1440c1f7f0 ] || { echo "restore-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_RESTORE)"; return 1; }
   [ "$H_SAMPLE" = 042d02a705858529e27c4974659a307a1c28223919218567ea469c3f7c194d30 ] || { echo "sample-window.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_SAMPLE)"; return 1; }
   [ "$H_SUMMARY" = 9a2523159905ba8ce872b9b3293bf1c3b58698814fab8de0c1997fc5771fafd2 ] || { echo "window_summary.py at WINDOW_SHA is not the script this brief checked (sha256 $H_SUMMARY)"; return 1; }
@@ -397,8 +397,11 @@ EOF
 `boot-arm.sh` 从 overlay 臂执行 `cluster start --replace --apply`，收集四节点事实到 `~/rt1217rs/boot-route-b1.txt`，
 `boot-gate.sh` 判：Engram `reused_true=8 written_zero=8 written_positive=0 reused_false=0`；四节点模型
 `/hub/DeepSeek-V4.1-Flash-1214`；镜像 tag 与四节点同一个 image id、profile 标签等于臂路径；命令行仍是
-`--long-prefill-token-threshold 16288 --max-num-batched-tokens 16384`；环境 `dev=0 switch=7 tier8192=1 route=1
-route_every=25 route_full=0 route_other=0`；每节点 overlay 只读挂载恰好 1 条、宿主机 overlay 与容器内
+`--long-prefill-token-threshold 16288 --max-num-batched-tokens 16384`；环境计数行 `dev=0 switch=7 tier8192=1
+route=1 route_every=1 route_full=1 route_other=0`（各字段是 `boot-arm.sh` 对期望 env 行做 `grep -c` 的计数：
+`route`/`route_every`/`route_full` 分别数 `SPARK_DS41F_ROUTE_STATS=1` / `SPARK_DS41F_ROUTE_STATS_EVERY=25` /
+`SPARK_DS41F_ROUTE_STATS_FULL=0` 行，恰好各一行时为 1；`route_other` 数
+`SPARK_DS41F_ROUTE_STATS_(LAYERS|RANK|MAX_ROWS)=` 行为 0）；每节点 overlay 只读挂载恰好 1 条、宿主机 overlay 与容器内
 `/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py` 的 sha256 都等于 `$H_OVERLAY`；rank 0（头节点）
 日志有恰好一条 `RouteStatsSampler enabled`（其他 rank 0 条）；头节点 `/health` 与 `/v1/models` 200、`models root` 为
 `/hub/DeepSeek-V4.1-Flash-1214`。

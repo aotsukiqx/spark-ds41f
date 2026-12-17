@@ -1,0 +1,6 @@
+2026-12-17T23:34:54Z
+route_lines=79640
+drift: >2% step_pct=210.12 gen_pct=36.69 step_min_base=257.00 step_min_sample=797.00 gen_min_base=7971.00 gen_min_sample=10895.50 running_med_base=8.00 running_med_sample=4.50 intervals=54
+adequacy: PASS layer_samples_min=1991 steps=1991 layers=40 bucket_1_16=44280 bucket_17_32=25320 bucket_33_96=10040 bucket_over_96=0
+summary rc=0
+2026-12-17T23:34:54Z

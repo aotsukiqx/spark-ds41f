@@ -1,0 +1,26 @@
+2026-12-17T22:27:46Z
+poll 1: in_flight=7
+poll 2: in_flight=8
+poll 3: in_flight=7
+poll 4: in_flight=8
+poll 5: in_flight=8
+poll 6: in_flight=8
+poll 7: in_flight=7
+poll 8: in_flight=8
+poll 9: in_flight=7
+poll 10: in_flight=7
+poll 11: in_flight=5
+poll 12: in_flight=6
+ABORT: in_flight=6 after 120s; do not stop production
+2026-12-17T22:29:57Z
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from config/cluster.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+2026-12-17T22:30:58Z
+spark-eb1a containers=0 apps=0
+spark-141e containers=0 apps=0
+spark-a89f containers=0 apps=0
+spark-2fe7 containers=0 apps=0

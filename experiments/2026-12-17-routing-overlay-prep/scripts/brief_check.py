@@ -16,7 +16,7 @@ usage: python3 experiments/2026-12-17-routing-overlay-prep/scripts/brief_check.p
    environment exactly the three ROUTE_STATS variables. With config/nodes-switched.local.json present
    (optional offline), render token Counter diff vs production and doctor pass.
 5. boot-arm.sh + boot-gate.sh simulated with a fake ssh/curl and fake bin/spark: one good boot passes and
-   16 mutations exit with their codes and no "overlay gate ok".
+   20 mutations exit with their codes and no "overlay gate ok".
 6. restore-arm.sh simulated with fake ssh/curl and fake bin/spark: one good restore passes and 8
    mutations exit 3-6.
 7. sample-window.sh simulated with fake docker/curl and a no-op sleep: two minutes produce two rows and
@@ -159,7 +159,8 @@ def static_failures(text: str) -> list[str]:
         "by_layer", "band_tile_share_mean", "band_tile_share_pooled", "step_count", "SPARK_DS41F_ROUTE_STATS_EVERY=25",
         "SPARK_DS41F_ROUTE_STATS_FULL=0", "LAYERS", "RANK", "MAX_ROWS", "60 分钟", "90 分钟", "未采够",
         "iteration_tokens_total_count", "overlay gate ok", "restore verify ok", "RouteStatsSampler enabled",
-        "window_summary.py", "H_OVERLAY", "H_SUMMARY", "只延长一次", "T+150",
+        "window_summary.py", "H_OVERLAY", "H_SUMMARY", "只延长一次", "T+150", "engram-264-v1",
+        "route_every=1 route_full=1",
         "parse_route_stats.py ~/rt1217rs/head/route-window.txt --json ~/rt1217rs/head/route-summary.json",
     ):
         fail(needle in text, f"the brief carries: {needle}")
@@ -222,6 +223,14 @@ def overlay_checks() -> None:
     for script in sorted((EXP / "scripts").glob("*.sh")):
         result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
         check(result.returncode == 0, f"scripts/{script.name}: bash -n" + (f": {result.stderr.strip()[:160]}" if result.returncode else ""))
+    arm_text = (EXP / "scripts/boot-arm.sh").read_text()
+    gate_text = (EXP / "scripts/boot-gate.sh").read_text()
+    check(
+        "grep -c '^SPARK_DS41F_ROUTE_STATS_EVERY=25$'" in arm_text
+        and "grep -c '^SPARK_DS41F_ROUTE_STATS_FULL=0$'" in arm_text
+        and "route_every=1 route_full=1 route_other=0$" in gate_text,
+        "boot-arm.sh counts the ROUTE_STATS env lines and boot-gate.sh expects those counts",
+    )
     tree = ast.parse(text)
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     check("RouteStatsSampler" in classes, "overlay defines RouteStatsSampler at module level")
@@ -415,7 +424,7 @@ profile = val("PROFILE", arm)
 print(f"node={node} created 2026-12-17T00:00:00.000000000Z running {val('RUNNING', 'true')} image {image} id {image_id} profile {profile}")
 print(f"node={node} models {val('MODELS', '/hub/DeepSeek-V4.1-Flash-1214')}")
 print(f"node={node} prefill threshold={val('THRESHOLD', '16288')} batched={val('BATCHED', '16384')}")
-print(f"node={node} env dev={val('DEV', '0')} switch={val('SWITCH', '7')} tier8192={val('TIER', '1')} route={val('ROUTE', '1')} route_every={val('ROUTE_EVERY', '25')} route_full={val('ROUTE_FULL', '0')} route_other={val('ROUTE_OTHER', '0')}")
+print(f"node={node} env dev={val('DEV', '0')} switch={val('SWITCH', '7')} tier8192={val('TIER', '1')} route={val('ROUTE', '1')} route_every={val('ROUTE_EVERY', '1')} route_full={val('ROUTE_FULL', '1')} route_other={val('ROUTE_OTHER', '0')}")
 print(f"node={node} overlay_mounts={val('OM', '1')}")
 print(f"node={node} model_runner_sha={val('CSHA', osa)} host_overlay_sha={val('HSHA', osa)}")
 rt = val("REUSED_TRUE", "8")
@@ -456,6 +465,8 @@ else:
         ("env dev=1", {"SIM_LAST_DEV": "1"}, 6, False, True),
         ("env route_other=1", {"SIM_LAST_ROUTE_OTHER": "1"}, 6, False, True),
         ("env route missing", {"SIM_LAST_ROUTE": "0"}, 6, False, True),
+        ("env route_every not one", {"SIM_LAST_ROUTE_EVERY": "0"}, 6, False, True),
+        ("env route_full not one", {"SIM_LAST_ROUTE_FULL": "0"}, 6, False, True),
         ("container not running", {"SIM_LAST_RUNNING": "false"}, 7, False, True),
         ("health 500", {"SIM_HEALTH": "503"}, 7, False, True),
         ("wrong threshold", {"SIM_LAST_THRESHOLD": "12288"}, 8, False, True),
