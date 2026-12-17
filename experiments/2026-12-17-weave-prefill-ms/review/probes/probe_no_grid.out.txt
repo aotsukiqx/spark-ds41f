@@ -1,0 +1,85 @@
+WARNING 12-17 13:36:18 [__init__.py:27] The vLLM package was not found, so its version could not be inspected. This may cause platform detection to fail.
+INFO 12-17 13:36:20 [importing.py:98] Triton not installed or not compatible; certain GPU-related functions will not be available.
+WARNING 12-17 13:36:27 [interface.py:369] Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+INFO 12-17 13:36:27 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:27 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:27 [scheduler.py:436] Chunked prefill is enabled with max_num_batched_tokens=16384.
+INFO 12-17 13:36:27 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+WARNING 12-17 13:36:27 [vllm.py:900] Model Runner V2 requires Triton; using the V1 model runner instead.
+INFO 12-17 13:36:27 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:27 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 2048-token grid, the smallest 2048 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[a: no grid, ms=300] hit=4096 chunks=[1602, 2849, 2849, 2849, 2849, 2849, 2849, 1304]
+[a: no grid, ms=300] ends at [5698, 8547, 11396, 14245, 17094, 19943, 22792, 24096]
+[a: no grid, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, False, False]   ends % 256 == 0: [False, False, False, False, False, False, False, False]
+INFO 12-17 13:36:27 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:27 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:27 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:27 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 256-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:27 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 256-token grid, the smallest 256 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[b: grid=256, ms=300] hit=4096 chunks=[1536, 2816, 2816, 2816, 2816, 2816, 2816, 1568]
+[b: grid=256, ms=300] ends at [5632, 8448, 11264, 14080, 16896, 19712, 22528, 24096]
+[b: grid=256, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, True, False]   ends % 256 == 0: [True, True, True, True, True, True, True, False]
+INFO 12-17 13:36:27 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:27 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:27 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+
+[production: 0877 unset] hit=4096 chunks=[4096, 8192, 7712]
+[production: 0877 unset] ends at [8192, 16384, 24096]
+[production: 0877 unset] ends % 2048 == 0: [True, True, False]   ends % 256 == 0: [True, True, False]
+.INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:28 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 2048-token grid, the smallest 2048 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[a: no grid, ms=300] hit=4224 chunks=[1474, 2849, 2849, 2849, 2849, 2849, 2849, 1432]
+[a: no grid, ms=300] ends at [5698, 8547, 11396, 14245, 17094, 19943, 22792, 24224]
+[a: no grid, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, False, False]   ends % 256 == 0: [False, False, False, False, False, False, False, False]
+INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 256-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:28 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 256-token grid, the smallest 256 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[b: grid=256, ms=300] hit=4224 chunks=[1408, 2816, 2816, 2816, 2816, 2816, 2816, 1696]
+[b: grid=256, ms=300] ends at [5632, 8448, 11264, 14080, 16896, 19712, 22528, 24224]
+[b: grid=256, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, True, False]   ends % 256 == 0: [True, True, True, True, True, True, True, False]
+INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+
+[production: 0877 unset] hit=4224 chunks=[3968, 8192, 7840]
+[production: 0877 unset] ends at [8192, 16384, 24224]
+[production: 0877 unset] ends % 2048 == 0: [True, True, False]   ends % 256 == 0: [True, True, False]
+.INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:28 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 2048-token grid, the smallest 2048 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[a: no grid, ms=300] hit=992 chunks=[1857, 2849, 2849, 2849, 2849, 2849, 2849, 1057]
+[a: no grid, ms=300] ends at [2849, 5698, 8547, 11396, 14245, 17094, 19943, 21000]
+[a: no grid, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, False, False]   ends % 256 == 0: [False, False, False, False, False, False, False, False]
+INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 256-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+INFO 12-17 13:36:28 [scheduler.py:587] prefill weave beside decode streams: 300-ms budget at 0.000105 s/token, shares on the 256-token grid, the smallest 256 tokens (SPARK_DS41F_PREFILL_WEAVE_MS=300)
+
+[b: grid=256, ms=300] hit=992 chunks=[1824, 2816, 2816, 2816, 2816, 2816, 2816, 1288]
+[b: grid=256, ms=300] ends at [2816, 5632, 8448, 11264, 14080, 16896, 19712, 21000]
+[b: grid=256, ms=300] ends % 2048 == 0: [False, False, False, False, False, False, False, False]   ends % 256 == 0: [True, True, True, True, True, True, True, False]
+INFO 12-17 13:36:28 [model.py:693] Resolved architecture: OPTForCausalLM
+INFO 12-17 13:36:28 [model.py:2066] Using max model len 32768
+INFO 12-17 13:36:28 [kernel.py:435] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+INFO 12-17 13:36:28 [scheduler.py:553] prefill chunks beside decode streams: 8192-token tier below 512K on the 2048-token grid, 2048 from 512K (SPARK_DS41F_PREFILL_CHUNK_TIER=8192, long_prefill_token_threshold=16288, prefill_yield=short)
+
+[production: 0877 unset] hit=992 chunks=[7200, 8192, 4616]
+[production: 0877 unset] ends at [8192, 16384, 21000]
+[production: 0877 unset] ends % 2048 == 0: [True, True, False]   ends % 256 == 0: [True, True, False]
+.
+3 passed in 9.94s
