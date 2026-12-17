@@ -416,7 +416,7 @@ D=$(git status --porcelain </dev/null | wc -l | tr -d ' ')
 [ "$D" = 0 ] || { echo "ABORT: prepare rewrote committed files (dirty=$D); a lock commit is not planned"; git status --porcelain </dev/null; exit 4; }
 TREE=""
 for t in .work/build/vllm-19f2c20ed4d6-*/src/vllm; do [ "$(git -C $t rev-parse 'HEAD^{tree}' </dev/null 2>/dev/null)" = f4b945316108bc601f7be3885cf9759305a6832c ] && TREE=$t; done
-[ -n "$TREE" ] || { echo "ABORT: no prepared vLLM tree has the expected tree a3fc638f0867"; exit 5; }
+[ -n "$TREE" ] || { echo "ABORT: no prepared vLLM tree has the expected tree f4b945316108"; exit 5; }
 echo "prepared tree $TREE head $(git -C $TREE rev-parse HEAD </dev/null) tree $(git -C $TREE rev-parse 'HEAD^{tree}' </dev/null)"
 echo "$TREE" > ~/rt1217wp/vllm-tree.txt
 echo "prepare gate ok"
@@ -494,7 +494,7 @@ TREE=$(awk '{print $2}' ~/rt1217wp/image-labels.txt | sort -u)
 ID=$(awk '{print $3}' ~/rt1217wp/image-labels.txt | sort -u)
 N=$(grep -c ' f4b945316108bc601f7be3885cf9759305a6832c sha256:' ~/rt1217wp/image-labels.txt)
 echo "nodes_with_tree=$N tree=$TREE image_id=$ID"
-[ "$N" = 4 ] && [ "$(printf '%s\n' "$ID" | wc -l | tr -d ' ')" = 1 ] && echo "image labels gate ok" || { echo "ABORT: image spark-ds41f:weave-prefill-1 is not the same build with tree a3fc638f0867 on all four nodes"; exit 3; }
+[ "$N" = 4 ] && [ "$(printf '%s\n' "$ID" | wc -l | tr -d ' ')" = 1 ] && echo "image labels gate ok" || { echo "ABORT: image spark-ds41f:weave-prefill-1 is not the same build with tree f4b945316108 on all four nodes"; exit 3; }
 EOF
 ```
 

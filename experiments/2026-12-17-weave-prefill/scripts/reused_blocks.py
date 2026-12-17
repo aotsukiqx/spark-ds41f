@@ -60,6 +60,7 @@ REUSED = {
     "prepare-launch": (11, []),
     "prepare-wait": (12, []),
     "prepare-gate": (13, [("a3fc638f0867c49f88a97484b66815d8f4b75126", "f4b945316108bc601f7be3885cf9759305a6832c"),
+                          ("expected tree a3fc638f0867", "expected tree f4b945316108"),
                           ("27b970e7f23a", "98a6e4a419a1")]),
     "image-launch": (14, []),
     "image-wait": (15, []),
@@ -67,7 +68,8 @@ REUSED = {
     "distribute-launch": (17, []),
     "distribute-wait": (18, []),
     "distribute-gate": (19, []),
-    "image-labels": (20, [("a3fc638f0867c49f88a97484b66815d8f4b75126", "f4b945316108bc601f7be3885cf9759305a6832c")]),
+    "image-labels": (20, [("a3fc638f0867c49f88a97484b66815d8f4b75126", "f4b945316108bc601f7be3885cf9759305a6832c"),
+                          ("with tree a3fc638f0867", "with tree f4b945316108")]),
     # the release-test gate: 0877 adds no test file, so the counts are the 12-16 window's (175 files, 18 bundles)
     "rt-bundles": (21, [("c31i", "wp1")]),
     "rt-copy": (22, [("c31i", "wp1")]),

@@ -740,6 +740,12 @@ def facts(text: str):
               "render: weave 4096 against the candidate differs in its one variable (with --env) only")
     else:
         print("SKIP render checks: config/nodes-switched.local.json (the site's node map) is not in this checkout")
+    # the identifiers of the window this brief was copied from must be gone: a short form of the old tree or
+    # head in an ABORT message is a direction the worker would follow (seen twice on 2026-12-17, in the
+    # prepare gate's and the image-labels gate's messages, both caught by a mutation's missing target)
+    stale = re.findall(r"a3fc638f[0-9a-f]*|27b970e7f[0-9a-f]*|c289f4feda3f|ce61e3135b|b0bb73b211|rt1216ci|copy31-image-1(?!\s*\)|)", text)
+    check(not stale, "the brief names no identifier of the 12-16 window (old tree, head, image id, production commit, bundle base, receipt dir, image tag as an expectation)"
+          + (f"; found: {sorted(set(stale))[:6]}" if stale else ""))
     reused_blocks(text)
     timetable(text)
 
