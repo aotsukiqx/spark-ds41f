@@ -221,3 +221,209 @@
 - `scripts/brief_check.py`（离线检查器）与 `suites/screen-prefill-eb1a.json`（筛选套件）是窗口便利件；删掉后窗口仍可用
   `release-eb1a`/`screen` 手工筛选，但需自己写门。`tp4-switched-p1a.json`、`tp4-switched-p2.json`（非 dev）只是备用参考，
   窗口只用 `-p1a-dev`、`-p2-dev`、`control-dev`；可删。`source.json`/`upstreams.lock.json`/`vllm/` 是 P1a 架构必需的，不能删。
+
+## 窗口结果
+
+2026-12-17/18 夜跑完预填充第一组筛选窗口（P1a warp specialization、P2 空闲预填充块 12,288、同日对照；三次臂各两次启动，仅筛选，未 promotion）。窗口回执在 `receipts/`（`receipts/local/` 44 个本机文件、`receipts/head/` 87 个头节点文件，共 131 个文件、2.4 MB；头节点的三份构建日志因仓库忽略 `*.log` 改名为 `*.log.txt`，其余原样）。下文未写目录的回执文件名位于 `receipts/local/`，`head/` 指 `receipts/head/`。
+
+### 结论
+
+- **P1a：门 PASS，无收益。** `arm_gate.py screen` 输出 `screen gate: PASS` / `arm-gate rc=0`（`receipts/local/5-6-p1a-gates.txt:53-54`）：c16 均值 +0.06%，grid 步长均值 −0.24%，prefill 32,768 / 131,072 / 262,144 均值 −0.79% / −0.72% / −0.18%，五项全在 pass 带内、没有正收益，与离线预判（TileLang 的 warp-specialization pass 不改写 `grouped_fp8_fp4_gemm` 的手写流水线，no-op）一致；只筛不升，未 promotion。
+- **P2：门 STOP，不采用，生产维持 16,288。** `screen gate: STOP: report these lines to the coordinator` / `arm-gate rc=3`（`receipts/local/5-9-p2-gates.txt:53-54`）：prefill 32,768 均值 −2.08% 落在停带（−3% < x < −2%），三档 prefill 均值一致略负（−2.08% / −1.87% / −1.82%）；c16 +0.03%、grid −0.15%。协调员裁定不采用；`config/cluster.json` 的 `--long-prefill-token-threshold` 保持 16,288。
+- **确定性：两臂全 rc=0。** control、P1a、P2 三个 gate 文件开头的各 12 行（det-b1 / det-b2 各 6 行）全部 `identical=True tokens=192`；`det_compare` rc=0；P1a、P2 的 `det_same`（control det-b1 对 arm det-b1）rc=0（`same-boot determinism: 6 runs, all equal in 1-8`）；对 12-15 record 6/6（`record: 6 of 6 lines equal the record in fields 2-8; all repeats agree`、`det_record rc=0`）。回执：`receipts/local/5-3-control-det-gate.txt`、`5-6-p1a-gates.txt`、`5-9-p2-gates.txt`。
+
+### 窗口时间与构建步骤
+
+T0 `2026-12-17T14:22:08Z`（`receipts/local/1-start.txt`）；hold 写入 `14:23:12Z`（`2-hold.txt`）；停产 `14:23:16Z`，`stop rc=0`，四节点 `containers=0 apps=0`（`2-stop.txt`）。恢复核对完成 `19:15:56Z`（`6-verify.txt`），在延长后的硬线 `20:52:08Z` 之前（`0-dispatch.txt:2,5`）。
+
+| 步骤 | rc 行（start → end） | 用时 | 关键输出（回执） |
+| --- | --- | --- | --- |
+| 4.1 `build prepare --lock` | `rc=0 start=2026-12-17T14:23:35Z end=2026-12-17T15:48:03Z`（`4-1-prepare-gate.txt:1`） | 84m28s | `cuda-toolkit debs: 23 downloaded, 0 reused, all verified against the lock`（`:6`）；`prepared tree … head b1650520dc204940033040ea28b92192d3003305 tree 657e89c50f61cd478e17fccce4e1b18176943198`（`:8`）；`prepare gate ok`（`:9`） |
+| 4.2 `build image --apply` | `rc=0 start=2026-12-17T15:48:35Z end=2026-12-17T15:58:41Z`（`4-2-image-gate.txt:1`） | 10m06s | `TileLang import smoke passed`、`sparknet proxy ABI 10`、`image gate ok`（`:2-6`）；镜像 `spark-ds41f:prefill-p1a-1` `sha256:3c54ed6114185d13ef1a5be3a969c465065284020066b083b0db8a86ea4bd256`（`head/build/logs/image.log.txt:4909` `built … in 586s; lowest MemAvailable 82.1 GiB`） |
+| 4.3 `build distribute --apply` | `rc=0 start=2026-12-17T15:58:52Z end=2026-12-17T16:04:53Z`（`4-3-distribute-gate.txt:1`） | 6m01s | 四节点均有 `spark-ds41f:prefill-p1a-1`：eb1a already present，另三节点 loaded（`:2-5`）；`distribute gate ok`（`:6`） |
+| 4.4 镜像标签门 | — | — | `nodes_with_tree=4 tree=657e89c50f61cd478e17fccce4e1b18176943198 image_id=sha256:3c54ed6114185d13ef1a5be3a969c465065284020066b083b0db8a86ea4bd256`（`4-4-image-labels.txt:5`）；`image labels gate ok`（`:6`） |
+
+### 启动门（六次启动）
+
+覆盖：`tp4-switched-control-dev.json`（control-b1/control-b2）、`tp4-switched-p1a-dev.json`（p1a-b1/p1a-b2）、`tp4-switched-p2-dev.json`（p2-b1/p2-b2）。每次：`start rc=0`、`reused_true=8 written_zero=8 written_positive=0 reused_false=0`、`switch_lines=7`、`tier8192=4`、`cmd_1214=4 other_model_lines=0`、`boot gate ok (<name>)`、`boot rc=0`（`receipts/local/5-1…5-8-*-boot.txt` 各自最后三行及 `:72-73`）。
+
+| 启动 | 臂文件 | 镜像（id） | threshold / batched | dev lines | API ready | boot 门（文件:行） |
+| --- | --- | --- | --- | --- | --- | --- |
+| control-b1 | `tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1`（`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`） | 16288 / 16384 | 1 | +83.6s | `boot gate ok (control-b1)`（`5-1-control-b1-boot.txt:74`），`boot rc=0`（`:75`） |
+| control-b2 | 同上 | 同上（`sha256:b159c80f…bcd1`） | 16288 / 16384 | 1 | +90.5s | `boot gate ok (control-b2)`（`5-2-control-b2-boot.txt:74`），`boot rc=0`（`:75`） |
+| p1a-b1 | `tp4-switched-p1a-dev.json` | `spark-ds41f:prefill-p1a-1`（`sha256:3c54ed6114185d13ef1a5be3a969c465065284020066b083b0db8a86ea4bd256`） | 16288 / 16384 | 1 | +119.2s | `boot gate ok (p1a-b1)`（`5-4-p1a-b1-boot.txt:74`），`boot rc=0`（`:75`） |
+| p1a-b2 | 同上 | 同上（`sha256:3c54ed61…4bd256`） | 16288 / 16384 | 1 | +85.9s | `boot gate ok (p1a-b2)`（`5-5-p1a-b2-boot.txt:74`），`boot rc=0`（`:75`） |
+| p2-b1 | `tp4-switched-p2-dev.json` | `spark-ds41f:copy31-image-1`（`sha256:b159c80f…bcd1`） | 12288 / 16384 | 1 | +87.6s | `boot gate ok (p2-b1)`（`5-7-p2-b1-boot.txt:74`），`boot rc=0`（`:75`） |
+| p2-b2 | 同上 | 同上（`sha256:b159c80f…bcd1`） | 12288 / 16384 | 1 | +86.3s | `boot gate ok (p2-b2)`（`5-8-p2-b2-boot.txt:74`），`boot rc=0`（`:75`） |
+
+六次套件运行均 `suite rc=0`，套件 `screen-prefill-eb1a` sha256 `3e241d9e0b09`，`failed: []`（`5-1…5-8-*-suite.txt` 末尾）。六份 `head/suites/*/conditions.json` 均 `halted: null`、`thermal_slowdown_ms: 0.0`、`power_cap_ms: 0.0`、`swap_growth_gib: 0.0`。
+
+### 确定性回执（control；arm 段见下方整段照抄）
+
+`receipts/local/5-3-control-det-gate.txt`：12 行 `identical=True tokens=192`，`across det-b1 and det-b2: every run equals its counterpart`（`:13`），`det-compare rc=0`（`:14`），`record: 6 of 6 lines equal the record in fields 2-8; all repeats agree`（`:21`），`det-record rc=0`（`:22`）。
+
+### P1a 门输出（`receipts/local/5-6-p1a-gates.txt` 整段照抄）
+
+```text
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+across det-b1 and det-b2: every run equals its counterpart
+det-compare rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+record: 6 of 6 lines equal the record in fields 2-8; all repeats agree
+det-record rc=0
+2 boot pair(s): /home/colin/rt1217pp/suites/control-b1 -> /home/colin/rt1217pp/suites/p1a-b1, /home/colin/rt1217pp/suites/control-b2 -> /home/colin/rt1217pp/suites/p1a-b2
+c16     decode tok/s, paired      suites/control-b1 -> suites/p1a-b1  +0.02%  ±0.37%
+c16     decode tok/s, paired      suites/control-b2 -> suites/p1a-b2  +0.11%  ±0.26%
+c16     decode tok/s, paired      mean of 2  +0.06%  -> pass (pass >= -1.00%, fail < -2.00%, stop between)
+grid    decode geometric mean (20) suites/control-b1 -> suites/p1a-b1  -0.53%  ±0.10%
+grid    decode geometric mean (20) suites/control-b2 -> suites/p1a-b2  +0.06%  ±0.09%
+grid    decode geometric mean (20) mean of 2  -0.24%  -> pass (pass <= +1.00% slower, fail > +2.00%, stop between (step_ms))
+prefill 32,768 tok/s           suites/control-b1 -> suites/p1a-b1  -0.93%  ±2.40%
+prefill 32,768 tok/s           suites/control-b2 -> suites/p1a-b2  -0.65%  ±0.98%
+prefill 32,768 tok/s           mean of 2  -0.79%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 131,072 tok/s          suites/control-b1 -> suites/p1a-b1  -1.20%  ±4.44%
+prefill 131,072 tok/s          suites/control-b2 -> suites/p1a-b2  -0.24%  ±0.55%
+prefill 131,072 tok/s          mean of 2  -0.72%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 262,144 tok/s          suites/control-b1 -> suites/p1a-b1  -0.12%  ±0.30%
+prefill 262,144 tok/s          suites/control-b2 -> suites/p1a-b2  -0.25%  ±0.14%
+prefill 262,144 tok/s          mean of 2  -0.18%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+screen gate: PASS
+arm-gate rc=0
+c16     decode tok/s, paired      record -> boot  +0.10%  ±0.20%
+grid    decode geometric mean (20) record -> boot  -0.22%  ±0.09%
+prefill 32,768 tok/s           record -> boot  -0.89%  ±2.73%
+prefill 131,072 tok/s          record -> boot  -0.90%  ±4.52%
+prefill 262,144 tok/s          record -> boot  +0.21%  ±0.37%
+record comparison: /home/colin/rt1217pp/suites/p1a-b1 against manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched (no gate)
+record-rc=0
+```
+
+### P2 门输出（`receipts/local/5-9-p2-gates.txt` 整段照抄）
+
+```text
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+across det-b1 and det-b2: every run equals its counterpart
+det-compare rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+record: 6 of 6 lines equal the record in fields 2-8; all repeats agree
+det-record rc=0
+2 boot pair(s): /home/colin/rt1217pp/suites/control-b1 -> /home/colin/rt1217pp/suites/p2-b1, /home/colin/rt1217pp/suites/control-b2 -> /home/colin/rt1217pp/suites/p2-b2
+c16     decode tok/s, paired      suites/control-b1 -> suites/p2-b1  +0.09%  ±0.27%
+c16     decode tok/s, paired      suites/control-b2 -> suites/p2-b2  -0.04%  ±0.31%
+c16     decode tok/s, paired      mean of 2  +0.03%  -> pass (pass >= -1.00%, fail < -2.00%, stop between)
+grid    decode geometric mean (20) suites/control-b1 -> suites/p2-b1  -0.32%  ±0.10%
+grid    decode geometric mean (20) suites/control-b2 -> suites/p2-b2  +0.02%  ±0.10%
+grid    decode geometric mean (20) mean of 2  -0.15%  -> pass (pass <= +1.00% slower, fail > +2.00%, stop between (step_ms))
+prefill 32,768 tok/s           suites/control-b1 -> suites/p2-b1  -3.10%  ±6.23%
+prefill 32,768 tok/s           suites/control-b2 -> suites/p2-b2  -1.07%  ±1.16%
+prefill 32,768 tok/s           mean of 2  -2.08%  -> stop (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 131,072 tok/s          suites/control-b1 -> suites/p2-b1  -2.30%  ±2.39%
+prefill 131,072 tok/s          suites/control-b2 -> suites/p2-b2  -1.44%  ±0.53%
+prefill 131,072 tok/s          mean of 2  -1.87%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 262,144 tok/s          suites/control-b1 -> suites/p2-b1  -1.98%  ±0.32%
+prefill 262,144 tok/s          suites/control-b2 -> suites/p2-b2  -1.66%  ±0.26%
+prefill 262,144 tok/s          mean of 2  -1.82%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+screen gate: STOP: report these lines to the coordinator
+arm-gate rc=3
+c16     decode tok/s, paired      record -> boot  +0.03%  ±0.19%
+grid    decode geometric mean (20) record -> boot  -0.01%  ±0.09%
+prefill 32,768 tok/s           record -> boot  -3.05%  ±6.42%
+prefill 131,072 tok/s          record -> boot  -2.00%  ±2.50%
+prefill 262,144 tok/s          record -> boot  -1.66%  ±0.42%
+record comparison: /home/colin/rt1217pp/suites/p2-b1 against manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched (no gate)
+record-rc=0
+```
+
+### 恢复生产核对
+
+- 停产与退回 `PROD_SHA`：`6-restore.txt:8` `stop rc=0`；四节点 `containers=0 apps=0`（`6-restore.txt:9-12`）；四节点 HEAD `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` `dirty=0`（`:13-16`）；`restore boot rc=127`（`:17`，见偏离表）。
+- 修复后启动：`boot gate ok (restored)`、`restore boot rc=0`（`6-restore-boot.txt:87-88`）。四节点运行镜像 `spark-ds41f:copy31-image-1`（`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`），profile `config/cluster.json`，`threshold=16288`、`batched=16384`、`dev_mode_lines=0`、`switch_lines=7`、`tier8192=1`（`6-restore-boot.txt:51-55,86`）。
+- 四节点核对：`head/verify-nodes.txt` 与 `6-verify.txt:2-5` 四行均为 `sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 running=true image=spark-ds41f:copy31-image-1 id=sha256:b159c80f…bcd1 profile=config/cluster.json paths=1 is1214=1 dev=0`；`head/restore-checkouts.txt` 四行 `5fce… dirty=0`。
+- Engram：`PASS reused=True lines = 8`、`PASS reused=True with written_bytes=0 = 8`、`PASS reused=False lines = 0`（`6-verify.txt:50-52`）；`health = 200`、`models = 200`、models root `/hub/DeepSeek-V4.1-Flash-1214`（`:53-55`）；`doctor --live rc = 0`，`configuration OK; live cluster matches with 6 warnings`（`:56-63`）；`problems=0`、`restore verify ok`（`:65-66`），结束 `2026-12-17T19:15:56Z`（`:64`）。
+- hold：`hold.py processes after pkill: 0`、`hold removed after the heartbeat stopped`、`NO REQUEST`（`7-hold.txt`）。
+
+### 偏离任务书（窗口）
+
+| # | 偏离 | 证据 / 原因 |
+| --- | --- | --- |
+| 1 | 1.3b 生产 HEAD `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` 是 `79bcacbfc6c59f7f27774a30dab8d9dacf708f76` 的祖先（任务书要求生产 HEAD 是 `79bcacbfc` 的后代，ancestry 检查失败）；协调员把 `PROD_SHA` 定为 `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` | `1-prod-sha.txt:5` `ABORT: production HEAD 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a does not descend from 79bcacbfc`；`0-dispatch.txt:4` `PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`。两提交的运行时代价：`git diff --stat 5fce41e4 79bcacbf` 只差 `docs/index.html` 和 single-stream 记录（`manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched-single-stream/{README.md,c1.json,conditions.json,release-table.txt,suite.json}`）；`config/cluster.json` 的 blob 相同，均为 `615bcc49a237bd4cfdf356699c0fd1b15c6fdfb5` |
+| 2 | 4.1 `build prepare --lock` 用时 84m28s，超过任务书 30 分钟等待线；30 分钟线后协调员两度裁定继续等 | `4-1-prepare-wait.txt:1` / `4-1-prepare-gate.txt:1` `rc=0 start=2026-12-17T14:23:35Z end=2026-12-17T15:48:03Z`（84m28s）；`4-1-prepare-gate.txt:6` `cuda-toolkit debs: 23 downloaded, 0 reused, all verified against the lock`（冷下载 23 个 CUDA debs） |
+| 3 | 硬线由 300 分钟延长到 390 分钟（协调员裁定） | `0-dispatch.txt:2` `WINDOW_HARD_MIN=390`，`:5` `NOTE: 协调员 23:2xZ 裁定 WINDOW_HARD_MIN 由 300 延到 390（T0=14:22:08Z → 硬线 20:52:08Z）`；实际 `restore verify ok` 在 `19:15:56Z`（`6-verify.txt`） |
+| 4 | §6 restore 的 `bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/boot-arm.sh …` 在 `PROD_SHA` 不存在（该路径属于窗口分支），首跑 `restore boot rc=127`；改从 `WINDOW_SHA` `git show` 取 `boot-arm.sh`/`boot-gate.sh` 到 `~/rt1217pp/scripts/`（sha256 `094b02f94548d73893f608577442611b5aa8e424dbe4293e5d0661613f4b532b` / `128a33370657263136dfd22df9ec4917240e1abdfec5807e166244ef2c172249`），仅把 `boot-arm.sh` 的 `S=` 一行改为 `/home/colin/rt1217pp/scripts`，重跑后 `boot gate ok (restored)`、`restore boot rc=0` | `6-restore.txt:17` `restore boot rc=127`；`6-restore-boot.txt:1-2` sha256、`:4-10` 一行 diff、`:87-88` `boot gate ok (restored)` / `restore boot rc=0`。`git cat-file -e 5fce41e4…:experiments/2026-12-17-prefill-p1a-p2-prep/scripts/boot-arm.sh` 失败（rc 128），在 `WINDOW_SHA` `ede9ee3e0ede806457f50c2f57ca1de7705de68a` 存在且 sha256 与上相同 |
+| 5 | `~/rt1217pp/prod-sha.txt` 未生成：1.3b 停在 ancestry 检查处（ABORT），未写文件；`PROD_SHA` 来自协调员派工记录 `0-dispatch.txt`，恢复时已核对四节点 HEAD | `1-prod-sha.txt:5` ABORT；`0-dispatch.txt:4` `PROD_SHA=…`；`head/nodes-head.txt` 与 `head/restore-checkouts.txt` 四行均为 `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0` |
+
+### 回执
+
+- `receipts/local/`：44 个本机回执文件（`0-dispatch.txt` … `7-hold.txt`），含两次启动的 boot/det/suite 输出与三个 gate 文件（`5-3-control-det-gate.txt`、`5-6-p1a-gates.txt`、`5-9-p2-gates.txt`）、构建四步与恢复/核对。
+- `receipts/head/`：87 个头节点回执文件：`boot-*.txt`、`build/{rc,logs}/`、`det/{control,p1a,p2}/det-b{1,2}/`（36 个确定性 run 文件）、`suites/{control,p1a,p2}-b{1,2}/`（30 个套件 JSON，含 `conditions.json`）、`image-labels.txt`、`nodes-head.txt`、`restore-{stopped,checkouts,engram}.txt`、`verify-nodes.txt`、`vllm-tree.txt`、`active-arm.txt`。
+- 清单与改名（`head/build/logs/*.log` → `*.log.txt`，仓库忽略 `*.log`）、凭据扫描结果见 `receipts/README.md`。未压缩、未空文件、未省略文件。
+
+### What these results cannot show
+
+- 只筛不升：没有 promotion、没有 release 测试门（P1a 未新增测试文件，`config/release-tests.json` 未动）、没有质量评测。
+- P2 的 STOP 只说明 12,288 没有收益且略负，不是对更小空闲块或其它配置的最终结论。
+- 窗口只测了 dev 臂（`VLLM_SERVER_DEV_MODE=1`）的 `screen-prefill-eb1a` 套件（grid / c16 / prefill 三档；不含 model、c8、poisson、stall，也不含生产非 dev 臂）。
+
+### Rollback
+
+无。本次记录提交只把回执和结果写进 `experiments/2026-12-17-prefill-p1a-p2-prep/`，不改代码、补丁、`config/`、`manifests/` 或 `releases/`；生产已恢复到 `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`（镜像 `spark-ds41f:copy31-image-1`，id `sha256:b159c80f…bcd1`，四节点健康，无 hold）。不需要回滚；丢弃本分支/PR 即可撤销记录。

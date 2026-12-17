@@ -1,0 +1,10 @@
+3344751 python3 /home/colin/rt1217pp/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_3999166a0a14",
+  "since": "2026-12-17T14:23:12Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-17T14:23:12Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the prefill P1a/P2 screening window (image spark-ds41f:prefill-p1a-1, config arm P2 threshold 12,288, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-17-prefill-p1a-p2-prep/window-brief.md; owner opened the window"
+}
