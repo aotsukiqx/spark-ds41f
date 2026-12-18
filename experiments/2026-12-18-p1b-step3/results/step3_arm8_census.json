@@ -1,0 +1,181 @@
+{
+  "baseline": {
+    "rows_per_call": [
+      {
+        "count": 1.0,
+        "device_time_total_us": 9625.291499999998,
+        "key": "moe_grouped_fp8_fp4_gemm_kernel",
+        "self_device_time_total_us": 9625.291499999998
+      },
+      {
+        "count": 1.0,
+        "device_time_total_us": 5828.240599999999,
+        "key": "moe_combine_kernel",
+        "self_device_time_total_us": 5828.240599999999
+      }
+    ],
+    "total_launches_per_call": 2.0
+  },
+  "candidate": {
+    "rows_per_call": [
+      {
+        "count": 1.0,
+        "device_time_total_us": 17412.2103,
+        "key": "main_kernel",
+        "self_device_time_total_us": 17412.2103
+      }
+    ],
+    "total_launches_per_call": 1.0
+  },
+  "elapsed_s": 6.112073183059692,
+  "experiment": "2026-12-18-p1b-step3 arm8 per-launch census",
+  "gates": {
+    "after_profile": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "after_profile"
+    },
+    "initial_after_build": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "initial_after_build"
+    }
+  },
+  "meta": {
+    "baseline_down_call": {
+      "args": [
+        "384",
+        "5120",
+        "576",
+        "6",
+        "False",
+        "64"
+      ],
+      "kwargs": {
+        "block_N": "128",
+        "coded_scales": "True",
+        "narrow_codes": "True",
+        "num_stages": "3",
+        "swizzle_panel": "4",
+        "trigger_after_loop": "True"
+      }
+    },
+    "candidate_config": {
+      "annotate_a": false,
+      "annotate_l2": true,
+      "block_m": 64,
+      "block_n": 128,
+      "combined_l2": false,
+      "ctas": 48,
+      "diag_no_grid_sync": false,
+      "diag_skip_epilogue": false,
+      "diag_skip_gemm": false,
+      "epilogue_shared": false,
+      "epilogue_split": true,
+      "evict_first": true,
+      "extra_grid_syncs": 0,
+      "mode": "a1",
+      "stages": 3,
+      "threads": 256,
+      "use_discard": true
+    },
+    "diag": "none",
+    "gpu_attrs": {
+      "L2_CACHE_SIZE": {
+        "rc": 0,
+        "value": 25165824
+      },
+      "MAX_BLOCKS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 24
+      },
+      "MAX_PERSISTING_L2_CACHE_SIZE": {
+        "rc": 0,
+        "value": 18874368
+      },
+      "MAX_REGISTERS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 65536
+      },
+      "MAX_SHARED_MEMORY_PER_BLOCK": {
+        "rc": 0,
+        "value": 49152
+      },
+      "MAX_SHARED_MEMORY_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 102400
+      },
+      "MAX_THREADS_PER_BLOCK": {
+        "rc": 0,
+        "value": 1024
+      },
+      "MAX_THREADS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 1536
+      },
+      "MULTIPROCESSOR_COUNT": {
+        "rc": 0,
+        "value": 48
+      }
+    },
+    "inputs_built_s": 2.51882004737854,
+    "layout_rows": 122304,
+    "live_rows_candidate": 97728,
+    "live_tiles_baseline": 1683,
+    "routing_stats": {
+      "active_expert_hist": {
+        "h1": 0.06374501992031872,
+        "h17_32": 0.04780876494023904,
+        "h2": 0.043824701195219126,
+        "h33p": 0.6215139442231076,
+        "h3_4": 0.07171314741035857,
+        "h5_8": 0.08366533864541832,
+        "h9_16": 0.06772908366533864
+      },
+      "distinct": 251,
+      "max_per_expert": 5506,
+      "mean_per_expert": 254.5,
+      "min_per_expert": 0,
+      "p50_per_expert": 7.0,
+      "routes": 97728,
+      "rows": 16288
+    },
+    "rows": 16288,
+    "seed": 20261218,
+    "tiles_baseline": 1911,
+    "tiles_per_phase": [
+      392,
+      398,
+      391,
+      403,
+      391,
+      398
+    ],
+    "total_tiles_candidate": 2373
+  },
+  "n_calls_profiled_each": 10,
+  "note": "torch.profiler session per side (not interleaved); counts only, no timing evidence from inside the profiler",
+  "target_sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1"
+}

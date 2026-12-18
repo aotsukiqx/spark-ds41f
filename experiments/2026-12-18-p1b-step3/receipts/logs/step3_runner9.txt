@@ -1,0 +1,201 @@
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+2026-12-18 07:55:47  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-18 07:55:48  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-18 07:55:49  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-18 07:55:50  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-18 07:55:51  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_dispatch` with `out_idx=None`
+2026-12-18 07:55:52  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_dispatch`
+2026-12-18 07:55:52  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_combine` with `out_idx=None`
+2026-12-18 07:55:54  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_combine`
+2026-12-18 07:55:54  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_combine` with `out_idx=None`
+2026-12-18 07:55:56  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_combine`
+2026-12-18 07:55:56  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_combine` with `out_idx=None`
+2026-12-18 07:55:58  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_combine`
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+2026-12-18 07:55:59  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `per_token_cast_kernel` with `out_idx=None`
+2026-12-18 07:56:01  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `per_token_cast_kernel`
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+2026-12-18 07:56:02  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-18 07:56:04  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+2026-12-18 07:56:05  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 07:56:08  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL baseline gc=off 009 us=14809.63 slow=False
+CALL baseline gc=off 019 us=14889.15 slow=False
+CALL baseline gc=off 029 us=14840.45 slow=False
+CALL baseline gc=off 039 us=15651.62 slow=True
+CALL baseline gc=off 049 us=15690.72 slow=True
+CALL baseline gc=off 059 us=14984.35 slow=False
+CALL baseline gc=off 069 us=15668.74 slow=True
+CALL baseline gc=off 079 us=15524.54 slow=True
+CALL baseline gc=off 089 us=14852.29 slow=False
+CALL baseline gc=off 099 us=15627.33 slow=True
+CALL baseline gc=off 109 us=15593.44 slow=True
+CALL baseline gc=off 119 us=15601.66 slow=True
+CALL baseline gc=off 129 us=15665.02 slow=True
+CALL baseline gc=off 139 us=14815.14 slow=False
+CALL baseline gc=off 149 us=14844.22 slow=False
+CALL baseline gc=off 159 us=15191.10 slow=False
+CALL baseline gc=off 169 us=14816.13 slow=False
+CALL baseline gc=off 179 us=14901.54 slow=False
+CALL baseline gc=off 189 us=15167.49 slow=False
+CALL baseline gc=off 199 us=15561.89 slow=True
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "gate_end"}
+wrote /work/out/step3_arm9_baseline_gc_off.json
+SUMMARY {'n_collections': 0, 'n_calls_slow': 89, 'n_calls_with_gc_overlap': 0, 'n_calls_slow_and_overlap': 0, 'slow_rate': 0.445, 'gc_total_time_s': 0}
+DONE elapsed_s 48.9645209312439
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL candidate gc=off 009 us=15596.26 slow=True
+CALL candidate gc=off 019 us=15612.19 slow=True
+CALL candidate gc=off 029 us=15544.38 slow=True
+CALL candidate gc=off 039 us=15537.50 slow=True
+CALL candidate gc=off 049 us=15097.18 slow=False
+CALL candidate gc=off 059 us=14681.60 slow=False
+CALL candidate gc=off 069 us=14674.40 slow=False
+CALL candidate gc=off 079 us=15581.82 slow=True
+CALL candidate gc=off 089 us=15507.62 slow=True
+CALL candidate gc=off 099 us=15592.51 slow=True
+CALL candidate gc=off 109 us=14678.94 slow=False
+CALL candidate gc=off 119 us=15558.24 slow=True
+CALL candidate gc=off 129 us=15654.50 slow=True
+CALL candidate gc=off 139 us=15623.30 slow=True
+CALL candidate gc=off 149 us=15596.54 slow=True
+CALL candidate gc=off 159 us=15616.26 slow=True
+CALL candidate gc=off 169 us=15601.02 slow=True
+CALL candidate gc=off 179 us=15582.94 slow=True
+CALL candidate gc=off 189 us=15054.02 slow=False
+CALL candidate gc=off 199 us=15607.94 slow=True
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "gate_end"}
+wrote /work/out/step3_arm9_candidate_gc_off.json
+SUMMARY {'n_collections': 0, 'n_calls_slow': 131, 'n_calls_with_gc_overlap': 0, 'n_calls_slow_and_overlap': 0, 'slow_rate': 0.655, 'gc_total_time_s': 0}
+DONE elapsed_s 26.52371096611023
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL baseline gc=log 009 us=15562.88 slow=True
+CALL baseline gc=log 019 us=15471.20 slow=True
+CALL baseline gc=log 029 us=15095.36 slow=False
+CALL baseline gc=log 039 us=14783.39 slow=False
+CALL baseline gc=log 049 us=15662.46 slow=True
+CALL baseline gc=log 059 us=14829.31 slow=False
+CALL baseline gc=log 069 us=15610.94 slow=True
+CALL baseline gc=log 079 us=14791.14 slow=False
+CALL baseline gc=log 089 us=15401.25 slow=True
+CALL baseline gc=log 099 us=15157.70 slow=False
+CALL baseline gc=log 109 us=14811.30 slow=False
+CALL baseline gc=log 119 us=15689.54 slow=True
+CALL baseline gc=log 129 us=14821.66 slow=False
+CALL baseline gc=log 139 us=14839.81 slow=False
+CALL baseline gc=log 149 us=15414.37 slow=True
+CALL baseline gc=log 159 us=15493.82 slow=True
+CALL baseline gc=log 169 us=15625.41 slow=True
+CALL baseline gc=log 179 us=15411.84 slow=True
+CALL baseline gc=log 189 us=15702.56 slow=True
+CALL baseline gc=log 199 us=15440.70 slow=True
+Traceback (most recent call last):
+  File "/work/experiments/2026-12-18-p1b-step3/scripts/arm9_gc.py", line 166, in <module>
+    main()
+  File "/work/experiments/2026-12-18-p1b-step3/scripts/arm9_gc.py", line 129, in main
+    gc.callbacks.remove(gclog.cb)
+ValueError: list.remove(x): x not in list
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL baseline gc=on 009 us=14873.44 slow=False
+CALL baseline gc=on 019 us=14829.02 slow=False
+CALL baseline gc=on 029 us=14819.65 slow=False
+CALL baseline gc=on 039 us=14822.59 slow=False
+CALL baseline gc=on 049 us=14815.23 slow=False
+CALL baseline gc=on 059 us=14889.47 slow=False
+CALL baseline gc=on 069 us=14863.10 slow=False
+CALL baseline gc=on 079 us=14866.34 slow=False
+CALL baseline gc=on 089 us=15097.95 slow=False
+CALL baseline gc=on 099 us=15315.39 slow=True
+CALL baseline gc=on 109 us=15409.31 slow=True
+CALL baseline gc=on 119 us=15697.73 slow=True
+CALL baseline gc=on 129 us=14876.86 slow=False
+CALL baseline gc=on 139 us=14838.30 slow=False
+CALL baseline gc=on 149 us=15148.22 slow=False
+CALL baseline gc=on 159 us=14795.30 slow=False
+CALL baseline gc=on 169 us=14910.82 slow=False
+CALL baseline gc=on 179 us=14846.02 slow=False
+CALL baseline gc=on 189 us=14849.47 slow=False
+CALL baseline gc=on 199 us=14805.50 slow=False
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "gate_end"}
+wrote /work/out/step3_arm9_baseline_gc_on.json
+SUMMARY {'n_collections': 0, 'n_calls_slow': 85, 'n_calls_with_gc_overlap': 0, 'n_calls_slow_and_overlap': 0, 'slow_rate': 0.425, 'gc_total_time_s': 0}
+DONE elapsed_s 12.417315006256104
+RUNNER9_ALL_DONE
