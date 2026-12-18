@@ -17,13 +17,14 @@ S2 的 0882 **不在** S1 序列里；S1 自己的序列从 copy31 打，只加 
 | `tp4-switched-control-dev.json` | 探针窗口同日对照 dev 臂：生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量。 |
 | `tp4-switched-s1-weave-dev.json` | overlay 探针臂（**E1–E4 窗口用**）：生产镜像 `spark-ds41f:copy31-image-1` + `screen/` 12 文件 bind-mount 覆盖 `/opt/spark-ds41f/candidate/vllm/`（候选补丁的干净内容）+ `VLLM_SERVER_DEV_MODE=1` + `SPARK_DS41F_PREFILL_LAYER_SLICES=20`。不建镜像。 |
 | `tp4-switched-s1-weave-probe-dev.json` | 探针窗口**带探针插桩**的 overlay 臂：13 个 bind-mount（`screen/` 8 个 + `probe_screen/` 5 个）+ 上面两变量 + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`。 |
-| `tp4-switched-s1-weave-diag-dev.json` | 诊断 overlay 臂（第 5 轮新增，仅 5.2 长提示词崩溃分支用）：与 probe 臂逐项相同 + `CUDA_LAUNCH_BLOCKING=1`；render 对 probe 只差这一个 `--env`，离线 `doctor` rc=0。 |
+| `tp4-switched-s1-weave-noe1-dev.json` | E1 关 overlay 臂（第 5 轮分支修正新增，仅 5.2 长提示词崩溃分支用）：extends probe 臂，只在 `set.environment` 顶层加 `SPARK_DS41F_WEAVE_PROBE_E1=0`；render 对 probe 只差一个 `--env SPARK_DS41F_WEAVE_PROBE_E1=0`，离线 `doctor` rc=0。用于 5.2b Boot B′ 与 5.4b 重复。 |
+| `tp4-switched-s1-weave-diag-dev.json` | 诊断 overlay 臂（第 5 轮新增，仅 5.2b 也崩分支用）：与 probe 臂逐项相同 + `CUDA_LAUNCH_BLOCKING=1` + `SPARK_DS41F_WEAVE_PROBE_E1=0`；render 对 probe 只差这两个 env（1 个 `CUDA_LAUNCH_BLOCKING=1`、1 个 `SPARK_DS41F_WEAVE_PROBE_E1=0`、2 个 `--env`），离线 `doctor` rc=0。 |
 | `screen/` | 12 个与锁定树（0001..0883，tree `a904dc0174fdd7330db872731d557cb947db6680`）逐字节相同的挂载副本（`cmp` 通过）。 |
-| `probe_screen/` | 探针窗口专用 overlay 变体：`model.py`、`prefill_weave.py`、`model_runner.py`、`core.py`、新 `weave_probe.py`（E1–E4 CUDA event / 参考前向 / 缓冲快照插桩，仅探针臂挂载，**不属于 0883 补丁与锁**）。第 5 轮起 `e3_layers` 每层 append+flush（缺层即崩溃点），并新增 `e3_phases` 阶段标记。 |
+| `probe_screen/` | 探针窗口专用 overlay 变体：`model.py`、`prefill_weave.py`、`model_runner.py`、`core.py`、新 `weave_probe.py`（E1–E4 CUDA event / 参考前向 / 缓冲快照插桩，仅探针臂挂载，**不属于 0883 补丁与锁**）。第 5 轮起 `e3_layers` 每层 append+flush（每行带 `rows`，缺层即崩溃点），并新增 `e3_phases` 阶段标记；`SPARK_DS41F_WEAVE_PROBE_E1=0` 时跳过 E1 参考前向与磁盘 Engram 重暂存，写 `e1_skipped`，`_finish_weave_prefill` 因 `weave.probe_ref is None` 跳过最终 `tensor_compare`。 |
 | `scripts/boot-arm.sh`, `scripts/boot-gate.sh` | 启动 + 启动门：Engram 8/8/0/0、1214 模型、镜像 tag/同 ID、profile、复制 31 七开关、tier 8192、dev 行、threshold 16288 / batched 16384、**weave/probe 环境值、overlay bind 数、weave 启动日志行**。 |
-| `scripts/weave_probe_driver.py`, `scripts/weave_probe_report.py` | 探针 HTTP 负载驱动（4 路 greedy 240 token 解码 + 1.5 s 后 ~26K token 长提示词）和 E1–E4 报告器（PASS/FAIL + E3 INFO）。 |
-| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、19 个 sha256 pin、stop gate 4 例、boot gate 13 例、report 合成 PASS + 4 个突变、锁/指纹/render/doctor/时间表、probe_screen 类归属 AST 检查、§6 前失败取证块与 5.3 诊断段静态检查。 |
-| `window-brief.md` | 探针窗口任务书（只探针不升，无镜像构建；正常路径约 72 分钟、5.2 崩溃分支 62 分钟，硬线默认 120 分钟）：§0 硬门/STOP/取证优先、§1 预检、§2 hold/停产、§3 relay、§4 dev 挂载检查、§5 三个启动（含 5.3 诊断启动）、§5.6 失败取证、§5.5 报告、§6 恢复、§7 回执。 |
+| `scripts/weave_probe_driver.py`, `scripts/weave_probe_report.py` | 探针 HTTP 负载驱动（4 路 greedy 240 token 解码 + 1.5 s 后 ~26K token 长提示词）和 E1–E4 报告器（PASS/FAIL + E3 INFO；E1 关时 `e1_skipped` 报 INFO 并跳过 E1 比较，仍要求 E2/E3/E4 与 8192 行逐层 `e3_layers`）。 |
+| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、20 个 sha256 pin、stop gate 4 例、boot gate 14 例、report 合成 PASS + E1-off PASS + 5 个突变、6 臂 render/doctor、锁/指纹/时间表（124；三分支 72/92/82）、probe_screen 类归属 AST 检查、§6 前失败取证块、5.2b/5.3（含 E1=0 env）/§12 tee/`should_compare` 静态检查。 |
+| `window-brief.md` | 探针窗口任务书（只探针不升，无镜像构建；三分支：正常 72 分钟、E1 崩·B′ 过 92 分钟、B′ 也崩 82 分钟，表列合计 124，硬线默认 120 分钟）：§0 硬门/STOP/取证优先、§1 预检、§2 hold/停产、§3 relay、§4 dev 挂载检查、§5 分支启动（5.1 control、5.2 probe B、5.2b E1 关 B′、5.3 诊断、5.4 probe C、5.4b E1 关 C′；5.5 报告按分支）、§5.6 失败取证、§6 恢复、§7 回执。 |
 
 ## A. MVP 实现（vLLM 0001..0883 树）
 
@@ -674,22 +675,39 @@ decode 掩码而把第一行当 decoding 采样出 2 个 token）**：
 
 > 说明：`compute-sanitizer` 是否在 `spark-ds41f:copy31-image-1` 镜像内离线无法确认（不 docker）；只列验证手段，不改镜像。
 
-### L.5 自检与重 pin
+### L.5 第 5 轮任务书的分支修正
+
+第 4 轮长提示词崩溃后，任务书改为先跑 E1 关的 5.2b（`tp4-switched-s1-weave-noe1-dev.json`，`SPARK_DS41F_WEAVE_PROBE_E1=0`），
+把 probe-only E1 路径与真实 weave 8192 行路径分开验证。四条证据：`e1_compare.jsonl` 只有 1 行 141-row `final`（`encoder_only` 未写出）；
+`e3_prepare_global_kv` 的 8192 行 0.8009 ms 行来自 E1 参考前向；`e1_compare` 只在 slice 完成后（`_finish_weave_prefill`，`probe_ref is not None`）
+才写，崩溃位于 `e1_reference_returned` → `prepare_disk_engram` 重暂存 → `e1_setup_done` → slice 0 逐层记录之间；`should_compare` 每 tag
+只返回一次 True，8192 行 `encoder_only` 的 E1 一定已跑过。三分支产出：正常（5.2 过）→ E1–E4 报告；E1 崩·B′ 过 → 8192 行 `e3_layers`
+逐层表 + 「probe-only E1 路径是崩溃因，真实 weave 路径 8192 行跑通」+ 5.4b 重复；B′ 也崩 → 5.3 diag 栈（也带 E1=0）→ 5.6 取证 → §6 恢复。
+
+### L.6 自检与重 pin
 
 - `test_prefill_yield.py` + `test_aligned_prefill_chunks.py`（`VLLM_PLATFORM=cpu`，`.work/venvu` + `.work/shim`，锁定树
-  `7608d714a267`）：`48 passed, 2 warnings in 7.45s`。本轮未改 0883/调度逻辑（无 bug 需改），故无旧树 FAIL/新树 PASS 咬人；
+  `7608d714a267`）：上一轮 `48 passed, 2 warnings in 7.45s`。本轮未改 0883/`screen/`/锁（只改 probe overlay、臂、报告与任务书），
   0883 仍是 `7608d714a267f37c8e32dcfedde28dd8c4e88bc2` / tree `a904dc0174fdd7330db872731d557cb947db6680` / patch_count 749。
-- `scripts/brief_check.py`：`171 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`；含新增 forensics 静态检查、
-  5.3 诊断段检查、diag arm render 差异（仅 `CUDA_LAUNCH_BLOCKING=1` + 1 个 `--env`）、diag 离线 doctor rc=0（18 warnings）、
-  boot gate good_diag rc=0、report 逐层 `e3_layers` 合成 PASS + 4 突变、时间表合计 84。
-- 两处咬人：删 §5.6 取证块 → `1 FAIL`（`failure forensics block exists before section 6`）；删 §5.3 诊断段 → `5 FAIL`。
-- 前台离线 shell 仿真：用 stub `ssh/docker/scp/hostname` 跑 §5.6 head 脚本，生成四节点
-  `failed-weaveB-spark-*.log`、四个 `-tmp-` 目录与 176 行 `failed-weaveB-first-error.txt`（每节点首错前后 40 行）。
-- 本轮变化 pin：`H_PROBE_MODEL=6b1bc3a464c08baf1a6b62d179078810ab872ae9fa0dd4711ff4e4f5f9f266d1`、
-  `H_PROBE_RUNNER=a50d4103bac412bcd6c33187a90e3803393ace2d5f350040c60a659c5fbb2815`、
-  `H_PROBE_WEAVE=c3ed6d8a24fb3e77b5fc605c7dfc0e6a089394778fac36cb20ccd7301ea06e51`、
-  `H_REPORT=915e6e29d3c86da63f6602456f1efb2844d204aa4ff914838ac7d0319f943393`、
-  `H_DIAG=c284890843b26d18ca778af34019021d89fb81a657ffbf858eba30fdc11b9da8`（新增）；其余 14 项（含
-  `H_PATCH=825c4903…`、`H_LOCK=9f64c1fb…`、`H_SRC=98a93ff8…`、`H_CAND=348e0a5c…`）不变。
-- 清理：删 `.work/`（venvu/shim/prepared tree）、临时 `config/site.json`、`config/nodes-switched.local.json`；
+- E1 关实现：`probe_screen/weave_probe.py` 新增 `e1_enabled()`（仅值 `"0"` 关闭）；`model_runner.py` 的 `if probe:` 在 E1 关时
+  不跑参考前向/`prepare_disk_engram` 重暂存、不设 `weave.probe_ref/probe_tag`，仍写 `e4_slices`，并写 `e3_phases`
+  `{"phase":"e1_skipped","tag":…,"rows":…}`；`_finish_weave_prefill` 的 `if weave_probe.enabled() and weave.probe_ref is not None`
+  在 `probe_ref is None` 时跳过最终 `tensor_compare`（`probe_ref` 默认 None）；`record_layer` 每行带 `rows`，`weave_probe_report.py`
+  在 E1 关时按 `e1_skipped` 报 INFO 并跳过 E1 比较，要求 8192 行逐层 `e3_layers`。
+- `scripts/brief_check.py`：`209 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`；新增 5.2b 段/`SPARK_DS41F_WEAVE_PROBE_E1=0`/
+  `e1_skipped` 检查、5.3 diag 启动块 E1=0 env 检查、5.2b tee 命中 §12 检查、`should_compare` 定义逐字未变检查；noe1 render 对 probe
+  只差 `['--env', 'SPARK_DS41F_WEAVE_PROBE_E1=0']`（各 1），diag render 对 probe 只差 `CUDA_LAUNCH_BLOCKING=1` +
+  `SPARK_DS41F_WEAVE_PROBE_E1=0` + 2 个 `--env`；6 臂离线 doctor 全 rc=0；report 合成正常 PASS + E1-off PASS + 5 个突变；时间表合计 124，
+  三分支 72/92/82。
+- 三处咬人：删 §5.2b 段 → `rc=1`、`5 FAIL`（boot/driver 计数、labels、5.2b 段检查、§12 tee）；5.3 diag 启动行 `SPARK_DS41F_WEAVE_PROBE_E1=0`
+  改成 `=1` → `rc=1`、`1 FAIL`（5.3 诊断段检查）；把 `should_compare` 改成恒 `True` → `rc=1`、`2 FAIL`（定义未变检查 + `H_PROBE_WEAVE` pin），
+  恢复后 sha256 `66e5448d…` 一致。
+- 本轮变化 pin（旧→新）：`H_PROBE_MODEL` `6b1bc3a4…` → `dbb895e3f6d0411599b491bea451b39b5f0379a1ec19100423333c4fc8a974ce`；
+  `H_PROBE_RUNNER` `a50d4103…` → `efb446a21597313b7d21027f6a1a5efdf36745b2dd2d30a1a108b942e2243554`；
+  `H_PROBE_WEAVE` `c3ed6d8a…` → `66e5448d9d68f68bd5716e90879fa728670718971baabd89084f43324fca98e7`；
+  `H_REPORT` `915e6e29…` → `035c86ff7df7ba4708fe7148216c8e52c1e68846f43cdee6916aa7bc3806f2f4`；
+  `H_DIAG` `c2848908…` → `67b20327b002d77cde01269503736aa57ca317cae89c166fa38d3353355c25e4`；
+  `H_NOE1` 新增 `342813b90e082c79912a2b43605849aa69b9f83082639b2271443783f5f82c66`；其余 14 项（含 `H_PATCH=825c4903…`、
+  `H_LOCK=9f64c1fb…`、`H_SRC=98a93ff8…`、`H_CAND=348e0a5c…`）不变。
+- 清理：跑完最终自检后删 `.work/`（prepared tree）、临时 `config/site.json`、`config/nodes-switched.local.json`；
   `git status --porcelain` 为空。

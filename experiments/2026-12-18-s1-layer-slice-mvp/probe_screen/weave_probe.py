@@ -11,9 +11,11 @@ Records are JSON lines under $SPARK_DS41F_WEAVE_PROBE_DIR, written by rank 0:
   e3_layers.jsonl            one line per layer inside each weave prefill slice,
                              appended and flushed right after that layer (a crash
                              leaves the completed layers on disk and no line for
-                             the crashing layer)
+                             the crashing layer); includes the slice row count
   e3_phases.jsonl            phase markers around the E1 reference forward, the
-                             disk-Engram restage and each slice forward start/return
+                             disk-Engram restage and each slice forward start/return;
+                             with SPARK_DS41F_WEAVE_PROBE_E1=0 it records e1_skipped
+                             instead of running the reference forward
   e3_prepare_global_kv.jsonl layer 20's prepare_global_kv CUDA event ms
   e1_compare.jsonl           full forward vs sliced hidden/aux hidden comparison
   e2_buffers.jsonl           shared-buffer overwrite vs private-clone isolation
@@ -43,6 +45,11 @@ def directory() -> Path | None:
 
 def enabled() -> bool:
     return bool(directory())
+
+
+def e1_enabled() -> bool:
+    """Whether the E1 reference full forward runs; only the value "0" disables it."""
+    return os.environ.get("SPARK_DS41F_WEAVE_PROBE_E1", "1") != "0"
 
 
 def rank_zero() -> bool:
@@ -88,6 +95,7 @@ def record_layer(
     start: torch.cuda.Event | None,
     *,
     early: bool = False,
+    rows: int | None = None,
 ) -> None:
     """Append one layer's CUDA ms and flush it before the next layer starts.
 
@@ -97,15 +105,15 @@ def record_layer(
     """
     if start is None:
         return
-    append(
-        "e3_layers",
-        {
-            "slice": [int(slice_range[0]), int(slice_range[1])],
-            "layer": int(layer),
-            "ms": round(event_ms(start), 4),
-            "early": bool(early),
-        },
-    )
+    record = {
+        "slice": [int(slice_range[0]), int(slice_range[1])],
+        "layer": int(layer),
+        "ms": round(event_ms(start), 4),
+        "early": bool(early),
+    }
+    if rows is not None:
+        record["rows"] = int(rows)
+    append("e3_layers", record)
 
 
 def should_compare(tag: str) -> bool:

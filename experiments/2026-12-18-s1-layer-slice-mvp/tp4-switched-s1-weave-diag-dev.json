@@ -1,5 +1,5 @@
 {
-  "notes": "S1 prefill-layer-weave DIAGNOSTIC probe arm, overlay only (no new image): byte-for-byte the same 13 bind mounts, weave/probe/dev environment and recipe as tp4-switched-s1-weave-probe-dev.json, plus CUDA_LAUNCH_BLOCKING=1 so the first failing kernel raises at its launch instead of later asynchronously. Used only for Boot C when the 5.2 long prompt crashes; not a candidate image arm.",
+  "notes": "S1 prefill-layer-weave DIAGNOSTIC probe arm, overlay only (no new image): byte-for-byte the same 13 bind mounts, weave/probe/dev environment and recipe as tp4-switched-s1-weave-probe-dev.json, plus CUDA_LAUNCH_BLOCKING=1 so the first failing kernel raises at its launch instead of later asynchronously, and SPARK_DS41F_WEAVE_PROBE_E1=0 so the stack lands on the real weave path rather than the E1 reference forward. Used only for the 5.3 diagnostic boot when both 5.2 and 5.2b crash; not a candidate image arm.",
   "extends": {
     "config": "config/cluster.json",
     "shape": "tp4-switched-eb1a"
@@ -83,6 +83,7 @@
       "CUDA_LAUNCH_BLOCKING": "1",
       "SPARK_DS41F_PREFILL_LAYER_SLICES": "20",
       "SPARK_DS41F_WEAVE_PROBE_DIR": "/cache/weave-probe",
+      "SPARK_DS41F_WEAVE_PROBE_E1": "0",
       "VLLM_SERVER_DEV_MODE": "1"
     }
   }

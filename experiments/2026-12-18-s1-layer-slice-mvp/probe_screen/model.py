@@ -1698,6 +1698,7 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
                         idx,
                         probe_start,
                         early=bool(boundary_encoder_only),
+                        rows=full_num_tokens,
                     )
                 if getattr(layer, "engram", None) is not None:
                     if self._pending_engram_stage is not None:

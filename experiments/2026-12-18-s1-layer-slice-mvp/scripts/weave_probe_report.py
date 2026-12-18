@@ -7,8 +7,10 @@ usage: python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/weave_probe_rep
 CONTROL_RESPONSES: weave_probe_driver.py JSON from the control boot (tp4-switched-control-dev.json).
 PROBE_DIR: directory holding the weave probe boot's copied JSONL files (e1_compare.jsonl,
   e2_buffers.jsonl, e2_decode_substep.jsonl, e3_steps.jsonl, e3_layers.jsonl,
-  e3_prepare_global_kv.jsonl, e4_slices.jsonl, e4_sequence.jsonl, e1_error.jsonl) and
-  responses.json (the driver output of that boot).
+  e3_phases.jsonl, e3_prepare_global_kv.jsonl, e4_slices.jsonl, e4_sequence.jsonl,
+  e1_error.jsonl) and responses.json (the driver output of that boot). When the boot ran
+  with SPARK_DS41F_WEAVE_PROBE_E1=0, e3_phases.jsonl carries e1_skipped and no
+  e1_compare.jsonl exists; the E1 comparison checks are then reported as skipped.
 REPEAT_DIR: optional second weave probe boot's copied directory (E2 second launch); its
   responses.json is compared with the probe boot's.
 
@@ -30,6 +32,7 @@ FILES = (
     "e2_decode_substep",
     "e3_steps",
     "e3_layers",
+    "e3_phases",
     "e3_prepare_global_kv",
     "e4_slices",
     "e4_sequence",
@@ -121,26 +124,32 @@ def main(argv: list[str]) -> int:
     e2_decode = load_jsonl(probe_dir, "e2_decode_substep")
     e3_steps = load_jsonl(probe_dir, "e3_steps")
     e3_layers = load_jsonl(probe_dir, "e3_layers")
+    e3_phases = load_jsonl(probe_dir, "e3_phases")
     e3_pgkv = load_jsonl(probe_dir, "e3_prepare_global_kv")
     e4_slices = load_jsonl(probe_dir, "e4_slices")
+    e1_skipped = [row for row in e3_phases if row.get("phase") == "e1_skipped"]
 
     print("== E1 slice equivalence (full forward vs sliced 0-20 / 20-40)")
     check(not e1_errors, f"no e1_error records ({len(e1_errors)})")
-    by_tag = {row.get("tag"): row for row in e1}
-    for tag in ("encoder_only", "final"):
-        row = by_tag.get(tag)
-        check(
-            row is not None and row.get("equal") is True,
-            f"E1 {tag}: hidden/aux bitwise equal (record present={row is not None}"
-            + (f", equal={row.get('equal')}" if row is not None else "")
-            + (f", max_abs={row.get('detail', {}).get('max_abs')}" if row and isinstance(row.get('detail'), dict) and 'max_abs' in row.get('detail', {}) else "")
-            + ")",
-        )
-    for tag, row in by_tag.items():
-        detail = row.get("detail") or {}
-        items = detail.get("items") if isinstance(detail, dict) else None
-        if items:
-            print(f"INFO E1 {tag} tensor items equal: {[item.get('equal') for item in items]}")
+    if e1_skipped and not e1:
+        print(f"INFO E1 skipped (SPARK_DS41F_WEAVE_PROBE_E1=0): {len(e1_skipped)} e1_skipped phase records")
+        check(True, "E1 reference comparison skipped as configured")
+    else:
+        by_tag = {row.get("tag"): row for row in e1}
+        for tag in ("encoder_only", "final"):
+            row = by_tag.get(tag)
+            check(
+                row is not None and row.get("equal") is True,
+                f"E1 {tag}: hidden/aux bitwise equal (record present={row is not None}"
+                + (f", equal={row.get('equal')}" if row is not None else "")
+                + (f", max_abs={row.get('detail', {}).get('max_abs')}" if row and isinstance(row.get('detail'), dict) and 'max_abs' in row.get('detail', {}) else "")
+                + ")",
+            )
+        for tag, row in by_tag.items():
+            detail = row.get("detail") or {}
+            items = detail.get("items") if isinstance(detail, dict) else None
+            if items:
+                print(f"INFO E1 {tag} tensor items equal: {[item.get('equal') for item in items]}")
 
     print("== E2 decode substep interference")
     sequences = [row for row in probe if isinstance(row.get("events"), list)]
@@ -192,12 +201,45 @@ def main(argv: list[str]) -> int:
                     else "20-29" if layer <= 29 else "30-39"
                 )
                 sums[bucket] = sums.get(bucket, 0.0) + float(item["ms"])
-                layers.append({"layer": layer, "ms": item["ms"]})
+                entry = {"layer": layer, "ms": item["ms"]}
+                if "rows" in row:
+                    entry["rows"] = row["rows"]
+                if "slice" in row:
+                    entry["slice"] = row["slice"]
+                layers.append(entry)
         print("INFO E3 per-layer record count (ms by layer bucket=" + str(len(layers)) + "): " + json.dumps({k: round(v, 2) for k, v in sorted(sums.items())}))
         print("INFO E3 last layers: " + json.dumps(layers[-40:]))
         check(bool(layers), "E3 per-layer CUDA event records present")
+        big_rows = [
+            row for row in e3_layers
+            if "layer" in row and int(row.get("rows") or 0) >= 8192
+        ]
+        if big_rows:
+            by_slice: dict[str, dict[str, list[float]]] = {}
+            for row in big_rows:
+                key = "-".join(str(x) for x in row.get("slice", []))
+                by_slice.setdefault(key, {}).setdefault(str(row["layer"]), []).append(
+                    float(row["ms"])
+                )
+            medians = {
+                key: {layer: round(statistics.median(vals), 2) for layer, vals in sorted(items.items())}
+                for key, items in by_slice.items()
+            }
+            print("INFO E3 8192-row per-layer median ms: " + json.dumps(medians))
+            print(
+                "INFO E3 8192-row per-layer records: "
+                + json.dumps([
+                    {k: row.get(k) for k in ("slice", "layer", "ms", "early", "rows")}
+                    for row in big_rows[:200]
+                ])
+            )
+            check(True, f"E3 8192-row per-layer records present ({len(big_rows)} layers)")
+        elif e1_skipped:
+            check(False, "E3 8192-row per-layer records present (E1 off boot needs the 8192-row block)")
     else:
         check(False, "E3 per-layer records present")
+        if e1_skipped:
+            check(False, "E3 8192-row per-layer records present (E1 off boot needs the 8192-row block)")
     if e3_pgkv:
         rows_8192 = [row for row in e3_pgkv if row.get("rows") == 8192]
         print("INFO E3 prepare_global_kv rows=" + str(sorted({r.get('rows') for r in e3_pgkv})) + " ms(8192)=" + str([r.get("ms") for r in rows_8192]))

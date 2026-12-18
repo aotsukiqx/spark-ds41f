@@ -4948,7 +4948,16 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
             enc_only = bool(getattr(inner, "_ced_encoder_only", False))
             tag = "encoder_only" if enc_only else ("final" if is_final else "middle")
-            if tag in ("encoder_only", "final") and weave_probe.should_compare(tag):
+            if not weave_probe.e1_enabled():
+                weave_probe.append(
+                    "e3_phases",
+                    {
+                        "phase": "e1_skipped",
+                        "tag": tag,
+                        "rows": int(private_input_batch.num_tokens),
+                    },
+                )
+            elif tag in ("encoder_only", "final") and weave_probe.should_compare(tag):
                 probe_tag = tag
             shared_attn_positions = None
             private_attn_positions = None
