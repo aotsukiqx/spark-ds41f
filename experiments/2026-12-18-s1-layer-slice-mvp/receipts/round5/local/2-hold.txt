@@ -1,0 +1,10 @@
+396938 python3 /home/colin/rt1218s1/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_d13c4e16f834",
+  "since": "2026-12-18T04:26:50Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-18T04:26:50Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S1 prefill-layer-weave GPU probe window (overlay on image spark-ds41f:copy31-image-1, arms experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-{control,s1-weave-probe}-dev.json, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-18-s1-layer-slice-mvp/window-brief.md; owner opened the window"
+}

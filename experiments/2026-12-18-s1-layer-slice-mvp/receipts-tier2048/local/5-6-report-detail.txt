@@ -1,0 +1,113 @@
+=== NOWEAVE e3_prefill_wall blocks (tier..tier+64) per block ===
+-- tier8192-noweave: total_wall_lines=9 blocks_in_range=3
+  block 1: rows=8202 reqs=5 ms=885.783 cg_mode=NONE
+  block 2: rows=8203 reqs=5 ms=877.8862 cg_mode=NONE
+  block 3: rows=8200 reqs=5 ms=873.9458 cg_mode=NONE
+  other wall lines:
+    rows=528 reqs=16 ms=182.3802
+    rows=1 reqs=1 ms=35.1649
+    rows=528 reqs=16 ms=165.8887
+    rows=47 reqs=1 ms=111.4583
+    rows=144 reqs=4 ms=139.6003
+    rows=1067 reqs=5 ms=273.3068
+-- tier2048-noweave: total_wall_lines=18 blocks_in_range=12
+  block 1: rows=2060 reqs=5 ms=350.6789 cg_mode=NONE
+  block 2: rows=2058 reqs=5 ms=296.2272 cg_mode=NONE
+  block 3: rows=2060 reqs=5 ms=300.2754 cg_mode=NONE
+  block 4: rows=2058 reqs=5 ms=296.6469 cg_mode=NONE
+  block 5: rows=2059 reqs=5 ms=304.6483 cg_mode=NONE
+  block 6: rows=2060 reqs=5 ms=299.5714 cg_mode=NONE
+  block 7: rows=2058 reqs=5 ms=300.2084 cg_mode=NONE
+  block 8: rows=2060 reqs=5 ms=300.7254 cg_mode=NONE
+  block 9: rows=2060 reqs=5 ms=302.5663 cg_mode=NONE
+  block 10: rows=2056 reqs=5 ms=300.2583 cg_mode=NONE
+  block 11: rows=2056 reqs=5 ms=303.8345 cg_mode=NONE
+  block 12: rows=2060 reqs=5 ms=306.6853 cg_mode=NONE
+  other wall lines:
+    rows=528 reqs=16 ms=180.7793
+    rows=1 reqs=1 ms=35.2698
+    rows=528 reqs=16 ms=164.6676
+    rows=47 reqs=1 ms=108.1169
+    rows=144 reqs=4 ms=140.416
+    rows=1069 reqs=5 ms=271.0536
+
+=== WEAVE e3_steps blocks (tier..tier+64) per block ===
+-- tier8192-weave20: total_woven_blocks=5 blocks_in_range=3
+  block 1: main[(rows=8192,reqs=1,slice=[0, 20],ms=852.4995)] tail[(rows=8192,reqs=1,slice=[20, 40],ms=16.1084)] decode[(n=1,ms=36.4674,rows=10,reqs=4)] block_wall=905.08 longest_wait=888.97
+  block 2: main[(rows=8192,reqs=1,slice=[0, 20],ms=827.3699)] tail[(rows=8192,reqs=1,slice=[20, 40],ms=7.3808)] decode[(n=1,ms=37.7946,rows=10,reqs=4)] block_wall=872.55 longest_wait=865.16
+  block 3: main[(rows=8192,reqs=1,slice=[0, 20],ms=833.5156)] tail[(rows=8192,reqs=1,slice=[20, 40],ms=7.8225)] decode[(n=1,ms=40.6983,rows=11,reqs=4)] block_wall=882.04 longest_wait=874.21
+  other woven blocks:
+    slices=[(141, 3, [0, 20], 73.2185), (141, 3, [20, 40], 76.1595)] decodes=[(6, 23.6142)]
+    slices=[(1057, 1, [0, 20], 187.2155), (1057, 1, [20, 40], 83.2631)] decodes=[(12, 37.3932)]
+-- tier2048-weave20: total_woven_blocks=14 blocks_in_range=12
+  block 1: main[(rows=2048,reqs=1,slice=[0, 20],ms=316.0453)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=9.1872)] decode[(n=1,ms=38.4414,rows=12,reqs=4)] block_wall=363.67 longest_wait=354.49
+  block 2: main[(rows=2048,reqs=1,slice=[0, 20],ms=265.7061)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.3409)] decode[(n=1,ms=34.7166,rows=11,reqs=4)] block_wall=302.76 longest_wait=300.42
+  block 3: main[(rows=2048,reqs=1,slice=[0, 20],ms=267.1388)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.2612)] decode[(n=1,ms=33.4079,rows=8,reqs=4)] block_wall=302.81 longest_wait=300.55
+  block 4: main[(rows=2048,reqs=1,slice=[0, 20],ms=267.4238)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.1684)] decode[(n=1,ms=39.0172,rows=12,reqs=4)] block_wall=308.61 longest_wait=306.44
+  block 5: main[(rows=2048,reqs=1,slice=[0, 20],ms=265.9449)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.2313)] decode[(n=1,ms=40.1181,rows=10,reqs=4)] block_wall=308.29 longest_wait=306.06
+  block 6: main[(rows=2048,reqs=1,slice=[0, 20],ms=265.6729)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.0991)] decode[(n=1,ms=34.6571,rows=11,reqs=4)] block_wall=302.43 longest_wait=300.33
+  block 7: main[(rows=2048,reqs=1,slice=[0, 20],ms=268.2303)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.2051)] decode[(n=1,ms=36.6718,rows=8,reqs=4)] block_wall=307.11 longest_wait=304.9
+  block 8: main[(rows=2048,reqs=1,slice=[0, 20],ms=265.4229)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.2826)] decode[(n=1,ms=41.4595,rows=12,reqs=4)] block_wall=309.17 longest_wait=306.88
+  block 9: main[(rows=2048,reqs=1,slice=[0, 20],ms=271.7535)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.0126)] decode[(n=1,ms=40.0279,rows=11,reqs=4)] block_wall=313.79 longest_wait=311.78
+  block 10: main[(rows=2048,reqs=1,slice=[0, 20],ms=270.2737)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.0925)] decode[(n=1,ms=38.5569,rows=11,reqs=4)] block_wall=310.92 longest_wait=308.83
+  block 11: main[(rows=2048,reqs=1,slice=[0, 20],ms=272.6337)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.3113)] decode[(n=1,ms=37.1288,rows=8,reqs=4)] block_wall=312.07 longest_wait=309.76
+  block 12: main[(rows=2048,reqs=1,slice=[0, 20],ms=272.9845)] tail[(rows=2048,reqs=1,slice=[20, 40],ms=2.278)] decode[(n=1,ms=39.8452,rows=11,reqs=4)] block_wall=315.11 longest_wait=312.83
+  other woven blocks:
+    slices=[(141, 3, [0, 20], 72.4112), (141, 3, [20, 40], 76.0266)] decodes=[(6, 23.6187)]
+    slices=[(1057, 1, [0, 20], 185.7421), (1057, 1, [20, 40], 81.7751)] decodes=[(10, 38.9765)]
+
+=== e3_prepare_global_kv (per arm) ===
+-- tier8192-noweave: lines=8
+    rows=3904 ms=0.4717
+    rows=7808 ms=0.8835
+    rows=15616 ms=1.1651
+    rows=16410 ms=1.2255
+    rows=8202 ms=0.69
+    rows=8203 ms=0.7473
+    rows=8200 ms=0.7094
+    rows=1067 ms=0.1636
+-- tier8192-weave20: lines=8
+    rows=3904 ms=0.4811
+    rows=7808 ms=0.8783
+    rows=15616 ms=1.2644
+    rows=16410 ms=0.9921
+    rows=8192 ms=4.3502
+    rows=8192 ms=2.19
+    rows=8192 ms=2.5976
+    rows=1057 ms=1.4949
+-- tier2048-noweave: lines=17
+    rows=3904 ms=0.4799
+    rows=7808 ms=0.8869
+    rows=15616 ms=1.1599
+    rows=16410 ms=1.6658
+    rows=2060 ms=0.2363
+    rows=2058 ms=0.6029
+    rows=2060 ms=0.2171
+    rows=2058 ms=0.2916
+    rows=2059 ms=0.2343
+    rows=2060 ms=0.2343
+    rows=2058 ms=0.2527
+    rows=2060 ms=0.2414
+    rows=2060 ms=0.2495
+    rows=2056 ms=0.2957
+    rows=2056 ms=0.2455
+    rows=2060 ms=0.2541
+    rows=1069 ms=0.1585
+-- tier2048-weave20: lines=17
+    rows=3904 ms=0.482
+    rows=7808 ms=1.1429
+    rows=15616 ms=1.1976
+    rows=16410 ms=1.3709
+    rows=2048 ms=2.0422
+    rows=2048 ms=1.5006
+    rows=2048 ms=1.423
+    rows=2048 ms=1.3341
+    rows=2048 ms=1.3812
+    rows=2048 ms=1.2706
+    rows=2048 ms=1.344
+    rows=2048 ms=1.4692
+    rows=2048 ms=1.1867
+    rows=2048 ms=1.2788
+    rows=2048 ms=1.4599
+    rows=2048 ms=1.4724
+    rows=1057 ms=1.416

@@ -1,0 +1,10 @@
+529584 python3 /home/colin/rt1218t/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_8c766e1395b7",
+  "since": "2026-12-18T05:39:04Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-18T05:39:04Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S1 tier-2048 x cut-20 weave GPU probe window (overlay on image spark-ds41f:copy31-image-1, arms experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-tier{8192,2048}-{noweave,weave20}-dev.json, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-18-s1-layer-slice-mvp/window-brief-tier2048-weave20.md; owner opened the window"
+}

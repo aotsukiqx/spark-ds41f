@@ -1,0 +1,3 @@
+include ../../2026-12-16-copy31-image/vllm/series
+0883-prefill-layer-weave-cut20.patch
+0884-prefill-layer-weave-cuts.patch

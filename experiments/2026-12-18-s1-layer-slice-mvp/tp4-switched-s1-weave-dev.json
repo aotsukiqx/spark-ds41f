@@ -1,0 +1,82 @@
+{
+  "notes": "S1 prefill-layer-weave probe arm, overlay only (no new image): the production recipe (config/cluster.json, shape tp4-switched-eb1a, image spark-ds41f:copy31-image-1, seven copy31 switches) with the 12 patched vLLM Python files bind-mounted read-only over /opt/spark-ds41f/candidate/vllm/ (first on PYTHONPATH) from experiments/2026-12-18-s1-layer-slice-mvp/screen/, VLLM_SERVER_DEV_MODE=1 (the probe suite's dev line), and SPARK_DS41F_PREFILL_LAYER_SLICES=20 enabling the weave at the CED boundary. The screen copies are byte-identical to the locked tree of the S1 experiment's own upstreams lock (0883-prefill-layer-weave-cut20 on copy31).",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "mounts": [
+        [
+          "{checkout}/cache",
+          "/cache",
+          "rw"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/model.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/model.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/model_state.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/model_state.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/prefill_weave.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/prefill_weave.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/output.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/output.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/scheduler.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/core.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/abstract.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/executor/abstract.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/multiproc_executor.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/executor/multiproc_executor.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/uniproc_executor.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/executor/uniproc_executor.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/model_runner.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/gpu_worker.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu_worker.py",
+          "ro"
+        ],
+        [
+          "{checkout}/experiments/2026-12-18-s1-layer-slice-mvp/screen/worker_base.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/worker_base.py",
+          "ro"
+        ]
+      ]
+    },
+    "environment": {
+      "SPARK_DS41F_PREFILL_LAYER_SLICES": "20",
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

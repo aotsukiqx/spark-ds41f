@@ -1,0 +1,11 @@
+{
+  "notes": "S1 prefill-layer-weave probe arm with the E1 reference full forward disabled (overlay only, no new image): extends tp4-switched-s1-weave-probe-dev.json unchanged (same 13 bind mounts, weave/probe/dev environment) and adds SPARK_DS41F_WEAVE_PROBE_E1=0 at set.environment so the long prompt runs pure weave without running the reference forward or re-staging disk Engram rows. Used for Boot B' (5.2b) and its repeat (5.4b) when 5.2 crashes at the long prompt.",
+  "extends": {
+    "config": "experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_WEAVE_PROBE_E1": "0"
+    }
+  }
+}

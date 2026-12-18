@@ -1,0 +1,171 @@
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "prefill", "ms": 183.503, "name": "e3_steps", "reqs": 16, "rows": 528}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 87.4987, "name": "e3_steps", "reqs": 16, "rows": 122}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 52.9515, "name": "e3_steps", "reqs": 2, "rows": 33}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.0185, "name": "e3_steps", "reqs": 2, "rows": 2}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "prefill", "ms": 35.8326, "name": "e3_steps", "reqs": 1, "rows": 1}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 60.3134, "name": "e3_steps", "reqs": 1, "rows": 32}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.6075, "name": "e3_steps", "reqs": 1, "rows": 1}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 72.9633, "name": "e3_steps", "reqs": 16, "rows": 183}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 60.4124, "name": "e3_steps", "reqs": 16, "rows": 244}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 81.1404, "name": "e3_steps", "reqs": 16, "rows": 488}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 125.3115, "name": "e3_steps", "reqs": 16, "rows": 976}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 321.0759, "name": "e3_steps", "reqs": 16, "rows": 1952}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 435.7831, "name": "e3_steps", "reqs": 16, "rows": 3904}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 599.4297, "name": "e3_steps", "reqs": 16, "rows": 7808}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 1018.0902, "name": "e3_steps", "reqs": 16, "rows": 15616}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 1066.7291, "name": "e3_steps", "reqs": 16, "rows": 16410}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "prefill", "ms": 165.5261, "name": "e3_steps", "reqs": 16, "rows": 528}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 70.8292, "name": "e3_steps", "reqs": 16, "rows": 122}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 46.3013, "name": "e3_steps", "reqs": 2, "rows": 33}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 18.2545, "name": "e3_steps", "reqs": 2, "rows": 2}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "kind": "prefill", "ms": 108.2502, "name": "e3_steps", "reqs": 1, "rows": 47}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 72.4112, "name": "e3_steps", "reqs": 3, "rows": 141, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 23.6187, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 76.0266, "name": "e3_steps", "reqs": 3, "rows": 141, "slice": [20, 40]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.3718, "name": "e3_steps", "reqs": 4, "rows": 20}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.6991, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.3157, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.3541, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.178, "name": "e3_steps", "reqs": 4, "rows": 16}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 46.9574, "name": "e3_steps", "reqs": 4, "rows": 23}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 46.0147, "name": "e3_steps", "reqs": 4, "rows": 20}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.825, "name": "e3_steps", "reqs": 4, "rows": 20}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.3578, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.0159, "name": "e3_steps", "reqs": 4, "rows": 16}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 37.5795, "name": "e3_steps", "reqs": 4, "rows": 19}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.8044, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.2062, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.1844, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 41.6928, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.6108, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.3887, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.0356, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 41.3499, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 40.8411, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 46.2549, "name": "e3_steps", "reqs": 4, "rows": 15}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.2308, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.832, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 34.356, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.2991, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.9946, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 31.5384, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.3468, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.4737, "name": "e3_steps", "reqs": 4, "rows": 16}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.5636, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 41.6049, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 40.3964, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.2715, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.0111, "name": "e3_steps", "reqs": 4, "rows": 14}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.3615, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.4805, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 31.9373, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 37.7033, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.2484, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 48.3182, "name": "e3_steps", "reqs": 4, "rows": 15}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 40.5715, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 316.0453, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 38.4414, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 9.1872, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 265.7061, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 34.7166, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.3409, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 267.1388, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 33.4079, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.2612, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 267.4238, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 39.0172, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.1684, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 265.9449, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 40.1181, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.2313, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 265.6729, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 34.6571, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.0991, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 268.2303, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 36.6718, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.2051, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 265.4229, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 41.4595, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.2826, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 271.7535, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 40.0279, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.0126, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 270.2737, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 38.5569, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.0925, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 272.6337, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 37.1288, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.3113, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 272.9845, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 39.8452, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 2.278, "name": "e3_steps", "reqs": 1, "rows": 2048, "slice": [20, 40]}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 0, "kind": "weave_slice", "ms": 185.7421, "name": "e3_steps", "reqs": 1, "rows": 1057, "slice": [0, 20]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "weave_decode", "ms": 38.9765, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "NONE", "cudagraph_runtime_mode": null, "index": 1, "kind": "weave_slice", "ms": 81.7751, "name": "e3_steps", "reqs": 1, "rows": 1057, "slice": [20, 40]}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 53.1475, "name": "e3_steps", "reqs": 5, "rows": 20}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.0356, "name": "e3_steps", "reqs": 5, "rows": 19}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.1857, "name": "e3_steps", "reqs": 5, "rows": 13}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 34.2423, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.1572, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.6839, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.5639, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.2587, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 37.5828, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.7932, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.209, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.1204, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 30.9696, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.7826, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 30.1677, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 31.833, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.9179, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 34.7839, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.1263, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 34.0653, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 34.9919, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.2683, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.2278, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 37.3516, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 35.9651, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.2371, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 31.8214, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.7878, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 36.1164, "name": "e3_steps", "reqs": 4, "rows": 10}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.8413, "name": "e3_steps", "reqs": 4, "rows": 16}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.9865, "name": "e3_steps", "reqs": 4, "rows": 18}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 42.6924, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.4738, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.8368, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.0668, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 32.3288, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.2433, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.101, "name": "e3_steps", "reqs": 4, "rows": 15}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 43.7654, "name": "e3_steps", "reqs": 4, "rows": 15}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.5049, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.8932, "name": "e3_steps", "reqs": 4, "rows": 8}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 41.48, "name": "e3_steps", "reqs": 4, "rows": 14}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.0132, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 40.0341, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.8037, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 38.8195, "name": "e3_steps", "reqs": 4, "rows": 12}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 39.1063, "name": "e3_steps", "reqs": 4, "rows": 11}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 33.1476, "name": "e3_steps", "reqs": 3, "rows": 9}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 28.9461, "name": "e3_steps", "reqs": 3, "rows": 7}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 30.1225, "name": "e3_steps", "reqs": 3, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.8718, "name": "e3_steps", "reqs": 2, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.1612, "name": "e3_steps", "reqs": 2, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.7868, "name": "e3_steps", "reqs": 2, "rows": 4}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 29.6794, "name": "e3_steps", "reqs": 2, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 22.3378, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 21.3994, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.5518, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.5878, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 18.9001, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 26.7953, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 20.1842, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 26.6796, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 26.2988, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 19.1511, "name": "e3_steps", "reqs": 1, "rows": 6}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.0399, "name": "e3_steps", "reqs": 1, "rows": 5}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 24.3806, "name": "e3_steps", "reqs": 1, "rows": 4}
+{"cg_mode": "FULL", "cudagraph_runtime_mode": null, "kind": "decode", "ms": 18.1736, "name": "e3_steps", "reqs": 1, "rows": 2}

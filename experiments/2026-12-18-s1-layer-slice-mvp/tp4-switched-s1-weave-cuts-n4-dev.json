@@ -1,0 +1,11 @@
+{
+  "notes": "S1 prefill-layer-weave multicut probe arm N=4 (cuts=6,11,15): extends tp4-switched-s1-weave-noe1-dev.json (same 13 overlay bind mounts, weave/probe/dev environment, E1 off) and adds SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS=6,11,15 at set.environment. Slices 0-6 / 6-11 / 11-15 / 15-40, three decode substeps between them.",
+  "extends": {
+    "config": "experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-noe1-dev.json"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS": "6,11,15"
+    }
+  }
+}

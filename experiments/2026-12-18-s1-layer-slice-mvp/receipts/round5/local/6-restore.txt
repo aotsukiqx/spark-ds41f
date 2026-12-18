@@ -1,0 +1,57 @@
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-noe1-dev.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1
+shape:   new engine
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched d076472614fc879ba10216264d25ceb4f3debd2dacbc4d91dbbf46b8b8bfa01f (+1.7s)
+spark-2fe7: launched 54ef49725553ab7e7e834122888caa71727d8d2377a468d0ecd1bdf3707badd3 (+1.5s)
+spark-141e: launched ea9843918c7a88adeda398f3f84cc826fe83d9c29e2da64e59489861f4da416b (+1.4s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 45825d99d3c68e636c3ced0200535bf8c43a4810d56f667639280b854061f530 (+2.2s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +81.8s
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+82.0s)
+start rc=0
+spark-eb1a image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json running=true
+2
+spark-141e image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json running=true
+2
+spark-a89f image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json running=true
+2
+spark-2fe7 image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json running=true
+2
+health 200
+"root":"/hub/DeepSeek-V4.1-Flash-1214"
+WARN: recommend: install 64kb page kernel (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo scripts/install-64k-kernel
+WARN: recommend: install memory-saver (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-memory-saver
+WARN: recommend: management port off wireless (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo nmcli radio wifi off
+WARN: recommend: install fan-control (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-fan-control
+WARN: recommend: disable idle desktop services and boot splash (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/host-recovery apply
+WARN: recommend: defragment model weight shards (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: bin/spark doctor --fragmentation-commands
+configuration OK; live cluster matches with 6 warnings
+doctor-live rc=0
+weave-probe removed

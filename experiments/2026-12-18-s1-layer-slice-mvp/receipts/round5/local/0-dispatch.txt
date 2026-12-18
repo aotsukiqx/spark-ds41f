@@ -1,0 +1,4 @@
+WINDOW_SHA=497078b37f25c42dbed8e035588a4e095798cfe1
+WINDOW_HARD_MIN=120
+HOLD_END=remove
+5-2b receipts (only if 5.2 crashes): 5-2b-noe1-boot-b 5-2b-noe1-driver-b; repeat: 5-4b-noe1-boot-c 5-4b-noe1-driver-c

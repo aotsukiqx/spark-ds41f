@@ -1,0 +1,33 @@
+2026-12-18T05:38:41Z
+NO HOLD
+health 200
+models_root=/hub/DeepSeek-V4.1-Flash-1214
+weave_probe_cache=absent
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+image spark-ds41f:copy31-image-1 id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile config/cluster.json running true
+weave_dev_env_lines=0
+engram_reused_lines=2
+engram_written_zero_lines=2
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+image spark-ds41f:copy31-image-1 id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile config/cluster.json running true
+weave_dev_env_lines=0
+engram_reused_lines=2
+engram_written_zero_lines=2
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+image spark-ds41f:copy31-image-1 id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile config/cluster.json running true
+weave_dev_env_lines=0
+engram_reused_lines=2
+engram_written_zero_lines=2
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+image spark-ds41f:copy31-image-1 id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile config/cluster.json running true
+weave_dev_env_lines=0
+engram_reused_lines=2
+engram_written_zero_lines=2
+spark-eb1a watchdog=inactive
+spark-eb1a watchdog=inactive
+spark-141e watchdog=inactive
+spark-141e watchdog=inactive
+spark-a89f watchdog=inactive
+spark-a89f watchdog=inactive
+spark-2fe7 watchdog=inactive
+spark-2fe7 watchdog=inactive
