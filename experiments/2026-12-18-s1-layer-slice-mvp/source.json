@@ -163,9 +163,9 @@
       "decode-rope-empty-index-slice",
       "dspark-truncated-depth-cudagraph"
     ],
-    "patch_head": "a202a32d264e3e990f229338506b4296c76b4f3c",
-    "expected_tree": "f3528033e66890effe6ca3d220d0acf4ff302835",
-    "patchset_sha256": "27f5597e58a88c79bad524db59fe2796b87833f3fadd723ec569e24e69f8cae5",
+    "patch_head": "7608d714a267f37c8e32dcfedde28dd8c4e88bc2",
+    "expected_tree": "a904dc0174fdd7330db872731d557cb947db6680",
+    "patchset_sha256": "4248ac0dde54b9f05412075a20f6b18ae4f4d7ba03327f02d05fe65231402afa",
     "patch_count": 749
   },
   "nccl": {
