@@ -65,9 +65,9 @@ def main():
     calls = []
     gpu_samples = [{"where": "start", "time_utc": now_utc(), **nvidia_smi_sample()}]
     for i in range(args.calls):
-        pre = sample_cov(args.health_url)
+        pre = sample_cov(args.metrics_url)
         us, wall = timed_call(fn, ev0, ev1)
-        post = sample_cov(args.health_url)
+        post = sample_cov(args.metrics_url)
         calls.append({
             "i": i,
             "us": us,

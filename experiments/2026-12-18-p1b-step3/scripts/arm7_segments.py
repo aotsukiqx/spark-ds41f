@@ -71,14 +71,14 @@ def main():
             hh = curl_health(args.health_url)
             if hh["returncode"] != 0 or hh["http_code"] != "200":
                 raise RuntimeError(f"health check failed before {group} pair {i}")
-            pre = sample_cov(args.health_url)
+            pre = sample_cov(args.metrics_url)
             if order == "AB":
                 d_us, f_us, w_a = run_baseline_segments(ev0, ev1, ev2, ev3)
                 b_us, _ = timed_call(run_candidate)
             else:
                 b_us, _ = timed_call(run_candidate)
                 d_us, f_us, w_a = run_baseline_segments(ev0, ev1, ev2, ev3)
-            post = sample_cov(args.health_url)
+            post = sample_cov(args.metrics_url)
             pair = {
                 "pair_index": i,
                 "group": group,

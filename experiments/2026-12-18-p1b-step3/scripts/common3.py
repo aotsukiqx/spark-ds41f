@@ -77,6 +77,10 @@ def add_common_args(ap: argparse.ArgumentParser) -> argparse.ArgumentParser:
         "--health-url",
         default=os.environ.get("P1B_HEALTH_URL", "http://172.17.0.1:8000/health"),
     )
+    ap.add_argument(
+        "--metrics-url",
+        default=os.environ.get("P1B_METRICS_URL", "http://172.17.0.1:8000/metrics"),
+    )
     return ap
 
 

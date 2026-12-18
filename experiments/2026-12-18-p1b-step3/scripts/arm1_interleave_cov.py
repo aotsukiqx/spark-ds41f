@@ -69,11 +69,11 @@ def run_group(group, order, n_pairs, fns, args, diag, ref, out_base, out_cand,
         h = curl_health(url)
         if h["returncode"] != 0 or h["http_code"] != "200":
             raise RuntimeError(f"health check failed before {group} pair {i}: {h}")
-        pre = sample_cov(url)
+        pre = sample_cov(args.metrics_url)
         t_first, w_first = timed_call(run_first, ev0, ev1)
-        mid = sample_cov(url)
+        mid = sample_cov(args.metrics_url)
         t_second, w_second = timed_call(run_second, ev2, ev3)
-        post = sample_cov(url)
+        post = sample_cov(args.metrics_url)
         d1 = metrics_delta(pre, mid)
         d2 = metrics_delta(mid, post)
         dpair = metrics_delta(pre, post)
@@ -146,7 +146,7 @@ def main():
         run_candidate()
         torch.cuda.synchronize()
 
-    cov0 = sample_cov(args.health_url)
+    cov0 = sample_cov(args.metrics_url)
     gpu_samples = [{"where": "start", "time_utc": now_utc(), **nvidia_smi_sample()}]
 
     forward = run_group("forward", "AB", args.pairs,
@@ -155,7 +155,7 @@ def main():
     reverse = run_group("reverse", "BA", args.pairs,
                         (run_candidate, run_baseline), args, args.diag,
                         ref, out_base, out_cand, gates, gpu_samples)
-    cov1 = sample_cov(args.health_url)
+    cov1 = sample_cov(args.metrics_url)
     gpu_samples.append({"where": "end", "time_utc": now_utc(), **nvidia_smi_sample()})
 
     result = {
@@ -167,7 +167,7 @@ def main():
             "pairs_per_order": args.pairs,
             "warmup_calls_each": args.warmup,
             "slow_boundary_us": SLOW_US,
-            "covariates_per_call": "curl /metrics + /proc/meminfo + /proc/pressure/memory brackets pre/mid/post around every call (mid sits between the pair's two calls)",
+            "covariates_per_call": "curl /metrics (vllm counters) + /proc/meminfo + /proc/pressure/memory brackets pre/mid/post around every call (mid sits between the pair's two calls); health check separately per pair",
             "timer": "torch.cuda.Event, 4 events per pair, one torch.cuda.synchronize() between the pair's two calls",
             "clock_locked": False,
             "health_url_inside_container": args.health_url,
