@@ -1,0 +1,20 @@
+{
+  "notes": "P1a candidate image arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, 1214 weights, seven copy31 switches) on candidate image spark-ds41f:prefill-p1a-1, which adds vLLM 0877 on top of 0876: grouped_fp8_fp4_gemm's pass_configs no longer sets TL_DISABLE_WARP_SPECIALIZED. vLLM 0001..0877 (749 patches, patch head b1650520dc20, tree 657e89c50f61).",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:prefill-p1a-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "657e89c50f61cd478e17fccce4e1b18176943198",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+        "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-17-prefill-p1a-p2-prep/upstreams.lock.json"
+  }
+}

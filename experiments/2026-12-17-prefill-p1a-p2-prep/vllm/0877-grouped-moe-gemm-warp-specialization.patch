@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Christopher Owen <3221756+christopherowen@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 14:05:00 +0000
+Subject: [PATCH] perf(dsv41,moe): re-enable warp specialization in the grouped
+ MoE GEMM
+
+The grouped expert GEMM (grouped_fp8_fp4_gemm) has carried
+TL_DISABLE_WARP_SPECIALIZED since the TileLang kernel family landed in vLLM
+0027/0029 (2026-10-03) with no recorded benchmark or failure attached to it.
+The only documented SM121 warp-specialization race in the repository was in
+short MXFP8 tiles (16-row, cp.async scale staging from a subset of producer
+threads; 0 at block_N=128), and TileLang is now v0.1.16 with the local
+synchronization backports (unsafe wait relaxation, producer store publication,
+consumer fences, multi-warp rendezvous and exact wait counts).
+
+Remove TL_DISABLE_WARP_SPECIALIZED from grouped_fp8_fp4_gemm's pass_configs and
+keep its other two pass settings. The kernel's K pipeline is hand-unrolled
+with explicit TMA/cp.async barriers rather than a T.Pipelined loop, so TileLang's
+warp-specialization pass may or may not transform it; the candidate window
+compares the produced kernel and outputs against the same-day production arm.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354
+with the spark-ds41f site series through 0876.
+Rationale: the disable has no recorded justification and now gates the prefill
+expert GEMM (64-row tiles) as well as decode.
+Quality: configuration only; outputs must stay bit-identical, checked by the
+determinism gate and the candidate window's suites.
+Tests: existing grouped-MoE kernel tests (tests/kernels/moe/test_deepseek_v41_tilelang_moe.py);
+no test file added, so config/release-tests.json is unchanged.
+Upstream status: local candidate, not submitted.
+---
+diff --git a/vllm/models/deepseek_v4_1/tilelang/moe.py b/vllm/models/deepseek_v4_1/tilelang/moe.py
+index 0b6e29c..945921e 100644
+--- a/vllm/models/deepseek_v4_1/tilelang/moe.py
++++ b/vllm/models/deepseek_v4_1/tilelang/moe.py
+@@ -855,7 +855,6 @@ __device__ __forceinline__ void __tl_fused_swiglu_epilogue(
+ 
+ @tilelang.jit(
+     pass_configs={
+-        tilelang.PassConfigKey.TL_DISABLE_WARP_SPECIALIZED: True,
+         tilelang.PassConfigKey.TL_DISABLE_THREAD_STORAGE_SYNC: True,
+         tilelang.PassConfigKey.TL_DISABLE_SAFE_MEMORY_ACCESS: True,
+     },

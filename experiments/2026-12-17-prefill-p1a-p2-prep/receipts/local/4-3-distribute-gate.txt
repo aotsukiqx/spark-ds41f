@@ -1,0 +1,6 @@
+rc=0 start=2026-12-17T15:58:52Z end=2026-12-17T16:04:53Z
+spark-eb1a: spark-ds41f:prefill-p1a-1 is already present
+spark-141e: loaded spark-ds41f:prefill-p1a-1
+spark-a89f: loaded spark-ds41f:prefill-p1a-1
+spark-2fe7: loaded spark-ds41f:prefill-p1a-1
+distribute gate ok
