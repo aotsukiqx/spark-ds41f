@@ -1,0 +1,63 @@
+{
+  "annotate_l2": true,
+  "bands": 40,
+  "baseline_out_sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+  "ctas": 48,
+  "diag_skip_epilogue": false,
+  "diag_skip_gemm": true,
+  "elapsed_s": 1797576744.9143846,
+  "epilogue_split": true,
+  "evict_first": false,
+  "first_mismatch": {
+    "candidate_bits_hex": "0x3dfb",
+    "candidate_value": 0.12255859375,
+    "col": 0,
+    "mismatch_count": 83370801,
+    "reference_bits_hex": "0x3f70",
+    "reference_value": 0.9375,
+    "row": 0
+  },
+  "gpu_peak_mib": 2425.27685546875,
+  "hidden": 5120,
+  "live_rows": 97728,
+  "mode": "a1",
+  "name": "a1_diag_epi_split_ann",
+  "out_sha256": "fa0075ad8f53648bd571673e205f886052edad38e837799194118fa283706a9d",
+  "ratio_vs_baseline_15484": 0.27346008971383545,
+  "rows": 16288,
+  "seed": 20261218,
+  "sha_match": false,
+  "stages": 3,
+  "threads": 128,
+  "tiles_per_phase": [
+    392,
+    398,
+    391,
+    403,
+    391,
+    398
+  ],
+  "timing": {
+    "iters": 8,
+    "max_us": 4815.328121185303,
+    "mean_us": 4309.988021850586,
+    "median_us": 4234.256029129028,
+    "min_us": 4222.080230712891,
+    "p10_us": 4223.625659942627,
+    "p90_us": 4441.382312774658,
+    "raw_us": [
+      4242.527961730957,
+      4236.89603805542,
+      4231.616020202637,
+      4226.047992706299,
+      4224.287986755371,
+      4281.119823455811,
+      4815.328121185303,
+      4222.080230712891
+    ],
+    "warmup": 2
+  },
+  "torch_equal": false,
+  "total_tiles": 2373,
+  "use_discard": true
+}
