@@ -1,0 +1,14 @@
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263] Traceback (most recent call last):
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263]     return self._start_weave_slice(
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py", line 4879, in _start_weave_slice
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263] RuntimeError: prefill layer weave requires no KV/EC connector and no DBO
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263] Traceback (most recent call last):
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263]     return self._start_weave_slice(
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py", line 4879, in _start_weave_slice
+(Worker_TP0 pid=134) ERROR 12-18 01:28:20 [multiproc_executor.py:1263] RuntimeError: prefill layer weave requires no KV/EC connector and no DBO
+(EngineCore pid=98) ERROR 12-18 01:28:20 [core.py:1866] Traceback (most recent call last):
+(APIServer pid=1) ERROR 12-18 01:28:20 [async_llm.py:1008] Traceback (most recent call last):
+(APIServer pid=1) ERROR 12-18 01:28:20 [vllm_error.py:56] Traceback (most recent call last):
+(APIServer pid=1) ERROR 12-18 01:28:20 [vllm_error.py:56] Traceback (most recent call last):
+(APIServer pid=1) ERROR 12-18 01:28:20 [vllm_error.py:56] Traceback (most recent call last):
+(APIServer pid=1) ERROR 12-18 01:28:20 [vllm_error.py:56] Traceback (most recent call last):

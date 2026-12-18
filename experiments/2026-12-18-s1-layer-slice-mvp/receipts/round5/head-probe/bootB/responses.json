@@ -1,0 +1,52 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "results": [
+    {
+      "error": "HTTPError: HTTP Error 500: Internal Server Error",
+      "http_body": "{\"error\":{\"message\":\"EngineCore encountered an issue. See stack trace (above) for the root cause.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+      "id": "decoder-0",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": false,
+      "secs": 16.793
+    },
+    {
+      "error": "HTTPError: HTTP Error 500: Internal Server Error",
+      "http_body": "{\"error\":{\"message\":\"EngineCore encountered an issue. See stack trace (above) for the root cause.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+      "id": "decoder-1",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": false,
+      "secs": 16.793
+    },
+    {
+      "error": "HTTPError: HTTP Error 500: Internal Server Error",
+      "http_body": "{\"error\":{\"message\":\"EngineCore encountered an issue. See stack trace (above) for the root cause.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+      "id": "decoder-2",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": false,
+      "secs": 16.792
+    },
+    {
+      "error": "HTTPError: HTTP Error 500: Internal Server Error",
+      "http_body": "{\"error\":{\"message\":\"EngineCore encountered an issue. See stack trace (above) for the root cause.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+      "id": "decoder-3",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": false,
+      "secs": 16.792
+    },
+    {
+      "error": "HTTPError: HTTP Error 500: Internal Server Error",
+      "http_body": "{\"error\":{\"message\":\"EngineCore encountered an issue. See stack trace (above) for the root cause.\",\"type\":\"InternalServerError\",\"param\":null,\"code\":500}}",
+      "id": "long",
+      "kind": "long",
+      "max_tokens": 4,
+      "ok": false,
+      "secs": 15.289
+    }
+  ],
+  "url": "http://127.0.0.1:8000",
+  "wall_secs": 16.794
+}

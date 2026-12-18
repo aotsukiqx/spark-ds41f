@@ -1,5 +1,7 @@
 # S1 按层切片 MVP 离线备件（2026-12-18，item 118 实施）
 
+状态：round-5 results recorded at `497078b37f25c42dbed8e035588a4e095798cfe1`（WINDOW_SHA；见 L.7 与 `receipts/round5/`）。
+
 离线准备，未接触任何节点、未 ssh/scp/sftp/rsync、未跑 docker、未开窗口、未建镜像、未 deploy、未 push origin、未建 PR。
 基线分支 `fork/site/on-main` = `79bcacbfc6c59f7f27774a30dab8d9dacf708f76`（release 1214-copy31 的 promotion commit），工作分支
 `aotsukiqx/s1-layer-slice-mvp`。生产基座 `spark-ds41f:copy31-image-1`（vLLM 0001..0876，748 补丁；1214 权重）。
@@ -711,3 +713,501 @@ decode 掩码而把第一行当 decoding 采样出 2 个 token）**：
   `H_LOCK=9f64c1fb…`、`H_SRC=98a93ff8…`、`H_CAND=348e0a5c…`）不变。
 - 清理：跑完最终自检后删 `.work/`（prepared tree）、临时 `config/site.json`、`config/nodes-switched.local.json`；
   `git status --porcelain` 为空。
+
+## L.7 第 5 轮窗口结果（2026-12-18，item 119；E1 崩·B′ 过分支）
+
+回执入仓：`receipts/round5/`（73 个回执文件，610310 字节；来源、筛选、改名、未收清单见 `receipts/round5/README.md`）。
+本节数字从回执抄录，来源文件写在每条旁；仅 L.7.5 的三块均值与 L.7.11 的协调员算例是明确标注的派生值，worker 报告独有的数字
+（回执文件里没有的）单独标注「worker 报告」。
+
+### L.7.1 分支与用时
+
+- 分支：**E1 崩·B′ 过分支**（§5.2 长提示词崩 → §5.6 取证 → §5.2b B′ 通过 → §5.4b C′ → §5.5 B′ 报告 PASS → §6 恢复 → §7 收尾）。
+- 窗口提交 `WINDOW_SHA=497078b37f25c42dbed8e035588a4e095798cfe1`（`receipts/round5/local/0-dispatch.txt` 第 1 行；四节点 `3-relay.txt`）；
+  生产提交 `PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`（`1-prod-sha.txt` 末行；`6-restore.txt`）。
+- T0=`2026-12-18T04:26:00Z`（`receipts/round5/local/1-start.txt` 第 1 行；`vars.sh` 的 `T0=1797567960`）。
+- 本机回执最晚时间戳 `2026-12-18T04:39:34Z`（`7-final-state.txt` 第 1 行），距 T0 13 分 34 秒。worker_done 报告的收尾
+  `2026-12-18T04:40:13Z` 是 worker `date -u`（无对应本机回执文件），距 T0 **14 分 13 秒**（14.2 min）。
+  硬线 120 分钟（`0-dispatch.txt` `WINDOW_HARD_MIN=120`）。
+
+### L.7.2 Boot A（controlA）
+
+来源：`receipts/round5/local/5-1-control-boot.txt`、`5-1-control-driver.txt`、`receipts/round5/head-probe/control/responses.json`。
+
+- 启动：`start rc=0`；`API ready at +80.5s`；`cluster ready; memory guards are active on all nodes (+80.9s)`；
+  `boot gate ok (controlA)`，`boot rc=0`（文件首行 `2026-12-18T04:27:33Z`）。
+- 启动门统计行：
+  `reused_true=8 written_zero=8 written_positive=0 reused_false=0 running=4 image_ids=1 image=spark-ds41f:copy31-image-1 x4 profile_ok=4 cmd_1214=4 other_model_lines=0 dev_mode_lines=1 x4 dev_mode_lines=0 x0 switch_lines=7 x4 tier8192=4 threshold=16288 x4 batched=16384 x4 weave_env=none x4 probe_env=none x4 overlay_binds=0 x4 probe_sources=0 x4 weave_log_nodes=0`。
+- 驱动：`driver rc=0`；`responses_ok=True bad=[] long_prompt_tokens=25633`；`control gate ok`（`5-1-control-driver.txt` 第 2、6 行）。
+- greedy 基线：`head-probe/control/responses.json` 共 **5 条结果**（`decoder-0`..`decoder-3` + `long`），文件 **187 行**，5 条均 `ok=true`。
+
+### L.7.3 Boot B（weaveB，E1 开）崩溃
+
+来源：`receipts/round5/local/5-2-probe-boot-b.txt`、`5-2-probe-driver-b.txt`、`5-6-failed-weaveB.txt`、
+`receipts/round5/head-probe/bootB/`、`receipts/round5/failed/failed-weaveB-first-error.txt` 与四节点日志。
+
+- 启动：`start rc=0`；`API ready at +108.3s`；`cluster ready; memory guards are active on all nodes (+108.6s)`；
+  `boot gate ok (weaveB)`，`boot rc=0`（文件首行 `2026-12-18T04:29:18Z`）。
+- 启动门统计行：
+  `reused_true=8 written_zero=8 written_positive=0 reused_false=0 running=4 image_ids=1 image=spark-ds41f:copy31-image-1 x4 profile_ok=4 cmd_1214=4 other_model_lines=0 dev_mode_lines=1 x4 dev_mode_lines=0 x0 switch_lines=7 x4 tier8192=4 threshold=16288 x4 batched=16384 x4 weave_env=20 x4 probe_env=/cache/weave-probe x4 overlay_binds=13 x4 probe_sources=5 x4 weave_log_nodes=1`。
+- E1 141 行 `equal=true`：`receipts/round5/head-probe/bootB/e1_compare.jsonl` 仅 1 行（`tag=final`、`rows=141`、`reqs=3`、
+  `equal=true`；detail 内 tuple len 2：hidden `[141,5120]` bf16 `equal=true` + list len 3 的 3 个 `[141,5120]` bf16 `equal=true`）。
+  原文：
+  ```json
+  {"detail": {"equal": true, "items": [{"dtype": "torch.bfloat16", "equal": true, "kind": "tensor", "shape": [141, 5120], "shape_got": [141, 5120]}, {"equal": true, "items": [{"dtype": "torch.bfloat16", "equal": true, "kind": "tensor", "shape": [141, 5120], "shape_got": [141, 5120]}, {"dtype": "torch.bfloat16", "equal": true, "kind": "tensor", "shape": [141, 5120], "shape_got": [141, 5120]}, {"dtype": "torch.bfloat16", "equal": true, "kind": "tensor", "shape": [141, 5120], "shape_got": [141, 5120]}], "kind": "list", "len": 3}], "kind": "tuple", "len": 2}, "equal": true, "name": "e1_compare", "req_ids": ["chatcmpl-b4f81b8a42b78dd1-8e24a353", "chatcmpl-a35180ba68cff84b-a27bf5d8", "chatcmpl-80f63a392d560626-9b998804"], "reqs": 3, "rows": 141, "tag": "final"}
+  ```
+- 长提示词崩：`5-2-probe-driver-b.txt`：`driver rc=1`；`capture_before=1 capture_after=1`；
+  `e3_layers lines=54 last={"early": false, "layer": 13, "ms": 41.5725, "name": "e3_layers", "rows": 8192, "slice": [0, 20]}`；
+  `e3_phases lines=15 last={"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}`；
+  `ABORT: driver rc=1`。`head-probe/bootB/responses.json` 5 条全部 `ok=false`（`error="HTTPError: HTTP Error 500: Internal Server Error"`，
+  `secs` 16.793 / 16.793 / 16.792 / 16.792 / 15.289），长请求的 `prompt_token_ids_len=25633`
+  （`failed/failed-weaveB-spark-eb1a.log.txt:39`）。`e3_layers` 54 行 = 141-row 块 40 行 + 8192-row 块 L0..L13 共 14 行，
+  无 L14 行（崩在记录下一层时）。
+- 第一处报错原文（`failed/failed-weaveB-first-error.txt` 第 149–164 行；`spark-141e`/`spark-a89f`/`spark-2fe7` 首处
+  Traceback 均在各自日志行 82，栈尾相同）：
+  ```text
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py", line 5078, in _start_weave_slice
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     model_output, slice_state = inner.forward_prefill_slice(
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/model.py", line 2043, in forward_prefill_slice
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     early = self._prefill_slice_layers(state, slice_start, slice_end, ced_indices)
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/nvidia/model.py", line 1696, in _prefill_slice_layers
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     weave_probe.record_layer(
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/weave_probe.py", line 111, in record_layer
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     "ms": round(event_ms(start), 4),
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]                 ^^^^^^^^^^^^^^^
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/weave_probe.py", line 88, in event_ms
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     end.synchronize()
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]   File "/usr/local/lib/python3.12/dist-packages/torch/cuda/streams.py", line 254, in synchronize
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263]     super().synchronize()
+  (Worker_TP3 pid=1) ERROR 12-18 04:31:40 [multiproc_executor.py:1263] torch.AcceleratorError: CUDA error: unspecified launch failure
+  ```
+- 头节点 `EngineCore` 侧（`failed/failed-weaveB-first-error.txt` 第 41–61 行；日志 `failed-weaveB-spark-eb1a.log.txt:177..`）：
+  `[core.py:1866] EngineCore encountered a fatal error.` / `Traceback (most recent call last):` →
+  `core.py:1850 run_engine_core` → `core.py:1915 run_busy_loop` → `core.py:1976 _process_engine_step` →
+  `core.py:1073 step_with_batch_queue` → `core.py:921 _run_weave_step` → `core.py:891 _run_weave_slice` →
+  `multiproc_executor.py:558 execute_weave_slice`。`failed-weaveB-spark-eb1a.log.txt:220`：
+  `(EngineCore pid=100) ERROR 12-18 04:31:40 [core.py:1866] RuntimeError: Worker 2 failed with error 'CUDA error: unspecified launch failure`；
+  `:1053`：`(Worker_TP0 pid=136) ERROR 12-18 04:31:40 [multiproc_executor.py:1263] torch.AcceleratorError: CUDA error: unspecified launch failure`。
+- 四节点日志大小（`5-6-failed-weaveB.txt`；入仓改名 `.log.txt`）：`failed-weaveB-spark-eb1a.log` **171938** B、
+  `failed-weaveB-spark-2fe7.log` **37639** B、`failed-weaveB-spark-141e.log` **35313** B、`failed-weaveB-spark-a89f.log` **35312** B；
+  `failed-weaveB-first-error.txt` **63418** B。
+
+### L.7.4 Boot B′（weaveNoE1，E1 关）
+
+来源：`receipts/round5/local/5-2b-noe1-boot-b.txt`、`5-2b-noe1-driver-b.txt`、`receipts/round5/head-probe/bootB2/`。
+
+- 启动：`start rc=0`；`API ready at +102.4s`；`cluster ready; memory guards are active on all nodes (+102.7s)`；
+  `boot gate ok (weaveNoE1)`，`boot rc=0`（文件首行 `2026-12-18T04:32:05Z`）。统计行与 L.7.3 同值：
+  `weave_env=20 x4 probe_env=/cache/weave-probe x4 overlay_binds=13 x4 probe_sources=5 x4 weave_log_nodes=1`，
+  另有 `reused_true=8 written_zero=8 written_positive=0 reused_false=0 running=4 image_ids=1 image=spark-ds41f:copy31-image-1 x4 profile_ok=4 cmd_1214=4 other_model_lines=0 dev_mode_lines=1 x4 dev_mode_lines=0 x0 switch_lines=7 x4 tier8192=4 threshold=16288 x4 batched=16384 x4`。
+- 环境门：四节点 `probe_e1=1`（spark-eb1a / spark-141e / spark-a89f / spark-2fe7），`probe E1 env gate ok`（`5-2b-noe1-boot-b.txt` 末 5 行）。
+- 驱动：`driver rc=0`；`capture_before=1 capture_after=1`；`responses_ok=True bad=[] long_prompt_tokens=25633`；
+  JSONL 行数 `e2_buffers=5`、`e2_decode_substep=5`、`e3_steps=133`、`e3_layers=143`、`e3_prepare_global_kv=4`、
+  `e4_slices=10`、`e4_sequence=5`；`probe E1-off phase gate ok`；`e3_layers total=143 rows>=8192=63`；
+  `probe B-prime gate ok (8192-row per-layer records complete for slice 0 and layer 20)`（`5-2b-noe1-driver-b.txt` 第 2–15、79 行）。
+  目录中无 `e1_compare.jsonl`、`e1_error.jsonl`（`head-probe/bootB2/` 文件清单）。
+- `e1_skipped` **5 条**（`head-probe/bootB2/e3_phases.jsonl`；`bootC2` 同 5 条：141 final / 8192 encoder_only ×3 / 1057 final）：
+  ```json
+  {"name": "e3_phases", "phase": "e1_skipped", "rows": 141, "tag": "final"}
+  {"name": "e3_phases", "phase": "e1_skipped", "rows": 8192, "tag": "encoder_only"}
+  {"name": "e3_phases", "phase": "e1_skipped", "rows": 8192, "tag": "encoder_only"}
+  {"name": "e3_phases", "phase": "e1_skipped", "rows": 8192, "tag": "encoder_only"}
+  {"name": "e3_phases", "phase": "e1_skipped", "rows": 1057, "tag": "final"}
+  ```
+
+### L.7.5 8192 行逐层时间表
+
+来源：`receipts/round5/head-probe/bootB2/e3_layers.jsonl` 与 `bootC2/e3_layers.jsonl`（各 143 行，其中 `rows=8192` 各 63 行 =
+3 块 × 21 行：L0–L19 `slice [0,20]`，L20 `slice [20,40]`）。ms 原样照抄（layer 20 三行在 JSONL 中 `early=true`，其余 `early=false`）。
+块序号 1–3 按 JSONL 出现顺序（每块 21 行）分组。
+
+| 块 | slice | layer | B′ ms | C′ ms |
+| --- | --- | --- | ---: | ---: |
+| 1 | [0, 20] | 0 | 44.2912 | 43.2909 |
+| 1 | [0, 20] | 1 | 48.355 | 48.7194 |
+| 1 | [0, 20] | 2 | 44.0451 | 44.1613 |
+| 1 | [0, 20] | 3 | 43.1569 | 43.7525 |
+| 1 | [0, 20] | 4 | 41.9529 | 40.6774 |
+| 1 | [0, 20] | 5 | 40.1859 | 40.0708 |
+| 1 | [0, 20] | 6 | 40.2862 | 40.22 |
+| 1 | [0, 20] | 7 | 40.5803 | 40.3971 |
+| 1 | [0, 20] | 8 | 42.9845 | 43.2443 |
+| 1 | [0, 20] | 9 | 40.5231 | 40.6347 |
+| 1 | [0, 20] | 10 | 40.5442 | 39.9836 |
+| 1 | [0, 20] | 11 | 41.4355 | 40.7531 |
+| 1 | [0, 20] | 12 | 40.3649 | 40.3015 |
+| 1 | [0, 20] | 13 | 40.7539 | 40.642 |
+| 1 | [0, 20] | 14 | 50.5863 | 50.4383 |
+| 1 | [0, 20] | 15 | 42.1505 | 42.5137 |
+| 1 | [0, 20] | 16 | 41.0095 | 40.8157 |
+| 1 | [0, 20] | 17 | 41.4383 | 41.1119 |
+| 1 | [0, 20] | 18 | 40.6144 | 40.7762 |
+| 1 | [0, 20] | 19 | 41.7961 | 41.762 |
+| 1 | [20, 40] | 20 | 9.1236 | 9.7177 |
+| 2 | [0, 20] | 0 | 34.5756 | 34.4702 |
+| 2 | [0, 20] | 1 | 41.8574 | 41.7827 |
+| 2 | [0, 20] | 2 | 44.7709 | 44.55 |
+| 2 | [0, 20] | 3 | 39.5596 | 39.9413 |
+| 2 | [0, 20] | 4 | 39.6547 | 39.7712 |
+| 2 | [0, 20] | 5 | 39.6308 | 39.5706 |
+| 2 | [0, 20] | 6 | 39.4816 | 39.5837 |
+| 2 | [0, 20] | 7 | 40.3488 | 40.4136 |
+| 2 | [0, 20] | 8 | 43.265 | 43.6916 |
+| 2 | [0, 20] | 9 | 39.9396 | 40.0226 |
+| 2 | [0, 20] | 10 | 39.8099 | 40.0976 |
+| 2 | [0, 20] | 11 | 40.2098 | 40.5927 |
+| 2 | [0, 20] | 12 | 40.462 | 41.1111 |
+| 2 | [0, 20] | 13 | 41.2239 | 40.4606 |
+| 2 | [0, 20] | 14 | 50.6073 | 50.9972 |
+| 2 | [0, 20] | 15 | 41.439 | 41.2886 |
+| 2 | [0, 20] | 16 | 40.2635 | 40.5368 |
+| 2 | [0, 20] | 17 | 41.0268 | 41.0498 |
+| 2 | [0, 20] | 18 | 40.7439 | 40.6695 |
+| 2 | [0, 20] | 19 | 41.3525 | 41.4643 |
+| 2 | [20, 40] | 20 | 6.6128 | 6.9289 |
+| 3 | [0, 20] | 0 | 33.3477 | 34.5445 |
+| 3 | [0, 20] | 1 | 43.3819 | 43.5618 |
+| 3 | [0, 20] | 2 | 44.2403 | 44.2687 |
+| 3 | [0, 20] | 3 | 39.9943 | 39.5297 |
+| 3 | [0, 20] | 4 | 39.9549 | 39.7897 |
+| 3 | [0, 20] | 5 | 39.9678 | 39.6579 |
+| 3 | [0, 20] | 6 | 42.4941 | 43.2044 |
+| 3 | [0, 20] | 7 | 40.8908 | 40.0513 |
+| 3 | [0, 20] | 8 | 43.9681 | 43.7553 |
+| 3 | [0, 20] | 9 | 40.4463 | 40.1856 |
+| 3 | [0, 20] | 10 | 40.1553 | 40.0737 |
+| 3 | [0, 20] | 11 | 40.4663 | 40.5084 |
+| 3 | [0, 20] | 12 | 40.4201 | 41.0632 |
+| 3 | [0, 20] | 13 | 40.6194 | 40.8378 |
+| 3 | [0, 20] | 14 | 51.5191 | 51.7023 |
+| 3 | [0, 20] | 15 | 41.2021 | 40.6732 |
+| 3 | [0, 20] | 16 | 40.2409 | 40.0209 |
+| 3 | [0, 20] | 17 | 41.1084 | 40.8831 |
+| 3 | [0, 20] | 18 | 41.4292 | 41.4424 |
+| 3 | [0, 20] | 19 | 41.479 | 41.3729 |
+| 3 | [20, 40] | 20 | 7.1307 | 6.7643 |
+
+每层在 3 个块上的均值（派生值：上面 3 个原始 ms 的算术平均，显示 4 位小数）：
+
+| slice | layer | B′ 3 块均值 ms | C′ 3 块均值 ms |
+| --- | --- | ---: | ---: |
+| [0, 20] | 0 | 37.4048 | 37.4352 |
+| [0, 20] | 1 | 44.5314 | 44.6880 |
+| [0, 20] | 2 | 44.3521 | 44.3267 |
+| [0, 20] | 3 | 40.9036 | 41.0745 |
+| [0, 20] | 4 | 40.5208 | 40.0794 |
+| [0, 20] | 5 | 39.9282 | 39.7664 |
+| [0, 20] | 6 | 40.7540 | 41.0027 |
+| [0, 20] | 7 | 40.6066 | 40.2873 |
+| [0, 20] | 8 | 43.4059 | 43.5637 |
+| [0, 20] | 9 | 40.3030 | 40.2810 |
+| [0, 20] | 10 | 40.1698 | 40.0516 |
+| [0, 20] | 11 | 40.7039 | 40.6181 |
+| [0, 20] | 12 | 40.4157 | 40.8253 |
+| [0, 20] | 13 | 40.8657 | 40.6468 |
+| [0, 20] | 14 | 50.9042 | 51.0459 |
+| [0, 20] | 15 | 41.5972 | 41.4918 |
+| [0, 20] | 16 | 40.5046 | 40.4578 |
+| [0, 20] | 17 | 41.1912 | 41.0149 |
+| [0, 20] | 18 | 40.9292 | 40.9627 |
+| [0, 20] | 19 | 41.5425 | 41.5331 |
+| [20, 40] | 20 | 7.6224 | 7.8036 |
+
+### L.7.6 片级与子步时间
+
+**`e3_steps` 中 `kind=weave_slice` 的全部行**（来源 `head-probe/bootB2/e3_steps.jsonl` 10 行 + `bootC2/e3_steps.jsonl` 10 行；
+均 `cg_mode=NONE`、`cudagraph_runtime_mode=null`）：
+
+| boot | index | slice | rows | reqs | cg_mode | ms |
+| --- | ---: | --- | ---: | ---: | --- | ---: |
+| B′ | 0 | [0, 20] | 141 | 3 | NONE | 71.857 |
+| B′ | 1 | [20, 40] | 141 | 3 | NONE | 76.0204 |
+| B′ | 0 | [0, 20] | 8192 | 1 | NONE | 854.2027 |
+| B′ | 1 | [20, 40] | 8192 | 1 | NONE | 15.5535 |
+| B′ | 0 | [0, 20] | 8192 | 1 | NONE | 825.6707 |
+| B′ | 1 | [20, 40] | 8192 | 1 | NONE | 6.8379 |
+| B′ | 0 | [0, 20] | 8192 | 1 | NONE | 830.3957 |
+| B′ | 1 | [20, 40] | 8192 | 1 | NONE | 7.348 |
+| B′ | 0 | [0, 20] | 1057 | 1 | NONE | 186.513 |
+| B′ | 1 | [20, 40] | 1057 | 1 | NONE | 81.3155 |
+| C′ | 0 | [0, 20] | 141 | 3 | NONE | 72.4543 |
+| C′ | 1 | [20, 40] | 141 | 3 | NONE | 76.1705 |
+| C′ | 0 | [0, 20] | 8192 | 1 | NONE | 851.4105 |
+| C′ | 1 | [20, 40] | 8192 | 1 | NONE | 16.1444 |
+| C′ | 0 | [0, 20] | 8192 | 1 | NONE | 827.816 |
+| C′ | 1 | [20, 40] | 8192 | 1 | NONE | 7.1592 |
+| C′ | 0 | [0, 20] | 8192 | 1 | NONE | 830.3331 |
+| C′ | 1 | [20, 40] | 8192 | 1 | NONE | 6.977 |
+| C′ | 0 | [0, 20] | 1057 | 1 | NONE | 186.3903 |
+| C′ | 1 | [20, 40] | 1057 | 1 | NONE | 81.4633 |
+
+**`e3_prepare_global_kv`**（B′ 驱动 4 行 + C′ 驱动 4 行；C′ boot 期 4 行 warmup 单独列出）：
+
+`head-probe/bootB2/e3_prepare_global_kv.jsonl`（4 行，驱动期间）：
+```json
+{"ms": 4.1732, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 1.3833, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 2.2003, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 1.3026, "name": "e3_prepare_global_kv", "rows": 1057}
+```
+
+`head-probe/bootC2/e3_prepare_global_kv.jsonl`（8 行）：前 4 行为 boot 期 warmup（非驱动），后 4 行为驱动期间：
+```json
+{"ms": 0.4819, "name": "e3_prepare_global_kv", "rows": 3904}   # warmup
+{"ms": 0.8726, "name": "e3_prepare_global_kv", "rows": 7808}   # warmup
+{"ms": 1.1423, "name": "e3_prepare_global_kv", "rows": 15616}  # warmup
+{"ms": 1.2091, "name": "e3_prepare_global_kv", "rows": 16410}  # warmup
+{"ms": 4.7758, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 2.056, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 1.8215, "name": "e3_prepare_global_kv", "rows": 8192}
+{"ms": 1.4388, "name": "e3_prepare_global_kv", "rows": 1057}
+```
+（`# warmup` 标注是本 README 加的；原 JSONL 行无注释。Boot B 的 `head-probe/bootB/e3_prepare_global_kv.jsonl` 有 5 行：
+warmup `rows=3904/7808/15616/16410` 的 0.482/0.8751/1.7262/1.6003 ms，加 E1 参考前向的 `rows=8192` 0.8486 ms。）
+
+**解码子步**（`5-5-report-noe1.txt` 第 28 行；B′ 原始 `e3_steps` 的 `weave_decode` 5 行 ms 为
+22.0835、42.1283、43.1722、34.3334、38.0646，中位 38.0646 ms）：
+`INFO E3 weave decode substep ms: {"median": 38.06, "rows": [6, 8, 12], "reqs": [1, 4], "cg_modes": ["FULL"]}`。
+
+### L.7.7 §5.5 报告结论
+
+`receipts/round5/local/5-5-report-noe1.txt`（`weave_probe_report.py` 对 control + bootB2 + bootC2）原文 PASS/INFO 行如下；
+第 20 行 `INFO E3 last layers:` 与第 23 行 `INFO E3 8192-row per-layer records:` 是超长 JSON 数组，原文见回执文件第 20、23 行
+（8192 行数据已整理为 L.7.5 两张表）：
+
+```text
+== E1 slice equivalence (full forward vs sliced 0-20 / 20-40)
+PASS no e1_error records (0)
+INFO E1 skipped (SPARK_DS41F_WEAVE_PROBE_E1=0): 5 e1_skipped phase records
+PASS E1 reference comparison skipped as configured
+== E2 decode substep interference
+PASS weave sequence slice -> decode -> slice observed (5 woven steps)
+PASS decode substep events recorded (5)
+PASS every decode substep is weave_decode_only
+PASS decode substep sampled-token records (5)
+PASS shared buffers were overwritten by decode substep (5 of 5)
+PASS private prefill position clone stayed unchanged across the decode substep
+PASS E2 control vs weave: both response sets are non-empty
+PASS E2 control vs weave: greedy responses identical (5 requests)
+PASS repeat boot recorded weave steps and decode substeps (5, 5)
+PASS repeat boot observed slice -> decode -> slice
+PASS E2 weave vs repeat: both response sets are non-empty
+PASS E2 weave vs repeat: greedy responses identical (5 requests)
+== E3 layer timings (informational)
+INFO E3 per-layer record count (ms by layer bucket=143): {"0-9": 1366.79, "10-19": 1382.73, "20-29": 102.49, "30-39": 73.77}
+PASS E3 per-layer CUDA event records present
+INFO E3 8192-row per-layer median ms: {"0-20": {"0": 34.58, "1": 43.38, "10": 40.16, "11": 40.47, "12": 40.42, "13": 40.75, "14": 50.61, "15": 41.44, "16": 40.26, "17": 41.11, "18": 40.74, "19": 41.48, "2": 44.24, "3": 39.99, "4": 39.95, "5": 39.97, "6": 40.29, "7": 40.58, "8": 43.27, "9": 40.45}, "20-40": {"20": 7.13}}
+PASS E3 8192-row per-layer records present (63 layers)
+INFO E3 prepare_global_kv rows=[1057, 8192] ms(8192)=[4.1732, 1.3833, 2.2003]
+PASS E3 layer-20 prepare_global_kv measured on 8192 rows (3 samples)
+INFO E3 weave slice ms by range: {"0-20": [71.86, 825.67, 854.2], "20-40": [6.84, 15.55, 81.32]}
+INFO E3 weave decode substep ms: {"median": 38.06, "rows": [6, 8, 12], "reqs": [1, 4], "cg_modes": ["FULL"]}
+INFO E3 weave slice rows=[141, 1057, 8192] slices=10
+PASS E3 weave slice step timings present
+== E4 CUDA graph compatibility
+PASS e4 slice records present (10)
+PASS every weave prefill slice ran eager (cg_mode NONE)
+PASS private prefill input tensors have distinct addresses from the shared input buffers
+PASS private attention metadata arrays are distinct from the builder staging arrays
+PASS late-admission layer_progress presence recorded
+PASS weave steps ran with late admission enabled
+PASS decode substeps dispatched FULL CUDA graphs (5 of 5)
+weave probe report: PASS
+report rc=0
+```
+
+（共 25 条 `PASS`、0 条 `FAIL`；其中 `weave slice ms by range` 与 `weave decode substep ms` 是报告脚本以 B′ 目录为 probe_dir
+计算的，见 `scripts/weave_probe_report.py`。）
+
+### L.7.8 第一因判断
+
+回执支持的范围：E1 开（weaveB）时长提示词 8192 行块在 slice [0,20] 记录 layer 13 后崩（首错在 `weave_probe.py:88`
+`end.synchronize()` 报 `CUDA error: unspecified launch failure`，`head-probe/bootB/e3_layers.jsonl` 54 行止于 layer 13）；
+E1 关（weaveNoE1，`SPARK_DS41F_WEAVE_PROBE_E1=0`）后同一 25633 token 长提示词在 B′ 与 C′ 两次完整跑通（3 个 8192 行块 + 1057 行块，
+`head-probe/bootB2/e3_layers.jsonl` 与 `bootC2/e3_layers.jsonl` 各 143 行；`5-2b-noe1-driver-b.txt`、`5-4b-noe1-driver-c.txt` 均 `driver rc=0`）。
+因此崩溃落在 probe-only 的 E1 参考前向 + 磁盘 Engram 重暂存路径（`SPARK_DS41F_WEAVE_PROBE_E1=0` 会跳过它，且该路径只存在于
+`probe_screen/`，不在 0883 补丁里）。
+
+边界：**具体触发内核未定位**（本轮未开 `CUDA_LAUNCH_BLOCKING`，按分支跳过 5.3 诊断启动；只能确认首错在 `record_layer` 的 event
+synchronize 处暴露，`head-probe/bootB/e3_phases.jsonl` 显示 8192 行 encoder_only 的 `e1_reference_start/returned/cloned/engram_restaged/setup_done`
+走完后进入 `slice_forward_start`）。**不能写成「已证明是 Engram 超时」**：L.4.4 #1 的 10 s `trap;` 机制仍是假设，回执没有测到它。
+
+### L.7.9 恢复与收尾
+
+来源：`receipts/round5/local/6-restore.txt`、`7-final-state.txt`、`7-hold-removal.txt`（其余标注处除外）。
+
+- 恢复：`stop rc=0`；四节点检出回 PROD_SHA=`5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` `dirty=0`；`cluster start --replace --apply`
+  `start rc=0`；`API ready at +81.8s`；`cluster ready; memory guards are active on all nodes (+82.0s)`；
+  `doctor-live rc=0`（`configuration OK; live cluster matches with 6 warnings`）。
+- 四节点状态（`6-restore.txt` 与 `7-final-state.txt`）：每节点 `head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0`、
+  `image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`、
+  `profile=config/cluster.json`、`running=true`；`engram reused_true=2 written_zero=2 wovenv=0` 每节点 2 行 → 四节点共
+  **8 行** `reused=True`、`written_bytes=0`；`health 200`；`"root":"/hub/DeepSeek-V4.1-Flash-1214"`；
+  `vllm:num_requests_running… 0.0`、`vllm:num_requests_waiting… 0.0`；四节点均 `no probe process`。
+- 收尾状态（`7-final-state.txt`）：`hold_exists=no request_exists=no`、`heartbeat=none`、`watchdog=inactive`；
+  `head weave-probe absent`；`head_rt_files=24`、`head_rt_probe_files=32`。
+- hold 撤除（`7-hold-removal.txt`）：`hold_pid_before=396938`、`waited=1s alive_after=no`、`hold_file_exists=no`、
+  `heartbeat_after=none`、`watchdog=inactive`。
+- weave-probe 清除：宿主 `rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe` 因 root 属主失败（worker 报告偏离 5），改用
+  `docker exec spark-ds41f rm -rf /cache/weave-probe`；`6-restore.txt` 末行 `weave-probe removed`、`7-final-state.txt`
+  `head weave-probe absent`。
+
+### L.7.10 偏离清单（8 条，任务书原文 → 实际 → 为什么）
+
+1. **§1.3 hold 预期与 `/v1/models` 行**：任务书 §1.3 表「开工前 hold 不在（看到 NO HOLD 属预期）；§2.2 新建」并要
+   `/v1/models | grep -o '"root"'`；实际 `NO HOLD`/`NO REQUEST` 后按 §2.2 新建 hold（holder=`大都督 (Orca bot, on the owner's behalf) via worker ctx_d13c4e16f834`，
+   `since=2026-12-18T04:26:50Z`）；`1-precheck.txt` 只打印 `health 200`/`models 200`，`/v1/models | grep …` 行未打印（同第 4 轮），
+   另做只读直查确认 `root=/hub/DeepSeek-V4.1-Flash-1214` 及容器 env 无 weave/probe/dev 变量（后者仅见 worker 报告，无独立回执文件）。
+   为什么：按预裁定 1.3；grep 行未打印属任务书命令问题，只补证。来源：`receipts/round5/local/1-precheck.txt`、`2-hold.txt`。
+2. **§1.3b 生产提交祖先要求**：任务书 §1.3b 要求生产 HEAD 是 79bc 的后代；实际四节点 HEAD=`5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`
+   且 `dirty=0`（是 79bc 的祖先，不是后代）；为什么：按预裁定 1.3b 放行并记 `PROD_SHA`。来源：`1-precheck.txt`、`1-prod-sha.txt`。
+3. **§1.4 取窗口提交**：任务书/预裁定 1.4 给出 fork fetch 失败时用本地 HEAD 打 bundle 的备选；实际 `git fetch fork` 成功，
+   未用备选；`1-relay-local.txt` 记 `bundle_head=497078b37f25c42dbed8e035588a4e095798cfe1` 与 20 个 `H_*` sha256，`3-relay.txt`
+   四节点哈希一致（worker 报告另记 `commits over 5fce=9`，本机回执无此计数）。为什么：正常路径成功。来源：`0-dispatch.txt`、
+   `1-relay-local.txt`、`3-relay.txt`。
+4. **§5.2 崩溃后的分支**：任务书/预裁定 5.2「长提示词崩 → 先 §5.6 FAIL_ARM=weaveB → 5.2b B′ 过 → 跳过 5.3、5.4，走 5.4b/5.5 B′」；
+   实际照此执行，Boot C（weaveC）与 weaveDiag 未跑。为什么：任务书分支规定 + 预裁定 5.2。来源：`5-2-probe-driver-b.txt`、
+   `5-6-failed-weaveB.txt`、`5-2b-noe1-driver-b.txt`、`5-4b-noe1-driver-c.txt`、`5-5-report-noe1.txt`。
+5. **§5.2b/§5.4b 块首宿主 rm**：任务书块首 `rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe` 因 Boot B 探针文件 root 属主报
+   `Permission denied`（块无 `set -e` 继续）；实际改用 `docker exec spark-ds41f rm -rf /cache/weave-probe` 并校验宿主路径消失。
+   B′ 在 boot 后清（`bootB2` 仅驱动产物）；C′ 在 boot 前清，boot 期 warmup 向 `bootC2` 写入 4 条 `e3_prepare_global_kv`
+   （rows 3904/7808/15616/16410）与 16 条 `e3_steps`，`e3_layers` 仍 143 行，报告用 bootB2 的 3 个 8192 样本仍 PASS。
+   为什么：§8 预授权清空/重建该 cache 目录，任务书只在 §6 写了容器内 rm 回退。来源：`head-probe/bootB2/`、`head-probe/bootC2/`、
+   `5-5-report-noe1.txt`；宿主 rm 失败细节仅见 worker 报告。
+6. **§5.6 first-error.txt 截取**：任务书 §5.6 按首处 Traceback/CUDA/Xid 前后各 40 行截取；实际 `failed-weaveB-first-error.txt`
+   的 `spark-eb1a` 段（第 1–82 行）只截到 `_check_response`，最终 `RuntimeError: Worker 2 failed…` 在日志行 220、
+   `Worker_TP0` `AcceleratorError` 在行 1053，均在 40 行之外；其余三节点段含完整栈到尾行。为什么：块按 ±40 行原样实现未改块。
+   来源：`failed/failed-weaveB-first-error.txt`、`failed/failed-weaveB-spark-eb1a.log.txt:220,1053`。
+7. **§7 取回 head probe 的落点**：任务书 §7 取回 head probe；实际放进本机 `~/rt1218s1/head-probe-round5/` 而未覆盖本机旧轮的
+   `~/rt1218s1/probe/`；`failed-*` scp 到 `~/rt1218s1/`；`5-5-report-noe1.txt` 仅本机 tee（§5.5 块未在 head tee）。
+   为什么：避免覆盖旧轮副本并保留本轮原件。来源：`head-probe/`、`failed/`、`local/5-5-report-noe1.txt`（worker 报告）。
+8. **§2.3 在途门**：任务书/预裁定允许在途 120 秒排不空时继续停产；实际 `poll 1: in_flight=0` 直接停产，未触发预裁定 2.3。
+   为什么：门一次排空。来源：`receipts/round5/local/2-stop.txt`。
+
+### L.7.11 S1 成本/收益（协调员的算，协调员结论）
+
+以下算式是协调员结论，不是新测量；输入全部来自 L.7.5/L.7.6（并注明来源）。
+
+- 切点 20 把 8192 行块切成两片：slice [0,20] 为 20 层主片，slice [20,40] 为 layer 20 一行（`early=true`，L.7.5）。
+  `e3_steps` 的 `weave_slice` rows=8192 ms（L.7.6）：
+  [0,20] B′ 854.2027 / 825.6707 / 830.3957，C′ 851.4105 / 827.816 / 830.3331 → **~830 ms 主片**；
+  [20,40] B′ 15.5535 / 6.8379 / 7.348，C′ 16.1444 / 7.1592 / 6.977 → **7–16 ms 尾片**。
+  （L.7.5 的 layer 20 ms 6.6128–9.7177 与之同量级。）
+- 解码子步只能插在两片之间。目标形状延迟改善上限 ≈ 尾片 / (主片 + 尾片)：
+  `(7–16) / (830 + 7–16) = 7/846.8 … 16/846.1 = 0.83% … 1.89%` ≈ **1–2%**
+  （等价于 `(7–16) / ~840`）。
+- 代价：每块多一个解码子步（中位 **38.06 ms**，`5-5-report-noe1.txt` 第 28 行）与两片各一次的固定开销（每块 2 条
+  `weave_slice`，`e3_steps` 记录；切片边界固定开销未单独量化，未核）。
+- 设计里 N=6/8 的收益要编码**层内多切点**：当前只在层 20 边界切，8192 行块的尾片只有 layer 20 一行（7–16 ms）；只在层边界
+  继续切分拿不到 N=6/8 的均衡切片，必须把切点放进层内（编码层内多切点）。
+
+### L.7.12 任务书待修（只记不改）
+
+- (a) §5.2b/§5.4b 块首的宿主 `rm -rf cache/weave-probe` 遇 root 属主失败：应改成容器内 rm，或 `|| true` 后走容器内
+  `docker exec`（参照 §6 已有回退）。
+- (b) §5.6 头节点段只截到 API 侧首处 Traceback（±40 行），`RuntimeError: Worker 2 failed…` 原文在 40 行之外：窗口应多抓，
+  或按 `CUDA error|AcceleratorError|RuntimeError: Worker` 多模式各截一段。
+- (c) §1.3 的 `/v1/models | grep '"root"'` 行不打印（连续几轮）：换成直查（例如直接对 `/v1/models` 输出取 root 字段）。
+- (d) 探针 E1 参考前向在 8192 行崩：E1 开的臂不应再用于长提示词，或 E1 需要另一条不重暂存 Engram 的对照路径。
+
+### L.7.13 自检
+
+**数字复算**（从 `receipts/round5/` 一条命令；在仓库根目录运行）：
+
+```sh
+python3 - <<'PY'
+import json, re, statistics
+from pathlib import Path
+R = Path("experiments/2026-12-18-s1-layer-slice-mvp/receipts/round5")
+def raw(p): return [l for l in p.read_text().splitlines() if l.strip()]
+def rows(p): return [json.loads(l) for l in raw(p)]
+def ms(l): return re.search(r'"ms": ([0-9.]+)', l).group(1)
+print("WINDOW_SHA:", (R/"local/0-dispatch.txt").read_text().splitlines()[0])
+print("T0:", (R/"local/1-start.txt").read_text().strip(), "| final-state:", (R/"local/7-final-state.txt").read_text().splitlines()[0])
+for f in ["5-1-control-driver.txt","5-2-probe-driver-b.txt","5-2b-noe1-driver-b.txt","5-4b-noe1-driver-c.txt"]:
+    t=(R/"local"/f).read_text()
+    rc=re.search(r"driver rc=(\d+)", t)
+    lp=re.search(r"long_prompt_tokens=(\d+)", t)
+    print(f, "driver_rc="+rc.group(1) if rc else "driver_rc=?", "long_prompt_tokens="+lp.group(1) if lp else "(none)")
+for f in ["5-1-control-boot.txt","5-2-probe-boot-b.txt","5-2b-noe1-boot-b.txt","5-4b-noe1-boot-c.txt"]:
+    t=(R/"local"/f).read_text()
+    print(f, re.search(r"API ready at \+\d+\.\d+s", t).group(0), re.search(r"boot gate ok \([^)]+\)", t).group(0), re.search(r"boot rc=\d+", t).group(0))
+ec=rows(R/"head-probe/bootB/e1_compare.jsonl")
+print("bootB e1_compare rows:", len(ec), "equal=true rows:", sum(r.get("equal") is True for r in ec), [(r["tag"],r["rows"],r["reqs"]) for r in ec])
+bl=raw(R/"head-probe/bootB/e3_layers.jsonl"); bp=raw(R/"head-probe/bootB/e3_phases.jsonl")
+print("bootB e3_layers lines:", len(bl), "| last:", bl[-1])
+print("bootB e3_phases lines:", len(bp), "| last:", bp[-1])
+for sub in ["bootB2","bootC2"]:
+    ph=rows(R/f"head-probe/{sub}/e3_phases.jsonl")
+    sk=[r for r in ph if r.get("phase")=="e1_skipped"]
+    print(sub, "e1_skipped:", len(sk), [(r["rows"],r["tag"]) for r in sk])
+for sl in ([0,20],[20,40]):
+    vals=[]
+    for sub in ["bootB2","bootC2"]:
+        for l in raw(R/f"head-probe/{sub}/e3_steps.jsonl"):
+            r=json.loads(l)
+            if r.get("kind")=="weave_slice" and r.get("rows")==8192 and r.get("slice")==sl:
+                vals.append(ms(l))
+    print("weave_slice rows=8192 slice", sl, "n=%d"%len(vals), vals)
+for sub in ["bootB2","bootC2"]:
+    L=[json.loads(l) for l in raw(R/f"head-probe/{sub}/e3_layers.jsonl")]
+    big=[r for r in L if r.get("rows")==8192]
+    l20=[ms(l) for l in raw(R/f"head-probe/{sub}/e3_layers.jsonl") if json.loads(l).get("layer")==20 and json.loads(l).get("rows")==8192]
+    print(sub, "e3_layers total=%d rows8192=%d layer20_ms=%s" % (len(L), len(big), l20))
+wd=[ms(l) for l in raw(R/"head-probe/bootB2/e3_steps.jsonl") if json.loads(l).get("kind")=="weave_decode"]
+print("bootB2 weave_decode ms:", wd, "median:", statistics.median(float(x) for x in wd))
+rep=(R/"local/5-5-report-noe1.txt").read_text()
+for pat in [r"^INFO E3 weave slice ms by range: .*", r"^INFO E3 weave decode substep ms: .*", r"^weave probe report: PASS$", r"^report rc=\d+$"]:
+    m=re.search(pat, rep, re.M); print(m.group(0) if m else "MISSING "+pat)
+print("report PASS lines:", len(re.findall(r"^PASS ", rep, re.M)), "FAIL lines:", len(re.findall(r"^FAIL ", rep, re.M)))
+print("bootB2 prepare:", raw(R/"head-probe/bootB2/e3_prepare_global_kv.jsonl"))
+print("bootC2 prepare:", raw(R/"head-probe/bootC2/e3_prepare_global_kv.jsonl"))
+PY
+```
+
+输出：
+
+```text
+WINDOW_SHA: WINDOW_SHA=497078b37f25c42dbed8e035588a4e095798cfe1
+T0: T0=2026-12-18T04:26:00Z | final-state: 2026-12-18T04:39:34Z
+5-1-control-driver.txt driver_rc=0 long_prompt_tokens=25633
+5-2-probe-driver-b.txt driver_rc=1 (none)
+5-2b-noe1-driver-b.txt driver_rc=0 long_prompt_tokens=25633
+5-4b-noe1-driver-c.txt driver_rc=0 long_prompt_tokens=25633
+5-1-control-boot.txt API ready at +80.5s boot gate ok (controlA) boot rc=0
+5-2-probe-boot-b.txt API ready at +108.3s boot gate ok (weaveB) boot rc=0
+5-2b-noe1-boot-b.txt API ready at +102.4s boot gate ok (weaveNoE1) boot rc=0
+5-4b-noe1-boot-c.txt API ready at +88.8s boot gate ok (weaveNoE1C) boot rc=0
+bootB e1_compare rows: 1 equal=true rows: 1 [('final', 141, 3)]
+bootB e3_layers lines: 54 | last: {"early": false, "layer": 13, "ms": 41.5725, "name": "e3_layers", "rows": 8192, "slice": [0, 20]}
+bootB e3_phases lines: 15 | last: {"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+bootB2 e1_skipped: 5 [(141, 'final'), (8192, 'encoder_only'), (8192, 'encoder_only'), (8192, 'encoder_only'), (1057, 'final')]
+bootC2 e1_skipped: 5 [(141, 'final'), (8192, 'encoder_only'), (8192, 'encoder_only'), (8192, 'encoder_only'), (1057, 'final')]
+weave_slice rows=8192 slice [0, 20] n=6 ['854.2027', '825.6707', '830.3957', '851.4105', '827.816', '830.3331']
+weave_slice rows=8192 slice [20, 40] n=6 ['15.5535', '6.8379', '7.348', '16.1444', '7.1592', '6.977']
+bootB2 e3_layers total=143 rows8192=63 layer20_ms=['9.1236', '6.6128', '7.1307']
+bootC2 e3_layers total=143 rows8192=63 layer20_ms=['9.7177', '6.9289', '6.7643']
+bootB2 weave_decode ms: ['22.0835', '42.1283', '43.1722', '34.3334', '38.0646'] median: 38.0646
+INFO E3 weave slice ms by range: {"0-20": [71.86, 825.67, 854.2], "20-40": [6.84, 15.55, 81.32]}
+INFO E3 weave decode substep ms: {"median": 38.06, "rows": [6, 8, 12], "reqs": [1, 4], "cg_modes": ["FULL"]}
+weave probe report: PASS
+report rc=0
+report PASS lines: 25 FAIL lines: 0
+bootB2 prepare: ['{"ms": 4.1732, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 1.3833, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 2.2003, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 1.3026, "name": "e3_prepare_global_kv", "rows": 1057}']
+bootC2 prepare: ['{"ms": 0.4819, "name": "e3_prepare_global_kv", "rows": 3904}', '{"ms": 0.8726, "name": "e3_prepare_global_kv", "rows": 7808}', '{"ms": 1.1423, "name": "e3_prepare_global_kv", "rows": 15616}', '{"ms": 1.2091, "name": "e3_prepare_global_kv", "rows": 16410}', '{"ms": 4.7758, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 2.056, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 1.8215, "name": "e3_prepare_global_kv", "rows": 8192}', '{"ms": 1.4388, "name": "e3_prepare_global_kv", "rows": 1057}']
+```
+
+**任务书检查**（未改 `window-brief.md`）：在 `experiments/2026-12-18-s1-layer-slice-mvp/` 下运行
+`python3 scripts/brief_check.py window-brief.md` → `197 PASS / 0 FAIL`、`refusing stubs: 0 calls`、`all checks passed`、`rc=0`
+（本机无 `config/nodes-switched.local.json`，render/doctor 检查按脚本输出跳过）。
+
+**凭据扫描**：对入仓文件跑宽匹配（回执 73 文件 0 命中；含本 README 与 `receipts/round5/README.md` 共 75 文件时，命中 1 行，
+即下面这条扫描命令的模式行自身——命令文本，不是凭据）：
+
+```sh
+grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE|ghp_|sk-[A-Za-z0-9]{20}' experiments/2026-12-18-s1-layer-slice-mvp/receipts/round5 experiments/2026-12-18-s1-layer-slice-mvp/README.md
+```
+
+注：探针回执里的 `chatcmpl-…` 是请求 id，不是凭据。

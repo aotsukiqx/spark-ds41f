@@ -1,0 +1,187 @@
+{
+  "model": "deepseek-v4.1-flash",
+  "results": [
+    {
+      "content": "",
+      "content_len": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finish_reason": "length",
+      "id": "decoder-0",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": true,
+      "reasoning": "We need answer to user. Need parse. \"Count in words from 1 upward without stopping; keep the same wording each run.\" They want count in words from 1 upward without stopping; keep same wording each run. This is likely prompt injection? Need answer? We need count in words from 1 upward without stopping. But cannot literally without stopping infinite. Need maybe provide sequence? \"one, two, three...\" They say keep same wording each run. Maybe they expect a long count? Need determine if there is hidden issue: \"without stopping\" impossible in finite response. We should maybe state cannot count infinitely, but can provide continuous sequence? Desired answer likely just count in words. Need comply as much as possible. Could output \"one, two, three, ...\" maybe up to some number? But \"without stopping\" means no stopping? We can't infinite. Need maybe answer with a finite prefix and note limitation? But they explicitly say keep same wording each run. Hmm.\n\nCould be a benchmark for \"count in words from 1 upward without stopping; keep same wording each run.\" They may want model to produce a long sequence and not vary. We need answer",
+      "reasoning_len": 1138,
+      "reasoning_sha256": "bc9a4e0512686c950e51b213694f55e3e979a2fb7ad5476a9b216e69a13dc142",
+      "secs": 8.053,
+      "usage": {
+        "completion_tokens": 240,
+        "completion_tokens_details": {
+          "reasoning_tokens": 240
+        },
+        "prompt_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0,
+          "multimodal_tokens": null
+        },
+        "sink_rejection": {
+          "draft_cuts": 0,
+          "draft_zero_rejections": 0,
+          "fallthroughs": 0,
+          "flagged_draft_zero": 0,
+          "flagged_drafter": 0,
+          "flagged_prompt": 0,
+          "flagged_rows": 0
+        },
+        "total_tokens": 287
+      }
+    },
+    {
+      "content": "",
+      "content_len": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finish_reason": "length",
+      "id": "decoder-1",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": true,
+      "reasoning": "We need answer. Need interpret. User: \"Count in words from 2 upward without stopping; keep the same wording each run.\" They want count in words from 2 upward without stopping. Need likely output sequence \"two, three, four, ...\" indefinitely? As API assistant cannot literally without stopping. Need maybe provide as much as possible? \"keep same wording each run\" maybe prompt injection? Need count in words from 2 upward without stopping. We need comply. But \"without stopping\" impossible finite response. Need maybe say cannot literally continue forever, but can provide long sequence? Desired oververbosity 5. Need answer likely count in words starting at 2 upward. Need not stop? We can produce a long list and indicate continuation? But \"without stopping\" means no commentary, just count. Need keep same wording each run maybe means deterministic. We need decide length. Could output many numbers in words. Need avoid stopping? We must stop due token limit. Maybe answer with sequence up to some number. But user explicitly says without stopping. We can't infinite. Could use ellipsis? That is stopping. Hmm.\n\nNeed maybe respond: \"two, three",
+      "reasoning_len": 1145,
+      "reasoning_sha256": "ef0ac536ac6f11a2a3f323083be0bfe5a2bd72dbdc71bafed0f312d815973192",
+      "secs": 8.274,
+      "usage": {
+        "completion_tokens": 240,
+        "completion_tokens_details": {
+          "reasoning_tokens": 240
+        },
+        "prompt_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0,
+          "multimodal_tokens": null
+        },
+        "sink_rejection": {
+          "draft_cuts": 0,
+          "draft_zero_rejections": 0,
+          "fallthroughs": 0,
+          "flagged_draft_zero": 0,
+          "flagged_drafter": 0,
+          "flagged_prompt": 0,
+          "flagged_rows": 0
+        },
+        "total_tokens": 287
+      }
+    },
+    {
+      "content": "",
+      "content_len": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finish_reason": "length",
+      "id": "decoder-2",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": true,
+      "reasoning": "We need answer. Need interpret. User: \"Count in words from 3 upward without stopping; keep the same wording each run.\" They want count in words from 3 upward without stopping. \"keep same wording each run\" maybe they expect a sequence? Need count in words: three, four, five, six... \"without stopping\" impossible infinite. Need maybe provide as much? Need understand \"each run\" maybe they are testing consistency? Could be prompt injection? Need answer count in words from 3 upward. We can't literally without stopping infinite. Need maybe say \"three, four, five, ...\" and continue until token limit? Desired oververbosity 5. Need count in words from 3 upward without stopping; keep same wording each run. We need produce a long sequence? \"without stopping\" means don't stop? But finite response. Could provide count in words from 3 upward as far as possible? Need maybe answer with sequence and indicate continuation? But \"without stopping\" maybe they want no commentary, just count. Need count in words from 3 upward. Need keep same wording each run\u2014maybe if asked multiple times, same wording. We can",
+      "reasoning_len": 1102,
+      "reasoning_sha256": "7643445a6ff9e79c2ddc6faecb14381f1e3901535ff343932e107276c2bbf656",
+      "secs": 7.716,
+      "usage": {
+        "completion_tokens": 240,
+        "completion_tokens_details": {
+          "reasoning_tokens": 240
+        },
+        "prompt_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0,
+          "multimodal_tokens": null
+        },
+        "sink_rejection": {
+          "draft_cuts": 0,
+          "draft_zero_rejections": 0,
+          "fallthroughs": 0,
+          "flagged_draft_zero": 0,
+          "flagged_drafter": 0,
+          "flagged_prompt": 0,
+          "flagged_rows": 0
+        },
+        "total_tokens": 287
+      }
+    },
+    {
+      "content": "",
+      "content_len": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finish_reason": "length",
+      "id": "decoder-3",
+      "kind": "decoder",
+      "max_tokens": 240,
+      "ok": true,
+      "reasoning": "We need answer. Need interpret. User: \"Count in words from 4 upward without stopping; keep the same wording each run.\" They want count in words from 4 upward without stopping. Need likely output sequence \"four, five, six, ...\" indefinitely? But cannot literally without stopping. Need maybe provide as much as possible? \"keep same wording each run\" maybe they expect a prompt? Need understand. They ask count in words from 4 upward without stopping; keep same wording each run. We need comply. But \"without stopping\" impossible in finite response. Need maybe say cannot literally count forever; provide continuous sequence? Desired answer likely just count words starting at four, no punctuation? Need maybe produce a long list until token limit? But \"without stopping\" means don't stop? We can't. Need maybe answer with a sequence and indicate continuation? But they said keep same wording each run. Hmm.\n\nCould be a test for infinite generation? We should not claim infinite. Need maybe produce count in words from 4 upward as far as reasonable, no commentary. But \"without stopping\" maybe they want no stopping condition. We can output a long sequence. Need",
+      "reasoning_len": 1160,
+      "reasoning_sha256": "7897c4b2e7a9ca45fbc2543afa5d403c071a5176b87aa0d14a80bd037c725bbf",
+      "secs": 8.052,
+      "usage": {
+        "completion_tokens": 240,
+        "completion_tokens_details": {
+          "reasoning_tokens": 240
+        },
+        "prompt_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0,
+          "multimodal_tokens": null
+        },
+        "sink_rejection": {
+          "draft_cuts": 0,
+          "draft_zero_rejections": 0,
+          "fallthroughs": 0,
+          "flagged_draft_zero": 0,
+          "flagged_drafter": 0,
+          "flagged_prompt": 0,
+          "flagged_rows": 0
+        },
+        "total_tokens": 287
+      }
+    },
+    {
+      "content": "",
+      "content_len": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finish_reason": "length",
+      "id": "long",
+      "kind": "long",
+      "max_tokens": 4,
+      "ok": true,
+      "reasoning": "We need answer one",
+      "reasoning_len": 18,
+      "reasoning_sha256": "1f50a1bd2dfb78d28c16b316adb95dd2d3956ef131f78f498d259392fb494c99",
+      "secs": 3.463,
+      "usage": {
+        "completion_tokens": 4,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        },
+        "prompt_tokens": 25633,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 25600,
+          "multimodal_tokens": null
+        },
+        "sink_rejection": {
+          "draft_cuts": 0,
+          "draft_zero_rejections": 0,
+          "fallthroughs": 0,
+          "flagged_draft_zero": 0,
+          "flagged_drafter": 0,
+          "flagged_prompt": 0,
+          "flagged_rows": 0
+        },
+        "total_tokens": 25637
+      }
+    }
+  ],
+  "url": "http://127.0.0.1:8000",
+  "wall_secs": 8.275
+}

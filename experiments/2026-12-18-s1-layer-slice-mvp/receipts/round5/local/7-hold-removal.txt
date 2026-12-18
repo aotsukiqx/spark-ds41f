@@ -1,0 +1,5 @@
+hold_pid_before=396938
+waited=1s alive_after=no
+hold_file_exists=no
+heartbeat_after=none
+watchdog=inactive

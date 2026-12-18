@@ -1,0 +1,79 @@
+{"out": "/home/colin/rt1218s1/probe/bootB2/responses.json", "results": [{"completion_tokens": 240, "content_len": 0, "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "error": null, "id": "decoder-0", "ok": true, "prompt_tokens": 47, "reasoning_len": 1138, "reasoning_sha256": "bc9a4e0512686c950e51b213694f55e3e979a2fb7ad5476a9b216e69a13dc142", "secs": 8.04}, {"completion_tokens": 240, "content_len": 0, "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "error": null, "id": "decoder-1", "ok": true, "prompt_tokens": 47, "reasoning_len": 1145, "reasoning_sha256": "ef0ac536ac6f11a2a3f323083be0bfe5a2bd72dbdc71bafed0f312d815973192", "secs": 8.368}, {"completion_tokens": 240, "content_len": 0, "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "error": null, "id": "decoder-2", "ok": true, "prompt_tokens": 47, "reasoning_len": 1102, "reasoning_sha256": "7643445a6ff9e79c2ddc6faecb14381f1e3901535ff343932e107276c2bbf656", "secs": 7.892}, {"completion_tokens": 240, "content_len": 0, "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "error": null, "id": "decoder-3", "ok": true, "prompt_tokens": 47, "reasoning_len": 1160, "reasoning_sha256": "7897c4b2e7a9ca45fbc2543afa5d403c071a5176b87aa0d14a80bd037c725bbf", "secs": 8.038}, {"completion_tokens": 4, "content_len": 0, "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "error": null, "id": "long", "ok": true, "prompt_tokens": 25633, "reasoning_len": 18, "reasoning_sha256": "1f50a1bd2dfb78d28c16b316adb95dd2d3956ef131f78f498d259392fb494c99", "secs": 3.426}], "wall_secs": 8.37}
+driver rc=0
+capture_before=1 capture_after=1
+e3_layers lines=143 last={"early": false, "layer": 39, "ms": 3.5021, "name": "e3_layers", "rows": 1057, "slice": [20, 40]}
+e3_phases lines=25 last={"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+responses_ok=True bad=[] long_prompt_tokens=25633
+e2_buffers lines=5
+e2_decode_substep lines=5
+e3_steps lines=133
+e3_layers lines=143
+e3_prepare_global_kv lines=4
+e4_slices lines=10
+e4_sequence lines=5
+probe E1-off phase gate ok
+e3_layers total=143 rows>=8192=63
+e3_layers 8192 slice=[0, 20] layer=0 ms=44.2912 early=False
+e3_layers 8192 slice=[0, 20] layer=1 ms=48.355 early=False
+e3_layers 8192 slice=[0, 20] layer=2 ms=44.0451 early=False
+e3_layers 8192 slice=[0, 20] layer=3 ms=43.1569 early=False
+e3_layers 8192 slice=[0, 20] layer=4 ms=41.9529 early=False
+e3_layers 8192 slice=[0, 20] layer=5 ms=40.1859 early=False
+e3_layers 8192 slice=[0, 20] layer=6 ms=40.2862 early=False
+e3_layers 8192 slice=[0, 20] layer=7 ms=40.5803 early=False
+e3_layers 8192 slice=[0, 20] layer=8 ms=42.9845 early=False
+e3_layers 8192 slice=[0, 20] layer=9 ms=40.5231 early=False
+e3_layers 8192 slice=[0, 20] layer=10 ms=40.5442 early=False
+e3_layers 8192 slice=[0, 20] layer=11 ms=41.4355 early=False
+e3_layers 8192 slice=[0, 20] layer=12 ms=40.3649 early=False
+e3_layers 8192 slice=[0, 20] layer=13 ms=40.7539 early=False
+e3_layers 8192 slice=[0, 20] layer=14 ms=50.5863 early=False
+e3_layers 8192 slice=[0, 20] layer=15 ms=42.1505 early=False
+e3_layers 8192 slice=[0, 20] layer=16 ms=41.0095 early=False
+e3_layers 8192 slice=[0, 20] layer=17 ms=41.4383 early=False
+e3_layers 8192 slice=[0, 20] layer=18 ms=40.6144 early=False
+e3_layers 8192 slice=[0, 20] layer=19 ms=41.7961 early=False
+e3_layers 8192 slice=[20, 40] layer=20 ms=9.1236 early=True
+e3_layers 8192 slice=[0, 20] layer=0 ms=34.5756 early=False
+e3_layers 8192 slice=[0, 20] layer=1 ms=41.8574 early=False
+e3_layers 8192 slice=[0, 20] layer=2 ms=44.7709 early=False
+e3_layers 8192 slice=[0, 20] layer=3 ms=39.5596 early=False
+e3_layers 8192 slice=[0, 20] layer=4 ms=39.6547 early=False
+e3_layers 8192 slice=[0, 20] layer=5 ms=39.6308 early=False
+e3_layers 8192 slice=[0, 20] layer=6 ms=39.4816 early=False
+e3_layers 8192 slice=[0, 20] layer=7 ms=40.3488 early=False
+e3_layers 8192 slice=[0, 20] layer=8 ms=43.265 early=False
+e3_layers 8192 slice=[0, 20] layer=9 ms=39.9396 early=False
+e3_layers 8192 slice=[0, 20] layer=10 ms=39.8099 early=False
+e3_layers 8192 slice=[0, 20] layer=11 ms=40.2098 early=False
+e3_layers 8192 slice=[0, 20] layer=12 ms=40.462 early=False
+e3_layers 8192 slice=[0, 20] layer=13 ms=41.2239 early=False
+e3_layers 8192 slice=[0, 20] layer=14 ms=50.6073 early=False
+e3_layers 8192 slice=[0, 20] layer=15 ms=41.439 early=False
+e3_layers 8192 slice=[0, 20] layer=16 ms=40.2635 early=False
+e3_layers 8192 slice=[0, 20] layer=17 ms=41.0268 early=False
+e3_layers 8192 slice=[0, 20] layer=18 ms=40.7439 early=False
+e3_layers 8192 slice=[0, 20] layer=19 ms=41.3525 early=False
+e3_layers 8192 slice=[20, 40] layer=20 ms=6.6128 early=True
+e3_layers 8192 slice=[0, 20] layer=0 ms=33.3477 early=False
+e3_layers 8192 slice=[0, 20] layer=1 ms=43.3819 early=False
+e3_layers 8192 slice=[0, 20] layer=2 ms=44.2403 early=False
+e3_layers 8192 slice=[0, 20] layer=3 ms=39.9943 early=False
+e3_layers 8192 slice=[0, 20] layer=4 ms=39.9549 early=False
+e3_layers 8192 slice=[0, 20] layer=5 ms=39.9678 early=False
+e3_layers 8192 slice=[0, 20] layer=6 ms=42.4941 early=False
+e3_layers 8192 slice=[0, 20] layer=7 ms=40.8908 early=False
+e3_layers 8192 slice=[0, 20] layer=8 ms=43.9681 early=False
+e3_layers 8192 slice=[0, 20] layer=9 ms=40.4463 early=False
+e3_layers 8192 slice=[0, 20] layer=10 ms=40.1553 early=False
+e3_layers 8192 slice=[0, 20] layer=11 ms=40.4663 early=False
+e3_layers 8192 slice=[0, 20] layer=12 ms=40.4201 early=False
+e3_layers 8192 slice=[0, 20] layer=13 ms=40.6194 early=False
+e3_layers 8192 slice=[0, 20] layer=14 ms=51.5191 early=False
+e3_layers 8192 slice=[0, 20] layer=15 ms=41.2021 early=False
+e3_layers 8192 slice=[0, 20] layer=16 ms=40.2409 early=False
+e3_layers 8192 slice=[0, 20] layer=17 ms=41.1084 early=False
+e3_layers 8192 slice=[0, 20] layer=18 ms=41.4292 early=False
+e3_layers 8192 slice=[0, 20] layer=19 ms=41.479 early=False
+e3_layers 8192 slice=[20, 40] layer=20 ms=7.1307 early=True
+probe B-prime gate ok (8192-row per-layer records complete for slice 0 and layer 20)
