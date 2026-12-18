@@ -64,6 +64,11 @@ from ..ced import ced_decoder_start, gather_rows, gather_sp_rows, scatter_rows
 from ..common.engram import Engram, EngramLayout, NgramHashState
 from ..engram_rows import host_hash
 from ..glp import glp_steering
+from ..prefill_weave import (
+    capture_engram_state,
+    capture_slice_shared_buffers,
+    restore_resumed_slice_state,
+)
 
 if typing.TYPE_CHECKING:
     pass
@@ -101,6 +106,13 @@ class PrefillSliceState:
     encoder_only: bool
     first_layer: nn.Module | None
     last_layer: nn.Module | None
+    layers_completed: int
+    # Shared buffers reused across layers and overwritten by a decode substep
+    # between slices: the topk indices the slice wrote, the Engram hash rows
+    # and the live token counter snapshotted at setup.
+    topk_snapshot: torch.Tensor | None
+    engram_snapshot: torch.Tensor | None
+    engram_num_tokens_snapshot: torch.Tensor | None
 
 
 def _select_dsv4_attn_cls(vllm_config):
@@ -1426,12 +1438,15 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
         return hidden_states
 
     # ------------------------------------------------------------------
-    # Opt-in prefill layer weave (S1 MVP, SPARK_DS41F_PREFILL_LAYER_SLICES).
-    # Split at the CED decoder boundary (layer 20) ONLY: encoder layers 0-19
-    # write/read topk_indices_buffer, _candidates and Engram 1/14 inside slice
-    # 0; candidate source layer 20 and decoder sources 20/24/28/32/36 write and
-    # read them inside slice 1. A decode substep between the slices therefore
-    # cannot corrupt a later prefill read. Other cuts raise.
+    # Opt-in prefill layer weave (S1, SPARK_DS41F_PREFILL_LAYER_SLICES and
+    # SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS).
+    # Slices may cut inside the encoder (layers 1..ced_decoder_start). The
+    # encoder index sources 2/8/14 and the Engram layers 1/14 can then be
+    # separated from their reuse layers by a decode substep, so the shared
+    # buffers (topk_indices_buffer; prepared_engram_hashes and the Engram stage
+    # rows) are saved at each slice end and restored before the next slice.
+    # The decoder side is not split: layer 20's candidate source and the
+    # decoder index sources 20/24/28/32/36 stay in the last slice.
     # ------------------------------------------------------------------
 
     def _prefill_slice_setup(
@@ -1512,6 +1527,20 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
                 if engram is not None:
                     engram.prepare_embeddings(engram_hashes[:, engram.layer_hash_index])
 
+        engram_snapshot: torch.Tensor | None = None
+        engram_num_tokens_snapshot: torch.Tensor | None = None
+        if engram_hashes is not None:
+            prepared = getattr(self, "prepared_engram_hashes", None)
+            engram_snapshot, engram_num_tokens_snapshot = capture_engram_state(
+                prepared,
+                (
+                    getattr(self.engram_hash, "num_tokens", None)
+                    if self.engram_hash is not None
+                    else None
+                ),
+                engram_hashes.shape[0],
+            )
+
         full_num_tokens = positions.shape[0]
         steer_rows: torch.Tensor | None = None
         if self.glp is not None:
@@ -1586,6 +1615,10 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
             encoder_only=encoder_only,
             first_layer=first_layer,
             last_layer=None,
+            layers_completed=0,
+            topk_snapshot=None,
+            engram_snapshot=engram_snapshot,
+            engram_num_tokens_snapshot=engram_num_tokens_snapshot,
         )
 
     def _prefill_slice_layers(
@@ -1961,15 +1994,17 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
 
         Slice 0 (``state=None``) runs the normal setup (embedding/SP/Engram/aux
         preparation) and returns ``(None, state)`` unless it is also the last
-        slice. A resumed slice restores the carry and CED state from ``state``;
-        the final slice also runs the normal finalize. ``encoder_only`` early
-        return happens only on the slice containing the CED boundary (layer
-        20), which is the second slice for the MVP cut.
+        slice. A resumed slice restores the carry, CED state and the shared
+        buffers a decode substep could overwrite (topk_indices_buffer, plus the
+        Engram hash plane and stage rows when an Engram layer remains) from
+        ``state``; the final slice also runs the normal finalize.
 
-        The MVP supports only the cut at ``ced_decoder_start`` (layer 20): the
-        boundaries guarantee the shared buffers reused across layers
-        (topk_indices_buffer, _candidates/_candidate_lens, Engram 1/14) are
-        written and read within one slice, never across the decode substep.
+        Cuts may lie inside the encoder layers (1..ced_decoder_start): the
+        encoder index sources 2/8/14 and the Engram layers 1/14 are separated
+        from their reuse layers by a decode substep, so the shared buffers are
+        saved at every slice end and restored before the next slice. The
+        decoder side is not split: ``encoder_only`` early-returns at the CED
+        boundary, which therefore must sit in the last slice.
         """
         if not (
             get_pp_group().is_first_rank
@@ -1980,19 +2015,29 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
             raise RuntimeError(
                 "prefill layer weave requires PP=1 and a full layer stack"
             )
+        if slice_end > self.end_layer or slice_start < 0 or slice_start >= slice_end:
+            raise RuntimeError(
+                f"invalid prefill slice layers {slice_start}-{slice_end} "
+                f"for {self.end_layer} layers"
+            )
+        if is_last and slice_end != self.end_layer:
+            raise RuntimeError(
+                f"last prefill slice must end at layer {self.end_layer}, "
+                f"got {slice_start}-{slice_end}"
+            )
+        if not is_last and slice_end >= self.end_layer:
+            raise RuntimeError(
+                f"prefill slice {slice_start}-{slice_end} must be last"
+            )
         cut = self.ced_decoder_start
+        if cut is not None and slice_start > cut:
+            raise RuntimeError(
+                "prefill layer weave cuts beyond the CED decoder boundary "
+                f"({cut}) are not supported (slice {slice_start}-{slice_end})"
+            )
         if slice_start == 0:
             if state is not None:
                 raise RuntimeError("prefill slice 0 cannot resume a state")
-            if cut is not None and slice_end == cut:
-                pass
-            elif cut is None and slice_end == self.end_layer:
-                pass
-            else:
-                raise RuntimeError(
-                    "prefill layer weave supports only the cut at the CED "
-                    f"decoder boundary ({cut}), got slice 0-{slice_end}"
-                )
             state = self._prefill_slice_setup(
                 input_ids,
                 positions,
@@ -2004,28 +2049,36 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
         else:
             if state is None:
                 raise RuntimeError(f"prefill slice {slice_start} has no state")
-            if cut is None or slice_start != cut:
+            if slice_start != state.layers_completed:
                 raise RuntimeError(
-                    "prefill layer weave supports only the cut at the CED "
-                    f"decoder boundary ({cut}), got resume at layer {slice_start}"
+                    f"prefill slice {slice_start} does not continue completed "
+                    f"layers {state.layers_completed}"
                 )
-        if slice_end > self.end_layer or slice_start >= slice_end:
-            raise RuntimeError(
-                f"invalid prefill slice layers {slice_start}-{slice_end} "
-                f"for {self.end_layer} layers"
-            )
+            restore_resumed_slice_state(self, state, slice_start, slice_end)
         early = self._prefill_slice_layers(state, slice_start, slice_end, ced_indices)
+        state.layers_completed = slice_end
         if early is not None:
+            if not is_last:
+                raise RuntimeError(
+                    "encoder-only early return occurred before the last prefill slice"
+                )
             self._pending_engram_stage = None
             self._pending_engram_prefetch = None
             state.pending_engram_stage = None
             state.pending_engram_prefetch = None
             return early, None
         # Slice boundary: serialize the side streams that could race a decode
-        # substep, and hand the Engram callbacks back as private state.
+        # substep, capture the shared topk rows this slice wrote, and hand the
+        # Engram callbacks back as private state.
         if state.residual is not None and state.residual.is_cuda:
             kernels.wait_sinkhorn(state.residual.device)
         l2_prefetch.join()
+        if not is_last:
+            state.topk_snapshot = capture_slice_shared_buffers(
+                self.topk_indices_buffer,
+                state.full_num_tokens,
+                state.topk_snapshot,
+            )
         state.pending_engram_stage = self._pending_engram_stage
         state.pending_engram_prefetch = self._pending_engram_prefetch
         self._pending_engram_stage = None

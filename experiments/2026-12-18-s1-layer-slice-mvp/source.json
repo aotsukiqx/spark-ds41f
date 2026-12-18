@@ -163,10 +163,10 @@
       "decode-rope-empty-index-slice",
       "dspark-truncated-depth-cudagraph"
     ],
-    "patch_head": "7608d714a267f37c8e32dcfedde28dd8c4e88bc2",
-    "expected_tree": "a904dc0174fdd7330db872731d557cb947db6680",
-    "patchset_sha256": "4248ac0dde54b9f05412075a20f6b18ae4f4d7ba03327f02d05fe65231402afa",
-    "patch_count": 749
+    "patch_head": "47280da827d7f51eb547c054f79830818dd37c1a",
+    "expected_tree": "20bd0ac478d831fdeda51dddae2f733663e162a6",
+    "patchset_sha256": "f71628c59deccf03256daa43251fc31adfb7ce1b55fb1af0043a8fbfb462ab62",
+    "patch_count": 750
   },
   "nccl": {
     "base_revision": "73cf112295c33aee2b895f329f592f2a9b4b0f97",
@@ -238,6 +238,7 @@
   "candidate": "s1-layer-slice-mvp",
   "base": "spark-ds41f-1214-copy31 (site production: vLLM 0001..0876, 748 patches, 1214 weights)",
   "added_patches": [
-    "vllm: 0883-prefill-layer-weave-cut20.patch"
+    "vllm: 0883-prefill-layer-weave-cut20.patch",
+    "vllm: 0884-prefill-layer-weave-cuts.patch"
   ]
 }

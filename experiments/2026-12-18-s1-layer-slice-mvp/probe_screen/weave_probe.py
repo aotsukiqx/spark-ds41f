@@ -8,6 +8,8 @@ core.py. It is never part of the 0883 candidate patch or its lock.
 
 Records are JSON lines under $SPARK_DS41F_WEAVE_PROBE_DIR, written by rank 0:
   e3_steps.jsonl             one line per measured forward (weave slice or decode substep)
+  e3_prefill_wall.jsonl      control-arm hook (SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1):
+                             wall ms per eager prefill block, read-only timestamps
   e3_layers.jsonl            one line per layer inside each weave prefill slice,
                              appended and flushed right after that layer (a crash
                              leaves the completed layers on disk and no line for
@@ -50,6 +52,17 @@ def enabled() -> bool:
 def e1_enabled() -> bool:
     """Whether the E1 reference full forward runs; only the value "0" disables it."""
     return os.environ.get("SPARK_DS41F_WEAVE_PROBE_E1", "1") != "0"
+
+
+def prefill_wall_enabled() -> bool:
+    """Control-arm only: record each eager prefill block's wall ms.
+
+    Off unless SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1; the hook only reads
+    timestamps around the model forward and never changes its output.
+    """
+    return (
+        os.environ.get("SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL", "0").strip() == "1"
+    )
 
 
 def rank_zero() -> bool:

@@ -4636,6 +4636,19 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             if weave_probe.enabled() and weave_slice is None
             else None
         )
+        prefill_wall_start = None
+        if (
+            weave_slice is None
+            and not dummy_run
+            and weave_probe.prefill_wall_enabled()
+            and not getattr(scheduler_output, "weave_decode_only", False)
+            and getattr(batch_req_state, "has_prefill", False)
+        ):
+            # Control-arm hook only (SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1):
+            # read-only wall timestamps around the eager prefill block.
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            prefill_wall_start = time.perf_counter()
 
         if weave_slice is not None:
             assert not dummy_run
@@ -4717,6 +4730,20 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                     # Eager (NONE): call the raw model directly.
                     model_output = self.model(**model_inputs)
 
+        if prefill_wall_start is not None:
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+            wall_ms = (time.perf_counter() - prefill_wall_start) * 1000.0
+            weave_probe.append(
+                "e3_prefill_wall",
+                {
+                    "kind": "prefill",
+                    "cg_mode": str(batch_desc.cg_mode),
+                    "rows": int(input_batch.num_tokens),
+                    "reqs": int(input_batch.num_reqs),
+                    "ms": round(wall_ms, 4),
+                },
+            )
         self.kv_connector.finish_forward()
         if probe_start is not None:
             weave_probe.append(
@@ -4829,17 +4856,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             is_padding=weave.is_padding,
             moe_prefill_metadata=weave.moe_prefill_metadata,
         )
-
-    def _snapshot_engram_hashes(self, inner) -> torch.Tensor | None:
-        hashes = getattr(inner, "prepared_engram_hashes", None)
-        if hashes is None or getattr(inner, "engram_hash", None) is None:
-            return None
-        return hashes.clone()
-
-    def _restore_engram_hashes(self, inner, snapshot: torch.Tensor | None) -> None:
-        hashes = getattr(inner, "prepared_engram_hashes", None)
-        if snapshot is not None and hashes is not None:
-            hashes[: snapshot.shape[0]].copy_(snapshot)
 
     def _start_weave_slice(
         self,
@@ -5112,7 +5128,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
         weave.slice_state = slice_state
         weave.slices_done = 1
-        weave.engram_snapshot = self._snapshot_engram_hashes(inner)
         if probe:
             n = min(64, int(self.input_buffers.input_ids.shape[0]))
             slot_n = min(64, int(self.block_tables.slot_mappings.shape[-1]))
@@ -5201,7 +5216,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
         if self.sink is not None:
             weave.restore_sink_decoding(self._sink_decoding)
-        self._restore_engram_hashes(inner, weave.engram_snapshot)
         probe_slice_start = weave_probe.event() if probe else None
         if probe:
             weave_probe.append(

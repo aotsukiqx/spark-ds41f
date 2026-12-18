@@ -185,13 +185,18 @@ class Scheduler(SchedulerInterface):
     _PREFILL_WALL_CLOCK_MIN_S: float = 0.05
     # Prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES): an opt-in,
     # default-off split of a prefill forward into layer slices with normal
-    # decode-only substeps between them. The MVP supports the single cut at
-    # the CED decoder boundary (20), so each slice writes and reads its own
-    # shared buffers (topk_indices_buffer, _candidates, Engram layers 1/14 and
-    # index sources 2/8/14 in slice 0; candidate source 20 and sources
-    # 20/24/28/32/36 in slice 1).
+    # decode-only substeps between them. SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS
+    # selects comma-separated cut boundaries ("after these layers", i.e. the
+    # slices are (0, c1), (c1, c2), ..., (ck, num_layers)); unset or invalid
+    # falls back to the 0883 default single cut at the CED decoder boundary
+    # (20). Cuts inside the encoder are supported (shared topk_indices_buffer
+    # and Engram state are saved/restored across the decode substeps); cuts
+    # beyond the decoder boundary are rejected this round.
     _PREFILL_LAYER_SLICES_ENV: str = "SPARK_DS41F_PREFILL_LAYER_SLICES"
+    _PREFILL_LAYER_WEAVE_CUTS_ENV: str = "SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS"
     _PREFILL_LAYER_WEAVE_CUT: int = 20
+    _PREFILL_LAYER_WEAVE_MAX_CUT: int = 20
+    _PREFILL_LAYER_WEAVE_LAST_LAYER: int = 39
 
     def __init__(
         self,
@@ -590,9 +595,9 @@ class Scheduler(SchedulerInterface):
                 getattr(vllm_config.model_config.hf_config, "num_hidden_layers", 0)
                 or 0
             )
-            if not 0 < self._weave_cuts[0] < num_layers:
+            if not all(0 < cut < num_layers for cut in self._weave_cuts):
                 weave_reasons.append(
-                    f"cut {self._weave_cuts[0]} outside 0..{num_layers}"
+                    f"cuts {list(self._weave_cuts)} outside 0..{num_layers}"
                 )
             if self.use_pp:
                 weave_reasons.append("pipeline parallelism")
@@ -614,14 +619,14 @@ class Scheduler(SchedulerInterface):
                     ", ".join(weave_reasons),
                 )
             else:
-                cut = self._weave_cuts[0]
-                self._weave_slices = ((0, cut), (cut, num_layers))
+                bounds = (0, *self._weave_cuts, num_layers)
+                self._weave_slices = tuple(zip(bounds, bounds[1:]))
                 self._weave_enabled = True
                 logger.info(
                     "prefill layer weave: cuts=%s slices=%s "
                     "(%s=%s); prefill steps run prefill-only and the engine "
                     "inserts decode substeps between slices",
-                    cut,
+                    ",".join(str(cut) for cut in self._weave_cuts),
                     ",".join(f"{a}-{b}" for a, b in self._weave_slices),
                     self._PREFILL_LAYER_SLICES_ENV,
                     self._weave_requested,
@@ -980,17 +985,22 @@ class Scheduler(SchedulerInterface):
 
     @staticmethod
     def _resolve_prefill_layer_cuts() -> tuple[tuple[int, ...], str | None]:
-        """Read SPARK_DS41F_PREFILL_LAYER_SLICES once at start-up.
+        """Read SPARK_DS41F_PREFILL_LAYER_SLICES and WEAVE_CUTS at start-up.
 
-        Empty, unset or "0" disables the weave silently. The MVP implements
-        only the single cut 20 (the CED decoder boundary); any other value
-        warns and leaves the weave off.
+        SLICES empty, unset or "0" disables the weave silently; other values
+        than the 0883 "20" keep the old validation (warn and leave it off).
+        Once enabled, WEAVE_CUTS is a comma-separated list of strictly
+        increasing layer cuts in [1, 39]; unset means the 0883 single cut at
+        layer 20. An invalid list warns once and is treated as unset (the
+        default cut 20). Decoder-side cuts (>20) are rejected this round: a
+        cut there splits the encoder-only early return and the candidate
+        buffers, which are not covered by the save/restore state.
         """
         raw = os.environ.get(Scheduler._PREFILL_LAYER_SLICES_ENV)
         if raw is None or not raw.strip() or raw.strip() == "0":
             return (), raw
         try:
-            cuts = tuple(int(part) for part in raw.split(",") if part.strip())
+            slices = tuple(int(part) for part in raw.split(",") if part.strip())
         except ValueError:
             logger.warning(
                 "%s=%s is not a comma-separated list of layer cuts: "
@@ -999,7 +1009,7 @@ class Scheduler(SchedulerInterface):
                 raw,
             )
             return (), raw
-        if cuts != (Scheduler._PREFILL_LAYER_WEAVE_CUT,):
+        if slices != (Scheduler._PREFILL_LAYER_WEAVE_CUT,):
             logger.warning(
                 "%s=%s: the MVP supports only the single cut at layer %d "
                 "(the CED decoder boundary): prefill layer weave off",
@@ -1008,6 +1018,50 @@ class Scheduler(SchedulerInterface):
                 Scheduler._PREFILL_LAYER_WEAVE_CUT,
             )
             return (), raw
+        default = (Scheduler._PREFILL_LAYER_WEAVE_CUT,)
+        raw_cuts = os.environ.get(Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV)
+        if raw_cuts is None or not raw_cuts.strip():
+            return default, raw
+        try:
+            parts = [part.strip() for part in raw_cuts.split(",")]
+            if any(not part for part in parts):
+                raise ValueError
+            cuts = tuple(int(part) for part in parts)
+        except ValueError:
+            logger.warning(
+                "%s=%s is not a comma-separated list of layer numbers: "
+                "using the default cut %d",
+                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
+                raw_cuts,
+                Scheduler._PREFILL_LAYER_WEAVE_CUT,
+            )
+            return default, raw
+        if (
+            any(
+                cut < 1 or cut > Scheduler._PREFILL_LAYER_WEAVE_LAST_LAYER
+                for cut in cuts
+            )
+            or any(b <= a for a, b in zip(cuts, cuts[1:]))
+        ):
+            logger.warning(
+                "%s=%s: cuts must be strictly increasing layer numbers in "
+                "[1, %d]; using the default cut %d",
+                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
+                raw_cuts,
+                Scheduler._PREFILL_LAYER_WEAVE_LAST_LAYER,
+                Scheduler._PREFILL_LAYER_WEAVE_CUT,
+            )
+            return default, raw
+        if any(cut > Scheduler._PREFILL_LAYER_WEAVE_MAX_CUT for cut in cuts):
+            logger.warning(
+                "%s=%s: decoder-side cuts >%d are not supported in this "
+                "round; using the default cut %d",
+                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
+                raw_cuts,
+                Scheduler._PREFILL_LAYER_WEAVE_MAX_CUT,
+                Scheduler._PREFILL_LAYER_WEAVE_CUT,
+            )
+            return default, raw
         return cuts, raw
 
     @property

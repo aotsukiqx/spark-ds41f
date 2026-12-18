@@ -1211,3 +1211,196 @@ grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE
 ```
 
 注：探针回执里的 `chatcmpl-…` 是请求 id，不是凭据。
+
+## M. 编码层内多切点（0884，2026-12-18，item 119）
+
+> M 节是第 6 轮（多切点）准备记录；窗口结果未跑。0883 补丁字节不变（sha256 `825c49039a57fe8b07df83aa07a40a71c2e3c9bba483be1bdddeaaef85df9237`），新补丁 `vllm/0884-prefill-layer-weave-cuts.patch` 叠在 0883 后（系列 750 个）。
+
+### M.1 0884 的语义与切点校验
+
+- **env**：`SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS`，逗号分隔的切点边界列表（`11` / `6,11,15` / `4,7,11,14,17` / `3,6,8,11,13,15,18`）。语义与 0883 的 cut 20 一致：
+  边界 `(0, c1), (c1, c2), ..., (ck, num_layers)`，即 `11` 表示切片 `0-11 / 11-40`（层 0–10 / 11–39，与
+  L.7.5 的层均值算出的 453/379 ms 对应）；`6,11,15` 表示 `0-6 / 6-11 / 11-15 / 15-40`。N 片 → engine 在每两片之间
+  插一个正常 decode 子步（N−1 个子步；`core.py::_run_weave_step` 已按 `len(slices)` 循环，无须改 core/executor）。
+- **主开关**：`SPARK_DS41F_PREFILL_LAYER_SLICES` 保持 0883 语义：unset / 空 / `"0"` 关闭（静默）；其他值仍只接受
+  `"20"`，否则 warn 关闭。`WEAVE_CUTS` 只在主开关打开时生效；未设/空 = 0883 行为（切点 `(20,)`）。
+- **校验**（`scheduler.py::_resolve_prefill_layer_cuts`）：逗号列表每项必须是非空整数、严格递增且都在 `[1, 39]`；
+  任一项不合法 → 打一行 `logger.warning` 并按「未设」处理（回退 0883 默认切点 20）。解码侧切点（>20）本期拒绝：
+  也走同一 warn + 回退默认切点 20（原因见 M.6 #1）。
+- **模型**（`model.py::forward_prefill_slice`）：支持任意连续切片；`state.layers_completed` 校验下一片 `slice_start`
+  接续上一片 `slice_end`；`slice_start > ced_decoder_start` 明确报错；`encoder_only` 早返回只允许在最后一片（编码层内切点
+  `≤20` 保证含层 20 的最后一片是最后一片）。日志行：`prefill layer weave: cuts=<cuts> slices=<ranges> (SPARK_DS41F_PREFILL_LAYER_SLICES=20); ...`。
+- **状态保存**（按设计 §4.1 逐项）：
+  1. `topk_indices_buffer`：选**保存/恢复**（非双缓冲）。每片结束（非末片）`capture_slice_shared_buffers` 把
+     `topk_indices_buffer[:full_num_tokens]` 拷进私有快照；下一片开始前 `restore_slice_shared_buffers` 拷回。理由：attention
+     在构造时持有该 buffer 引用（`attention.py:640`），decode 的 FULL CUDA graph 捕获时也绑定原 buffer 地址；交换整个
+     buffer 需要改所有层引用并可能破坏已捕获图，保存/恢复只多 16 MiB 快照（8192 行）且不影响图。
+  2. Engram：`PrefillSliceState` 在 slice 0 setup 时 `capture_engram_state` 快照 `prepared_engram_hashes[:rows]`
+     与 `engram_hash.num_tokens`；下一片若包含 Engram 层（层 1 或 14），`restore_resumed_slice_state` 恢复两者，并对该片内的
+     Engram 层重新执行 `engram.stage_rows(rows, current_stream(), None)`（磁盘表，从恢复后的 hash 平面重排 reader 行）或
+     `engram.prepare_embeddings(...)`（常驻表）；同时清掉旧的 `pending_engram_stage`，保留 `pending_engram_prefetch`。
+     0883 在 runner 里的 `_snapshot_engram_hashes/_restore_engram_hashes` 已移入 model（见 M.6 #10）。
+  3. 其余共享状态按 0883 的 clone/私有方案（M.2 表逐项列出）；`sp`/carry、mHC `wait_sinkhorn`、`l2_prefetch.join()` 在每个
+     非末片边界执行。
+
+### M.2 字段级覆盖表（编码层内切点版）
+
+符号：`P`=`clone_prefill_private`、`B`=`clone_input_batch`、`M`=`clone_metadata_for_weave`（见 L.4.2）；新文件/新代码行号指
+锁定树 `47280da827d7`（tree `20bd0ac478d8`）。
+
+| 字段 / 缓冲 | 按 rows 写/读？ | 解码子步会改它吗？ | 下一片读哪个 | 0884 处理 / 风险 |
+| --- | --- | --- | --- | --- |
+| `topk_indices_buffer` `[16384,512]` int32（`model.py:657-661`；`attention.py:2170-2319,2471`） | 是（prefill 全行 `[:rows]`；decoder 压缩行 ≤128/请求） | 是：index source 层 2/8/14/20/24/28/32/36 写 `[:decode_rows]` | 恢复后的共享 buffer 前缀 | **保存/恢复**：`capture_slice_shared_buffers` / `restore_slice_shared_buffers`；每片边界拷 `[:full_num_tokens]`（16 MiB @8192）。CPU 咬人测试覆盖；GPU 跨片 SP 路径未实测（未核） |
+| `_candidates` / `_candidate_lens`（层 20，`attention.py:726-733`） | 压缩行域（≤128/请求） | 是（decode 层 20 写 `[:decode_rows]`） | 层 24/28/32/36 读 source 的压缩行 | 切点 `≤20` 时层 20 与所有 decoder 层都在最后一片，无跨片复用，未克隆；>20 切点在 scheduler 校验拒绝（M.6 #1） |
+| `prepared_engram_hashes` `[max_tokens,2,24]` int64（`model.py:809-829`） | 是 | 是：decode `prepare_disk_engram`（`model_state.py:477-486`）与 `forward` 写 `[:decode_tokens]` | 恢复后的共享 buffer | `capture_engram_state` 快照 `[:rows]`；含 Engram 层的切片前 `restore_engram_state` 拷回。CPU 测试覆盖；GPU 未实测（未核） |
+| `engram_hash.num_tokens`（`[1]` int32，`common/engram.py:282-300`） | 每步 token 数 | 是：decode `run_native` 写 decode 行数 | `gather_rows` 的 owned 判定 | 与 hash 平面一起快照/恢复（`engram_num_tokens_snapshot`） |
+| Engram stage rows：`engram.staged_rows`（磁盘表跨层共享 `layout._shared_disk_staged_rows`）、`_disk_prepared_tokens`、`EngramDiskRows.ids`/reader 序列（`common/engram.py:849-865,952-980,1081-1103`） | 查表数 `rows*24`（8192=196,608/层） | 是：decode `prepare_disk_engram` 改写 `_disk_prepared*`、重新 stage decode 行、reader 队列推进 | 下一片 Engram 层 `forward` 的 `gather_rows` | 0884 在含 Engram 层的恢复切片前用恢复后的 hash 平面重新 `stage_rows(rows, current_stream(), None)`（磁盘表；常驻表重跑 `prepare_embeddings`）；`staged_rows` 本身不克隆，由该层 `gather_rows` 覆盖前缀。代价：N=2/4 每块多一次层 14 stage（196,608 查表 @8192）。CPU fake 覆盖；**真实 reader/GPU 行为未核** |
+| `_pending_engram_stage` / `_pending_engram_prefetch`（`model.py:756-757,1190-1199`） | 回调 | 是：decode `prepare_inputs` 把 prefetch 置 None/重设；stage 由 decode 自己的 prepare 管理 | 只有下个含 Engram 层切片之前 | 状态存 `PrefillSliceState`；恢复切片重排 stage 后清掉旧的 `pending_engram_stage`，保留 `pending_engram_prefetch`（下块预取） |
+| `InputBuffers.input_ids/positions/is_padding/logits_indices/query_start_loc/seq_lens/expanded_*`（`input_batch.py:19-61`） | 是 | 是（decode `prepare_inputs` 原地写） | 私有 clone（`P`+`B`） | 0883 私有 clone，不变；CPU 测试与 probe E2 覆盖 |
+| `InputBatch` 标量/host numpy 数组（`input_batch.py:62-165`） | 是 | 是（decode 重新构造） | 私有 clone | 0883 `clone_input_batch`；`fast_prefill` 站点关闭（同 L.4.2） |
+| `DeepseekV41Metadata` 张量/scalars、`decoder` 嵌套、`swa_replay_start`、`routing_mask`（`sparse_mla.py:23-45,84-190`；`ced.py:374-403`） | 是 | 是（builder staging 与 decode `_stage_ced` 重写） | 私有 metadata clone（新 forward context） | 0883 `clone_metadata_for_weave`，不变 |
+| CED `indices` / `CEDState.*` / `_ced_encoder_only`（`ced.py:180-195,277-370`；`model_state.py:343-407`） | 是 | 是（decode `_stage_ced`） | 私有 `ced_indices` clone + `state.encoder_only` | 0883 方案，不变；切片内 CED 字段继续存在 `PrefillSliceState` |
+| `slot_mappings_by_layer` / `slot_mappings` / `is_padding` | 是 | 是（decode `compute_slot_mappings` / padding_rows） | 私有 clone | 0883 `_weave_forward_context` |
+| `lookback_token_ids`（`model_state.py:118-123,465-476,527-528`） | `[max_reqs,3]` | 是（decode gather_lookback） | 私有 `P` clone；Engram setup 后不再读（切点 ≤20 时 slice 0 已 setup） | 0883 方案；resumed slice 使用恢复后的 hash 快照，不重跑 hash |
+| `state.sp` / SPRows / SP carry / mHC async sinkhorn / `l2_prefetch` | 是（SP 只在 ≥205 行） | decode ≤24 行不触发 SP（`sp_prefill.plan_rows`）；decode 用自己的 prefetch/sinkhorn | `PrefillSliceState.sp` 与 carry；每片边界 `wait_sinkhorn` + `l2_prefetch.join()` | 0883 方案扩展到每个切点；8192 行 SP 跨编码切点未实测（未核） |
+| `_sink_columns` `[max_tokens,hc_mult]` f32 | 是 | 是（decode finalize 写前缀） | 末片 finalize/encoder-only 清零重写 `[:full_num_tokens]` 后采样 | 不克隆；依赖 finalize→采样顺序（同 L.4.2，低风险） |
+| `_sink_decoding` `[max_reqs]` int8 | 是 | 是（decode `_set_sink_decoding` 写前缀） | 恢复后的共享掩码 | 0883 第 4 轮修复：每片恢复 + 采样前恢复（`capture/restore_sink_decoding`），不变 |
+| `_encoder_only_zeros` | 持久 cache | 否 | slice 1/末片复用 | 持久 cache，不变 |
+| `execute_model_state` / `prefill_weave_state` 单槽 | n/a | decode 用 `execute_model_state`；slice 用 `prefill_weave_state` | 末片转 `execute_model_state` | 0883 方案，不变 |
+| `req_states` / `block_tables` / KV cache / paused prefill 请求 | 每请求 | decode 只排非 paused decode 请求（`schedule_weave_decode`）；KV 块按请求隔离 | 被 paused 的 prefill 请求不参与 decode 子步 | 0883 方案；CPU 状态机测试覆盖 placeholder 平衡 |
+| `_index_pages` / `_short_index_pages` / `_active`（每 attention 层 scratch，`attention.py:703-744,2040-2070`） | 按行 staging | 是（decode 写自己的行） | 每片新 ForwardContext；每次 attention `select_rows` 先写 pages 再读 | 不显式快照；依赖每层调用先写后读。GPU 跨切点未独立验证（未核） |
+| `glp` steering rows（`glp_rows.py`；`model_state.py:492-526`） | `[max_tokens]` marks | 若启用，decode `mark_rows/zero_` 重写 | slice 1 读共享 view | 站点 `glp:false` 关闭；启用后是真实跨片缺口（同 L.4.2，不在本期） |
+| `model.py` 切片 carry：hidden/residual/post_mix/res_mix/pre_mix/positions/input_ids/engine mask/aux/`pending_aux_out`/`final_aux_recon` | 是 | decode 不读 `PrefillSliceState` | `PrefillSliceState` 字段逐片写回 | 0883 方案；`layers_completed` 校验连续性；aux 层 37–39 总在最后一片（切点 ≤20） |
+| `late_admission` `layer_progress` / `routed_experts_capturer` / `step_timing` | n/a | decode 子步正常 record | weave slice RPC 返回 None；末片 finish | 0883 方案，不变 |
+| `ForwardContext.__dict__` 缓存 | 每 forward | decode 独立 context | 每片新 context | 0883 方案，不变 |
+
+### M.3 CPU 测试、咬人与自检
+
+- **测试命令**（`VLLM_PLATFORM=cpu`，`.work/venvu` + `.work/shim`，按 skill `spark-ds41f-local-vllm-scheduler-tests`）：
+  ```
+  CD=<locked tree .work/build/vllm-19f2c20ed4d6-e1e2a07a/src/vllm>
+  PYTHONPATH=<repo>/.work/shim:$CD VLLM_PLATFORM=cpu <repo>/.work/venvu/bin/python -m pytest \
+    tests/v1/core/test_prefill_yield.py tests/v1/core/test_aligned_prefill_chunks.py -q -p no:cacheprovider
+  ```
+  结果：`55 passed, 2 warnings in 7.56s`（旧 48 + 新 7：`test_prefill_weave_cuts_env_and_slices` 1；
+  `test_weave_multicut_engine_sequence_and_placeholder_ledger` 参数化 4（cuts `11` / `6,11,15` / `4,7,11,14,17` /
+  `3,6,8,11,13,15,18`）；`test_weave_slice_state_topk_save_restores_after_decode` 1；
+  `test_weave_slice_state_engram_save_restores_and_restages_after_decode` 1）。
+- **测试断言**：每条多切点测试用真实 `AsyncScheduler` + fake executor 跑 `EngineCore._run_weave_step`，断言
+  slice(index 0..N−1, last 标记, 层范围) 与 decode 子步严格交替、N−1 次 decode 执行、`update_from_output` 顺序、
+  placeholder 平衡（`num_output_placeholders==0`、`num_in_flight_tokens==0`、paused 集合清空）。默认关：旧 48 例照跑
+  （含 `test_prefill_weave_off_by_default...` 与 0883 的 cut20 调用序测试）。
+- **咬人（保存逻辑去掉 → FAIL）**：把 `capture_slice_shared_buffers` 的私有快照改为 `snapshot = buffer[:count]` 视图、
+  `capture_engram_state` 的 `hashes[:count].clone()` 改为 `snapshot = hashes[:count]` 视图（即去掉拷贝保存逻辑），
+  解码子步改写前缀后快照被同步改写，两条咬人测试都失败（实际输出）：
+  ```
+  FF                                                                       [100%]
+  FAILED tests/v1/core/test_prefill_yield.py::test_weave_slice_state_topk_save_restores_after_decode - AssertionError: assert False
+   +  where False = <built-in method equal ...>(tensor([[-77, -77, -77, -77],
+          [-77, -77, -77, -77], ...], dtype=torch.int32), tensor([[ 0,  1,  2,  3], ...], dtype=torch.int32))
+  FAILED tests/v1/core/test_prefill_yield.py::test_weave_slice_state_engram_save_restores_and_restages_after_decode - AssertionError: assert False
+   +  where False = <built-in method equal ...>(tensor([[[-55, -55, ...]]]), tensor([[[  0,   1, ...]]]))
+  2 failed, 45 deselected, 2 warnings in 0.81s
+  ```
+  恢复 `prefill_weave.py` 后复跑：`55 passed`。
+- **任务书检查**：
+  - 旧任务书（未改 `window-brief.md`）：`python3 scripts/brief_check.py window-brief.md` →
+    `209 PASS / 0 FAIL`、`refusing stubs: 0 calls`、`all checks passed`、`rc=0`（历史 pin 对 `b9498c392` 的
+    冻结文件核对；见 M.6 #4）。
+  - 新任务书：`python3 scripts/brief_check_multicut.py` → `161 PASS / 0 FAIL`、`0 FAIL`、`all checks passed`、`rc=0`；
+    含静态/时间表（行合计 61、正常 53、失败 51）、stop gate 4 例、boot-gate-multicut 16 例、multicut 报告合成 PASS +
+    3 突变、咬人 1 条、`refusing stubs: 0 calls`。
+- **6/11 臂 doctor**：离线 `bin/spark --cluster-config <arm> doctor`（ssh/scp/sftp/rsync 拒绝桩, 调用 0）：
+  `control-dev 15 warnings rc=0`、`probe-dev 17 rc=0`、`noe1 18 rc=0`、`diag 19 rc=0`、`weave-dev 16 rc=0`、
+  `s1-weave 0 rc=0`、新 `control-probe 17 rc=0`、`cuts-n2 19 rc=0`、`cuts-n4 19 rc=0`、`cuts-n6 19 rc=0`、
+  `cuts-n8 19 rc=0`（全部 rc=0）。
+- **render 差异**：`cuts-n2` 对 `noe1` 只多 `SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS=11` + 1 个 `--env`；`cuts-n4` 只多
+  `SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS=6,11,15` + 1 个 `--env`；`control-probe` 对 `control-dev` 只多 13 个 bind-mount
+  （26 token）+ `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe` + `SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1`（2 env 对=4 token），
+  共 30 token 差异。
+
+### M.4 锁标识（新旧对照）
+
+| 项 | 旧（0883） | 新（0884，750 补丁） |
+| --- | --- | --- |
+| `patch_head` | `7608d714a267f37c8e32dcfedde28dd8c4e88bc2` | `47280da827d7f51eb547c054f79830818dd37c1a` |
+| `expected_tree` | `a904dc0174fdd7330db872731d557cb947db6680` | `20bd0ac478d831fdeda51dddae2f733663e162a6` |
+| `patchset_sha256` | `4248ac0dde54b9f05412075a20f6b18ae4f4d7ba03327f02d05fe65231402afa` | `f71628c59deccf03256daa43251fc31adfb7ce1b55fb1af0043a8fbfb462ab62` |
+| `patch_count` | 749 | 750（`upstreams.lock.json` 的 `patch_count` 手改为 750；`build prepare --lock` 只自动改 head/tree/patchset/source） |
+| 0883 补丁 | sha256 `825c49039a57fe8b07df83aa07a40a71c2e3c9bba483be1bdddeaaef85df9237` | 字节未改（同左） |
+| 0884 补丁 | — | `vllm/0884-prefill-layer-weave-cuts.patch`，sha256 `15bfc5372e1394e001523afef0485511e8692e64258581c02fbf1855e5c87c7e` |
+
+重锁命令：`PATH=$PWD/.work/nossh:$PATH bin/spark --cluster-config experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave.json build prepare --lock --only vllm </dev/null`（离线，prepared 目录 `.work/build/vllm-19f2c20ed4d6-e1e2a07a`，`HEAD=47280da827d7`、`HEAD^{tree}=20bd0ac478d8`，拒绝桩调用 0）。
+新臂（都 extends `tp4-switched-s1-weave-noe1-dev.json`，继承 E1=0/13 挂载/weave env）：
+`tp4-switched-s1-weave-cuts-n2-dev.json`（`..._WEAVE_CUTS=11`）、`cuts-n4`（`6,11,15`）、`cuts-n6`（`4,7,11,14,17`）、
+`cuts-n8`（`3,6,8,11,13,15,18`）；对照臂 `tp4-switched-control-probe-dev.json`（extends control-dev：13 挂载 +
+`WEAVE_PROBE_DIR` + `SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1`，无 weave 变量）。
+
+### M.5 协调员的 N 估算表（引用，含限定原文）
+
+协调员估算（来源：派工 §1，输入只有两项实测：每层时间与 38 ms 解码子步）：
+
+| N | 切点（层号之后） | 各片 ms | 最长片 | 多插解码子步 | 块变慢 |
+|---|---|---|---|---|---|
+| 2 | 11 | 453 / 379 | 453 | 38 ms | +4.6% |
+| 4 | 6, 11, 15 | 248 / 205 / 173 / 206 | 248 | 114 ms | +13.7% |
+| 6 | 4, 7, 11, 14, 17 | 167 / 121 / 164 / 122 / 133 / 124 | 167 | 190 ms | +22.9% |
+| 8 | 3, 6, 8, 11, 13, 15, 18 | 126 / 121 / 81 / 124 / 81 / 92 / 123 / 82 | 126 | 266 ms | +32.0% |
+
+**限定原文（必须随表引用）**：「这是**协调员的估算**，输入只有两项实测（每层时间、解码子步 38 ms），**没有**算：
+(a) 每片一次的固定开销（私有 clone 的建立/恢复、两次 host 往返——141 行时它让总时间 +30%，8192 行时占比待量）；
+(b) 解码子步在更多解码请求时的耗时（38 ms 是 1–4 请求的中位）；(c) 与 0751 的 K=2 插步叠加。所以真实开销比表里大。」
+
+本实现还增加三项表里未计的成本：(i) 每块首片 setup 快照 `prepared_engram_hashes`（约 3 MiB）+ 每次片边界
+`topk_indices_buffer[:rows]` 保存/恢复（16 MiB×2 @8192）；(ii) N=2/4 每块一次额外的层 14 磁盘 Engram 重 stage
+（196,608 查表/块，若 cut ≤14）；(iii) 每片边界 `current_stream().synchronize()` / `wait_sinkhorn` / `l2_prefetch.join()`。
+真实数值只能由新窗口测（`window-brief-multicut.md`）。
+
+### M.6 偏离清单（每条带复现/证据）
+
+1. **拒绝 >20 的解码侧切点**：任务书允许「做不干净就在校验里拒绝 >20 的切点并写明」。`_resolve_prefill_layer_cuts`
+   对 `SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS` 中任何 `>20` 的项打一行 warn 并按未设处理（回退默认切点 20）；原因：
+   `encoder_only` 在层 20 早返回，切在 20 之后会让非末片早返回/丢后续片，且 `_candidates`/`_candidate_lens`（128 MiB）
+   的跨子步保存会进入本期未覆盖的压缩行域。复现：`test_prefill_weave_cuts_env_and_slices` 的 invalid 列表含 `"24"`、
+   `"11,24"`；`scheduler.py:1055-1064`。
+2. **Engram stage rows 用「恢复 hash + 重 stage」而非拷贝 100 MiB `staged_rows`**：判别层 14 落在后片时 decode 的
+   `prepare_inputs` 已把 `_disk_prepared_tokens` 改成 decode 行数并重排 reader，故恢复切片前对片内 Engram 层调用
+   `stage_rows(rows, current_stream(), None)`（磁盘表）或 `prepare_embeddings`（常驻表）。代价是每块多一次层 14 查表
+   （M.5 (ii)）。复现：`prefill_weave.py::restore_resumed_slice_state`；CPU 测试
+   `test_weave_slice_state_engram_save_restores_and_restages_after_decode` 的 fake `stage_rows`/`prepare_embeddings` 断言。
+3. **`topk_indices_buffer` 选保存/恢复而非双缓冲**：理由见 M.1；复现：`prefill_weave.py::capture_slice_shared_buffers`
+   / `restore_slice_shared_buffers`；咬人输出见 M.3。
+4. **`screen/` 12 副本更新到 0884 锁定树**（任务书可写范围列表未列 `screen/`，但探针/对照臂的 13 个 bind-mount 直接挂它；
+   不更新则窗口跑的是 0883 代码，新 env 不生效）。`screen/scheduler.py`、`model.py`、`model_runner.py`、`prefill_weave.py`
+   随新锁定树重生成；旧 0883 补丁与锁未变。复现：`cmp screen/<f>` 对 `.work/build/vllm-19f2c20ed4d6-e1e2a07a`（M.3 已跑 12/12 一致）。
+5. **旧任务书冻结但 pin 校验需历史基线**：`window-brief.md` 未改；它写死的旧 H_* pin 对应 round5 提交
+   `b9498c392`。`scripts/brief_check.py` 对当前文件不匹配的 pin 用 `git show b9498c392:...` 复核（输出标注
+   `historical pin at b9498c392; file changed by 0884`），并把当前锁/series 事实更新为 750/0884。复现：`brief_check.py window-brief.md`
+   的 `H_LOCK`/`H_SRC`/`H_CAND`/`H_SERIES`/`H_PROBE_*`/`H_SCREEN_SCHED` 行。
+6. **新增对照探针臂 `tp4-switched-control-probe-dev.json` + 只读 wall 钩子**：生产镜像 `copy31-image-1` 没有
+   `prefill_weave.py`，`probe_screen/model_runner.py` 顶层 import 它，故对照臂也挂同 13 个 overlay 文件（0884 代码加载但
+   weave 关：无 SLICES/CUTS），用 `SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1` 单独开钩子；钩子只在
+   `weave_slice is None && !weave_decode_only && has_prefill` 时 `torch.cuda.synchronize()` + `perf_counter` 包住 eager
+   prefill forward，写 `e3_prefill_wall.jsonl`，不改任何模型输入/输出（仅时间戳）。复现：`probe_screen/model_runner.py:4639-4651,4733-4746`；
+   `weave_probe.py::prefill_wall_enabled`；render 差异 M.3。
+7. **新增 `scripts/boot-arm-multicut.sh`、`boot-gate-multicut.sh`、`weave_multicut_report.py`，未改旧脚本**：旧任务书 pin 住
+   `boot-arm.sh`/`boot-gate.sh`/`weave_probe_report.py`；新任务书沿用同一逻辑但增加可选 `CUTS` 参数、`weave_cuts`/`wall_env`
+   容器 env 门、`controlprobe` 模式和 per-N 报告（最长片/各片/解码子步数与总 ms/块 wall vs Boot A）。复现：M.3 的 16 例
+   boot-gate 仿真与 3 例报告突变。
+8. **`upstreams.lock.json` 的 `patch_count` 手改 750**：`bin/spark build prepare --lock --only vllm` 只同步
+   `patch_head`/`expected_tree`/`patchset_sha256`（source）与 `patch_series`（lock），不写 lock 的 `patch_count`
+   （`spark_ds41f/build.py:784-800`）。复现：`jq .sources.vllm.patch_count upstreams.lock.json`。
+9. **Engram 快照从 runner 移入 `PrefillSliceState`**：0883 在 `model_runner.py::_snapshot_engram_hashes/_restore_engram_hashes`
+   里快照/恢复；0884 为在恢复切片前重 stage Engram 并把 `engram_hash.num_tokens` 一并纳入，删掉 runner 两个方法与
+   `PrefillWeaveState.engram_snapshot/engram_num_tokens` 字段，改由 `model.py::_prefill_slice_setup` 快照到
+   `PrefillSliceState`（`engram_snapshot`/`engram_num_tokens_snapshot`），恢复由 `restore_resumed_slice_state` 完成。
+   复现：`git grep engram_snapshot`（旧字段只在 git 历史）；补丁 0884 hunk。
+10. **E1 未跑 / 8192 行逐位对照本期做不了**：所有 weave 臂继承 `SPARK_DS41F_WEAVE_PROBE_E1=0`（第 5 轮已证 E1 参考前向在
+    8192 行块崩，探针自身问题）；本窗口只做 greedy 输出硬门 + 性能；E1 逐位等价仍需后续窗口。复现：noe1 臂 json；
+    旧任务书 L.7.12(d)。
+11. **N=6/N=8 臂只建不跑**：`cuts-n6`/`cuts-n8` 臂与 doctor rc=0 已备；`window-brief-multicut.md` 只跑 N=2 与 N=4
+    （任务书要求）；未核 GPU 行为。
+12. **未核清单**：Engram 层 1/14 重 stage 的真实 GPU reader 队列/`staged_rows` 共享缓冲行为只做了 CPU fake 断言与静态核对
+    （离线无法确认层 1 与 14 两个 source 的真实 reader 序列在 8192 行下无竞态）；`topk_indices_buffer` 恢复在 8192 行 SP +
+    多切点下的真实 GPU 结果未实测；切点 >14 无 Engram 后片的 CPU 分支也未单独测试 GPU；探针 hook 的 wall/片 ms、greedy
+    硬门、恢复三节点状态全部是窗口-only，本机只做了离线测试/检查（55 passed、两份 brief_check、doctor/render）。

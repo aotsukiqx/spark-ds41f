@@ -49,6 +49,11 @@ BRIEF = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else EXP / "window-brie
 REPO = HERE.parents[2]
 NAME = "2026-12-18-s1-layer-slice-mvp"
 PACK_BASE = "5fce41e4bf66caf445c7f8df6b9cca1741c7f53a"
+# The round 1-5 brief is a frozen record; its H_* pins describe the tree at
+# the commit that recorded it. Files changed later (the 0884 relock, screen and
+# probe copies) are checked against this historical commit when the brief's pin
+# does not match the working tree.
+HISTORICAL_BRIEF_COMMIT = "b9498c392342859fd84dbd027c2ac547df960442"
 STUBS = ("ssh", "scp", "sftp", "rsync")
 FAILED = []
 REFUSED = []
@@ -287,7 +292,23 @@ def static(text: str) -> None:
         digest = hashlib.sha256((EXP / rel).read_bytes()).hexdigest()
         pattern = rf'\[ "\$H_{key}" = ([0-9a-f]{{64}}) \]'
         match = re.search(pattern, text)
-        check(bool(match) and match.group(1) == digest, f"brief pins H_{key} = sha256({rel})")
+        historical = None
+        if match and match.group(1) != digest:
+            shown = subprocess.run(
+                ["git", "show", f"{HISTORICAL_BRIEF_COMMIT}:experiments/{NAME}/{rel}"],
+                cwd=REPO,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+            )
+            if shown.returncode == 0:
+                historical = hashlib.sha256(shown.stdout).hexdigest()
+        ok = bool(match) and (match.group(1) == digest or match.group(1) == historical)
+        suffix = (
+            " (historical pin at b9498c392; file changed by 0884)"
+            if historical and match and match.group(1) == historical and historical != digest
+            else ""
+        )
+        check(ok, f"brief pins H_{key} = sha256({rel}){suffix}")
 
 
 def simulate_stop(text: str) -> None:
@@ -696,24 +717,25 @@ def facts() -> None:
     check(lock["generated_from_baseline"] == "2026-12-16-spark-ds41f-1214-copy31", "lock keeps generated_from_baseline = release baseline")
     check(lock["source_manifest"] == f"experiments/{NAME}/source.json", "lock source_manifest names this record")
     check(lock["sources"]["vllm"]["patch_series"] == f"experiments/{NAME}/vllm/series", "lock patch_series names this series")
-    check(lock["sources"]["vllm"]["patch_count"] == 749, "lock patch_count 749")
-    check(lock["sources"]["vllm"]["patch_head"] == "7608d714a267f37c8e32dcfedde28dd8c4e88bc2", "lock patch_head 7608d714a267")
-    check(lock["sources"]["vllm"]["expected_tree"] == "a904dc0174fdd7330db872731d557cb947db6680", "lock expected_tree a904dc0174fd")
+    check(lock["sources"]["vllm"]["patch_count"] == 750, "lock patch_count 750")
+    check(lock["sources"]["vllm"]["patch_head"] == "47280da827d7f51eb547c054f79830818dd37c1a", "lock patch_head 47280da827d7")
+    check(lock["sources"]["vllm"]["expected_tree"] == "20bd0ac478d831fdeda51dddae2f733663e162a6", "lock expected_tree 20bd0ac478d8")
     sys.path.insert(0, str(REPO))
     from spark_ds41f.build import patchset_sha256, read_series
     check(patchset_sha256(lock["sources"]["vllm"]) == src["vllm"]["patchset_sha256"], "source patchset_sha256 == patchset_sha256(lock)")
     check(
-        src["vllm"]["patch_count"] == 749
+        src["vllm"]["patch_count"] == 750
         and src["vllm"]["patch_head"] == lock["sources"]["vllm"]["patch_head"]
         and src["vllm"]["expected_tree"] == lock["sources"]["vllm"]["expected_tree"],
         "source manifest vllm fields match lock",
     )
     names = read_series(EXP / "vllm/series")
     check(
-        len(names) == 749
+        len(names) == 750
         and names[0].endswith("0001-engram-projection-tp-padding.patch")
-        and names[-1] == "0883-prefill-layer-weave-cut20.patch",
-        f"series expands to 749 patches ending with 0883 (got {len(names)})",
+        and names[-2] == "0883-prefill-layer-weave-cut20.patch"
+        and names[-1] == "0884-prefill-layer-weave-cuts.patch",
+        f"series expands to 750 patches ending with 0884 (got {len(names)})",
     )
     patch = (EXP / "vllm/0883-prefill-layer-weave-cut20.patch").read_text()
     check(
@@ -738,7 +760,7 @@ def facts() -> None:
     check(len(gate) == 175 and "tests/v1/core/test_prefill_yield.py" in gate,
           f"config/release-tests.json gate files: {len(gate)} (175 expected, scheduler test in gate)")
     # Screen copies are byte-identical to the locked canonical tree if a prepared tree exists.
-    canonical = REPO / ".work/build/vllm-19f2c20ed4d6-54c7a1fb/src/vllm"
+    canonical = REPO / ".work/build/vllm-19f2c20ed4d6-e1e2a07a/src/vllm"
     if canonical.is_dir():
         pairs = {
             "screen/model.py": "vllm/models/deepseek_v4_1/nvidia/model.py",

@@ -48,10 +48,6 @@ class PrefillWeaveState:
     dead_row_cut: Any
     # The model-side slice state between two slices.
     slice_state: Any = None
-    # Engram hash plane rows (prefill tokens) snapshotted after slice 0 and
-    # restored before a later slice; decode prepare_inputs rewrites this plane.
-    engram_snapshot: torch.Tensor | None = None
-    engram_num_tokens: int = 0
     slices_done: int = 0
     # Probe-only (probe_screen variant): full-forward reference for E1/E2,
     # its tag (encoder_only/final) and the shared-buffer snapshots for E2(c).
@@ -74,6 +70,145 @@ class PrefillWeaveState:
         saved = self.sink_decoding
         if sink_decoding is not None and saved is not None:
             sink_decoding[: saved.shape[0]].copy_(saved)
+
+
+def capture_slice_shared_buffers(
+    buffer: torch.Tensor | None,
+    rows: int,
+    snapshot: torch.Tensor | None = None,
+) -> torch.Tensor | None:
+    """Save the shared topk_indices_buffer rows a prefill slice wrote.
+
+    A decode substep between two slices runs the indexer layers on its own rows
+    and overwrites the buffer's prefix. The slice's rows are copied out before
+    the substep and restored before the next slice reads them.
+    """
+    if buffer is None or rows <= 0:
+        return snapshot
+    count = min(int(rows), int(buffer.shape[0]))
+    width = int(buffer.shape[1])
+    if (
+        snapshot is None
+        or snapshot.shape[0] < count
+        or snapshot.shape[1] != width
+        or snapshot.dtype != buffer.dtype
+        or snapshot.device != buffer.device
+    ):
+        snapshot = torch.empty(
+            (count, width), dtype=buffer.dtype, device=buffer.device
+        )
+    snapshot[:count].copy_(buffer[:count])
+    return snapshot
+
+
+def restore_slice_shared_buffers(
+    buffer: torch.Tensor | None,
+    snapshot: torch.Tensor | None,
+    rows: int,
+) -> None:
+    """Restore the topk_indices_buffer rows captured by the previous slice."""
+    if buffer is None or snapshot is None or rows <= 0:
+        return
+    count = min(int(rows), int(snapshot.shape[0]), int(buffer.shape[0]))
+    if count > 0:
+        buffer[:count].copy_(snapshot[:count])
+
+
+def capture_engram_state(
+    hashes: torch.Tensor | None,
+    num_tokens: torch.Tensor | None,
+    rows: int,
+) -> tuple[torch.Tensor | None, torch.Tensor | None]:
+    """Snapshot prepared_engram_hashes rows and the live token counter.
+
+    A decode substep's prepare_inputs (or forward) rewrites both through the
+    Engram hash; a resumed slice whose layers include an Engram layer restores
+    them and re-stages that layer's rows.
+    """
+    if hashes is None or rows <= 0:
+        return None, None
+    count = min(int(rows), int(hashes.shape[0]))
+    snapshot = hashes[:count].clone()
+    tokens = num_tokens.clone() if isinstance(num_tokens, torch.Tensor) else None
+    return snapshot, tokens
+
+
+def restore_engram_state(
+    hashes: torch.Tensor | None,
+    num_tokens: torch.Tensor | None,
+    snapshot: torch.Tensor | None,
+    tokens_snapshot: torch.Tensor | None,
+) -> None:
+    if hashes is not None and snapshot is not None:
+        count = min(int(snapshot.shape[0]), int(hashes.shape[0]))
+        if count > 0:
+            hashes[:count].copy_(snapshot[:count])
+    if isinstance(num_tokens, torch.Tensor) and tokens_snapshot is not None:
+        num_tokens.copy_(tokens_snapshot)
+
+
+def restore_resumed_slice_state(
+    model: Any,
+    state: Any,
+    slice_start: int,
+    slice_end: int,
+    *,
+    stream: Any = None,
+) -> None:
+    """Restore shared state a decode substep could overwrite, before a slice.
+
+    Called by ``DeepseekV4Model.forward_prefill_slice`` for every slice after
+    slice 0. Restores the saved topk_indices_buffer prefix; when the slice holds
+    an Engram layer, restores prepared_engram_hashes and the live token count
+    from the state's snapshots and re-stages (disk) or re-prepares (resident)
+    that layer's rows, because the decode substep's prepare_inputs re-staged
+    its own tokens over them.
+    """
+    restore_slice_shared_buffers(
+        getattr(model, "topk_indices_buffer", None),
+        getattr(state, "topk_snapshot", None),
+        getattr(state, "full_num_tokens", 0),
+    )
+    snapshot = getattr(state, "engram_snapshot", None)
+    if snapshot is None:
+        return
+    model_layers = getattr(model, "layers", None)
+    if model_layers is None:
+        return
+    start = max(0, int(slice_start))
+    end = min(int(slice_end), len(model_layers))
+    engrams = []
+    for index in range(start, end):
+        engram = getattr(model_layers[index], "engram", None)
+        if engram is not None:
+            engrams.append(engram)
+    if not engrams:
+        return
+    hashes = getattr(model, "prepared_engram_hashes", None)
+    engram_hash = getattr(model, "engram_hash", None)
+    num_tokens = getattr(engram_hash, "num_tokens", None)
+    restore_engram_state(
+        hashes,
+        num_tokens,
+        snapshot,
+        getattr(state, "engram_num_tokens_snapshot", None),
+    )
+    rows = int(snapshot.shape[0])
+    engram_hashes = getattr(state, "engram_hashes", None)
+    if engram_hashes is None and hashes is not None:
+        engram_hashes = hashes[:rows]
+    for engram in engrams:
+        embed_tokens = getattr(engram, "embed_tokens", None)
+        if getattr(embed_tokens, "table_memory", None) == "disk":
+            if stream is None:
+                stream = torch.cuda.current_stream()
+            engram.stage_rows(rows, stream, None)
+        elif engram_hashes is not None:
+            engram.prepare_embeddings(
+                engram_hashes[:, int(engram.layer_hash_index)]
+            )
+    if getattr(state, "pending_engram_stage", None) is not None:
+        state.pending_engram_stage = None
 
 
 def clone_tensor_tree(obj: Any, memo: dict[int, Any] | None = None) -> Any:

@@ -4800,17 +4800,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             moe_prefill_metadata=weave.moe_prefill_metadata,
         )
 
-    def _snapshot_engram_hashes(self, inner) -> torch.Tensor | None:
-        hashes = getattr(inner, "prepared_engram_hashes", None)
-        if hashes is None or getattr(inner, "engram_hash", None) is None:
-            return None
-        return hashes.clone()
-
-    def _restore_engram_hashes(self, inner, snapshot: torch.Tensor | None) -> None:
-        hashes = getattr(inner, "prepared_engram_hashes", None)
-        if snapshot is not None and hashes is not None:
-            hashes[: snapshot.shape[0]].copy_(snapshot)
-
     def _start_weave_slice(
         self,
         *,
@@ -4922,7 +4911,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             )
         weave.slice_state = slice_state
         weave.slices_done = 1
-        weave.engram_snapshot = self._snapshot_engram_hashes(inner)
         if not last:
             if self.device.type == "cuda":
                 torch.cuda.current_stream().synchronize()
@@ -4948,7 +4936,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             raise RuntimeError("loaded model has no forward_prefill_slice")
         if self.sink is not None:
             weave.restore_sink_decoding(self._sink_decoding)
-        self._restore_engram_hashes(inner, weave.engram_snapshot)
         model_inputs = weave.model_inputs
         with self._weave_forward_context(weave):
             model_output, slice_state = inner.forward_prefill_slice(

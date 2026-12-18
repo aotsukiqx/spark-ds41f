@@ -1,0 +1,846 @@
+From 4677b9f9aed86413991fc4ebcd3f2bcbf97d501d Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Fri, 18 Dec 2026 13:01:39 +0800
+Subject: [PATCH] prefill_weave: configurable encoder cut list with shared
+ buffer restore
+
+---
+ tests/v1/core/test_prefill_yield.py        | 258 +++++++++++++++++++++
+ vllm/models/deepseek_v4_1/nvidia/model.py  | 119 +++++++---
+ vllm/models/deepseek_v4_1/prefill_weave.py | 143 +++++++++++-
+ vllm/v1/core/sched/scheduler.py            |  88 +++++--
+ vllm/v1/worker/gpu/model_runner.py         |  13 --
+ 5 files changed, 554 insertions(+), 67 deletions(-)
+
+diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
+index dfbad00da..445b6cfba 100644
+--- a/tests/v1/core/test_prefill_yield.py
++++ b/tests/v1/core/test_prefill_yield.py
+@@ -686,6 +686,7 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+ # was.
+ 
+ WEAVE_ENV = "SPARK_DS41F_PREFILL_LAYER_SLICES"
++WEAVE_CUTS_ENV = "SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS"
+ WEAVE_SPEC_DRAFTS = 5
+ WEAVE_BUDGET = 2048
+ WEAVE_SEQS = 4
+@@ -698,6 +699,7 @@ def _weave_scheduler(
+     tmp_path,
+     *,
+     env_value=None,
++    cuts_env=None,
+     async_scheduling=True,
+     use_v2=True,
+     layers=40,
+@@ -710,6 +712,9 @@ def _weave_scheduler(
+     monkeypatch.delenv(WEAVE_ENV, raising=False)
+     if env_value is not None:
+         monkeypatch.setenv(WEAVE_ENV, env_value)
++    monkeypatch.delenv(WEAVE_CUTS_ENV, raising=False)
++    if cuts_env is not None:
++        monkeypatch.setenv(WEAVE_CUTS_ENV, cuts_env)
+     monkeypatch.delenv("SPARK_DS41F_DECODE_DEADLINE_MS", raising=False)
+     monkeypatch.delenv("SPARK_DS41F_DECODE_DEADLINE_GUARD_MS", raising=False)
+     if deadline_ms is not None:
+@@ -1252,3 +1257,256 @@ def test_weave_prompt_completing_step_keeps_placeholders_nonnegative(
+         assert request.num_computed_tokens == 47
+         assert request.is_prefill_chunk is False
+     assert scheduler._weave_paused_req_ids == set()
++
++
++def test_prefill_weave_cuts_env_and_slices(monkeypatch, tmp_path, caplog):
++    cases = {
++        "11": ((0, 11), (11, 40)),
++        "6,11,15": ((0, 6), (6, 11), (11, 15), (15, 40)),
++        "4,7,11,14,17": ((0, 4), (4, 7), (7, 11), (11, 14), (14, 17), (17, 40)),
++        "3,6,8,11,13,15,18": (
++            (0, 3), (3, 6), (6, 8), (8, 11), (11, 13), (13, 15), (15, 18), (18, 40),
++        ),
++    }
++    for raw, want in cases.items():
++        _, scheduler = _weave_scheduler(
++            monkeypatch, tmp_path, env_value="20", cuts_env=raw
++        )
++        assert scheduler.weave_enabled
++        assert scheduler._weave_slices == want
++    # Unset cuts keep the 0883 cut at 20.
++    _, default = _weave_scheduler(monkeypatch, tmp_path, env_value="20")
++    assert default.weave_enabled
++    assert default._weave_slices == ((0, 20), (20, 40))
++    # Invalid lists warn once and fall back to the 0883 default cut 20.
++    invalid = (
++        "11,11",
++        "0,11",
++        "40",
++        "11,abc",
++        "6,,11",
++        "24",
++        "11,24",
++        "20,30",
++    )
++    with caplog.at_level(logging.WARNING):
++        for raw in invalid:
++            caplog.clear()
++            _, bad = _weave_scheduler(
++                monkeypatch, tmp_path, env_value="20", cuts_env=raw
++            )
++            assert bad.weave_enabled
++            assert bad._weave_slices == ((0, 20), (20, 40))
++            assert [r for r in caplog.records if r.levelno == logging.WARNING]
++    # Cuts only select boundaries; SLICES still enables the weave.
++    _, off = _weave_scheduler(monkeypatch, tmp_path, cuts_env="11")
++    assert not off.weave_enabled
++    assert off._weave_slices == ()
++
++
++@pytest.mark.parametrize(
++    "cuts",
++    ["11", "6,11,15", "4,7,11,14,17", "3,6,8,11,13,15,18"],
++)
++def test_weave_multicut_engine_sequence_and_placeholder_ledger(
++    monkeypatch, tmp_path, cuts
++):
++    import queue
++
++    from vllm.v1.engine.core import EngineCore
++
++    utils, scheduler = _weave_scheduler(
++        monkeypatch, tmp_path, env_value="20", cuts_env=cuts
++    )
++    want_slices = scheduler._weave_slices
++    assert len(want_slices) >= 2
++    dec = _weave_running_decode(utils, scheduler)
++    (long,) = utils.create_requests(
++        num_requests=1, num_tokens=100, max_tokens=100, req_ids=["long"]
++    )
++    scheduler.add_request(long)
++    prefill = scheduler.schedule()
++    assert prefill.weave_slices == want_slices
++
++    timeline = []
++
++    class _Done:
++        def __init__(self, value=None):
++            self.value = value
++
++        def result(self):
++            return self.value
++
++    class _FakeExecutor:
++        def __init__(self):
++            self.pending = None
++
++        def execute_weave_slice(self, sched, start, end, index, last):
++            timeline.append(
++                ("slice", start, end, index, last, tuple(sorted(sched.num_scheduled_tokens)))
++            )
++            if last:
++                self.pending = sched
++            return None
++
++        def execute_model(self, sched, non_block=False):
++            assert non_block
++            timeline.append(
++                (
++                    "execute",
++                    tuple(sorted(sched.num_scheduled_tokens)),
++                    sched.weave_decode_only,
++                )
++            )
++            self.pending = sched
++            return _Done(None)
++
++        def sample_tokens(self, grammar=None, non_block=False):
++            timeline.append(("sample", tuple(sorted(self.pending.num_scheduled_tokens))))
++            return _weave_sampled_output(self.pending)
++
++    original_update = scheduler.update_from_output
++
++    def spy_update(sched_out, model_out):
++        timeline.append(
++            (
++                "update",
++                tuple(sorted(sched_out.num_scheduled_tokens)),
++                sched_out.weave_decode_only,
++                sched_out.weave_slices is not None,
++            )
++        )
++        return original_update(sched_out, model_out)
++
++    scheduler.update_from_output = spy_update
++
++    core = object.__new__(EngineCore)
++    core.scheduler = scheduler
++    core.model_executor = _FakeExecutor()
++    core.aborts_queue = queue.Queue()
++
++    merged, executed = EngineCore._run_weave_step(core, prefill)
++    assert executed is True
++    expected = []
++    for index, (start, end) in enumerate(want_slices):
++        if index > 0:
++            expected += [
++                ("execute", ("dec",), True),
++                ("sample", ("dec",)),
++                ("update", ("dec",), True, False),
++            ]
++        expected.append(
++            ("slice", start, end, index, index == len(want_slices) - 1, ("long",))
++        )
++    expected += [("sample", ("long",)), ("update", ("long",), False, True)]
++    assert timeline == expected
++    assert sum(1 for event in timeline if event[0] == "execute") == len(want_slices) - 1
++    assert dec.num_output_tokens > 0 and dec.num_output_placeholders == 0
++    assert long.num_output_placeholders == 0 and long.num_in_flight_tokens == 0
++    assert long.num_output_tokens == 1
++    assert scheduler._weave_paused_req_ids == set()
++    assert merged
++    next_step = scheduler.schedule()
++    assert next_step.weave_slices is None
++
++
++def test_weave_slice_state_topk_save_restores_after_decode():
++    import torch
++    from types import SimpleNamespace
++
++    from vllm.models.deepseek_v4_1.prefill_weave import (
++        capture_slice_shared_buffers,
++        restore_resumed_slice_state,
++    )
++
++    rows, decode_rows = 8, 2
++    topk = torch.arange(rows * 4, dtype=torch.int32).view(rows, 4).clone()
++    saved_topk = topk.clone()
++    model = SimpleNamespace(topk_indices_buffer=topk, layers=[])
++    state = SimpleNamespace(
++        full_num_tokens=rows,
++        topk_snapshot=capture_slice_shared_buffers(topk, rows),
++        engram_snapshot=None,
++        pending_engram_stage=None,
++    )
++    # A decode substep's indexer layers overwrite the buffer's first rows.
++    topk[:decode_rows] = -77
++    restore_resumed_slice_state(model, state, 11, 40)
++    assert torch.equal(topk, saved_topk)
++
++
++def test_weave_slice_state_engram_save_restores_and_restages_after_decode():
++    import torch
++    from types import SimpleNamespace
++
++    from vllm.models.deepseek_v4_1.prefill_weave import (
++        capture_engram_state,
++        restore_resumed_slice_state,
++    )
++
++    rows, decode_rows = 8, 2
++    hashes = torch.arange(rows * 2 * 24, dtype=torch.int64).view(rows, 2, 24).clone()
++    num_tokens = torch.tensor([rows], dtype=torch.int32)
++    saved_hashes = hashes.clone()
++
++    class ResidentEngram:
++        def __init__(self):
++            self.layer_hash_index = 0
++            self.embed_tokens = SimpleNamespace(table_memory="device")
++            self.prepared = []
++
++        def prepare_embeddings(self, hash_ids):
++            self.prepared.append(hash_ids.clone())
++
++    class DiskEngram:
++        def __init__(self):
++            self.layer_hash_index = 1
++            self.embed_tokens = SimpleNamespace(table_memory="disk")
++            self.staged = []
++
++        def stage_rows(self, tokens, stream, early=None):
++            self.staged.append((tokens, stream, early))
++
++    resident = ResidentEngram()
++    disk = DiskEngram()
++    layers = [SimpleNamespace(engram=None) for _ in range(40)]
++    layers[1].engram = resident
++    layers[14].engram = disk
++    model = SimpleNamespace(
++        topk_indices_buffer=None,
++        prepared_engram_hashes=hashes,
++        engram_hash=SimpleNamespace(num_tokens=num_tokens),
++        layers=layers,
++    )
++    engram_snapshot, tokens_snapshot = capture_engram_state(hashes, num_tokens, rows)
++    state = SimpleNamespace(
++        full_num_tokens=rows,
++        topk_snapshot=None,
++        engram_snapshot=engram_snapshot,
++        engram_num_tokens_snapshot=tokens_snapshot,
++        engram_hashes=hashes[:rows],
++        pending_engram_stage=lambda: None,
++        pending_engram_prefetch=None,
++    )
++
++    # A decode substep's prepare_inputs and forward rewrite the hash plane and
++    # live token counter and re-stage their own tokens.
++    hashes[:decode_rows] = -55
++    num_tokens.fill_(decode_rows)
++    restore_resumed_slice_state(model, state, 11, 40, stream="decode-done")
++    assert torch.equal(hashes, saved_hashes)
++    assert int(num_tokens.item()) == rows
++    assert disk.staged == [(rows, "decode-done", None)]
++    assert resident.prepared == []
++    assert state.pending_engram_stage is None
++
++    # A slice starting at layer 1 also re-prepares the resident Engram layer 1
++    # from the restored hash plane.
++    hashes[:decode_rows] = -55
++    num_tokens.fill_(decode_rows)
++    restore_resumed_slice_state(model, state, 1, 40, stream="decode-done-2")
++    assert torch.equal(hashes, saved_hashes)
++    assert int(num_tokens.item()) == rows
++    assert len(resident.prepared) == 1
++    assert torch.equal(resident.prepared[0], saved_hashes[:, 0])
++    assert disk.staged[-1] == (rows, "decode-done-2", None)
+diff --git a/vllm/models/deepseek_v4_1/nvidia/model.py b/vllm/models/deepseek_v4_1/nvidia/model.py
+index 85085ce91..7e47c6770 100644
+--- a/vllm/models/deepseek_v4_1/nvidia/model.py
++++ b/vllm/models/deepseek_v4_1/nvidia/model.py
+@@ -64,6 +64,11 @@ from ..ced import ced_decoder_start, gather_rows, gather_sp_rows, scatter_rows
+ from ..common.engram import Engram, EngramLayout, NgramHashState
+ from ..engram_rows import host_hash
+ from ..glp import glp_steering
++from ..prefill_weave import (
++    capture_engram_state,
++    capture_slice_shared_buffers,
++    restore_resumed_slice_state,
++)
+ 
+ if typing.TYPE_CHECKING:
+     pass
+@@ -101,6 +106,13 @@ class PrefillSliceState:
+     encoder_only: bool
+     first_layer: nn.Module | None
+     last_layer: nn.Module | None
++    layers_completed: int
++    # Shared buffers reused across layers and overwritten by a decode substep
++    # between slices: the topk indices the slice wrote, the Engram hash rows
++    # and the live token counter snapshotted at setup.
++    topk_snapshot: torch.Tensor | None
++    engram_snapshot: torch.Tensor | None
++    engram_num_tokens_snapshot: torch.Tensor | None
+ 
+ 
+ def _select_dsv4_attn_cls(vllm_config):
+@@ -1426,12 +1438,15 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+         return hidden_states
+ 
+     # ------------------------------------------------------------------
+-    # Opt-in prefill layer weave (S1 MVP, SPARK_DS41F_PREFILL_LAYER_SLICES).
+-    # Split at the CED decoder boundary (layer 20) ONLY: encoder layers 0-19
+-    # write/read topk_indices_buffer, _candidates and Engram 1/14 inside slice
+-    # 0; candidate source layer 20 and decoder sources 20/24/28/32/36 write and
+-    # read them inside slice 1. A decode substep between the slices therefore
+-    # cannot corrupt a later prefill read. Other cuts raise.
++    # Opt-in prefill layer weave (S1, SPARK_DS41F_PREFILL_LAYER_SLICES and
++    # SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS).
++    # Slices may cut inside the encoder (layers 1..ced_decoder_start). The
++    # encoder index sources 2/8/14 and the Engram layers 1/14 can then be
++    # separated from their reuse layers by a decode substep, so the shared
++    # buffers (topk_indices_buffer; prepared_engram_hashes and the Engram stage
++    # rows) are saved at each slice end and restored before the next slice.
++    # The decoder side is not split: layer 20's candidate source and the
++    # decoder index sources 20/24/28/32/36 stay in the last slice.
+     # ------------------------------------------------------------------
+ 
+     def _prefill_slice_setup(
+@@ -1512,6 +1527,20 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+                 if engram is not None:
+                     engram.prepare_embeddings(engram_hashes[:, engram.layer_hash_index])
+ 
++        engram_snapshot: torch.Tensor | None = None
++        engram_num_tokens_snapshot: torch.Tensor | None = None
++        if engram_hashes is not None:
++            prepared = getattr(self, "prepared_engram_hashes", None)
++            engram_snapshot, engram_num_tokens_snapshot = capture_engram_state(
++                prepared,
++                (
++                    getattr(self.engram_hash, "num_tokens", None)
++                    if self.engram_hash is not None
++                    else None
++                ),
++                engram_hashes.shape[0],
++            )
++
+         full_num_tokens = positions.shape[0]
+         steer_rows: torch.Tensor | None = None
+         if self.glp is not None:
+@@ -1586,6 +1615,10 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+             encoder_only=encoder_only,
+             first_layer=first_layer,
+             last_layer=None,
++            layers_completed=0,
++            topk_snapshot=None,
++            engram_snapshot=engram_snapshot,
++            engram_num_tokens_snapshot=engram_num_tokens_snapshot,
+         )
+ 
+     def _prefill_slice_layers(
+@@ -1961,15 +1994,17 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+ 
+         Slice 0 (``state=None``) runs the normal setup (embedding/SP/Engram/aux
+         preparation) and returns ``(None, state)`` unless it is also the last
+-        slice. A resumed slice restores the carry and CED state from ``state``;
+-        the final slice also runs the normal finalize. ``encoder_only`` early
+-        return happens only on the slice containing the CED boundary (layer
+-        20), which is the second slice for the MVP cut.
+-
+-        The MVP supports only the cut at ``ced_decoder_start`` (layer 20): the
+-        boundaries guarantee the shared buffers reused across layers
+-        (topk_indices_buffer, _candidates/_candidate_lens, Engram 1/14) are
+-        written and read within one slice, never across the decode substep.
++        slice. A resumed slice restores the carry, CED state and the shared
++        buffers a decode substep could overwrite (topk_indices_buffer, plus the
++        Engram hash plane and stage rows when an Engram layer remains) from
++        ``state``; the final slice also runs the normal finalize.
++
++        Cuts may lie inside the encoder layers (1..ced_decoder_start): the
++        encoder index sources 2/8/14 and the Engram layers 1/14 are separated
++        from their reuse layers by a decode substep, so the shared buffers are
++        saved at every slice end and restored before the next slice. The
++        decoder side is not split: ``encoder_only`` early-returns at the CED
++        boundary, which therefore must sit in the last slice.
+         """
+         if not (
+             get_pp_group().is_first_rank
+@@ -1980,19 +2015,29 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+             raise RuntimeError(
+                 "prefill layer weave requires PP=1 and a full layer stack"
+             )
++        if slice_end > self.end_layer or slice_start < 0 or slice_start >= slice_end:
++            raise RuntimeError(
++                f"invalid prefill slice layers {slice_start}-{slice_end} "
++                f"for {self.end_layer} layers"
++            )
++        if is_last and slice_end != self.end_layer:
++            raise RuntimeError(
++                f"last prefill slice must end at layer {self.end_layer}, "
++                f"got {slice_start}-{slice_end}"
++            )
++        if not is_last and slice_end >= self.end_layer:
++            raise RuntimeError(
++                f"prefill slice {slice_start}-{slice_end} must be last"
++            )
+         cut = self.ced_decoder_start
++        if cut is not None and slice_start > cut:
++            raise RuntimeError(
++                "prefill layer weave cuts beyond the CED decoder boundary "
++                f"({cut}) are not supported (slice {slice_start}-{slice_end})"
++            )
+         if slice_start == 0:
+             if state is not None:
+                 raise RuntimeError("prefill slice 0 cannot resume a state")
+-            if cut is not None and slice_end == cut:
+-                pass
+-            elif cut is None and slice_end == self.end_layer:
+-                pass
+-            else:
+-                raise RuntimeError(
+-                    "prefill layer weave supports only the cut at the CED "
+-                    f"decoder boundary ({cut}), got slice 0-{slice_end}"
+-                )
+             state = self._prefill_slice_setup(
+                 input_ids,
+                 positions,
+@@ -2004,28 +2049,36 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+         else:
+             if state is None:
+                 raise RuntimeError(f"prefill slice {slice_start} has no state")
+-            if cut is None or slice_start != cut:
++            if slice_start != state.layers_completed:
+                 raise RuntimeError(
+-                    "prefill layer weave supports only the cut at the CED "
+-                    f"decoder boundary ({cut}), got resume at layer {slice_start}"
++                    f"prefill slice {slice_start} does not continue completed "
++                    f"layers {state.layers_completed}"
+                 )
+-        if slice_end > self.end_layer or slice_start >= slice_end:
+-            raise RuntimeError(
+-                f"invalid prefill slice layers {slice_start}-{slice_end} "
+-                f"for {self.end_layer} layers"
+-            )
++            restore_resumed_slice_state(self, state, slice_start, slice_end)
+         early = self._prefill_slice_layers(state, slice_start, slice_end, ced_indices)
++        state.layers_completed = slice_end
+         if early is not None:
++            if not is_last:
++                raise RuntimeError(
++                    "encoder-only early return occurred before the last prefill slice"
++                )
+             self._pending_engram_stage = None
+             self._pending_engram_prefetch = None
+             state.pending_engram_stage = None
+             state.pending_engram_prefetch = None
+             return early, None
+         # Slice boundary: serialize the side streams that could race a decode
+-        # substep, and hand the Engram callbacks back as private state.
++        # substep, capture the shared topk rows this slice wrote, and hand the
++        # Engram callbacks back as private state.
+         if state.residual is not None and state.residual.is_cuda:
+             kernels.wait_sinkhorn(state.residual.device)
+         l2_prefetch.join()
++        if not is_last:
++            state.topk_snapshot = capture_slice_shared_buffers(
++                self.topk_indices_buffer,
++                state.full_num_tokens,
++                state.topk_snapshot,
++            )
+         state.pending_engram_stage = self._pending_engram_stage
+         state.pending_engram_prefetch = self._pending_engram_prefetch
+         self._pending_engram_stage = None
+diff --git a/vllm/models/deepseek_v4_1/prefill_weave.py b/vllm/models/deepseek_v4_1/prefill_weave.py
+index ec42ac04b..2484868b9 100644
+--- a/vllm/models/deepseek_v4_1/prefill_weave.py
++++ b/vllm/models/deepseek_v4_1/prefill_weave.py
+@@ -48,10 +48,6 @@ class PrefillWeaveState:
+     dead_row_cut: Any
+     # The model-side slice state between two slices.
+     slice_state: Any = None
+-    # Engram hash plane rows (prefill tokens) snapshotted after slice 0 and
+-    # restored before a later slice; decode prepare_inputs rewrites this plane.
+-    engram_snapshot: torch.Tensor | None = None
+-    engram_num_tokens: int = 0
+     slices_done: int = 0
+     # The v2 runner's per-batch sink decoding mask (``_sink_decoding``, written
+     # by prepare_inputs): a decode substep between slices rewrites its prefix,
+@@ -71,6 +67,145 @@ class PrefillWeaveState:
+             sink_decoding[: saved.shape[0]].copy_(saved)
+ 
+ 
++def capture_slice_shared_buffers(
++    buffer: torch.Tensor | None,
++    rows: int,
++    snapshot: torch.Tensor | None = None,
++) -> torch.Tensor | None:
++    """Save the shared topk_indices_buffer rows a prefill slice wrote.
++
++    A decode substep between two slices runs the indexer layers on its own rows
++    and overwrites the buffer's prefix. The slice's rows are copied out before
++    the substep and restored before the next slice reads them.
++    """
++    if buffer is None or rows <= 0:
++        return snapshot
++    count = min(int(rows), int(buffer.shape[0]))
++    width = int(buffer.shape[1])
++    if (
++        snapshot is None
++        or snapshot.shape[0] < count
++        or snapshot.shape[1] != width
++        or snapshot.dtype != buffer.dtype
++        or snapshot.device != buffer.device
++    ):
++        snapshot = torch.empty(
++            (count, width), dtype=buffer.dtype, device=buffer.device
++        )
++    snapshot[:count].copy_(buffer[:count])
++    return snapshot
++
++
++def restore_slice_shared_buffers(
++    buffer: torch.Tensor | None,
++    snapshot: torch.Tensor | None,
++    rows: int,
++) -> None:
++    """Restore the topk_indices_buffer rows captured by the previous slice."""
++    if buffer is None or snapshot is None or rows <= 0:
++        return
++    count = min(int(rows), int(snapshot.shape[0]), int(buffer.shape[0]))
++    if count > 0:
++        buffer[:count].copy_(snapshot[:count])
++
++
++def capture_engram_state(
++    hashes: torch.Tensor | None,
++    num_tokens: torch.Tensor | None,
++    rows: int,
++) -> tuple[torch.Tensor | None, torch.Tensor | None]:
++    """Snapshot prepared_engram_hashes rows and the live token counter.
++
++    A decode substep's prepare_inputs (or forward) rewrites both through the
++    Engram hash; a resumed slice whose layers include an Engram layer restores
++    them and re-stages that layer's rows.
++    """
++    if hashes is None or rows <= 0:
++        return None, None
++    count = min(int(rows), int(hashes.shape[0]))
++    snapshot = hashes[:count].clone()
++    tokens = num_tokens.clone() if isinstance(num_tokens, torch.Tensor) else None
++    return snapshot, tokens
++
++
++def restore_engram_state(
++    hashes: torch.Tensor | None,
++    num_tokens: torch.Tensor | None,
++    snapshot: torch.Tensor | None,
++    tokens_snapshot: torch.Tensor | None,
++) -> None:
++    if hashes is not None and snapshot is not None:
++        count = min(int(snapshot.shape[0]), int(hashes.shape[0]))
++        if count > 0:
++            hashes[:count].copy_(snapshot[:count])
++    if isinstance(num_tokens, torch.Tensor) and tokens_snapshot is not None:
++        num_tokens.copy_(tokens_snapshot)
++
++
++def restore_resumed_slice_state(
++    model: Any,
++    state: Any,
++    slice_start: int,
++    slice_end: int,
++    *,
++    stream: Any = None,
++) -> None:
++    """Restore shared state a decode substep could overwrite, before a slice.
++
++    Called by ``DeepseekV4Model.forward_prefill_slice`` for every slice after
++    slice 0. Restores the saved topk_indices_buffer prefix; when the slice holds
++    an Engram layer, restores prepared_engram_hashes and the live token count
++    from the state's snapshots and re-stages (disk) or re-prepares (resident)
++    that layer's rows, because the decode substep's prepare_inputs re-staged
++    its own tokens over them.
++    """
++    restore_slice_shared_buffers(
++        getattr(model, "topk_indices_buffer", None),
++        getattr(state, "topk_snapshot", None),
++        getattr(state, "full_num_tokens", 0),
++    )
++    snapshot = getattr(state, "engram_snapshot", None)
++    if snapshot is None:
++        return
++    model_layers = getattr(model, "layers", None)
++    if model_layers is None:
++        return
++    start = max(0, int(slice_start))
++    end = min(int(slice_end), len(model_layers))
++    engrams = []
++    for index in range(start, end):
++        engram = getattr(model_layers[index], "engram", None)
++        if engram is not None:
++            engrams.append(engram)
++    if not engrams:
++        return
++    hashes = getattr(model, "prepared_engram_hashes", None)
++    engram_hash = getattr(model, "engram_hash", None)
++    num_tokens = getattr(engram_hash, "num_tokens", None)
++    restore_engram_state(
++        hashes,
++        num_tokens,
++        snapshot,
++        getattr(state, "engram_num_tokens_snapshot", None),
++    )
++    rows = int(snapshot.shape[0])
++    engram_hashes = getattr(state, "engram_hashes", None)
++    if engram_hashes is None and hashes is not None:
++        engram_hashes = hashes[:rows]
++    for engram in engrams:
++        embed_tokens = getattr(engram, "embed_tokens", None)
++        if getattr(embed_tokens, "table_memory", None) == "disk":
++            if stream is None:
++                stream = torch.cuda.current_stream()
++            engram.stage_rows(rows, stream, None)
++        elif engram_hashes is not None:
++            engram.prepare_embeddings(
++                engram_hashes[:, int(engram.layer_hash_index)]
++            )
++    if getattr(state, "pending_engram_stage", None) is not None:
++        state.pending_engram_stage = None
++
++
+ def clone_tensor_tree(obj: Any, memo: dict[int, Any] | None = None) -> Any:
+     """Deep-copy the tensors reachable from a metadata/input structure.
+ 
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index c82237257..20c145c90 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -185,13 +185,18 @@ class Scheduler(SchedulerInterface):
+     _PREFILL_WALL_CLOCK_MIN_S: float = 0.05
+     # Prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES): an opt-in,
+     # default-off split of a prefill forward into layer slices with normal
+-    # decode-only substeps between them. The MVP supports the single cut at
+-    # the CED decoder boundary (20), so each slice writes and reads its own
+-    # shared buffers (topk_indices_buffer, _candidates, Engram layers 1/14 and
+-    # index sources 2/8/14 in slice 0; candidate source 20 and sources
+-    # 20/24/28/32/36 in slice 1).
++    # decode-only substeps between them. SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS
++    # selects comma-separated cut boundaries ("after these layers", i.e. the
++    # slices are (0, c1), (c1, c2), ..., (ck, num_layers)); unset or invalid
++    # falls back to the 0883 default single cut at the CED decoder boundary
++    # (20). Cuts inside the encoder are supported (shared topk_indices_buffer
++    # and Engram state are saved/restored across the decode substeps); cuts
++    # beyond the decoder boundary are rejected this round.
+     _PREFILL_LAYER_SLICES_ENV: str = "SPARK_DS41F_PREFILL_LAYER_SLICES"
++    _PREFILL_LAYER_WEAVE_CUTS_ENV: str = "SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS"
+     _PREFILL_LAYER_WEAVE_CUT: int = 20
++    _PREFILL_LAYER_WEAVE_MAX_CUT: int = 20
++    _PREFILL_LAYER_WEAVE_LAST_LAYER: int = 39
+ 
+     def __init__(
+         self,
+@@ -590,9 +595,9 @@ class Scheduler(SchedulerInterface):
+                 getattr(vllm_config.model_config.hf_config, "num_hidden_layers", 0)
+                 or 0
+             )
+-            if not 0 < self._weave_cuts[0] < num_layers:
++            if not all(0 < cut < num_layers for cut in self._weave_cuts):
+                 weave_reasons.append(
+-                    f"cut {self._weave_cuts[0]} outside 0..{num_layers}"
++                    f"cuts {list(self._weave_cuts)} outside 0..{num_layers}"
+                 )
+             if self.use_pp:
+                 weave_reasons.append("pipeline parallelism")
+@@ -614,14 +619,14 @@ class Scheduler(SchedulerInterface):
+                     ", ".join(weave_reasons),
+                 )
+             else:
+-                cut = self._weave_cuts[0]
+-                self._weave_slices = ((0, cut), (cut, num_layers))
++                bounds = (0, *self._weave_cuts, num_layers)
++                self._weave_slices = tuple(zip(bounds, bounds[1:]))
+                 self._weave_enabled = True
+                 logger.info(
+                     "prefill layer weave: cuts=%s slices=%s "
+                     "(%s=%s); prefill steps run prefill-only and the engine "
+                     "inserts decode substeps between slices",
+-                    cut,
++                    ",".join(str(cut) for cut in self._weave_cuts),
+                     ",".join(f"{a}-{b}" for a, b in self._weave_slices),
+                     self._PREFILL_LAYER_SLICES_ENV,
+                     self._weave_requested,
+@@ -980,17 +985,22 @@ class Scheduler(SchedulerInterface):
+ 
+     @staticmethod
+     def _resolve_prefill_layer_cuts() -> tuple[tuple[int, ...], str | None]:
+-        """Read SPARK_DS41F_PREFILL_LAYER_SLICES once at start-up.
+-
+-        Empty, unset or "0" disables the weave silently. The MVP implements
+-        only the single cut 20 (the CED decoder boundary); any other value
+-        warns and leaves the weave off.
++        """Read SPARK_DS41F_PREFILL_LAYER_SLICES and WEAVE_CUTS at start-up.
++
++        SLICES empty, unset or "0" disables the weave silently; other values
++        than the 0883 "20" keep the old validation (warn and leave it off).
++        Once enabled, WEAVE_CUTS is a comma-separated list of strictly
++        increasing layer cuts in [1, 39]; unset means the 0883 single cut at
++        layer 20. An invalid list warns once and is treated as unset (the
++        default cut 20). Decoder-side cuts (>20) are rejected this round: a
++        cut there splits the encoder-only early return and the candidate
++        buffers, which are not covered by the save/restore state.
+         """
+         raw = os.environ.get(Scheduler._PREFILL_LAYER_SLICES_ENV)
+         if raw is None or not raw.strip() or raw.strip() == "0":
+             return (), raw
+         try:
+-            cuts = tuple(int(part) for part in raw.split(",") if part.strip())
++            slices = tuple(int(part) for part in raw.split(",") if part.strip())
+         except ValueError:
+             logger.warning(
+                 "%s=%s is not a comma-separated list of layer cuts: "
+@@ -999,7 +1009,7 @@ class Scheduler(SchedulerInterface):
+                 raw,
+             )
+             return (), raw
+-        if cuts != (Scheduler._PREFILL_LAYER_WEAVE_CUT,):
++        if slices != (Scheduler._PREFILL_LAYER_WEAVE_CUT,):
+             logger.warning(
+                 "%s=%s: the MVP supports only the single cut at layer %d "
+                 "(the CED decoder boundary): prefill layer weave off",
+@@ -1008,6 +1018,50 @@ class Scheduler(SchedulerInterface):
+                 Scheduler._PREFILL_LAYER_WEAVE_CUT,
+             )
+             return (), raw
++        default = (Scheduler._PREFILL_LAYER_WEAVE_CUT,)
++        raw_cuts = os.environ.get(Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV)
++        if raw_cuts is None or not raw_cuts.strip():
++            return default, raw
++        try:
++            parts = [part.strip() for part in raw_cuts.split(",")]
++            if any(not part for part in parts):
++                raise ValueError
++            cuts = tuple(int(part) for part in parts)
++        except ValueError:
++            logger.warning(
++                "%s=%s is not a comma-separated list of layer numbers: "
++                "using the default cut %d",
++                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
++                raw_cuts,
++                Scheduler._PREFILL_LAYER_WEAVE_CUT,
++            )
++            return default, raw
++        if (
++            any(
++                cut < 1 or cut > Scheduler._PREFILL_LAYER_WEAVE_LAST_LAYER
++                for cut in cuts
++            )
++            or any(b <= a for a, b in zip(cuts, cuts[1:]))
++        ):
++            logger.warning(
++                "%s=%s: cuts must be strictly increasing layer numbers in "
++                "[1, %d]; using the default cut %d",
++                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
++                raw_cuts,
++                Scheduler._PREFILL_LAYER_WEAVE_LAST_LAYER,
++                Scheduler._PREFILL_LAYER_WEAVE_CUT,
++            )
++            return default, raw
++        if any(cut > Scheduler._PREFILL_LAYER_WEAVE_MAX_CUT for cut in cuts):
++            logger.warning(
++                "%s=%s: decoder-side cuts >%d are not supported in this "
++                "round; using the default cut %d",
++                Scheduler._PREFILL_LAYER_WEAVE_CUTS_ENV,
++                raw_cuts,
++                Scheduler._PREFILL_LAYER_WEAVE_MAX_CUT,
++                Scheduler._PREFILL_LAYER_WEAVE_CUT,
++            )
++            return default, raw
+         return cuts, raw
+ 
+     @property
+diff --git a/vllm/v1/worker/gpu/model_runner.py b/vllm/v1/worker/gpu/model_runner.py
+index cd6d33a6a..5e42325bb 100644
+--- a/vllm/v1/worker/gpu/model_runner.py
++++ b/vllm/v1/worker/gpu/model_runner.py
+@@ -4800,17 +4800,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+             moe_prefill_metadata=weave.moe_prefill_metadata,
+         )
+ 
+-    def _snapshot_engram_hashes(self, inner) -> torch.Tensor | None:
+-        hashes = getattr(inner, "prepared_engram_hashes", None)
+-        if hashes is None or getattr(inner, "engram_hash", None) is None:
+-            return None
+-        return hashes.clone()
+-
+-    def _restore_engram_hashes(self, inner, snapshot: torch.Tensor | None) -> None:
+-        hashes = getattr(inner, "prepared_engram_hashes", None)
+-        if snapshot is not None and hashes is not None:
+-            hashes[: snapshot.shape[0]].copy_(snapshot)
+-
+     def _start_weave_slice(
+         self,
+         *,
+@@ -4922,7 +4911,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+             )
+         weave.slice_state = slice_state
+         weave.slices_done = 1
+-        weave.engram_snapshot = self._snapshot_engram_hashes(inner)
+         if not last:
+             if self.device.type == "cuda":
+                 torch.cuda.current_stream().synchronize()
+@@ -4948,7 +4936,6 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+             raise RuntimeError("loaded model has no forward_prefill_slice")
+         if self.sink is not None:
+             weave.restore_sink_decoding(self._sink_decoding)
+-        self._restore_engram_hashes(inner, weave.engram_snapshot)
+         model_inputs = weave.model_inputs
+         with self._weave_forward_context(weave):
+             model_output, slice_state = inner.forward_prefill_slice(
+-- 
+2.56.1
+
