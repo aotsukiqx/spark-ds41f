@@ -185,8 +185,8 @@ def main():
     }
 
     # ---------- arm1 ----------
-    if have("arm1_interleave_cov.json"):
-        r1 = load(p("arm1_interleave_cov.json"))
+    if have("step3_arm1_interleave_cov.json"):
+        r1 = load(p("step3_arm1_interleave_cov.json"))
         pairs1 = r1["forward_AB"]["pairs"] + r1["reverse_BA"]["pairs"]
         act = [q for q in pairs1 if prod_active(q)]
         inact = [q for q in pairs1 if not prod_active(q)]
@@ -233,7 +233,7 @@ def main():
 
     # ---------- H2: single-arm clustering ----------
     for side in ("baseline", "candidate"):
-        fn = f"arm2_{side}.json"
+        fn = f"step3_arm2_{side}.json"
         if not have(fn):
             continue
         r = load(p(fn))
@@ -265,7 +265,7 @@ def main():
 
     # ---------- H4: diag arms ----------
     for diag in ("skip_gemm", "skip_epilogue"):
-        fn = f"arm1_diag_{diag}.json"
+        fn = f"step3_arm1_diag_{diag}.json"
         if not have(fn):
             continue
         r = load(p(fn))
@@ -282,8 +282,8 @@ def main():
             "candidate_minus_baseline_med": med(bvals) - med(avals),
         }
 
-    if have("arm7_segments.json"):
-        r7 = load(p("arm7_segments.json"))
+    if have("step3_arm7_segments.json"):
+        r7 = load(p("step3_arm7_segments.json"))
         pairs7 = r7["forward_AB"]["pairs"] + r7["reverse_BA"]["pairs"]
         down = [q["down_us"] for q in pairs7]
         fold = [q["fold_us"] for q in pairs7]
@@ -300,13 +300,30 @@ def main():
             "fold_slow_frac": sum(1 for v in fold if v >= SLOW_US * 0.5) / len(fold),
         }
 
-    if have("arm8_census.json"):
-        r8 = load(p("arm8_census.json"))
+    if have("step3_arm8_census.json"):
+        r8 = load(p("step3_arm8_census.json"))
         out["h4_census"] = {
             "baseline_launches_per_call": r8["baseline"]["total_launches_per_call"],
             "candidate_launches_per_call": r8["candidate"]["total_launches_per_call"],
             "baseline_top10": r8["baseline"]["rows_per_call"][:10],
             "candidate_top10": r8["candidate"]["rows_per_call"][:10],
+        }
+    for tag in ("baseline_gc_off", "candidate_gc_off", "baseline_gc_log", "baseline_gc_on"):
+        fn = f"step3_arm9_{tag}.json"
+        if not have(fn):
+            continue
+        r = load(p(fn))
+        seq = [c["slow"] for c in r["calls"]]
+        us = [c["us"] for c in r["calls"]]
+        out[f"h2_arm9_{tag}"] = {
+            "side": r["side"],
+            "gc_mode": r["gc_mode"],
+            "n": len(seq),
+            "med_us": med(us),
+            "min_us": min(us),
+            "max_us": max(us),
+            "slow_rate": sum(seq) / len(seq),
+            **r.get("gc_summary", {}),
         }
 
     with open(os.path.join(R, "analysis_summary.json"), "w") as f:
