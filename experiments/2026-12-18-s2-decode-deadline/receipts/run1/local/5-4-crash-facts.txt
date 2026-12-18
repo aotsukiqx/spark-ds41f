@@ -1,0 +1,54 @@
+2026-12-18T01:01:07Z
+--- crash root cause (head engine log) ---
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655] EngineCore encountered a fatal error.
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655] Traceback (most recent call last):
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core.py", line 1639, in run_engine_core
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     engine_core.run_busy_loop()
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 179, in run_with_fault_tolerance
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     busy_loop_func(self)
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core.py", line 1704, in run_busy_loop
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     self._process_engine_step()
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core.py", line 1765, in _process_engine_step
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     outputs, model_executed = self.step_fn()
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]                               ^^^^^^^^^^^^^^
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/engine/core.py", line 944, in step_with_batch_queue
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     engine_core_outputs = self.scheduler.update_from_output(
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]   File "/opt/spark-ds41f/candidate/vllm/vllm/v1/core/sched/scheduler.py", line 4009, in update_from_output
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]     assert 0 <= num_draft_tokens <= num_drafter_tokens
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655] AssertionError
+(EngineCore pid=100) INFO 12-18 01:00:46 [multiproc_executor.py:653] [shutdown] Executor: waiting for worker exit count=1
+--- sink/deadline context (head) ---
+109:(EngineCore pid=100) INFO 12-18 00:59:59 [scheduler.py:569] decode deadline: target 96.0 ms, guard 6.0 ms (SPARK_DS41F_DECODE_DEADLINE_MS=96, SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6)
+185:(EngineCore pid=100) INFO 12-18 01:00:27 [scheduler.py:5165] Sink: request chatcmpl-a9c02ac234a13ceb-87074b3a, next output position 61: draft_zero row rejected, 0 drafter row(s) flagged, value 236544 at output position 61 (row 0)
+187:(EngineCore pid=100) INFO 12-18 01:00:27 [scheduler.py:5165] Sink: request chatcmpl-a9c02ac234a13ceb-87074b3a, next output position 62: draft_zero row rejected, 0 drafter row(s) flagged, value 238592 at output position 62 (row 0)
+212:(EngineCore pid=100) INFO 12-18 01:00:46 [scheduler.py:5165] Sink: request chatcmpl-bc4f29bf78fc50e5-b0fc6685, next output position 61: draft_zero row rejected, 0 drafter row(s) flagged, value 236544 at output position 61 (row 0)
+214:(EngineCore pid=100) INFO 12-18 01:00:46 [scheduler.py:5165] Sink: request chatcmpl-bc4f29bf78fc50e5-b0fc6685, next output position 62: draft_zero row rejected, 0 drafter row(s) flagged, value 238592 at output position 62 (row 0)
+233:(EngineCore pid=100) ERROR 12-18 01:00:46 [core.py:1655] AssertionError
+spark-141e loglines=
+running true status running
+spark-a89f loglines=
+running true status running
+spark-2fe7 loglines=
+running true status running
+--- det b1 files bytes ---
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/lp1.txt
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/lp2.txt
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/r6g_lp.txt
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/r6g_txt.txt
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/txt1.txt
+0 /home/colin/rt1218s2/det/s2deadline/det-b1/txt2.txt
+0 total
+spark-141e loglines=457 fatal=0
+frame #10: <unknown function> + 0xebb4c (0xff017b80bb4c in /lib/aarch64-linux-gnu/libc.so.6)
+
+[rank3]:[W1218 01:01:10.262915273 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 3] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error:
+spark-a89f loglines=472 fatal=0
+frame #10: <unknown function> + 0xebb4c (0xf7943ea6bb4c in /lib/aarch64-linux-gnu/libc.so.6)
+
+[rank1]:[W1218 01:01:11.413027707 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 1] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error:
+spark-2fe7 loglines=472 fatal=0
+frame #10: <unknown function> + 0xebb4c (0xe6f49f0cbb4c in /lib/aarch64-linux-gnu/libc.so.6)
+
+[rank2]:[W1218 01:01:11.762841559 ProcessGroupNCCL.cpp:1876] [PG ID 0 PG GUID 0 Rank 2] Failed to check the "should dump" flag on TCPStore, (maybe TCPStore server has shut down too early), with error:

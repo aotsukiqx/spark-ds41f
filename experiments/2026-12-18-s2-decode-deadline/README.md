@@ -239,3 +239,66 @@ slack > 0 与 deadline 关时行为不变。回归测试：
 - 窗口若已运行：第 6 节把四节点 checkout 退回 `PROD_SHA`（`5fce41e4…` 或 1.3b 记下的值），`config/cluster.json`
   `cluster start --replace --apply`，镜像保持 `copy31-image-1`，不删 `.packed`；核对 Engram 8/8/0/0、health/models 200、
   `doctor --live` rc 0。新镜像 `spark-ds41f:s2-deadline-2` 可留节点。
+
+## 窗口结果（2026-12-18）
+
+两次窗口都只筛不升、无 promotion；第二次窗口突发门 FAIL，**96/6 档不采用**。回执全部在 `receipts/`（第一次
+`receipts/run1/` 33 文件，第二次 `receipts/run2/` 94 文件；来源、改名/gzip、逐文件 sha256 与凭据扫描见
+`receipts/README.md`）。下表数字均由 `scripts/extract_receipts.py` 从回执抽取（命令与输出见 `receipts/extract.txt`），
+每项注来源回执 `文件:行`；突发门原始指标已从 `head/burst/*/{prometheus-1s.jsonl,requests.jsonl}` 重算并与
+`5-6-gates.txt:52-64` 逐项核对。
+
+### 第一次窗口（`ctx_4f9c8b2f666f`，`WINDOW_SHA=719cd5c559ca946a54e983868696bb3c4de362b9`；00:00:11Z 起，01:04:01Z 收尾，63.83 分钟）
+
+| 门 | 结果 | 来源回执 |
+| --- | --- | --- |
+| 启动门 | control-b1/b2 与候选 s2deadline-b1 全部 `boot gate ok`、`boot rc=0`；三次启动 Engram 均 `reused_true=8 written_zero=8 written_positive=0 reused_false=0`；候选臂 `deadline_env=96 guard_env=6`，镜像 `spark-ds41f:s2-deadline-1` | `receipts/run1/local/5-1-control-b1-boot.txt:2,80-83`、`5-2-control-b2-boot.txt:2,80-83`、`5-4-s2deadline-b1-boot.txt:2,80-83` |
+| 确定性 | control：`det-compare rc=0`、`det-record rc=0`；候选 det-b1 01:00:06Z→01:00:46Z，六个摘要文件全 0 字节；01:00:46Z EngineCore fatal：`scheduler.py:4009 update_from_output` 的 `assert 0 <= num_draft_tokens <= num_drafter_tokens`，日志 9 条 HTTP 500（首条在 `:464`） | `receipts/run1/local/5-3-control-det-gate.txt:13-14,21-22`、`5-4-s2deadline-b1-det.txt:1-2`、`5-4-crash-facts.txt:3,17-18,36-41`、`s2deadline-b1-engine-crash.log.gz:109,216,230-231,243,464` |
+| 突发门 | 未跑（候选臂在确定性阶段崩溃，窗口按硬门提前结束） | `receipts/run1/local/5-4-crash-facts.txt:3,36-41` |
+| worst10_per_stream | 无（未跑突发重放） | — |
+
+窗口提交是旧 0882 树（prepare：vLLM `head 861056c184576651ea07ff891c601b0dbd17cca0` / `tree d4aa5244fe16418fae9a6d3b208a80f850c67014`，
+`receipts/run1/local/4-1-prepare-gate.txt:1,8-9`）；镜像 `spark-ds41f:s2-deadline-1` 四节点同 ID
+`sha256:9518763139948030ccc3ad74d2f9b0ad4848fe08931793e84bacfcb664539d73`（`receipts/run1/local/4-3-distribute-gate.txt:1-6`、
+`4-4-image-labels.txt:1-5`）。control 两轮 burst 均 `burst rc=0`、`errors: []`（`receipts/run1/local/5-1-control-b1-burst.txt:6-7`、
+`5-2-control-b2-burst.txt:6-7`）。崩溃根因与修复见上文 A2；恢复记录：`stop rc=0`、四节点 HEAD
+`5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` `dirty=0`、`start rc=0`（API `+76.4s`）、`health 200`、`doctor-live rc=0`
+（6 warnings），watchdog `inactive`，hold 已撤（`receipts/run1/local/6-restore.txt:6-10,32,38,47,55-56`、`7-wrap.txt:1,28,31,33-35`）。
+
+### 第二次窗口（`ctx_871d0f45c816`，`WINDOW_SHA=e7ebbbc8c4f70b285868a4ab245b64687f5c0c34`；T0=01:33:04Z，收尾 03:01:23Z，88.32 分钟）
+
+| 门 | 结果 | 来源回执 |
+| --- | --- | --- |
+| 启动门 | 4/4 `boot gate ok`、`boot rc=0`：control-b1/b2（`spark-ds41f:copy31-image-1`，`deadline_env=none guard_env=none`），s2deadline-b1/b2（`spark-ds41f:s2-deadline-2`，`deadline_env=96 guard_env=6`）；每次启动 8 行 Engram 全 `reused=True written_bytes=0`，门值 `reused_true=8 written_zero=8 written_positive=0 reused_false=0`；四节点同树 `fa01b1313804423a701174874db129ac28449f89`、同镜像 ID `sha256:7f29eb3c4371e762d939fde26e750b0940d71f37364144b0170faf5680aac70a`；突发容器内 env：control `unset`/`unset`，候选 `96`/`6`，候选 engine log 有 `decode deadline: target 96.0 ms, guard 6.0 ms`（control 0 行） | `receipts/run2/local/5-1-control-b1-boot.txt:2,45-46,56-57,67-68,78-79,80-83`、`5-2-control-b2-boot.txt:2,45-46,56-57,67-68,78-79,80-83`、`5-4-s2deadline-b1-boot.txt:2,45-46,56-57,67-68,78-79,80-83`、`5-5-s2deadline-b2-boot.txt:2,45-46,56-57,67-68,78-79,80-83`、`4-4-image-labels.txt:5-6`、`receipts/run2/head/image-labels.txt:1-4`、`receipts/run2/local/5-*-burst.txt:10-11`、`receipts/run2/head/burst/s2deadline-b1/engine.log.txt:100`、`s2deadline-b2/engine.log.txt:100`、`receipts/extract.txt:183-184` |
+| 确定性 | 24 次运行（4 次启动 × 6 场景）全 `identical=True tokens=192`；lp 摘要 `2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858`，r6g_lp 摘要 `2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b`；四启动摘要一致；`det-compare rc=0`、`det-same-b1 rc=0`、`det-same-b2 rc=0`、`det-record rc=0`（`record: 6 of 6 lines equal the record in fields 2-8; all repeats agree`） | `receipts/run2/head/det/{control,s2deadline}/det-b{1,2}/*.txt`（例 `control/det-b1/lp1.txt:6`、`r6g_lp.txt:7`）、`receipts/run2/local/5-6-gates.txt:1-14,27-28,41-42,49-50`、`5-3-control-det-gate.txt:13-14,21-22` |
+| 突发门 | **FAIL**（`burst gate rc=1`）。`under_per_stream` 6.808→4.804（−29.44%）/ 6.966→4.696（−32.59%），均值 −31.02%（门 ≥+20%，判 fail）；`longest_prompt_s` 106.450→101.470（−4.68%）/ 106.240→101.700（−4.27%），均值 −4.48%（门 ≤+10%，pass）；`overall_per_stream` 19.567→19.644（+0.39%）/ 19.613→19.455（−0.81%），均值 −0.21%（门 ≥−2%，pass） | `receipts/run2/local/5-6-gates.txt:52-60,63-64`；原始重算 `receipts/extract.txt:185-209`、`receipts/run2/head/burst/*/requests.jsonl:8` |
+| worst10_per_stream | control-b1 5.36 → s2deadline-b1 3.70；control-b2 5.36 → s2deadline-b2 3.77（仅报告） | `receipts/run2/local/5-6-gates.txt:61-62` |
+
+**构建**：`build prepare --lock` rc=0，01:33:51→01:38:28，vLLM `head 8061a5eecb925457b7ca5fa2c76ba3f58ed5bd96` / `tree fa01b1313804423a701174874db129ac28449f89`（`receipts/run2/local/4-1-prepare-gate.txt:1,6,8-9`、`receipts/run2/head/build/rc/prepare.txt:1`、`head/build/logs/prepare.log.txt:5,36`）；`build image --apply` rc=0，01:38:38→01:47:02，构建 `spark-ds41f:s2-deadline-2` `sha256:7f29eb3c4371e762d939fde26e750b0940d71f37364144b0170faf5680aac70a`（485 s，最低 MemAvailable 82.0 GiB；`receipts/run2/local/4-2-image-gate.txt:1,6`、`receipts/run2/head/build/logs/image.log.gz:1,4903`）；`build distribute --apply` rc=0，01:47:10→01:53:16，四节点同镜像 ID/树（`receipts/run2/local/4-3-distribute-gate.txt:1-6`、`receipts/run2/head/image-labels.txt:1-4`）。
+
+**恢复**（`receipts/run2/local/6-restore.txt`、`7-closeout.txt`）：`stop rc=0`（`:6`）；四节点 HEAD
+`5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` `dirty=0`（`:7-10`）；`start rc=0`（`:38`，API `+78.7s`，`:32`）；
+四节点镜像 `spark-ds41f:copy31-image-1` `sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`
+`running=true`（`:39,41,43,45`）；`health 200`（`:47`）、root 1214（`:48`）；`doctor-live rc=0`（`:56`，
+`configuration OK; live cluster matches with 6 warnings`，`:55`）。恢复后用 `grep -c reused=True` 每节点记 2 行
+（共 8 行；`6-restore.txt:40,42,44,46`；`7-closeout.txt:8-11` `engram_reused=2`）；恢复回执没有单列
+`written_bytes=0`，四次启动回执则均为 `8/8/0/0`。收尾：hold PID `129040`、`hold_file_exists=no`、
+`hold_pid_alive=no`、`request_file_exists=no`、`watchdog=inactive`、`health 200`（`7-closeout.txt:1-14`）。协调员
+11:02 CST 独立复核记与回执一致（非回执行）。
+
+### 结论与下一步
+
+- **不采用 96/6**：突发门 `under_per_stream` 均值 −31.02%（两轮 −29.44% / −32.59%，门 ≥+20%）判 FAIL；挤占期每步
+  都把草稿行压到零，导致挤占期间每路出字下降约三成。`longest_prompt_s` −4.48% 与 `overall_per_stream` −0.21% 在各自带内
+  （均判 pass），`worst10_per_stream` 也从 5.36 降到 3.70/3.77（仅报告）。这与 A 节写明的设计风险一致：96 ms 目标在挤占
+  步长 p50 ~340–351 ms（12-17 回执）下每步都过期。
+- **S2 机制本身工作正常**：崩溃修复后的第二次窗口确定性 24/24 全 `identical=True tokens=192`，未再触发
+  `scheduler.py:4009` 断言；deadline 环境值在启动门（`deadline_env=96 guard_env=6`）与候选 engine log
+  `decode deadline: target 96.0 ms, guard 6.0 ms` 生效（control 无该行）；四节点构建/分发/恢复/收尾全部通过。
+- **下一步：目标值档位待业主定**（例如 500 ms 档，仅改 env 目标值，无需重建镜像）；无 promotion，未动
+  `config/`、`manifests/`、`releases/`、补丁、锁、臂或任务书。
+- 记录差异：派工所给结束时间 `03:01:47Z` 不在回执里（回执最后时间戳是 `7-closeout.txt:14` 的 `03:01:23Z`，T0
+  `1-start.txt:1` `01:33:04Z`，合计 88.32 分钟）；恢复回执无 `written_bytes=0` 单列（见上）；`head/hold.py` 未在取回的
+  `head/` 目录（见 `receipts/README.md`）。
+- 本记录只新增/更新 `experiments/2026-12-18-s2-decode-deadline/` 下的 README、`receipts/` 与
+  `scripts/extract_receipts.py`；生产已恢复并撤 hold。

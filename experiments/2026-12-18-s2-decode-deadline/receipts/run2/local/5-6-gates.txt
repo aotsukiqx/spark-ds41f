@@ -1,0 +1,64 @@
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+across det-b1 and det-b2: every run equals its counterpart
+det-compare rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same-b1 rc=0
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same-b2 rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+record: 6 of 6 lines equal the record in fields 2-8; all repeats agree
+det-record rc=0
+2 boot pair(s): /home/colin/rt1218s2/burst/control-b1 -> /home/colin/rt1218s2/burst/s2deadline-b1, /home/colin/rt1218s2/burst/control-b2 -> /home/colin/rt1218s2/burst/s2deadline-b2
+under_per_stream   burst/control-b1 -> burst/s2deadline-b1  6.808 -> 4.804  -29.44%
+under_per_stream   burst/control-b2 -> burst/s2deadline-b2  6.966 -> 4.696  -32.59%
+under_per_stream   mean of 2  -31.02%  -> fail (pass >= +20.00%, fail < 0.00%, stop between)
+longest_prompt_s   burst/control-b1 -> burst/s2deadline-b1  106.450 -> 101.470  -4.68%
+longest_prompt_s   burst/control-b2 -> burst/s2deadline-b2  106.240 -> 101.700  -4.27%
+longest_prompt_s   mean of 2  -4.48%  -> pass (pass <= +10.00%, fail > +15.00%, stop between)
+overall_per_stream burst/control-b1 -> burst/s2deadline-b1  19.567 -> 19.644  +0.39%
+overall_per_stream burst/control-b2 -> burst/s2deadline-b2  19.613 -> 19.455  -0.81%
+overall_per_stream mean of 2  -0.21%  -> pass (pass >= -2.00%, fail < -5.00%, stop between)
+worst10_per_stream control-b1 5.36  s2deadline-b1 3.70  (reported only)
+worst10_per_stream control-b2 5.36  s2deadline-b2 3.77  (reported only)
+burst gate: FAIL
+burst gate rc=1

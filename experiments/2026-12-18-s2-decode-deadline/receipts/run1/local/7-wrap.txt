@@ -1,0 +1,36 @@
+2026-12-18T01:04:01Z
+--- final four-node state ---
+== spark-eb1a
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 2 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true profile config/cluster.json
+reused_true=2 written_zero=2 reused_false=0
+== spark-141e
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 2 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true profile config/cluster.json
+reused_true=2 written_zero=2 reused_false=0
+== spark-a89f
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 2 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true profile config/cluster.json
+reused_true=2 written_zero=2 reused_false=0
+== spark-2fe7
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 2 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true profile config/cluster.json
+reused_true=2 written_zero=2 reused_false=0
+--- API ---
+health 200
+"root":"/hub/DeepSeek-V4.1-Flash-1214"
+--- watchdog ---
+inactive
+--- hold removal (HOLD_END=remove) ---
+stopping hold.py pid 4155622
+hold_py_after=none
+hold_file_after=absent
+ls: cannot access '/home/colin/spark-hold.json': No such file or directory

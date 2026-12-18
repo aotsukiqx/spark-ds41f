@@ -1,0 +1,10 @@
+129040 python3 /home/colin/rt1218s2/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_871d0f45c816",
+  "since": "2026-12-18T01:33:26Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-18T01:33:26Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S2 DecodeDeadline screening window (image spark-ds41f:s2-deadline-2, config arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-18-s2-decode-deadline/window-brief.md; owner opened the window"
+}

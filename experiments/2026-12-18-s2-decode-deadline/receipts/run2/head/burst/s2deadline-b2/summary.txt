@@ -1,0 +1,12 @@
+label=s2deadline-b2
+deadline_expected=96
+deadline_in_container=96
+guard_in_container=6
+tier_expected=8192
+tier_in_container=8192
+dev_mode=yes
+decoders ok: 4/4   per-decoder tok/s: [16.3, 17.5, 20.6, 23.4]
+long prompts ok: 4/4   prompt_tokens: [170087, 261996, 321825, 267014]
+long prompt wall seconds (pre fill + 40 tokens): [31.2, 55.8, 87.0, 101.7]
+longest_prompt_s=101.70
+errors: []

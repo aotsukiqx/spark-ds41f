@@ -1,0 +1,83 @@
+2026-12-18T00:58:02Z
+arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json name s2deadline-b1 image spark-ds41f:s2-deadline-1 switch_lines 7 threshold 16288 dev_lines 1 deadline_env 96 guard_env 6
+profile: experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-18-s2-decode-deadline/tp4-switched-control-dev.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:s2-deadline-1
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-eb1a: MemAvailable 116.6 GiB after the old engine stopped
+spark-141e: MemAvailable 116.9 GiB after the old engine stopped
+spark-a89f: MemAvailable 116.8 GiB after the old engine stopped
+spark-2fe7: MemAvailable 116.6 GiB after the old engine stopped
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 0eacbe078a188b20c16aa5e4f6ed3b66125ee3e275b8beaec5a1d5245e5f592d (+12.0s)
+spark-2fe7: launched 2e037b3bcefd15470bf7e3c84e392003ed902af8ff67319bccd6cdb04103413c (+11.9s)
+spark-141e: launched f602369d363975f24b26c639e8034e859eb0750dbdc6638fe1b663260bde1eb2 (+12.1s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 386109b04c40e70de4c46d935bf8304bd1c9a7141390e2315248926e741f9220 (+12.9s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +106.7s
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+107.0s)
+start rc=0
+2026-12-18T01:00:01Z
+created 2026-12-18T00:58:27.107194426Z running true image spark-ds41f:s2-deadline-1 id sha256:9518763139948030ccc3ad74d2f9b0ad4848fe08931793e84bacfcb664539d73 profile experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json
+/hub/DeepSeek-V4.1-Flash-1214
+threshold=16288
+batched=16384
+dev_mode_lines=1
+switch_lines=7
+tier8192=1
+deadline_env=96
+guard_env=6
+spark-eb1a: (Worker_TP0 pid=136) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=0 layout=264-v1 bytes=26214780928 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank0.packed
+spark-eb1a: (Worker_TP0 pid=136) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=0 layout=264-v1 bytes=26215489536 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank0.packed
+created 2026-12-18T00:58:26.287660255Z running true image spark-ds41f:s2-deadline-1 id sha256:9518763139948030ccc3ad74d2f9b0ad4848fe08931793e84bacfcb664539d73 profile experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json
+/hub/DeepSeek-V4.1-Flash-1214
+threshold=16288
+batched=16384
+dev_mode_lines=1
+switch_lines=7
+tier8192=1
+deadline_env=96
+guard_env=6
+spark-141e: (Worker_TP3 pid=1) INFO 12-18 00:59:19 [engram.py:791] Engram packed rows layer=1 tp=4 rank=3 layout=264-v1 bytes=26214871040 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank3.packed
+spark-141e: (Worker_TP3 pid=1) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=3 layout=264-v1 bytes=26215579648 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank3.packed
+created 2026-12-18T00:58:26.241959853Z running true image spark-ds41f:s2-deadline-1 id sha256:9518763139948030ccc3ad74d2f9b0ad4848fe08931793e84bacfcb664539d73 profile experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json
+/hub/DeepSeek-V4.1-Flash-1214
+threshold=16288
+batched=16384
+dev_mode_lines=1
+switch_lines=7
+tier8192=1
+deadline_env=96
+guard_env=6
+spark-a89f: (Worker_TP1 pid=1) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=1 layout=264-v1 bytes=26214809600 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank1.packed
+spark-a89f: (Worker_TP1 pid=1) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=1 layout=264-v1 bytes=26215530496 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank1.packed
+created 2026-12-18T00:58:26.229612183Z running true image spark-ds41f:s2-deadline-1 id sha256:9518763139948030ccc3ad74d2f9b0ad4848fe08931793e84bacfcb664539d73 profile experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json
+/hub/DeepSeek-V4.1-Flash-1214
+threshold=16288
+batched=16384
+dev_mode_lines=1
+switch_lines=7
+tier8192=1
+deadline_env=96
+guard_env=6
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-18 00:59:19 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-18 00:59:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+reused_true=8 written_zero=8 written_positive=0 reused_false=0
+reused_true=8 written_zero=8 written_positive=0 reused_false=0 running=4 image_ids=1 image=spark-ds41f:s2-deadline-1 x4 profile=experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json x4 cmd_1214=4 other_model_lines=0 dev_mode_lines=1 x4 dev_mode_lines=0 x0 switch_lines=7 x4 tier8192=4 threshold=16288 x4 batched=16384 x4 deadline_env=96 x4 guard_env=6 x4
+boot gate ok (s2deadline-b1)
+boot rc=0
