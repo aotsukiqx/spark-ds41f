@@ -1,0 +1,15 @@
+{
+  "notes": "S1 tier x weave probe arm (8192-noweave): extends tp4-switched-s1-weave-noe1-dev.json (same 13 overlay bind mounts, probe dir, E1 off, dev mode) and sets SPARK_DS41F_PREFILL_CHUNK_TIER=8192 explicitly (the production value), the read-only prefill wall hook SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1, and unsets SPARK_DS41F_PREFILL_LAYER_SLICES so the 0883 weave path is not triggered. Control for the 8192 tier: block wall and greedy baseline.",
+  "extends": {
+    "config": "experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-noe1-dev.json"
+  },
+  "set": {
+    "environment": {
+      "SPARK_DS41F_PREFILL_CHUNK_TIER": "8192",
+      "SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL": "1"
+    }
+  },
+  "unset": [
+    "environment.SPARK_DS41F_PREFILL_LAYER_SLICES"
+  ]
+}

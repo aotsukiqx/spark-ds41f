@@ -1407,3 +1407,160 @@ grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE
     （离线无法确认层 1 与 14 两个 source 的真实 reader 序列在 8192 行下无竞态）；`topk_indices_buffer` 恢复在 8192 行 SP +
     多切点下的真实 GPU 结果未实测；切点 >14 无 Engram 后片的 CPU 分支也未单独测试 GPU；探针 hook 的 wall/片 ms、greedy
     硬门、恢复三节点状态全部是窗口-only，本机只做了离线测试/检查（55 passed、两份 brief_check、doctor/render）。
+
+## N. 档位 2048 + 切点 20 组合窗口准备（2026-12-18，item 119）
+
+> N 节是第 7 轮（组合窗口）离线准备记录；窗口结果未跑。0883/0884 补丁、锁、`source.json`、`window-brief.md`、
+> `window-brief-multicut.md`、`probe_screen/`、`screen/` 均未改动；未重锁。
+
+### N.1 这个窗口回答什么
+
+依据重估报告 `2026-12-18-reassessment/reassessment.md` §3 第 1 条（协调员已定，不重估）：在多切点窗口之前，先量
+「调度器档位 2048 + 现有 0883 切点 20」的组合。理由：切点 20 把块切成主片 + 尾片，解码子步插在两片之间；块越小主片越短——
+2048 档时主片估算 ~200 ms、尾片 ~10 ms，最长等待与多切点 N=4（248 ms）相当，但不需要编码层内切点的状态保存
+（0883 已在真实 weave 路径跑通 8192 行，第 5 轮）。
+
+**这是协调员的估算，没有实测**：2048 行的块时间只有 12-17 突发窗口的墙钟口径（那个窗口没有 weave）。本窗口把两件事分开量：
+- **(A) weave 的收益**：同档位下切点 20 的 weave 开/关，解码请求的最长等待差多少；
+- **(B) 档位的代价**：2048 vs 8192 的整块 wall 与最长提示词 wall 差多少（12-17 量过：最长提示词 +55%，但那是无 weave 的档位 A/B）。
+
+窗口任务书：`window-brief-tier2048-weave20.md`。四个 boot 顺序：`tier8192-noweave` → `tier8192-weave20` →
+`tier2048-noweave` → `tier2048-weave20`（同档位开/关相邻，档位间从生产值 8192 开始）。
+
+### N.2 四个臂与 render 差表
+
+四个新臂都继承 `tp4-switched-s1-weave-noe1-dev.json`（13 个 overlay bind-mount、`SPARK_DS41F_PREFILL_LAYER_SLICES=20`、
+`SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`、`SPARK_DS41F_WEAVE_PROBE_E1=0`、`VLLM_SERVER_DEV_MODE=1`），环境变量都在
+`set.environment` 顶层，并显式加 `SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1` 与 `SPARK_DS41F_PREFILL_CHUNK_TIER`：
+
+| 臂文件 | tier | weave | 实现方式 |
+| --- | ---: | --- | --- |
+| `tp4-switched-tier8192-noweave-dev.json` | 8192 | 关 | `set` TIER=8192 + WALL=1；`unset: ["environment.SPARK_DS41F_PREFILL_LAYER_SLICES"]` |
+| `tp4-switched-tier8192-weave20-dev.json` | 8192 | 开 | `set` TIER=8192 + WALL=1；继承 SLICES=20，无 CUTS |
+| `tp4-switched-tier2048-noweave-dev.json` | 2048 | 关 | `set` TIER=2048 + WALL=1；`unset` SLICES |
+| `tp4-switched-tier2048-weave20-dev.json` | 2048 | 开 | `set` TIER=2048 + WALL=1；继承 SLICES=20，无 CUTS |
+
+- **weave 开关**：0883/0884 主开关是 `SPARK_DS41F_PREFILL_LAYER_SLICES`（README A.1「开关与语义」：unset/空/`"0"` → 关且静默；
+  `"20"` → 开，默认切点 20）。weave 关臂用 `unset` 删除继承的 SLICES，容器 env 中不存在该变量；`_resolve_prefill_layer_cuts`
+  （`screen/scheduler.py`）返回空 cuts，`_weave_enabled` 保持 False，0883 路径不触发。四个臂都不设
+  `SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS`（未设 = 0883 默认切点 20）。E1 一律关（`SPARK_DS41F_WEAVE_PROBE_E1=0`）。
+- **档位合法性**：`evidence-sched.md`（0873 `_resolve_decode_paced_chunk_tier`）写明 tier 合法值是 2,048 的正整数倍且不超过阈值；
+  站点阈值 16,288 的合法集合是 {2048, 4096, 6144, 8192, 10240, 12288, 14336}（16,288 本身不合法）。2048 合法。
+- **离线 doctor**（拷贝 `config/nodes-switched.local.json` 后运行，`ssh/scp/sftp/rsync` 拒绝桩 0 调用，用完已删）：
+  `tp4-switched-tier8192-noweave` rc=0（18 warnings）、`tier8192-weave20` rc=0（19）、`tier2048-noweave` rc=0（18）、
+  `tier2048-weave20` rc=0（19）；基臂 `tp4-switched-s1-weave-noe1-dev.json` rc=0（18）。
+- **render `spark-eb1a` 对基臂 `tp4-switched-s1-weave-noe1-dev.json` 的 token Counter 差**（`bin/spark --cluster-config <arm> render spark-eb1a`）：
+
+| 臂 | token Counter 差（相对 noe1） | 说明 |
+| --- | --- | --- |
+| `tier8192-noweave` | `SPARK_DS41F_PREFILL_LAYER_SLICES=20: -1`；`SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1: +1` | TIER=8192 与生产 shape 同值，token 无差；`--env` 一减一加净 0；无 SLICES（weave 关） |
+| `tier8192-weave20` | `--env: +1`；`SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1: +1` | 继承 SLICES=20；TIER=8192 同值无差 |
+| `tier2048-noweave` | `SPARK_DS41F_PREFILL_CHUNK_TIER=8192: -1`；`SPARK_DS41F_PREFILL_CHUNK_TIER=2048: +1`；`SPARK_DS41F_PREFILL_LAYER_SLICES=20: -1`；`SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1: +1` | 档位改 2048、去掉 SLICES、加 WALL |
+| `tier2048-weave20` | `--env: +1`；`SPARK_DS41F_PREFILL_CHUNK_TIER=8192: -1`；`SPARK_DS41F_PREFILL_CHUNK_TIER=2048: +1`；`SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1: +1` | 档位改 2048、加 WALL；SLICES=20 不变 |
+
+四臂最终环境行（render 输出 grep）：`SPARK_DS41F_PREFILL_CHUNK_TIER=8192|2048`、`SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`、
+`SPARK_DS41F_WEAVE_PROBE_E1=0`、`SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1`、`VLLM_SERVER_DEV_MODE=1`，weave 臂另有
+`SPARK_DS41F_PREFILL_LAYER_SLICES=20`，noweave 臂无该行；四臂都无 `SPARK_DS41F_PREFILL_LAYER_WEAVE_CUTS`。
+
+### N.3 任务书与检查结果（含咬人输出）
+
+新任务书 `window-brief-tier2048-weave20.md` 由 `window-brief-multicut.md` 派生（同样节号与硬规则）：四个 boot 的
+`boot-arm-tier.sh` 启动门（新增容器 env `PREFILL_CHUNK_TIER` 与 `PREFILL_LAYER_SLICES` 两条检查，分别 exit 12 / 9）、同一驱动、
+每个 weave boot 的硬门 greedy 比较、§5.6 `weave_tier_report.py` 四行表与 decoder 端到端计时、§5.5 失败取证、§6 恢复、
+§8 在途门继续停产与 boot 崩 STOP-AND-ASK、§10 时间表（正常分支 61 分钟；失败分支首个 boot 崩 43 分钟，每多完成一个 boot
+加 8 分钟、最坏第 4 个崩 67 分钟；表列合计 69；硬线默认 120）。
+
+新增脚本：`scripts/weave_tier_driver.py`（decoder 流式计时 first_token_s / max_token_gap_ms，long 保持非流式；同一提示词集）、
+`scripts/weave_tier_report.py`（四档表 + greedy 硬门 + 端到端表）、`scripts/boot-arm-tier.sh` / `boot-gate-tier.sh`
+（派生的 boot 脚本；node 循环 ssh 去掉 `-n`）、`scripts/brief_check_tier2048.py`（新检查清单）。旧脚本未改。
+
+- 新任务书检查（`python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/brief_check_tier2048.py`）：
+  - 有 `config/nodes-switched.local.json`（临时拷贝，含 doctor/render）：`213 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`、rc=0。
+  - 仓库交付态（无 `config/nodes-switched.local.json`）：`201 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`、rc=0。
+  - 覆盖：全部 sh 块与 heredoc `bash -n`、PY heredoc 编译、stdin 行 `</dev/null`、4 boot 行/4 驱动/1 报告、每个 weave boot 的
+    greedy 比较、0 sudo、3 条白名单 `--apply`、§12 tee 目标、26 个 sha256 pin + `H_MANIFEST`/3.2 哈希顺序、时间表 69/61/43/67/120、
+    stop gate 4 例（drained/busy/partial/stopped）、boot-gate-tier 20 例（四臂 good 4 例；`wrong_tier_env rc=12`、`wrong_weave_env rc=9`、
+    Engram rc3、镜像 rc5、dev rc6、threshold rc8、cuts/probe/wall rc9、binds/probe_sources rc10、weave log rc11、not_running rc7、
+    参数非法 rc2）、report 合成 PASS + 7 突变 FAIL + 未知 label rc2、driver 对本地 SSE 服务器 5 请求 PASS、四臂 arm JSON 实测
+    env/mount 与 §5 期望一致、render/doctor（有节点配置时）。
+- 旧任务书两份仍通过（证明未误伤；同样在仓库交付态、拒绝桩 0 调用）：
+  - `python3 scripts/brief_check.py window-brief.md`：`197 PASS / 0 FAIL`、`all checks passed`、rc=0（有节点配置时 208 PASS）。
+  - `python3 scripts/brief_check_multicut.py`：`155 PASS / 0 FAIL`、`all checks passed`、rc=0（有节点配置时 160 PASS）。
+- **启动门新增两条检查的咬人**（checker 输出原文）：
+  ```
+  PASS boot gate tier good_tier8192-noweave: rc=0 (0), ok=True
+  PASS boot gate tier good_tier8192-weave20: rc=0 (0), ok=True
+  PASS boot gate tier good_tier2048-noweave: rc=0 (0), ok=True
+  PASS boot gate tier good_tier2048-weave20: rc=0 (0), ok=True
+  PASS boot gate tier wrong_tier_env: rc=12 (12), ok=False
+  PASS boot gate tier wrong_weave_env: rc=9 (9), ok=False
+  ```
+- **任务要求的三个外部咬人**（每次改完即恢复；臂文件恢复后 sha256 仍为
+  `2f8c124378b9f72558129537c6a21cd8ac618feb481fa5f245a36e53ad459f8d`）：
+  1. 改掉一个臂的 TIER 值（`tp4-switched-tier2048-weave20-dev.json` 的 `SPARK_DS41F_PREFILL_CHUNK_TIER` 2048→8192）：
+     ```
+     bite_tier rc=1
+     FAIL brief pins H_A2048W = sha256(tp4-switched-tier2048-weave20-dev.json)
+     FAIL tp4-switched-tier2048-weave20-dev.json: effective env TIER=2048 WEAVE=on, 13 overlay binds, 5 probe sources
+     199 PASS / 2 FAIL
+     ```
+  2. 删掉一个 boot 的 greedy 比较（临时副本删 Boot 4 的 `5.4` greedy 比较代码与期望句）：
+     ```
+     bite_greedy rc=1
+     FAIL structural content checks; errors: ['Boot 4 (tier2048-weave20) lacks the greedy comparison against tier2048-noweave']
+     FAIL the brief carries: greedy responses identical to tier2048-noweave
+     199 PASS / 2 FAIL
+     ```
+  3. sudo 加一行（临时副本在 §2.3 块加 `sudo true`）：
+     ```
+     bite_sudo rc=1
+     FAIL structural content checks; errors: ["sudo command lines in the sh blocks: ['sudo true']"]
+     FAIL sudo command lines in the sh blocks: 0; found: ['sudo true']
+     195 PASS / 6 FAIL
+     ```
+     （另 4 条 FAIL 是 stop gate 仿真因 `sudo true` 起不来；主因是 sudo 行检测。）
+
+### N.4 偏离清单（每条带复现）
+
+1. **`e3_prefill_wall` 钩子只在 weave 关时触发，weave 臂块 wall 用 `e3_steps` 求和**：四个臂都按派工设了
+   `SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1`，但 `probe_screen/model_runner.py` 的 wall 钩子条件在 `weave_slice is None` 才置
+   `prefill_wall_start`（4639-4651），weave 臂在 4653 先 `return self._start_weave_slice(...)`，到不了 4733 的
+   `weave_probe.append("e3_prefill_wall", ...)`；`probe_screen/` 不许改，所以 weave 臂无法产生档位行数的 `e3_prefill_wall`。
+   报告对 noweave 臂读 `e3_prefill_wall`，对 weave 臂用 `e3_steps` 的 slice+decode 求和作为块 wall，并在输出 NOTE 写清两种口径。
+   复现：`sed -n '4639,4653p;4733,4747p' probe_screen/model_runner.py`；`scripts/weave_tier_report.py::noweave_stats/weave_stats`。
+2. **新增流式 driver `weave_tier_driver.py`（不改旧 driver）**：为拿端到端「decoder 首个 token 延迟 + 相邻 token 最大间隔」，
+   4 路 decoder 用 SSE `stream=true` + `include_usage`，long 请求保持非流式；提示词集（同一 4 条 decoder prompt 与
+   `long_prompt()` 文本）、temperature 0、max_tokens、1.5 s 间隔与 `weave_probe_driver.py` 逐字一致。旧 `weave_probe_driver.py`
+   未改。复现：`scripts/weave_tier_driver.py` docstring；checker 的 `simulate_driver` 对本地 SSE 服务器 5 请求通过
+   （`driver against local SSE server rc=0` 等 5 条 PASS）。
+3. **新增 `boot-arm-tier.sh`/`boot-gate-tier.sh` 且 ssh 去 `-n`**：派生自 multicut 的 boot 脚本，node 循环改成
+   `ssh $n "..." </dev/null`（参考 12-18 路由 overlay 的 `ssh -n` 吃 heredoc 坑；本命令单行且带 `</dev/null`）；启动门新增
+   TIER env（exit 12）与 WEAVE env（exit 9，含 `weave_env`/`weave_cuts`/`probe`/`wall`）检查、`weave_log` 改按 on/off 期望；
+   旧 `boot-arm.sh`/`boot-arm-multicut.sh` 不改。复现：`grep -n 'ssh ' scripts/boot-arm-tier.sh`；checker 的 20 例 boot gate 仿真。
+4. **留痕目录与分支名改新**：本轮用本机/头节点 `~/rt1218t/`、bundle `/tmp/s1-tier2048.bundle`、远端临时分支
+   `site/s1-tier2048`（§6 删除），避免覆盖前几轮 `~/rt1218s1/` 回执与 `site/s1-weave`；其余流程同 multicut。复现：`grep -n 'rt1218t' window-brief-tier2048-weave20.md | head`。
+5. **§2.3 在途门语义按 §8 预先授权改变**：multicut 是在途门排不空则非零退出、不停产；本任务书按派工写「120 秒排不空 →
+   继续停产（记数）」，信号是 `in_flight=<值> after 120s; continuing stop per pre-authorization (recorded)`。checker 的 stop gate
+   仿真覆盖 drained/busy/partial/stopped 四例全 PASS。复现：`grep -n 'continuing stop per pre-authorization' window-brief-tier2048-weave20.md`。
+6. **boot 崩分支是 STOP-AND-ASK**：任一 boot 启动门/驱动/引擎失败或探针 JSONL 缺失 → 先 §5.5 四节点取证 → escalation 让协调员裁定
+   「按顺序继续后续 boot 还是直接 §6 恢复」；四臂全跑完但 §5.6 报告硬门 FAIL 属负结果，直接 §6 恢复并汇报。复现：§0 分支与 §8。
+7. **报告统计口径与「解码请求最长等待（估）」定义**：块 wall 表用均值/最大（noweave=`e3_prefill_wall` 档位行；weave=`e3_steps`
+   每块 slice+decode 求和）；主片/尾片/解码子步用各块中位数，子步次数列每块计数集合；最长等待（估）取每块最大值
+   （weave = 主片 ms + 该块解码子步 ms；noweave = 块 wall），输出 NOTE 明确这是从片级时间推的、不是端到端量的；端到端量单独用
+   driver 表（decoder `first_token_s` / `max_token_gap_ms`）。复现：`scripts/weave_tier_report.py` 头部说明与 NOTE 行。
+8. **render/doctor 检查依赖本机 `config/nodes-switched.local.json`**：该文件 git-ignored，交付态不存在；检查器在有节点配置时
+   运行 doctor/render（213 PASS），交付态跳过并打印 `config/nodes-switched.local.json absent: render/doctor checks skipped`
+   （201 PASS）。本机自检时从 `../site-on-main/config/nodes-switched.local.json` 临时拷贝，用完已删（`git status` 无该文件）。
+   复现：`ls config/nodes-switched.local.json`；分别按 N.3 两条命令运行 checker。
+9. **tier8192 臂显式写 TIER=8192 但 render 不显示差**：任务书要求生产值显式写出；由于基臂继承的生产 shape 已设
+   `SPARK_DS41F_PREFILL_CHUNK_TIER=8192`，Counter 差表里 TIER 项抵消为 0；arm JSON 的 `set.environment` 仍有该项，checker
+   的 arm 实测 env 检查钉住。复现：`jq .set.environment tp4-switched-tier8192-weave20-dev.json`。
+10. **weave 关臂用 `unset` 而非 `SLICES=0`**：README A.1 说 unset/空/`"0"` 都静默关；选 `unset` 让容器 env 与生产一样不存在该
+    变量，render 差只有该项移除（见 N.2）。复现：`jq .unset tp4-switched-tier2048-noweave-dev.json`。
+11. **新 checker 文件 `brief_check_tier2048.py` 而非改旧 checker**：可写范围禁止改旧脚本；新文件独立包含新任务书的全部静态项、
+    仿真与咬人。复现：`diff <(git show HEAD:experiments/2026-12-18-s1-layer-slice-mvp/scripts/brief_check_multicut.py) experiments/2026-12-18-s1-layer-slice-mvp/scripts/brief_check_multicut.py`（空）。
+12. **未核清单**：2048 行块在 weave 路径上没跑过 GPU（E1 已关所以不触发 E1 类问题，但 0883/0884 对 2048 行块的
+    `encoder_only`/`final` 判定是否与 8192 一致未实测）；`prepare_global_kv` 在 2048 行的耗时未核；`e3_prefill_wall` 钩子在
+    weave 臂不产生档位行数记录（N.4 #1）；流式 decoder 与非流式旧 driver 的调度是否完全同形未在 GPU 上对比（提示词与请求参数
+    相同，但传输方式不同）；窗口内四个臂的 greedy 硬门、块/片 ms、decoder 首 token 与相邻 token 最大间隔、恢复状态全部是
+    window-only；本机离线只做了任务书/脚本/Docker-free 检查（201/213 PASS、两个旧 checker、咬人 rc=1）。
