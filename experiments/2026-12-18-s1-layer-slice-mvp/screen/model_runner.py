@@ -57,6 +57,7 @@ from vllm.models.deepseek_v4_1.prefill_weave import (
     clone_prefill_private,
     clone_tensor_tree,
     find_slice_model,
+    validate_weave_runtime,
 )
 from vllm.model_executor.layers.fused_moe.routed_experts_capturer import (
     RoutedExpertsCapturer,
@@ -159,7 +160,7 @@ from vllm.v1.worker.gpu.cudagraph_utils import (
     profile_cudagraph_memory as _profile_cudagraph_memory,
 )
 from vllm.v1.worker.gpu.dp_utils import DPSyncState, dispatch_cg_and_sync_dp
-from vllm.v1.worker.gpu.ec_connector import get_ec_connector
+from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR, get_ec_connector
 from vllm.v1.worker.gpu.eplb_utils import EPLBController, step_eplb_after
 from vllm.v1.worker.gpu.input_batch import (
     InputBatch,
@@ -4841,14 +4842,13 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                 "prefill layer weave requires eager prefill (FULL_DECODE_ONLY); "
                 f"got cudagraph mode {batch_desc.cg_mode}"
             )
-        if (
-            self.kv_connector is not NO_OP_KV_CONNECTOR
-            or self.ec_connector is not None
-            or self.ubatch_runner is not None
-        ):
-            raise RuntimeError(
-                "prefill layer weave requires no KV/EC connector and no DBO"
-            )
+        validate_weave_runtime(
+            self.kv_connector,
+            self.ec_connector,
+            self.ubatch_runner,
+            noop_kv_connector=NO_OP_KV_CONNECTOR,
+            noop_ec_connector=NO_OP_EC_CONNECTOR,
+        )
         if self.execute_model_state is not None or getattr(
             self, "prefill_weave_state", None
         ) is not None:

@@ -13,7 +13,7 @@
 | 臂 | 配置文件 | 镜像 | 只差什么 |
 | --- | --- | --- | --- |
 | 同日对照 `control` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量 |
-| 探针 `probe` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1` + 13 个 bind-mount 覆盖文件（`screen/` 8 个 + `probe_screen/` 5 个）+ `SPARK_DS41F_PREFILL_LAYER_SLICES=20` + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`；vLLM 0001..0883（749 补丁，patch head `9e73a34504bbd9e55870b4d625c52d3b11190322`，tree `4370a150dd922e51344be48c50899251287672ea`） |
+| 探针 `probe` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1` + 13 个 bind-mount 覆盖文件（`screen/` 8 个 + `probe_screen/` 5 个）+ `SPARK_DS41F_PREFILL_LAYER_SLICES=20` + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`；vLLM 0001..0883（749 补丁，patch head `a202a32d264e3e990f229338506b4296c76b4f3c`，tree `f3528033e66890effe6ca3d220d0acf4ff302835`） |
 
 `tp4-switched-s1-weave.json` 是候选镜像臂（`spark-ds41f:s1-weave-1`，挂我们自己的锁），本窗口**不构建、不使用**。
 
@@ -190,18 +190,18 @@ pack_window_commit() {
   [ "$H_GATE" = 726a6ed7cf4d28b1e7fcc63eb54ca924dd0f3e1594cf1f8d9a67cf5f603d7f9a ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_DRIVER" = 395f20e2e78d814433a13fff3e6134390dc3ae5a7de6fad0b9d53fcf43db630a ] || { echo "weave_probe_driver.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DRIVER)"; return 1; }
   [ "$H_REPORT" = 340fd19329f57edf014b0ea1302df5e6288d8f1c6c746452bf5bb754a56ebfbe ] || { echo "weave_probe_report.py at WINDOW_SHA is not the script this brief checked (sha256 $H_REPORT)"; return 1; }
-  [ "$H_LOCK" = ad4447b2d5fe0c77d4f5630034e2e9c5c5f2d7cbfb13b04edcc2c23beaba7858 ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
-  [ "$H_SRC" = 4509b741de12d9c0ae0e6ad37d2a047a9961be98f6022ce37792df2fa5cff05c ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
+  [ "$H_LOCK" = 74eda77bdfb03dec4418fb12efdc74cd95076b54c69263f63c60eb0d9f8812ae ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
+  [ "$H_SRC" = f24db366a661df5dea4f247fd7eabd67d33b907e1cac158b75c92b5c1cd3ad60 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
   [ "$H_CTRL" = f52f29ece3bafacd445447583f9f1d224774bda9a3dd64a600641593efd733da ] || { echo "control arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CTRL)"; return 1; }
   [ "$H_PROBE" = f40775e6c221b273a5cd3cc68ea9a78abe3d4a89ca6c620608f8339c9512a370 ] || { echo "probe arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_PROBE)"; return 1; }
   [ "$H_OVERLAY" = 36ecd64ff405ba0014f75ac0ac4f9c1553bce54be4c47634d374f7098cdfe979 ] || { echo "weave-dev arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_OVERLAY)"; return 1; }
-  [ "$H_CAND" = b05ec0a9b7e8b3f69c1c6c393c3dda39ca859b09bc00c50da9ffd4671c5ffb27 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CAND)"; return 1; }
-  [ "$H_PATCH" = a64a775452e35b930f4000c1c7a066ac301d9c640fe6f22f67e1795ebc7b7625 ] || { echo "0883 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
+  [ "$H_CAND" = 3fa764d676e411081d4ebcd4361ab85a27fc5aef497c9c5dc5d8de41ab49b792 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CAND)"; return 1; }
+  [ "$H_PATCH" = 479c419918a479f71014df47602d82666f9ce30608a3296aa2a0b571a8ce4875 ] || { echo "0883 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
   [ "$H_SERIES" = 646a5086706398d9e49177e4df952d47bdafb04bedea42eeb6be54e93d576527 ] || { echo "vllm/series at WINDOW_SHA is not the series this brief checked (sha256 $H_SERIES)"; return 1; }
   [ "$H_PROBE_MODEL" = 6f01a767c654b8ffb9c4a8051b6b01b1878b5b91dce7ecf6ec574f9c81770c07 ] || { echo "probe_screen/model.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_MODEL)"; return 1; }
-  [ "$H_PROBE_RUNNER" = bc19e3200ed775bf7ffc9b5103921811f39dd5786cd96c6fc91830e5a3d85649 ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
+  [ "$H_PROBE_RUNNER" = 69207dd8576d5458a9f8e058bbcb65898910293a9549721524c0f1709835db8e ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
   [ "$H_PROBE_CORE" = 979783c9f5281155ca7700f2766a7dd91c83af608382ec2807e1336ebf0173ec ] || { echo "probe_screen/core.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_CORE)"; return 1; }
-  [ "$H_PROBE_PREFILL" = 4857536aef5fbc6264e9f687ffff6d4592ef10937cbd45dabf08ed9ae3d676cd ] || { echo "probe_screen/prefill_weave.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_PREFILL)"; return 1; }
+  [ "$H_PROBE_PREFILL" = 8c0cff7e239035fff4eba21474b5d9c1f6b7a4e280c6f713bd1badbb8d7c990d ] || { echo "probe_screen/prefill_weave.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_PREFILL)"; return 1; }
   [ "$H_PROBE_WEAVE" = 069d19078fd0cfa8e45ea08968e830085209b4079c987c90eac53877ec35169f ] || { echo "probe_screen/weave_probe.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_WEAVE)"; return 1; }
   [ "$H_SCREEN_SCHED" = 71d86b2349e53583346ed447aed851ecef267512a3df9773b8cdc4d3c6d9fb92 ] || { echo "screen/scheduler.py at WINDOW_SHA is not the overlay file this brief checked (sha256 $H_SCREEN_SCHED)"; return 1; }
   { echo "bundle_head=$bundle_head"; echo "H_BOOT=$H_BOOT"; echo "H_GATE=$H_GATE"; echo "H_DRIVER=$H_DRIVER"; echo "H_REPORT=$H_REPORT"; echo "H_LOCK=$H_LOCK"; echo "H_SRC=$H_SRC"; echo "H_CTRL=$H_CTRL"; echo "H_PROBE=$H_PROBE"; echo "H_OVERLAY=$H_OVERLAY"; echo "H_CAND=$H_CAND"; echo "H_PATCH=$H_PATCH"; echo "H_SERIES=$H_SERIES"; echo "H_PROBE_MODEL=$H_PROBE_MODEL"; echo "H_PROBE_RUNNER=$H_PROBE_RUNNER"; echo "H_PROBE_CORE=$H_PROBE_CORE"; echo "H_PROBE_PREFILL=$H_PROBE_PREFILL"; echo "H_PROBE_WEAVE=$H_PROBE_WEAVE"; echo "H_SCREEN_SCHED=$H_SCREEN_SCHED"; } | tee ~/rt1218s1/1-relay-local.txt

@@ -1,4 +1,4 @@
-From ca84a2d79823d6667e99102e550d3ce4762d34ef Mon Sep 17 00:00:00 2001
+From 1aa64186d2a6f6585cc1c12d4ed6f6b321672739 Mon Sep 17 00:00:00 2001
 From: aotsukiqx <y.aotsuki@gmail.com>
 Date: Fri, 18 Dec 2026 08:18:14 +0800
 Subject: [PATCH] prefill_weave: opt-in per-layer prefill slicing at the CED
@@ -8,31 +8,31 @@ Add an opt-in prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES, unset/empty
 
 Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354 with the spark-ds41f site series through 0876 (copy31), 748 patches; S1's series includes copy31 + this patch only (no 0882).
 Rationale: layer slicing lets the engine insert a decode step between encoder layers (0-19) and decoder layers (20-39) of a long prefill chunk instead of waiting for the whole chunk, with the cut at the CED boundary avoiding cross-slice shared-buffer reuse.
-Quality: default off touches no scheduling or execution path; greedy token outputs are expected lossless, but GPU bitwise equivalence, decode substep interference, layer timings and CUDA graph dispatch are window-only probes (E1-E4) and not yet run. MVP is serial (slice wait, one decode substep, slice, sample), PP=1/text path only, no KV/EC connector/DBO/LoRA; S2 deadline (0882) is not in this series.
-Tests: tests/v1/core/test_prefill_yield.py adds 6 tests: off-by-default step grid unchanged, env parsing/eligibility, prefill-only step + paused final-chunk request + decode-only substep without waiting admission, S2 deadline env inert, engine weave sequence with a fake executor (slice 0 -> decode -> update -> slice 1 -> sample -> update once) and metadata clone isolation. Suite: 44 passed with test_aligned_prefill_chunks.py under VLLM_PLATFORM=cpu; revert-scheduler bite: 5 weave tests fail on the copy31 scheduler.
+Quality: default off touches no scheduling or execution path; greedy token outputs are expected lossless, but GPU bitwise equivalence, decode substep interference, layer timings and CUDA graph dispatch are window-only probes (E1-E4). MVP is serial (slice wait, one decode substep, slice, sample), PP=1/text path only, no KV/EC connector/DBO/LoRA; S2 deadline (0882) is not in this series. The runner's runtime preflight rejects a non-NO_OP KV/EC connector instance or a ubatch runner through validate_weave_runtime: NO_OP_KV_CONNECTOR and NO_OP_EC_CONNECTOR are instances, not None, so an `is not None` EC guard would always reject production.
+Tests: tests/v1/core/test_prefill_yield.py adds 8 tests: off-by-default step grid unchanged, env parsing/eligibility, prefill-only step + paused final-chunk request + decode-only substep without waiting admission, S2 deadline env inert, engine weave sequence with a fake executor (slice 0 -> decode -> update -> slice 1 -> sample -> update once), metadata clone isolation, and two validate_weave_runtime preflight tests (no-op KV/EC + no DBO passes; active/dummy EC, active KV or a dummy ubatch runner raises). Suite: 46 passed with test_aligned_prefill_chunks.py under VLLM_PLATFORM=cpu; old `ec_connector is not None` guard bite: 1 failed, 37 passed; revert-scheduler bite: 5 weave tests fail on the copy31 scheduler.
 Upstream status: local candidate, not submitted.
 ---
- tests/v1/core/test_prefill_yield.py           | 333 +++++++++
+ tests/v1/core/test_prefill_yield.py           | 389 +++++++++++
  vllm/models/deepseek_v4_1/nvidia/model.py     | 642 ++++++++++++++++++
  .../deepseek_v4_1/nvidia/model_state.py       |  19 +
- vllm/models/deepseek_v4_1/prefill_weave.py    | 158 +++++
+ vllm/models/deepseek_v4_1/prefill_weave.py    | 189 ++++++
  vllm/v1/core/sched/output.py                  |  11 +
  vllm/v1/core/sched/scheduler.py               | 214 +++++-
  vllm/v1/engine/core.py                        | 154 +++++
  vllm/v1/executor/abstract.py                  |  16 +
  vllm/v1/executor/multiproc_executor.py        |  19 +
  vllm/v1/executor/uniproc_executor.py          |  16 +
- vllm/v1/worker/gpu/model_runner.py            | 288 ++++++++
+ vllm/v1/worker/gpu/model_runner.py            | 290 +++++++-
  vllm/v1/worker/gpu_worker.py                  |  16 +
  vllm/v1/worker/worker_base.py                 |  25 +
- 13 files changed, 1907 insertions(+), 4 deletions(-)
+ 13 files changed, 1995 insertions(+), 5 deletions(-)
  create mode 100644 vllm/models/deepseek_v4_1/prefill_weave.py
 
 diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
-index f8b92d86..d53c992d 100644
+index f8b92d86d..af5ac6932 100644
 --- a/tests/v1/core/test_prefill_yield.py
 +++ b/tests/v1/core/test_prefill_yield.py
-@@ -678,3 +678,336 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+@@ -678,3 +678,392 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
              monkeypatch.setenv(TIER_ENV, str(value))
              assert resolve(16288) == (TIER, str(value))
      assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
@@ -369,8 +369,64 @@ index f8b92d86..d53c992d 100644
 +    cloned["a"].positions.fill_(-1)
 +    assert positions.tolist() == list(range(8))
 +    assert cloned["c"].is_decode is True
++
++
++def test_weave_runtime_preflight_accepts_noop_connectors_and_no_ubatching():
++    from vllm.models.deepseek_v4_1.prefill_weave import validate_weave_runtime
++    from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
++    from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
++
++    validate_weave_runtime(
++        NO_OP_KV_CONNECTOR,
++        NO_OP_EC_CONNECTOR,
++        None,
++        noop_kv_connector=NO_OP_KV_CONNECTOR,
++        noop_ec_connector=NO_OP_EC_CONNECTOR,
++    )
++    # A second no-op KV connector call with keyword arguments stays valid.
++    validate_weave_runtime(
++        kv_connector=NO_OP_KV_CONNECTOR,
++        ec_connector=NO_OP_EC_CONNECTOR,
++        ubatch_runner=None,
++        noop_kv_connector=NO_OP_KV_CONNECTOR,
++        noop_ec_connector=NO_OP_EC_CONNECTOR,
++    )
++
++
++def test_weave_runtime_preflight_rejects_active_ec_connector_and_ubatch_runner():
++    from vllm.models.deepseek_v4_1.prefill_weave import validate_weave_runtime
++    from vllm.v1.worker.gpu.ec_connector import (
++        NO_OP_EC_CONNECTOR,
++        ActiveECConnector,
++    )
++    from vllm.v1.worker.gpu.kv_connector import (
++        NO_OP_KV_CONNECTOR,
++        ActiveKVConnector,
++    )
++
++    def preflight(kv=NO_OP_KV_CONNECTOR, ec=NO_OP_EC_CONNECTOR, ubatch=None):
++        validate_weave_runtime(
++            kv,
++            ec,
++            ubatch,
++            noop_kv_connector=NO_OP_KV_CONNECTOR,
++            noop_ec_connector=NO_OP_EC_CONNECTOR,
++        )
++
++    active_ec = ActiveECConnector.__new__(ActiveECConnector)
++    active_kv = ActiveKVConnector.__new__(ActiveKVConnector)
++    for kwargs in (
++        {"ec": active_ec},
++        {"ec": object()},
++        {"ubatch": object()},
++        {"kv": active_kv},
++    ):
++        with pytest.raises(
++            RuntimeError, match="requires no KV/EC connector and no DBO"
++        ):
++            preflight(**kwargs)
 diff --git a/vllm/models/deepseek_v4_1/nvidia/model.py b/vllm/models/deepseek_v4_1/nvidia/model.py
-index 219ae434..85085ce9 100644
+index 219ae4341..85085ce91 100644
 --- a/vllm/models/deepseek_v4_1/nvidia/model.py
 +++ b/vllm/models/deepseek_v4_1/nvidia/model.py
 @@ -5,6 +5,7 @@ import json
@@ -1037,7 +1093,7 @@ index 219ae434..85085ce9 100644
          stacked_params_mapping = [
              # (param_name, shard_name, shard_id)
 diff --git a/vllm/models/deepseek_v4_1/nvidia/model_state.py b/vllm/models/deepseek_v4_1/nvidia/model_state.py
-index cd05fe7d..ada9af49 100644
+index cd05fe7d6..ada9af49c 100644
 --- a/vllm/models/deepseek_v4_1/nvidia/model_state.py
 +++ b/vllm/models/deepseek_v4_1/nvidia/model_state.py
 @@ -316,6 +316,25 @@ class DeepseekV41ModelState(DefaultModelState):
@@ -1068,10 +1124,10 @@ index cd05fe7d..ada9af49 100644
          an ``InputBatch``, or the runner's request state before dispatch (the same
 diff --git a/vllm/models/deepseek_v4_1/prefill_weave.py b/vllm/models/deepseek_v4_1/prefill_weave.py
 new file mode 100644
-index 00000000..2a439979
+index 000000000..26f4bde3b
 --- /dev/null
 +++ b/vllm/models/deepseek_v4_1/prefill_weave.py
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,189 @@
 +# SPDX-License-Identifier: Apache-2.0
 +# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 +"""State isolation helpers for the opt-in prefill layer weave (S1 MVP).
@@ -1230,8 +1286,39 @@ index 00000000..2a439979
 +        if candidate is not None and hasattr(candidate, "forward_prefill_slice"):
 +            return candidate
 +    return None
++
++
++def validate_weave_runtime(
++    kv_connector: Any,
++    ec_connector: Any,
++    ubatch_runner: Any,
++    *,
++    noop_kv_connector: Any,
++    noop_ec_connector: Any,
++) -> None:
++    """Reject runtime features a woven prefill forward cannot drive (S1).
++
++    ``NO_OP_KV_CONNECTOR`` and ``NO_OP_EC_CONNECTOR`` are sentinel instances,
++    not ``None``: identity against those sentinels is the only way to tell a
++    no-op connector from an active one. The runner passes its sentinels so this
++    stays a pure helper without importing worker modules from the model package.
++    """
++    if (
++        kv_connector is not noop_kv_connector
++        or ec_connector is not noop_ec_connector
++        or ubatch_runner is not None
++    ):
++        ubatch_name = (
++            None if ubatch_runner is None else type(ubatch_runner).__name__
++        )
++        raise RuntimeError(
++            "prefill layer weave requires no KV/EC connector and no DBO "
++            f"(kv_connector={type(kv_connector).__name__}, "
++            f"ec_connector={type(ec_connector).__name__}, "
++            f"ubatch_runner={ubatch_name})"
++        )
 diff --git a/vllm/v1/core/sched/output.py b/vllm/v1/core/sched/output.py
-index 3c9be405..9b1be025 100644
+index 3c9be4054..9b1be025c 100644
 --- a/vllm/v1/core/sched/output.py
 +++ b/vllm/v1/core/sched/output.py
 @@ -569,6 +569,17 @@ class SchedulerOutput:
@@ -1253,7 +1340,7 @@ index 3c9be405..9b1be025 100644
      def make_empty(cls) -> "SchedulerOutput":
          return cls(
 diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
-index 85ba732f..c8223725 100644
+index 85ba732fb..c82237257 100644
 --- a/vllm/v1/core/sched/scheduler.py
 +++ b/vllm/v1/core/sched/scheduler.py
 @@ -183,6 +183,15 @@ class Scheduler(SchedulerInterface):
@@ -1576,7 +1663,7 @@ index 85ba732f..c8223725 100644
  
          # EC Connector: mirror the KV hook. The contract requires firing
 diff --git a/vllm/v1/engine/core.py b/vllm/v1/engine/core.py
-index b4ae855e..28d36665 100644
+index b4ae855eb..28d366650 100644
 --- a/vllm/v1/engine/core.py
 +++ b/vllm/v1/engine/core.py
 @@ -778,6 +778,16 @@ class EngineCore:
@@ -1755,7 +1842,7 @@ index b4ae855e..28d36665 100644
                  exec_future, execution_timing = self._execute_model(scheduler_output)
              if self.is_ec_consumer:
 diff --git a/vllm/v1/executor/abstract.py b/vllm/v1/executor/abstract.py
-index 31cce0cd..07545f86 100644
+index 31cce0cde..07545f86e 100644
 --- a/vllm/v1/executor/abstract.py
 +++ b/vllm/v1/executor/abstract.py
 @@ -505,6 +505,22 @@ class Executor(ABC):
@@ -1782,7 +1869,7 @@ index 31cce0cd..07545f86 100644
      def sample_tokens(
          self, grammar_output: GrammarOutput | None, non_block: Literal[False] = False
 diff --git a/vllm/v1/executor/multiproc_executor.py b/vllm/v1/executor/multiproc_executor.py
-index 3ec9ec7b..ec943770 100644
+index 3ec9ec7bc..ec9437704 100644
 --- a/vllm/v1/executor/multiproc_executor.py
 +++ b/vllm/v1/executor/multiproc_executor.py
 @@ -546,6 +546,25 @@ class MultiprocExecutor(Executor):
@@ -1812,7 +1899,7 @@ index 3ec9ec7b..ec943770 100644
          self.collective_rpc("execute_dummy_batch", unique_reply_rank=self.output_rank)
  
 diff --git a/vllm/v1/executor/uniproc_executor.py b/vllm/v1/executor/uniproc_executor.py
-index da1f2c58..df15cb59 100644
+index da1f2c588..df15cb596 100644
 --- a/vllm/v1/executor/uniproc_executor.py
 +++ b/vllm/v1/executor/uniproc_executor.py
 @@ -141,6 +141,22 @@ class UniProcExecutor(Executor):
@@ -1839,10 +1926,10 @@ index da1f2c58..df15cb59 100644
          return self.collective_rpc("take_draft_token_ids", single_value=True)
  
 diff --git a/vllm/v1/worker/gpu/model_runner.py b/vllm/v1/worker/gpu/model_runner.py
-index 508da3d8..becf0172 100644
+index 508da3d86..283f409db 100644
 --- a/vllm/v1/worker/gpu/model_runner.py
 +++ b/vllm/v1/worker/gpu/model_runner.py
-@@ -51,6 +51,13 @@ from vllm.forward_context import (
+@@ -51,6 +51,14 @@ from vllm.forward_context import (
  )
  from vllm.logger import init_logger
  from vllm.model_executor.layers.fused_moe.all2all_utils import get_ep_all2all_manager
@@ -1852,11 +1939,21 @@ index 508da3d8..becf0172 100644
 +    clone_prefill_private,
 +    clone_tensor_tree,
 +    find_slice_model,
++    validate_weave_runtime,
 +)
  from vllm.model_executor.layers.fused_moe.routed_experts_capturer import (
      RoutedExpertsCapturer,
      bind_routed_experts_capturer,
-@@ -4184,7 +4191,10 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+@@ -152,7 +160,7 @@ from vllm.v1.worker.gpu.cudagraph_utils import (
+     profile_cudagraph_memory as _profile_cudagraph_memory,
+ )
+ from vllm.v1.worker.gpu.dp_utils import DPSyncState, dispatch_cg_and_sync_dp
+-from vllm.v1.worker.gpu.ec_connector import get_ec_connector
++from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR, get_ec_connector
+ from vllm.v1.worker.gpu.eplb_utils import EPLBController, step_eplb_after
+ from vllm.v1.worker.gpu.input_batch import (
+     InputBatch,
+@@ -4184,7 +4192,10 @@ class GPUModelRunner(LoRAModelRunnerMixin):
          valid_dummy_state_slots: bool = False,
          profile_all_kv_cache_groups: bool = False,
          real_dummy_rows: bool = False,
@@ -1867,7 +1964,7 @@ index 508da3d8..becf0172 100644
          if not dummy_run:
              # Update the request states.
              self.update_pp_decode_requests()
-@@ -4620,6 +4630,25 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+@@ -4620,6 +4631,25 @@ class GPUModelRunner(LoRAModelRunnerMixin):
              num_tokens=input_batch.num_tokens,
          )
  
@@ -1893,7 +1990,7 @@ index 508da3d8..becf0172 100644
          # Run model.
          if batch_desc.cg_mode == CUDAGraphMode.FULL:
              # Use explicit cudagraph replay for FULL mode.
-@@ -4750,6 +4779,265 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+@@ -4750,6 +4780,264 @@ class GPUModelRunner(LoRAModelRunnerMixin):
              return self.layer_progress.reply()
          return None
  
@@ -1959,14 +2056,13 @@ index 508da3d8..becf0172 100644
 +                "prefill layer weave requires eager prefill (FULL_DECODE_ONLY); "
 +                f"got cudagraph mode {batch_desc.cg_mode}"
 +            )
-+        if (
-+            self.kv_connector is not NO_OP_KV_CONNECTOR
-+            or self.ec_connector is not None
-+            or self.ubatch_runner is not None
-+        ):
-+            raise RuntimeError(
-+                "prefill layer weave requires no KV/EC connector and no DBO"
-+            )
++        validate_weave_runtime(
++            self.kv_connector,
++            self.ec_connector,
++            self.ubatch_runner,
++            noop_kv_connector=NO_OP_KV_CONNECTOR,
++            noop_ec_connector=NO_OP_EC_CONNECTOR,
++        )
 +        if self.execute_model_state is not None or getattr(
 +            self, "prefill_weave_state", None
 +        ) is not None:
@@ -2160,7 +2256,7 @@ index 508da3d8..becf0172 100644
      @step_eplb_after()
      def sample_tokens(
 diff --git a/vllm/v1/worker/gpu_worker.py b/vllm/v1/worker/gpu_worker.py
-index 9fcbb989..24c8d49c 100644
+index 9fcbb9897..24c8d49c5 100644
 --- a/vllm/v1/worker/gpu_worker.py
 +++ b/vllm/v1/worker/gpu_worker.py
 @@ -2075,6 +2075,22 @@ class Worker(WorkerBase):
@@ -2187,7 +2283,7 @@ index 9fcbb989..24c8d49c 100644
      @with_gpu_sync_check
      def sample_tokens(
 diff --git a/vllm/v1/worker/worker_base.py b/vllm/v1/worker/worker_base.py
-index 9d3b9b86..6fa97fa4 100644
+index 9d3b9b862..6fa97fa4b 100644
 --- a/vllm/v1/worker/worker_base.py
 +++ b/vllm/v1/worker/worker_base.py
 @@ -244,6 +244,17 @@ class WorkerBase:

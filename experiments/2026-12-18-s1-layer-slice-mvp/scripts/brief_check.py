@@ -156,8 +156,8 @@ def static(text: str) -> None:
         "spark-ds41f:copy31-image-1",
         "SPARK_DS41F_PREFILL_LAYER_SLICES=20",
         "SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe",
-        "9e73a34504bbd9e55870b4d625c52d3b11190322",
-        "4370a150dd922e51344be48c50899251287672ea",
+        "a202a32d264e3e990f229338506b4296c76b4f3c",
+        "f3528033e66890effe6ca3d220d0acf4ff302835",
         "weave probe report: PASS",
         "Capturing CUDA graphs",
         "e4_sequence",
@@ -546,8 +546,8 @@ def facts() -> None:
     check(lock["source_manifest"] == f"experiments/{NAME}/source.json", "lock source_manifest names this record")
     check(lock["sources"]["vllm"]["patch_series"] == f"experiments/{NAME}/vllm/series", "lock patch_series names this series")
     check(lock["sources"]["vllm"]["patch_count"] == 749, "lock patch_count 749")
-    check(lock["sources"]["vllm"]["patch_head"] == "9e73a34504bbd9e55870b4d625c52d3b11190322", "lock patch_head 9e73a34504bb")
-    check(lock["sources"]["vllm"]["expected_tree"] == "4370a150dd922e51344be48c50899251287672ea", "lock expected_tree 4370a150dd92")
+    check(lock["sources"]["vllm"]["patch_head"] == "a202a32d264e3e990f229338506b4296c76b4f3c", "lock patch_head a202a32d264e")
+    check(lock["sources"]["vllm"]["expected_tree"] == "f3528033e66890effe6ca3d220d0acf4ff302835", "lock expected_tree f3528033e668")
     sys.path.insert(0, str(REPO))
     from spark_ds41f.build import patchset_sha256, read_series
     check(patchset_sha256(lock["sources"]["vllm"]) == src["vllm"]["patchset_sha256"], "source patchset_sha256 == patchset_sha256(lock)")
@@ -570,9 +570,13 @@ def facts() -> None:
         and "forward_prefill_slice" in patch
         and "schedule_weave_decode" in patch
         and "execute_weave_slice" in patch
+        and "validate_weave_runtime" in patch
+        and "noop_ec_connector=NO_OP_EC_CONNECTOR" in patch
         and "test_weave_engine_drives_slice_decode_slice_sample_then_updates" in patch
-        and "test_prefill_weave_off_by_default_keeps_the_step_grid_unchanged" in patch,
-        "0883 patch adds the weave scheduler/engine/runner/model path and tests",
+        and "test_prefill_weave_off_by_default_keeps_the_step_grid_unchanged" in patch
+        and "test_weave_runtime_preflight_accepts_noop_connectors_and_no_ubatching" in patch
+        and "test_weave_runtime_preflight_rejects_active_ec_connector_and_ubatch_runner" in patch,
+        "0883 patch adds the weave scheduler/engine/runner/model path, runtime preflight and tests",
     )
     check("run_tests" not in patch[:0] and "0882" not in (EXP / "vllm/series").read_text(), "S1 series excludes S2's 0882")
     rt = json.loads((REPO / "config/release-tests.json").read_text())
@@ -580,7 +584,7 @@ def facts() -> None:
     check(len(gate) == 175 and "tests/v1/core/test_prefill_yield.py" in gate,
           f"config/release-tests.json gate files: {len(gate)} (175 expected, scheduler test in gate)")
     # Screen copies are byte-identical to the locked canonical tree if a prepared tree exists.
-    canonical = REPO / ".work/build/vllm-19f2c20ed4d6-9ed40d74/src/vllm"
+    canonical = REPO / ".work/build/vllm-19f2c20ed4d6-823fa7f6/src/vllm"
     if canonical.is_dir():
         pairs = {
             "screen/model.py": "vllm/models/deepseek_v4_1/nvidia/model.py",

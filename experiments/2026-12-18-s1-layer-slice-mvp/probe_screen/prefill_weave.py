@@ -161,3 +161,34 @@ def find_slice_model(model: Any) -> Any:
         if candidate is not None and hasattr(candidate, "forward_prefill_slice"):
             return candidate
     return None
+
+
+def validate_weave_runtime(
+    kv_connector: Any,
+    ec_connector: Any,
+    ubatch_runner: Any,
+    *,
+    noop_kv_connector: Any,
+    noop_ec_connector: Any,
+) -> None:
+    """Reject runtime features a woven prefill forward cannot drive (S1).
+
+    ``NO_OP_KV_CONNECTOR`` and ``NO_OP_EC_CONNECTOR`` are sentinel instances,
+    not ``None``: identity against those sentinels is the only way to tell a
+    no-op connector from an active one. The runner passes its sentinels so this
+    stays a pure helper without importing worker modules from the model package.
+    """
+    if (
+        kv_connector is not noop_kv_connector
+        or ec_connector is not noop_ec_connector
+        or ubatch_runner is not None
+    ):
+        ubatch_name = (
+            None if ubatch_runner is None else type(ubatch_runner).__name__
+        )
+        raise RuntimeError(
+            "prefill layer weave requires no KV/EC connector and no DBO "
+            f"(kv_connector={type(kv_connector).__name__}, "
+            f"ec_connector={type(ec_connector).__name__}, "
+            f"ubatch_runner={ubatch_name})"
+        )

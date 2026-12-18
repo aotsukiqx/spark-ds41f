@@ -10,18 +10,18 @@ S2 的 0882 **不在** S1 序列里；S1 自己的序列从 copy31 打，只加 
 
 | 文件 | 是什么 |
 | --- | --- |
-| `vllm/series`, `vllm/0883-prefill-layer-weave-cut20.patch` | 新 vLLM 系列：`include ../../2026-12-16-copy31-image/vllm/series` + 0883（S1 MVP，默认关）。749 补丁：13 文件 +1907/-4（含 6 个新 CPU 测试，新文件 `prefill_weave.py`）。`git apply --check` 在 0876 head `27b970e7f23a` 上干净通过。 |
+| `vllm/series`, `vllm/0883-prefill-layer-weave-cut20.patch` | 新 vLLM 系列：`include ../../2026-12-16-copy31-image/vllm/series` + 0883（S1 MVP，默认关）。749 补丁：13 文件 +1995/-5（含 8 个新 CPU 测试，新文件 `prefill_weave.py`）。`git apply --check` 在 0876 head `27b970e7f23a` 上干净通过。 |
 | `upstreams.lock.json` | 以 `releases/spark-ds41f-1214-copy31/upstreams.lock.json` 为底，只改 `captured_at`/`updated_at`(2026-12-18)、`source_manifest`、`sources.vllm` 的 `patch_series`/`patch_count`(749)/`patch_head`/`expected_tree`；`generated_from_baseline` 保持 `2026-12-16-spark-ds41f-1214-copy31`。 |
 | `source.json` | 候选 source manifest：copy31 清单 + `candidate=s1-layer-slice-mvp`、`added_patches`、`patch_series`/`patch_count`/`patch_head`/`expected_tree`/`patchset_sha256`。 |
-| `tp4-switched-s1-weave.json` | 候选镜像臂（**本窗口不建不使用**，留给后续候选窗口）：生产 `tp4-switched-eb1a` 配方，镜像 `spark-ds41f:s1-weave-1`，五棵树 `expected_labels`（vllm=`4370a150dd92…`），`upstreams_config` 指本目录锁，环境 `SPARK_DS41F_PREFILL_LAYER_SLICES=20`。 |
+| `tp4-switched-s1-weave.json` | 候选镜像臂（**本窗口不建不使用**，留给后续候选窗口）：生产 `tp4-switched-eb1a` 配方，镜像 `spark-ds41f:s1-weave-1`，五棵树 `expected_labels`（vllm=`f3528033e668…`），`upstreams_config` 指本目录锁，环境 `SPARK_DS41F_PREFILL_LAYER_SLICES=20`。 |
 | `tp4-switched-control-dev.json` | 探针窗口同日对照 dev 臂：生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量。 |
 | `tp4-switched-s1-weave-dev.json` | overlay 探针臂（**E1–E4 窗口用**）：生产镜像 `spark-ds41f:copy31-image-1` + `screen/` 12 文件 bind-mount 覆盖 `/opt/spark-ds41f/candidate/vllm/`（候选补丁的干净内容）+ `VLLM_SERVER_DEV_MODE=1` + `SPARK_DS41F_PREFILL_LAYER_SLICES=20`。不建镜像。 |
 | `tp4-switched-s1-weave-probe-dev.json` | 探针窗口**带探针插桩**的 overlay 臂：13 个 bind-mount（`screen/` 8 个 + `probe_screen/` 5 个）+ 上面两变量 + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`。 |
-| `screen/` | 12 个与锁定树（0001..0883，tree `4370a150dd922e51344be48c50899251287672ea`）逐字节相同的挂载副本（`cmp` 通过）。 |
+| `screen/` | 12 个与锁定树（0001..0883，tree `f3528033e66890effe6ca3d220d0acf4ff302835`）逐字节相同的挂载副本（`cmp` 通过）。 |
 | `probe_screen/` | 探针窗口专用 overlay 变体：`model.py`、`prefill_weave.py`、`model_runner.py`、`core.py`、新 `weave_probe.py`（E1–E4 CUDA event / 参考前向 / 缓冲快照插桩，仅探针臂挂载，**不属于 0883 补丁与锁**）。 |
 | `scripts/boot-arm.sh`, `scripts/boot-gate.sh` | 启动 + 启动门：Engram 8/8/0/0、1214 模型、镜像 tag/同 ID、profile、复制 31 七开关、tier 8192、dev 行、threshold 16288 / batched 16384、**weave/probe 环境值、overlay bind 数、weave 启动日志行**。 |
 | `scripts/weave_probe_driver.py`, `scripts/weave_probe_report.py` | 探针 HTTP 负载驱动（4 路 greedy 240 token 解码 + 1.5 s 后 ~26K token 长提示词）和 E1–E4 报告器（PASS/FAIL + E3 INFO）。 |
-| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、18 个 sha256 pin、stop gate 4 例、boot gate 12 例、report 合成 PASS + 3 个突变、锁/指纹/render/doctor/时间表。 |
+| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、18 个 sha256 pin、stop gate 4 例、boot gate 12 例、report 合成 PASS + 4 个突变、锁/指纹/render/doctor/时间表、probe_screen 类归属 AST 检查。 |
 | `window-brief.md` | 探针窗口任务书（只探针不升，无镜像构建；约 72 分钟，硬线默认 120 分钟）：§0 硬门/STOP、§1 预检、§2 hold/停产、§3 relay、§4 dev 挂载检查、§5 三个启动与报告、§6 恢复、§7 回执。 |
 
 ## A. MVP 实现（vLLM 0001..0883 树）
@@ -69,12 +69,12 @@ S2 的 0882 **不在** S1 序列里；S1 自己的序列从 copy31 打，只加 
     mappings 进新 forward context，调 `forward_prefill_slice(state=...)`；末片 `_finish_weave_prefill`（4971-5019）
     恢复 `_step_draft_steps`/`_dead_row_cut`/`_last_batch_cg_mode` 等浅状态并填 `self.execute_model_state`，随后原
     `sample_tokens` 不变。前后片在 CUDA 上 `current_stream().synchronize()`（保证 S2 墙钟语义与片间串行）。
-  - weave 要求 eager prefill（`cg_mode == NONE`，即生产 FULL_DECODE_ONLY）、PP=1、NO_OP KV connector、无 EC connector/DBO；
-    否则明确 RuntimeError。
+  - weave 要求 eager prefill（`cg_mode == NONE`，即生产 FULL_DECODE_ONLY）、PP=1、`NO_OP_KV_CONNECTOR`、`NO_OP_EC_CONNECTOR`、
+    无 ubatch runner/DBO（`validate_weave_runtime` 预检；两个 NO_OP 是实例而非 None）；否则明确 RuntimeError。
   - `model_state.py:319-336` `DeepseekV41ModelState.clone_metadata_for_weave` 做 CED 元数据/槽位的私有克隆（共享引用
     保持共享，节省重复 clone）。
   - `prefill_weave.py`：`PrefillWeaveState`、`clone_tensor_tree`、`clone_input_batch`、`clone_prefill_private`、
-    `find_slice_model`。
+    `find_slice_model`、`validate_weave_runtime`。
 - **模型**（`model.py:74-103, 1428-2041`）：
   - 原 `forward()` **一字未动**（默认/单次前向保持 copy31 行为）。
   - 新增 `PrefillSliceState` 与 `forward_prefill_slice`：`_prefill_slice_setup`（embedding/SP/Engram hash/GLP/aux setup）→
@@ -111,31 +111,31 @@ S2 的 0882 **不在** S1 序列里；S1 自己的序列从 copy31 打，只加 
 
 ## B. 补丁与 CPU 状态机测试（E5）
 
-补丁 `vllm/0883-prefill-layer-weave-cut20.patch` 改动文件与行（锁定树 0001..0883 tree `4370a150dd922e51344be48c50899251287672ea`）：
+补丁 `vllm/0883-prefill-layer-weave-cut20.patch` 改动文件与行（锁定树 0001..0883 tree `f3528033e66890effe6ca3d220d0acf4ff302835`）：
 
 | 文件 | 增量 | 内容摘要 |
 | --- | ---: | --- |
 | `vllm/v1/core/sched/output.py` | +11 | `weave_slices` / `weave_paused_req_ids` / `weave_decode_only` 字段（571-581） |
-| `vllm/v1/core/sched/scheduler.py` | +214/-4 | 开关解析/资格检查（193,580-630,982-1010）、`has_runnable_decodes`/`weave_pending_split`（1021-1051）、`schedule`/`schedule_weave_decode`/`_schedule_impl`（1442-1471）、prefill-only/decode-only 过滤、0751 禁用、输出标记、paused 清理 |
+| `vllm/v1/core/sched/scheduler.py` | +210/-4 | 开关解析/资格检查（193,580-630,982-1010）、`has_runnable_decodes`/`weave_pending_split`（1021-1051）、`schedule`/`schedule_weave_decode`/`_schedule_impl`（1442-1471）、prefill-only/decode-only 过滤、0751 禁用、输出标记、paused 清理 |
 | `vllm/v1/engine/core.py` | +154 | `step`/`step_with_batch_queue` weave 分支、`_merge_engine_outputs`、`_execute_step_sync`、`_run_weave_slice`、`_run_weave_step`、`_drain_batch_queue_for_weave` |
 | `vllm/v1/executor/abstract.py` | +16 | `Executor.execute_weave_slice` |
 | `vllm/v1/executor/multiproc_executor.py` | +19 | `MultiprocExecutor.execute_weave_slice`（unique_reply_rank + timeout + connectors） |
 | `vllm/v1/executor/uniproc_executor.py` | +16 | `UniProcExecutor.execute_weave_slice` |
 | `vllm/v1/worker/worker_base.py` | +25 | `WorkerBase`/`WorkerWrapperBase.execute_weave_slice`（slice 0 应用 mm cache） |
 | `vllm/v1/worker/gpu_worker.py` | +16 | `Worker.execute_weave_slice`（roce guard） |
-| `vllm/v1/worker/gpu/model_runner.py` | +288 | `execute_model(weave_slice=)`、`_weave_forward_context`、`_snapshot/_restore_engram_hashes`、`_start_weave_slice`、`_resume_weave_slice`、`_finish_weave_prefill`、`execute_weave_slice` |
-| `vllm/models/deepseek_v4_1/prefill_weave.py` | +158（新） | `PrefillWeaveState`、`clone_tensor_tree`、`clone_input_batch`、`clone_prefill_private`、`find_slice_model` |
+| `vllm/v1/worker/gpu/model_runner.py` | +289/-1 | `execute_model(weave_slice=)`、`_weave_forward_context`、`_snapshot/_restore_engram_hashes`、`_start_weave_slice`（4814-5026，`validate_weave_runtime` 守卫 4845-4851）、`_resume_weave_slice`、`_finish_weave_prefill`、`execute_weave_slice` |
+| `vllm/models/deepseek_v4_1/prefill_weave.py` | +189（新） | `PrefillWeaveState`、`clone_tensor_tree`、`clone_input_batch`、`clone_prefill_private`、`find_slice_model`、`validate_weave_runtime`（161-189） |
 | `vllm/models/deepseek_v4_1/nvidia/model.py` | +642 | `PrefillSliceState`、`_prefill_slice_setup`、`_prefill_slice_layers`、`_prefill_slice_finalize`、`forward_prefill_slice`（原 `forward` 未动） |
 | `vllm/models/deepseek_v4_1/nvidia/model_state.py` | +19 | `clone_metadata_for_weave` |
-| `tests/v1/core/test_prefill_yield.py` | +333 | 6 个新测试：off 步网格不变、env/资格、prefill-only+暂停末块+decode-only 不 admit、S2 deadline env 无影响、engine weave 序列（fake executor timeline）、metadata clone 共享/私有 |
+| `tests/v1/core/test_prefill_yield.py` | +389 | 8 个新测试：off 步网格不变、env/资格、prefill-only+暂停末块+decode-only 不 admit、S2 deadline env 无影响、engine weave 序列（fake executor timeline）、metadata clone 共享/私有、`validate_weave_runtime` 预检接受 no-op KV/EC + 无 DBO、拒绝 Active/dummy EC/KV 或 ubatch runner |
 
 CPU 测试（`VLLM_PLATFORM=cpu`，按 skill 建 `.work/venvu` + `.work/shim`，已删）：
 
 ```
-44 passed, 2 warnings in 6.21s
+46 passed, 2 warnings in 6.44s
 ```
 
-（`tests/v1/core/test_prefill_yield.py tests/v1/core/test_aligned_prefill_chunks.py -q -p no:cacheprovider`；旧 38 + 新 6。）
+（`tests/v1/core/test_prefill_yield.py tests/v1/core/test_aligned_prefill_chunks.py -q -p no:cacheprovider`；旧 38 + 新 8。）
 
 引擎 weave 序列断言原文（fake executor + 真实 scheduler，`test_weave_engine_drives_slice_decode_slice_sample_then_updates`）：
 
@@ -152,18 +152,18 @@ CPU 测试（`VLLM_PLATFORM=cpu`，按 skill 建 `.work/venvu` + `.work/shim`，
 **咬人证明**：把 `vllm/v1/core/sched/scheduler.py` 换回 copy31 head（0876）保留新测试，跑
 `test_prefill_yield.py`：`5 failed, 31 passed, 2 warnings in 4.75s`，失败为 `AttributeError: 'AsyncScheduler' object
 has no attribute 'weave_enabled'`（2）、`assert None == ((0, 20), (20, 40))`（2）、`AttributeError: ... no attribute
-'schedule_weave_decode'`（1）。恢复新文件后 44 passed（含 aligned）。
+'schedule_weave_decode'`（1）。恢复新文件后 46 passed（含 aligned；本轮新增 2 个 preflight 测试）。
 
 `git apply --check` 在 `27b970e7f23a…` 独立 worktree：`applies cleanly after 0876`。
 
 ## C. 锁/臂/配置与离线验证
 
-- 锁定树：`bin/spark --cluster-config experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave.json build prepare --only vllm`
-  （离线，准备了该锁对应的 prepared 目录后复用）输出：
-  `preparing .work/build/vllm-19f2c20ed4d6-9ed40d74` / `vllm: reusing .work/build/vllm-19f2c20ed4d6-9ed40d74/src/vllm` /
+- 锁定树：`bin/spark --cluster-config experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave.json build prepare --lock --only vllm`
+  （离线，重锁并准备 prepared 目录）输出：`preparing .work/build/vllm-19f2c20ed4d6-823fa7f6` /
+  `vllm: prepared a202a32d264e (tree f3528033e668)` /
   `partial preparation; run bin/spark build prepare for the complete inputs`，rc=0。
-  `HEAD=9e73a34504bbd9e55870b4d625c52d3b11190322`，`HEAD^{tree}=4370a150dd922e51344be48c50899251287672ea`，
-  `patchset_sha256=886ae16fe85633c8912bf62056070808051ea174bbc67f20337097969db690e9`。
+  `HEAD=a202a32d264e3e990f229338506b4296c76b4f3c`，`HEAD^{tree}=f3528033e66890effe6ca3d220d0acf4ff302835`，
+  `patchset_sha256=27f5597e58a88c79bad524db59fe2796b87833f3fadd723ec569e24e69f8cae5`。
 - `config/site.json` 与 `config/nodes-switched.local.json` 从本机项目拷贝做离线 render/doctor/prepare，**用完已删**。
 - `render spark-eb1a` 对生产 shape（`config/cluster.json --shape tp4-switched-eb1a`）的 token 差：
   - `tp4-switched-control-dev.json`：仅 `VLLM_SERVER_DEV_MODE=1` + 1 个 `--env`。
@@ -174,13 +174,13 @@ has no attribute 'weave_enabled'`（2）、`assert None == ((0, 20), (20, 40))`�
 - `doctor` 离线（PATH 最前 ssh 拒绝桩，attempts=0）：control-dev `configuration OK with 15 warnings`；
   s1-weave-dev `configuration OK with 16 warnings`；s1-weave-probe-dev `configuration OK with 17 warnings`；
   s1-weave `configuration OK`（均 rc=0）。
-- `brief_check.py`（含拒绝桩，运行 139 个 PASS）：`all checks passed`，`refusing stubs: 0 calls`。覆盖 21 个 sh 块 +
+- `brief_check.py`（含拒绝桩，运行 141 个 PASS）：`all checks passed`，`refusing stubs: 0 calls`。覆盖 21 个 sh 块 +
   heredoc `bash -n` / PY 编译、全 stdin 行 `<dev/null`、3 条 boot-arm / 3 驱动 / 1 报告命令、0 sudo、3 条白名单
   `--apply`、18 个 sha256 pin、stop gate 4 例（drained rc0、busy/partial rc2 不停产、stopped 跳过）、boot gate 12 例
   （good control/probe rc0；reused_false rc3；wrong image rc5；missing dev rc6；wrong threshold rc8；wrong weave/probe
-  env rc9；wrong binds/probe sources rc10；missing weave log rc11；not running rc7）、report 合成 PASS + 3 突变 FAIL、
+  env rc9；wrong binds/probe sources rc10；missing weave log rc11；not running rc7）、report 合成 PASS + 4 突变 FAIL、
   锁差异（仅 7 个预期字段）、`patchset_sha256`、749 补丁以 0883 结束、无 0882、gate 175 文件不变、screen 12 文件与
-  锁定树逐字节相同、render/doctor、时间表 72 分钟/硬线 120。
+  锁定树逐字节相同、probe_screen 类归属 AST 检查、render/doctor、时间表 72 分钟/硬线 120。
 
 ## D. GPU 探针与窗口任务书（E1–E4）
 
@@ -307,3 +307,74 @@ Boot C 与 report 未跑。已按窗口报告恢复生产，本轮只修离线�
 **未变/未做**：`0883` 补丁哈希、749 补丁序列、`patch_head 9e73a34504bb…` / `expected_tree 4370a150dd92…`、锁、
 `source.json`、12 个 `screen/` 副本均未变；未碰节点/生产/其它目录；Boot B/C 的 GPU 探针与 report 仍需协调员用新
 `WINDOW_SHA` 重跑窗口验证。
+
+## J. probe overlay 运行守卫修复（2026-12-18 第三轮，窗口第二轮之后）
+
+> I 节是第二轮的记录，其中的哈希、补丁头和树标识已被本轮更新取代；当前标识以目录表、B 节和本节为准。
+
+**窗口事实**：第二轮探针 Boot B 启动门通过（四节点 `weave_env=20`、`overlay_binds=13`、`weave_log=1`），但驱动第一个请求就 HTTP 500：
+`EngineCore` 在 `_start_weave_slice` 抛 `RuntimeError: prefill layer weave requires no KV/EC connector and no DBO`
+（`model_runner.py:4879/4880`；`screen/model_runner.py:4850` 同处）。窗口已按硬门恢复生产。
+
+**根因（NO_OP EC connector 是实例不是 None）**：`vllm/v1/worker/gpu/ec_connector.py:97-100` 的
+`NO_OP_EC_CONNECTOR = ECConnector()` 在 `get_ec_connector()` 的 `not has_ec_transfer() or is_encoder_decoder or encoder_cache is None`
+分支返回；生产无多模态 → `encoder_cache is None` → `model_runner.py:372` 的 `self.ec_connector = NO_OP_EC_CONNECTOR`。
+旧 0883 的 `_start_weave_slice` 守卫写 `self.ec_connector is not None`（旧 patch 1964 行），恒为真，必然拒绝生产启动。
+`kv_connector` 的正确哨兵是 `NO_OP_KV_CONNECTOR`（`kv_connector.py:149`，同样是实例），`ubatch_runner` 的正确判据是 `is not None`。
+
+**修复（文件:行）**：
+
+- `vllm/models/deepseek_v4_1/prefill_weave.py:161-189`：新增纯函数
+  `validate_weave_runtime(kv_connector, ec_connector, ubatch_runner, *, noop_kv_connector, noop_ec_connector)`；
+  用 `is not` 对两个 NO_OP 哨兵比较、`ubatch_runner is not None`，失败抛
+  `RuntimeError("prefill layer weave requires no KV/EC connector and no DBO (...types...)")`。哨兵由 runner 传入，
+  模型包不导入 worker 模块。
+- `vllm/v1/worker/gpu/model_runner.py:60,163,4845-4851`：导入 `validate_weave_runtime`；ec 导入改为
+  `from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR, get_ec_connector`；`_start_weave_slice` 调用
+  `validate_weave_runtime(self.kv_connector, self.ec_connector, self.ubatch_runner, noop_kv_connector=NO_OP_KV_CONNECTOR, noop_ec_connector=NO_OP_EC_CONNECTOR)`。
+- `tests/v1/core/test_prefill_yield.py:1016-1069`：新增 2 个 CPU 测试
+  `test_weave_runtime_preflight_accepts_noop_connectors_and_no_ubatching`（no-op KV + no-op EC + None ubatch 通过）和
+  `test_weave_runtime_preflight_rejects_active_ec_connector_and_ubatch_runner`（`ActiveECConnector` 实例、dummy `object()` EC、
+  dummy ubatch runner、`ActiveKVConnector` 实例均报错）。补丁共 8 个 weave 测试。
+- `screen/prefill_weave.py`、`screen/model_runner.py` 与 12 个 `screen/` 副本按新锁定树重新生成并 `cmp` 通过；
+  `probe_screen/prefill_weave.py:166-194`、`probe_screen/model_runner.py:164,4875-4881` 同步新函数与守卫并保留全部探针插桩；
+  `probe_screen/model.py` 的 `DeepseekV4DecoderLayer._probe_prepare_global_kv` 修复保持不动。
+
+**0883 守卫审计（ec_connector / kv_connector / ubatch）**：
+
+- 唯一错误是 `_start_weave_slice` 的 `self.ec_connector is not None`，已修。
+- Scheduler 侧 `scheduler.py:605`（patch 1391 行）`if self.connector is not None or self.ec_connector is not None:` 正确：
+  `Scheduler.__init__` 把 `self.connector = None`、`self.ec_connector = None` 作为默认，只有配置了
+  `kv_transfer_config` / `ec_transfer_config` 才创建（基树 `scheduler.py:272/308`）。
+- 其余引用是调用或数据搬运：`self.kv_connector.pre_forward/finish_forward`、`self.ec_connector.maybe_get_output`（NO_OP 方法为空操作）、
+  `ec_connector_output` 透传（NO_OP 返回 `None`）、`ubatch_slices=None`；`self.ubatch_runner` 只在旧守卫与既有代码中使用。
+  没有第二处把 NO_OP 对象当 `None` 判的守卫。
+
+**CPU 测试（旧/新）**：
+
+- 修好树（`VLLM_PLATFORM=cpu`，`.work/venvu` + `.work/shim`，跑完删除）：
+  `46 passed, 2 warnings in 6.44s`（`tests/v1/core/test_prefill_yield.py tests/v1/core/test_aligned_prefill_chunks.py -q -p no:cacheprovider`；旧 38 + 8 weave）。
+- 咬人（把 `validate_weave_runtime` 里的判定临时改回旧 0883 语义 `or ec_connector is not None`，跑
+  `test_prefill_yield.py`）：`1 failed, 37 passed, 2 warnings in 4.96s`，失败为
+  `test_weave_runtime_preflight_accepts_noop_connectors_and_no_ubatching`（`RuntimeError ... (kv_connector=KVConnector, ec_connector=ECConnector, ubatch_runner=None)`）。
+  改回后复跑 46 passed。
+
+**重锁与重 pin**：
+
+- `build prepare --lock --only vllm` 离线重锁：749 补丁，`patch_head=a202a32d264e3e990f229338506b4296c76b4f3c`，
+  `expected_tree=f3528033e66890effe6ca3d220d0acf4ff302835`，`patchset_sha256=27f5597e58a88c79bad524db59fe2796b87833f3fadd723ec569e24e69f8cae5`；
+  新 prepared 树核对 `HEAD=a202a32d264e`、`HEAD^{tree}=f3528033e668`，`tp4-switched-s1-weave.json` 的 vllm tree 标签同步更新。
+- `window-brief.md` 的 18 个 pin 中 6 个随内容变化更新：`H_LOCK=74eda77bdfb03dec4418fb12efdc74cd95076b54c69263f63c60eb0d9f8812ae`、
+  `H_SRC=f24db366a661df5dea4f247fd7eabd67d33b907e1cac158b75c92b5c1cd3ad60`、
+  `H_CAND=3fa764d676e411081d4ebcd4361ab85a27fc5aef497c9c5dc5d8de41ab49b792`、
+  `H_PATCH=479c419918a479f71014df47602d82666f9ce30608a3296aa2a0b571a8ce4875`、
+  `H_PROBE_RUNNER=69207dd8576d5458a9f8e058bbcb65898910293a9549721524c0f1709835db8e`、
+  `H_PROBE_PREFILL=8c0cff7e239035fff4eba21474b5d9c1f6b7a4e280c6f713bd1badbb8d7c990d`；其余 12 项（含 `H_SERIES=646a5086…`、
+  `H_PROBE_MODEL=6f01a767…`、`H_SCREEN_SCHED=71d86b23…`）不变。`window-brief.md:16` 的 patch head/tree 也已更新。
+- `scripts/brief_check.py` 更新 lock `patch_head`/`expected_tree`、brief needles、prepared tree 路径，并新增补丁符号/测试检查。
+- `brief_check.py` 离线全检：`141 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`；关键行：
+  `PASS screen copies match the locked canonical tree (12 files)`、
+  `PASS probe_screen self._probe_* hooks resolve on their class (3 accesses in 5 files)`、
+  `PASS doctor offline s1-weave-probe-dev: rc=0 configuration OK with 17 warnings`。
+
+**未做**：未碰节点/生产/其它目录；Boot B/C 的 GPU 探针与 report 仍需协调员用新 `WINDOW_SHA` 重跑。
