@@ -383,8 +383,10 @@ def build_problem(diag="none"):
     return {
         "run_baseline": run_baseline,
         "run_candidate": run_candidate,
-        "down_fn": down,
-        "fold_fn": fold,
+        # zero-arg segment callables for arm7: the exact tensor sequence of
+        # run_baseline(), split at the down/fold boundary
+        "down_fn": lambda: down(A_base, SFA_base, *present, order, tile_expert, y),
+        "fold_fn": lambda: fold(y, route_pos, fold_weights, shared, out_bf16),
         "out_baseline": out_bf16,
         "out_candidate": out_cand,
         "meta": meta,

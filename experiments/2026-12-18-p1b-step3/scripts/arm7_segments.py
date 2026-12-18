@@ -54,7 +54,7 @@ def main():
     if not gate["ok"]:
         raise RuntimeError("initial bitwise gate failed")
     for _ in range(args.warmup):
-        run_baseline_segments()
+        run_baseline()
         torch.cuda.synchronize()
         run_candidate()
         torch.cuda.synchronize()
@@ -74,9 +74,9 @@ def main():
             pre = sample_cov(args.metrics_url)
             if order == "AB":
                 d_us, f_us, w_a = run_baseline_segments(ev0, ev1, ev2, ev3)
-                b_us, _ = timed_call(run_candidate)
+                b_us, _ = timed_call(run_candidate, ev0, ev1)
             else:
-                b_us, _ = timed_call(run_candidate)
+                b_us, _ = timed_call(run_candidate, ev0, ev1)
                 d_us, f_us, w_a = run_baseline_segments(ev0, ev1, ev2, ev3)
             post = sample_cov(args.metrics_url)
             pair = {
