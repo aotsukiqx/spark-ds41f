@@ -1410,7 +1410,7 @@ grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE
 
 ## N. 档位 2048 + 切点 20 组合窗口准备（2026-12-18，item 119）
 
-> N 节是第 7 轮（组合窗口）离线准备记录；窗口结果未跑。0883/0884 补丁、锁、`source.json`、`window-brief.md`、
+> N 节是第 7 轮（组合窗口）离线准备记录；窗口结果见 N.5（2026-12-18 已跑完四臂）。0883/0884 补丁、锁、`source.json`、`window-brief.md`、
 > `window-brief-multicut.md`、`probe_screen/`、`screen/` 均未改动；未重锁。
 
 ### N.1 这个窗口回答什么
@@ -1564,3 +1564,165 @@ grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE
     weave 臂不产生档位行数记录（N.4 #1）；流式 decoder 与非流式旧 driver 的调度是否完全同形未在 GPU 上对比（提示词与请求参数
     相同，但传输方式不同）；窗口内四个臂的 greedy 硬门、块/片 ms、decoder 首 token 与相邻 token 最大间隔、恢复状态全部是
     window-only；本机离线只做了任务书/脚本/Docker-free 检查（201/213 PASS、两个旧 checker、咬人 rc=1）。
+
+## N.5 窗口结果（2026-12-18，item 119：档位 2048 + 切点 20 四臂）
+
+窗口任务书 `window-brief-tier2048-weave20.md`；`WINDOW_SHA=985105f61e437bee1a2e9992148fe684518c462c`
+（`receipts-tier2048/local/0-dispatch.txt`），`T0=2026-12-18T05:38:32Z`（`local/1-start.txt`），
+恢复完成 `2026-12-18T05:53:14Z`（`local/7-final-state.txt`），hold holder `ctx_8c766e1395b7`
+（`local/2-hold.txt`，`since=2026-12-18T05:39:04Z`），硬线 120 分钟，`HOLD_END=remove`。
+
+回执入仓：`receipts-tier2048/`（70 个回执文件，521735 字节；来源、改名、未收与 `SHA256SUMS` 见
+`receipts-tier2048/README.md`）。本节所有数字由 `scripts/extract_receipts_tier.py` 从回执目录抽取，不手抄：
+
+```sh
+python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/extract_receipts_tier.py --format markdown
+```
+
+### N.5.1 四臂门、greedy 硬门与恢复
+
+- 四臂全部 `boot gate ok (<arm>)`、`boot rc=0`、`driver rc=0`、`responses_ok=True bad=[] long_prompt_tokens=25633 timing_ok=True`；
+  启动门统计行共有 `overlay_binds=13`、`probe_sources=5`、`wall_env=1`、`reused_true=8`、`written_zero=8`、`reused_false=0`、
+  `running=4`、`image_ids=1`、`image=spark-ds41f:copy31-image-1`、`profile_ok=4`、`threshold=16288`、`batched=16384`：
+  - `tier8192-noweave`（5.1）：`tier_env=8192 weave_env=none weave_cuts=none weave_log_nodes=0`；`e3_prefill_wall_lines=9`；gate 行未打印（驱动内联断言中止，见 N.5.6 #6）。
+  - `tier8192-weave20`（5.2）：`tier_env=8192 weave_env=20 weave_cuts=none weave_log_nodes=1`；`e3_steps=146 e3_layers=143 e3_phases=25 e4_sequence=5 e2_decode_substep=5`；greedy `identical=True`（5 requests）；`gate_ok=True`。
+  - `tier2048-noweave`（5.3）：`tier_env=2048 weave_env=none weave_cuts=none weave_log_nodes=0`；`e3_prefill_wall_lines=18`；gate 行未打印（同 #6）。
+  - `tier2048-weave20`（5.4）：`tier_env=2048 weave_env=20 weave_cuts=none weave_log_nodes=1`；`e3_steps=171 e3_layers=332 e3_phases=70 e4_sequence=14 e2_decode_substep=14`；greedy `identical=True`（5 requests）；`gate_ok=True`。
+- greedy 硬门：8192 与 2048 各自 weave20 vs 同档位 noweave 均 5/5 请求逐字段一致（content/reasoning sha256 与长度、prompt/completion tokens、ok）；四臂互比也 5/5 一致（`probe/<arm>/responses.json`）。
+- 报告：原样 `scripts/weave_tier_report.py` 输出 `5-6-report.txt` = `weave tier report: FAIL (3 checks)`（rc=1，PASS 26 / FAIL 3），
+  仅两条 noweave 的 `e3_prefill_wall has {tier}-row eager prefill blocks` FAIL 及其导致的 missing statistics；
+  /tmp 副本仅改过滤口径为 `tier <= rows <= tier+64` 后 `5-6-report-adjusted.txt` = `weave tier report: PASS`（rc=0，PASS 28 / FAIL 0）。
+  仓库脚本未改；逐块明细 `5-6-report-detail.txt`（113 行，6207 字节）。
+- 恢复（`local/6-restore.txt`、`local/7-final-state.txt`、`local/7-hold-removal.txt`）：四节点 HEAD
+  `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a`、`dirty=0`；容器 image `spark-ds41f:copy31-image-1` id
+  `sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`（四节点同一 id）、profile `config/cluster.json`、
+  `running=true`；`health 200`、`models_root=/hub/DeepSeek-V4.1-Flash-1214`、`weave_probe_cache=absent` ×4、`watchdog=inactive` ×4、
+  `hold=absent`（`hold removed`）。
+
+### N.5.2 结果表
+
+| 档位 | weave | 块 wall ms（均值/最大） | 主片 ms（中位） | 尾片 ms（中位） | 解码子步 ms（中位）× 每块次数 | 解码请求最长等待 ms（估，max） |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8192 | off | 879.21 / 885.78 (n=3) | — | — | — | 885.78 |
+| 8192 | on | 886.55 / 905.08 (n=3) | 833.52 | 7.82 | 37.79 × 1 | 888.97 |
+| 2048 | off | 305.19 / 350.68 (n=12) | — | — | — | 350.68 |
+| 2048 | on | 313.06 / 363.67 (n=12) | 267.83 | 2.25 | 38.50 × 1 | 354.49 |
+
+| 档位 | weave | decoder 首个 token 延迟 ms（4 路） | 相邻 token 最大间隔 ms（4 路） |
+| --- | --- | --- | --- |
+| 8192 | off | 494.0, 460.2, 493.1, 493.2 | 922.1, 921.3, 922.0, 921.3 |
+| 8192 | on | 498.8, 552.2, 551.7, 551.2 | 1008.7, 1008.2, 1008.4, 1008.4 |
+| 2048 | off | 452.3, 451.4, 450.8, 412.3 | 770.1, 767.6, 769.0, 769.6 |
+| 2048 | on | 536.1, 486.5, 534.7, 533.6 | 723.3, 724.5, 724.9, 723.0 |
+
+### N.5.3 逐块明细（脚本抽取）
+
+noweave 逐块（`e3_prefill_wall`，`tier <= rows <= tier+64`）与长提示词尾块：
+
+- `tier8192-noweave`: n=3 rows=[8202, 8203, 8200] ms=[885.783, 877.8862, 873.9458]; 尾块 rows=1067 reqs=5 ms=273.3068; 总预填充 2910.9218 ms
+- `tier2048-noweave`: n=12 rows=[2060, 2058, 2060, 2058, 2059, 2060, 2058, 2060, 2060, 2056, 2056, 2060]
+  ms=[350.6789, 296.2272, 300.2754, 296.6469, 304.6483, 299.5714, 300.2084, 300.7254, 302.5663, 300.2583, 303.8345, 306.6853];
+  尾块 rows=1069 reqs=5 ms=271.0536; 总预填充 3933.3799 ms
+
+weave 逐块（`e3_steps`：主片 `[0,20]` → 解码子步 → 尾片 `[20,40]`）：
+
+- `tier8192-weave20`: n=3 块（完整 8192 行，`[0,20]`/`[20,40]`，每块 1 个解码子步）
+  - block 1: main=852.4995 decode=36.4674 (rows=10, reqs=4) tail=16.1084 block_wall=905.0753 longest_wait=888.9669
+  - block 2: main=827.3699 decode=37.7946 (rows=10, reqs=4) tail=7.3808 block_wall=872.5453 longest_wait=865.1645
+  - block 3: main=833.5156 decode=40.6983 (rows=11, reqs=4) tail=7.8225 block_wall=882.0364 longest_wait=874.2139
+  - 尾块 rows=1057: main=187.2155 decode=37.3932 tail=83.2631 block_wall=307.8718
+  - 证据：`e3_layers` tier 行 63（每块 21 层，early 层 20）；`e4_slices` tier 记录 6（index_0=3，index_1=3）；`e2_decode_substep` 5 行；
+    `e3_phases`: `e1_skipped:encoder_only`=3、`e1_skipped:final`=2、`slice_forward_start`/`slice_forward_returned`/`slice_resume_start`/`slice_resume_returned` 各 5。
+- `tier2048-weave20`: n=12 块（完整 2048 行，`[0,20]`/`[20,40]`，每块 1 个解码子步）
+  - block 1: main=316.0453 decode=38.4414 (rows=12, reqs=4) tail=9.1872 block_wall=363.6739 longest_wait=354.4867
+  - block 2: main=265.7061 decode=34.7166 (rows=11, reqs=4) tail=2.3409 block_wall=302.7636 longest_wait=300.4227
+  - block 3: main=267.1388 decode=33.4079 (rows=8, reqs=4) tail=2.2612 block_wall=302.8079 longest_wait=300.5467
+  - block 4: main=267.4238 decode=39.0172 (rows=12, reqs=4) tail=2.1684 block_wall=308.6094 longest_wait=306.441
+  - block 5: main=265.9449 decode=40.1181 (rows=10, reqs=4) tail=2.2313 block_wall=308.2943 longest_wait=306.063
+  - block 6: main=265.6729 decode=34.6571 (rows=11, reqs=4) tail=2.0991 block_wall=302.4291 longest_wait=300.33
+  - block 7: main=268.2303 decode=36.6718 (rows=8, reqs=4) tail=2.2051 block_wall=307.1072 longest_wait=304.9021
+  - block 8: main=265.4229 decode=41.4595 (rows=12, reqs=4) tail=2.2826 block_wall=309.165 longest_wait=306.8824
+  - block 9: main=271.7535 decode=40.0279 (rows=11, reqs=4) tail=2.0126 block_wall=313.794 longest_wait=311.7814
+  - block 10: main=270.2737 decode=38.5569 (rows=11, reqs=4) tail=2.0925 block_wall=310.9231 longest_wait=308.8306
+  - block 11: main=272.6337 decode=37.1288 (rows=8, reqs=4) tail=2.3113 block_wall=312.0738 longest_wait=309.7625
+  - block 12: main=272.9845 decode=39.8452 (rows=11, reqs=4) tail=2.278 block_wall=315.1077 longest_wait=312.8297
+  - 尾块 rows=1057: main=185.7421 decode=38.9765 tail=81.7751 block_wall=306.4937
+  - 证据：`e3_layers` tier 行 252（每块 21 层，early 层 20）；`e4_slices` tier 记录 24（index_0=12，index_1=12）；`e2_decode_substep` 14 行；
+    `e3_phases`: `e1_skipped:encoder_only`=12、`e1_skipped:final`=2、`slice_forward_start`/`slice_forward_returned`/`slice_resume_start`/`slice_resume_returned` 各 14。
+
+### N.5.4 口径说明
+
+- **noweave 块 wall**：读 `probe/<arm>/e3_prefill_wall.jsonl`，取 `tier <= rows <= tier+64` 的行（协调员裁定口径）。
+  `rows` 比档位高 2–4 行：4 路并发 decoder 与 5 请求 prefill 同批（8192 档 rows 8202/8203/8200；2048 档 rows 2056..2060）。
+  原任务书驱动内联断言 `rows == tier` 因此在两条 noweave 臂失败（N.5.6 #4）。
+- **长提示词尾块**：`e3_prefill_wall` 中 `rows > 1000` 且不在档位区间的行（8192 档 rows=1067 ms=273.3068；2048 档
+  rows=1069 ms=271.0536），单独列出、不混入档位块；**总预填充** = 档位块 ms 之和 + 尾块 ms。
+- **weave 块与片**：读 `probe/<arm>/e3_steps.jsonl`，按 `weave_slice index 0 [0,20]` → `weave_decode` →
+  `weave_slice index 1 [20,40]` 组块；完整块要求两片 rows 都等于档位（8192 档 3 块、2048 档 12 块），每块恰 1 个解码子步
+  （`e2_decode_substep` 行数 5/14）。`block wall = main + tail + decode`；「解码请求最长等待（估）」weave 臂取
+  `main + decode`，noweave 臂取 `block wall`——这是从片级时间推导的估计，**不是**端到端测量；主片/尾片/解码子步取中位数，
+  与 `scripts/weave_tier_report.py` 一致。
+- **端到端**：`probe/<arm>/responses.json` 的 `decoder-0..3` 的 `first_token_s`（×1000 ms）与 `max_token_gap_ms`（驱动计时），
+  是用户可见计时口径。
+- **结论 (B) 的两个百分比**：最长等待 −16.5% 用端到端 4 路最大 `max_token_gap_ms`（922.06→770.10 ms，−151.96 ms，−16.48%）；
+  预填充时间 +35.1% 用总预填充（2910.9218→3933.3799 ms，+1022.4581 ms，+35.12%）。两项均为 noweave 臂口径；
+  weave20 臂同口径数字见表。
+- **口径限制**：每臂一次启动、一个相位（四臂顺序各启动一次、只测一个相位，无重复、无置信区间）；**±45 ms 接近单次启动差异**。
+  因此小于或接近该量级的差（例如 weave20 在 2048 档的端到端 −45.19 ms、片级 +3.1839/+3.8078 ms）不能当稳定效应；
+  (B) 的 −16.5% / +35.1% 虽大于该量级，也仍只有一次启动、一个相位支撑。
+- **§5.5 `failed-*` 取证**：`failed-tier8192-noweave-*` 是 §5.1 驱动内联断言 `rows == 8192` 失败（实际 rows 8202/8203/8200）后
+  按 §5.5 取的四节点日志与首错；`failed-tier2048-weave20-*` 是 §5.5 首次执行时远端 `FAIL_ARM` 默认值命中 tier2048-weave20、
+  且 worker 无 `~/rt1218t` 只抓到 head 日志产生的标签噪声。两者都**不是引擎崩溃**，也不是 Boot 4 失败；四臂 boot gate 全 ok、
+  driver rc=0、响应与计时全 ok。
+- **报告口径**：原样 `5-6-report.txt` 因 noweave 的 `rows == tier` 断言 FAIL（留档）；`5-6-report-adjusted.txt` 用 /tmp 副本仅把
+  过滤改为 `tier <= rows <= tier+64` 后 PASS，未改仓库脚本（N.5.6 #5）。
+
+### N.5.5 结论（只写回执支持的）
+
+**(A) 切点 20（同档位 weave20 vs noweave）：**
+
+- **8192 档：不缩短最长等待、多付一个解码子步。** 片级「最长等待（估）」885.783→888.9669 ms（+3.1839 ms，+0.36%）；
+  端到端 4 路最大 `max_token_gap_ms` 922.06→1008.73 ms（+86.67 ms，+9.40%），四路各自 +86.42..+87.09 ms；块 wall 均值
+  879.205→886.5523 ms（+0.84%）；3 个完整 8192 行 woven 块每块 1 个解码子步（中位 37.79 ms；`e3_layers` tier 63 条 = 每块 21 层、
+  early 层 20；`e4_slices` tier 6 条 = index_0 3 + index_1 3；`e2_decode_substep` 5 行）。first token ms 范围
+  460.2–494.0→498.8–552.2。
+- **2048 档：切得进去。** 12 个完整 2048 行 woven 块，每块 `[0,20]`/`[20,40]` 两片 + 1 个解码子步；`e3_layers` tier 行 252 条
+  （每块 21 层、early 层 20）、`e4_slices` tier 记录 24（index_0=12，index_1=12）、`e2_decode_substep` 14 行。
+  片级最长等待（估）350.6789→354.4867 ms（+3.8078 ms，+1.09%）；块 wall 均值 305.1939→313.0624 ms（+2.58%）；解码子步中位
+  38.50 ms。端到端 4 路最大 gap 770.1→724.91 ms（−45.19 ms，−5.87%，四路 −43.13..−46.78 ms）；first token ms 范围
+  412.3–452.3→486.5–536.1。即 2048 档 weave 机制真实生效；端到端 −5.87% 与 ±45 ms 单次启动差异同量级，不能单独当稳定收益。
+
+**(B) 档位 2048 vs 8192（noweave 臂）：**
+
+- **最长等待 −16.5%**：端到端 4 路最大 `max_token_gap_ms` 922.06→770.10 ms（−151.96 ms，−16.48% ≈ −16.5%），四路各
+  −151.67..−153.70 ms（−16.46%..−16.68%）。
+- **预填充时间 +35.1%**：总预填充（tier 块 + 尾块）2910.9218→3933.3799 ms（+1022.4581 ms，+35.12% ≈ +35.1%）；
+  其中仅 tier 块合计 2637.615→3662.3263 ms（+38.85%），长提示词尾块 273.3068→271.0536 ms（−0.82%）。块 wall 均值
+  879.205→305.1939 ms（−574.0111 ms，−65.29%），块 wall 最大 885.783→350.6789 ms（−60.41%）。
+- **口径限制**：每臂一次启动、一个相位；**±45 ms 接近单次启动差异**。上述两数来自四臂各一次顺序启动，无重复、无置信区间。
+
+### N.5.6 偏离清单（照搬 `receipts-tier2048/local/SUMMARY.md` §8）
+
+1. 派工书里曾有一个未量过的 dispatch id 占位串 `ctx_b1f2a4e6d7c0`（「协调员给定值」，未实际使用）；协调员开工前发现后更正，
+   hold 实际用的是 `ctx_8c766e1395b7`（`local/2-hold.txt` 的 holder）。
+2. 头节点 `~/rt1218t` 在 §1.3b 前预建（1.3b 的 `tee ~/rt1218t/nodes-head.txt` 需要它；任务书到 §2.2 才 mkdir）。
+3. §5.5 首次执行时远端 `FAIL_ARM` 默认值生效（`tier2048-weave20`）且 worker 无 `~/rt1218t`，只抓到 head 日志；随即在四节点
+   mkdir 后以 `FAIL_ARM=tier8192-noweave` 重跑取证。因此头/本机留有 `failed-tier2048-weave20-*` 噪声文件（非 Boot 4 失败）。
+4. §5.1、§5.3 驱动块内联断言 `rows == tier` 失败（rows = 档位 + 4 路 decoder 并发行：8192 臂 8202/8203/8200，2048 臂
+   2056..2060）；协调员裁定 A 继续，记为「断言口径偏离」；口径改为 `tier <= rows <= tier+64`，逐块列出 rows/reqs。
+5. 原样 `weave_tier_report.py` 因此仅在 noweave rows==tier 行 FAIL（rc=1）；用 /tmp 副本改过滤口径后 PASS（未改仓库脚本）。
+6. §5.1 驱动块因断言中止未打印末行 `tier8192-noweave gate ok`；driver rc=0、响应与计时均 ok，按裁定算 Boot 1 通过。
+   §5.3 同理未打印 `tier2048-noweave gate ok`。
+7. 本机 tee 的 `5-6-report*.txt` 只在 Mac 本机存在（§7 从 head scp 这三个文件时报 No such file；probe 目录与 `failed-*` 已取回）。
+8. §2.1 watchdog 停止命令报 `Unit dsv41-watchdog.service not loaded`（预检已为 inactive）。
+
+### N.5.7 自检
+
+- `python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/extract_receipts_tier.py` 退出 0；`--format markdown` 的四行表与
+  端到端表同 `local/5-6-report-adjusted.txt` 的数据行一致（表头措辞不同）。
+- `cd experiments/2026-12-18-s1-layer-slice-mvp/receipts-tier2048 && shasum -a 256 -c SHA256SUMS`：71 个文件全部 `OK`
+  （70 个回执 + `README.md`）。
+- 凭据宽匹配扫描：70 个回执文件 0 命中（见 `receipts-tier2048/README.md`）。
+- 与协调员复算对照值一致；仅 3 位小数展示差 <0.001 ms：8192 第 3 块原始值 `873.9458`（对照值写 `873.945`），
+  2048 第 11 块原始值 `303.8345`（对照值写 `303.835`）。
+- `git diff --check` 干净。

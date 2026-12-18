@@ -1,0 +1,70 @@
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 141, "tag": "final"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 2048, "tag": "encoder_only"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}
+{"name": "e3_phases", "phase": "e1_skipped", "rows": 1057, "tag": "final"}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_start", "slice": [0, 20]}
+{"index": 0, "name": "e3_phases", "phase": "slice_forward_returned", "slice": [0, 20]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_start", "slice": [20, 40]}
+{"index": 1, "name": "e3_phases", "phase": "slice_resume_returned", "slice": [20, 40]}

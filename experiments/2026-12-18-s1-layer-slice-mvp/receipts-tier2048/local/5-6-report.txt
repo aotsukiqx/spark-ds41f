@@ -1,0 +1,31 @@
+PASS tier2048-noweave: responses ok (5 requests)
+PASS tier2048-noweave: long prompt_tokens 25633 in 16000..40000
+PASS tier2048-noweave: four decoder requests carry first_token_s and max_token_gap_ms
+PASS tier2048-weave20: responses ok (5 requests)
+PASS tier2048-weave20: long prompt_tokens 25633 in 16000..40000
+PASS tier2048-weave20: four decoder requests carry first_token_s and max_token_gap_ms
+PASS tier8192-noweave: responses ok (5 requests)
+PASS tier8192-noweave: long prompt_tokens 25633 in 16000..40000
+PASS tier8192-noweave: four decoder requests carry first_token_s and max_token_gap_ms
+PASS tier8192-weave20: responses ok (5 requests)
+PASS tier8192-weave20: long prompt_tokens 25633 in 16000..40000
+PASS tier8192-weave20: four decoder requests carry first_token_s and max_token_gap_ms
+PASS tier8192-weave20 vs tier8192-noweave: both response sets are non-empty
+PASS tier8192-weave20 vs tier8192-noweave: greedy responses identical to same-tier noweave (5 requests)
+PASS tier2048-weave20 vs tier2048-noweave: both response sets are non-empty
+PASS tier2048-weave20 vs tier2048-noweave: greedy responses identical to same-tier noweave (5 requests)
+PASS tier2048-noweave: weave off: e3_steps has no weave_slice/weave_decode rows (0)
+FAIL tier2048-noweave: e3_prefill_wall has 2048-row eager prefill blocks
+PASS tier2048-weave20: e3_layers records present (332)
+PASS tier2048-weave20: e3_phases records e1_skipped (E1 off)
+PASS tier2048-weave20: complete 2048-row woven blocks in e3_steps
+PASS tier2048-weave20: woven blocks include a decode substep (counts [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+PASS tier8192-noweave: weave off: e3_steps has no weave_slice/weave_decode rows (0)
+FAIL tier8192-noweave: e3_prefill_wall has 8192-row eager prefill blocks
+PASS tier8192-weave20: e3_layers records present (143)
+PASS tier8192-weave20: e3_phases records e1_skipped (E1 off)
+PASS tier8192-weave20: complete 8192-row woven blocks in e3_steps
+PASS tier8192-weave20: woven blocks include a decode substep (counts [1, 1, 1])
+FAIL missing block statistics for ['tier2048-noweave', 'tier8192-noweave']
+weave tier report: FAIL (3 checks)
+report rc=1

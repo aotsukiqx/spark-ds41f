@@ -1,0 +1,109 @@
+WARN: qualified config drift for tp4-switched: environment['SPARKNET_ROCE_COLLECTIVE_BLOCKS']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_C1_CONCAVE_COPY']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_INITIAL_DRAFTS']='8', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MAX_DRAFTS']='31', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MIN_MATCH']='16', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU_CAP']='0.25', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_ONESHOT_MAX_BYTES']='4194304', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_CHUNK_TIER']='8192', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_DIR']='/cache/weave-probe', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_E1']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_ALPHA']=None, expected '2.0'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_GENERATION_DEFAULTS']=None, expected '{"temperature":0.3,"top_p":0.95}'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_MODEL']=None, expected 'deepseek-v4.1-flash-weightless'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_PATH']=None, expected '/glp/vector.gguf'
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+configuration OK with 18 warnings
+doctor tp4-switched-tier8192-noweave-dev.json rc=0
+WARN: qualified config drift for tp4-switched: environment['SPARKNET_ROCE_COLLECTIVE_BLOCKS']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_C1_CONCAVE_COPY']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_INITIAL_DRAFTS']='8', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MAX_DRAFTS']='31', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MIN_MATCH']='16', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU_CAP']='0.25', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_ONESHOT_MAX_BYTES']='4194304', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_CHUNK_TIER']='8192', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_LAYER_SLICES']='20', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_DIR']='/cache/weave-probe', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_E1']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_ALPHA']=None, expected '2.0'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_GENERATION_DEFAULTS']=None, expected '{"temperature":0.3,"top_p":0.95}'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_MODEL']=None, expected 'deepseek-v4.1-flash-weightless'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_PATH']=None, expected '/glp/vector.gguf'
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+configuration OK with 19 warnings
+doctor tp4-switched-tier8192-weave20-dev.json rc=0
+WARN: qualified config drift for tp4-switched: environment['SPARKNET_ROCE_COLLECTIVE_BLOCKS']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_C1_CONCAVE_COPY']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_INITIAL_DRAFTS']='8', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MAX_DRAFTS']='31', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MIN_MATCH']='16', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU_CAP']='0.25', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_ONESHOT_MAX_BYTES']='4194304', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_CHUNK_TIER']='2048', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_DIR']='/cache/weave-probe', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_E1']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_ALPHA']=None, expected '2.0'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_GENERATION_DEFAULTS']=None, expected '{"temperature":0.3,"top_p":0.95}'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_MODEL']=None, expected 'deepseek-v4.1-flash-weightless'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_PATH']=None, expected '/glp/vector.gguf'
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+configuration OK with 18 warnings
+doctor tp4-switched-tier2048-noweave-dev.json rc=0
+WARN: qualified config drift for tp4-switched: environment['SPARKNET_ROCE_COLLECTIVE_BLOCKS']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_C1_CONCAVE_COPY']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_INITIAL_DRAFTS']='8', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MAX_DRAFTS']='31', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_COPY_MIN_MATCH']='16', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_MARGINAL_TAU_CAP']='0.25', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_ONESHOT_MAX_BYTES']='4194304', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_CHUNK_TIER']='2048', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_PREFILL_LAYER_SLICES']='20', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_DIR']='/cache/weave-probe', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_E1']='0', expected None
+WARN: qualified config drift for tp4-switched: environment['SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL']='1', expected None
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_ALPHA']=None, expected '2.0'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_GENERATION_DEFAULTS']=None, expected '{"temperature":0.3,"top_p":0.95}'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_MODEL']=None, expected 'deepseek-v4.1-flash-weightless'
+WARN: qualified config drift for tp4-switched: environment['WEIGHTLESS_STEER_PATH']=None, expected '/glp/vector.gguf'
+WARN: qualified config drift for tp4-switched: serve_args differ from qualified profile
+configuration OK with 19 warnings
+doctor tp4-switched-tier2048-weave20-dev.json rc=0
+tier8192-noweave render_overlay_binds=13 probe_sources=5
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe
+SPARK_DS41F_WEAVE_PROBE_E1=0
+SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1
+VLLM_SERVER_DEV_MODE=1
+tier8192-weave20 render_overlay_binds=13 probe_sources=5
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_PREFILL_LAYER_SLICES=20
+SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe
+SPARK_DS41F_WEAVE_PROBE_E1=0
+SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1
+VLLM_SERVER_DEV_MODE=1
+tier2048-noweave render_overlay_binds=13 probe_sources=5
+SPARK_DS41F_PREFILL_CHUNK_TIER=2048
+SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe
+SPARK_DS41F_WEAVE_PROBE_E1=0
+SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1
+VLLM_SERVER_DEV_MODE=1
+tier2048-weave20 render_overlay_binds=13 probe_sources=5
+SPARK_DS41F_PREFILL_CHUNK_TIER=2048
+SPARK_DS41F_PREFILL_LAYER_SLICES=20
+SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe
+SPARK_DS41F_WEAVE_PROBE_E1=0
+SPARK_DS41F_WEAVE_PROBE_PREFILL_WALL=1
+VLLM_SERVER_DEV_MODE=1
+no_image_built=1
