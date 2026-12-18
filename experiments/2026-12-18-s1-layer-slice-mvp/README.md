@@ -1310,6 +1310,9 @@ grep -rInE 'api[_-]?key|token\s*[:=]|secret|password|BEGIN (RSA|OPENSSH) PRIVATE
   - 新任务书：`python3 scripts/brief_check_multicut.py` → `161 PASS / 0 FAIL`、`0 FAIL`、`all checks passed`、`rc=0`；
     含静态/时间表（行合计 61、正常 53、失败 51）、stop gate 4 例、boot-gate-multicut 16 例、multicut 报告合成 PASS +
     3 突变、咬人 1 条、`refusing stubs: 0 calls`。
+  - 清理 `.work/` 与拷贝的 `config/site.json`/`config/nodes-switched.local.json` 后复跑：旧 `197 PASS / 0 FAIL`、新
+    `155 PASS / 0 FAIL`，均 `all checks passed`、`refusing stubs: 0 calls`（只跳过依赖本机 config/.work 的 render/doctor/
+    screen canonical 检查，其余静态/仿真/报告/咬人检查全跑）。
 - **6/11 臂 doctor**：离线 `bin/spark --cluster-config <arm> doctor`（ssh/scp/sftp/rsync 拒绝桩, 调用 0）：
   `control-dev 15 warnings rc=0`、`probe-dev 17 rc=0`、`noe1 18 rc=0`、`diag 19 rc=0`、`weave-dev 16 rc=0`、
   `s1-weave 0 rc=0`、新 `control-probe 17 rc=0`、`cuts-n2 19 rc=0`、`cuts-n4 19 rc=0`、`cuts-n6 19 rc=0`、
