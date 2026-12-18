@@ -180,17 +180,22 @@ def main(argv: list[str]) -> int:
     print("== E3 layer timings (informational)")
     if e3_layers:
         sums: dict[str, float] = {}
+        layers: list[dict] = []
         for row in e3_layers:
-            for item in row.get("layers", []):
+            items = row.get("layers") if isinstance(row.get("layers"), list) else [row]
+            for item in items:
+                if "layer" not in item:
+                    continue
                 layer = int(item["layer"])
                 bucket = (
                     "0-9" if layer <= 9 else "10-19" if layer <= 19
                     else "20-29" if layer <= 29 else "30-39"
                 )
                 sums[bucket] = sums.get(bucket, 0.0) + float(item["ms"])
-        print("INFO E3 per-slice layer sums (ms, count of slices=" + str(len(e3_layers)) + "): " + json.dumps({k: round(v, 2) for k, v in sorted(sums.items())}))
-        print("INFO E3 last slice layers: " + json.dumps([item for item in e3_layers[-1].get("layers", [])]))
-        check(True, "E3 per-layer CUDA event records present")
+                layers.append({"layer": layer, "ms": item["ms"]})
+        print("INFO E3 per-layer record count (ms by layer bucket=" + str(len(layers)) + "): " + json.dumps({k: round(v, 2) for k, v in sorted(sums.items())}))
+        print("INFO E3 last layers: " + json.dumps(layers[-40:]))
+        check(bool(layers), "E3 per-layer CUDA event records present")
     else:
         check(False, "E3 per-layer records present")
     if e3_pgkv:

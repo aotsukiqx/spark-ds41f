@@ -1630,26 +1630,7 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
         encoder_only = state.encoder_only
         self._pending_engram_stage = state.pending_engram_stage
         self._pending_engram_prefetch = state.pending_engram_prefetch
-        probe_layers = []
         probe_enabled = weave_probe.enabled()
-
-        def finish_probe_layers(*, early: bool) -> None:
-            if not probe_layers:
-                return
-            probe_layers[-1][2].synchronize()
-            rows = [
-                {"layer": layer_idx, "ms": round(start.elapsed_time(end), 4)}
-                for layer_idx, start, end in probe_layers
-            ]
-            weave_probe.append(
-                "e3_layers",
-                {
-                    "slice": [slice_start, slice_end],
-                    "early": early,
-                    "layers": rows,
-                    "sum_ms": round(sum(row["ms"] for row in rows), 4),
-                },
-            )
 
         with kernels.async_sinkhorn(state.use_async_sinkhorn):
             for idx, layer in enumerate(
@@ -1712,7 +1693,12 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
                     encoder_only=boundary_encoder_only,
                 )
                 if probe_start is not None:
-                    probe_layers.append((idx, probe_start, weave_probe.event()))
+                    weave_probe.record_layer(
+                        (slice_start, slice_end),
+                        idx,
+                        probe_start,
+                        early=bool(boundary_encoder_only),
+                    )
                 if getattr(layer, "engram", None) is not None:
                     if self._pending_engram_stage is not None:
                         stage_fn = self._pending_engram_stage
@@ -1765,7 +1751,6 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
                     self._pending_engram_stage = None
                     self._pending_engram_prefetch = None
                     state.last_layer = layer
-                    finish_probe_layers(early=True)
                     if len(self.aux_hidden_state_layers) > 0:
                         return out_hidden, [
                             out_hidden for _ in self.aux_hidden_state_layers
@@ -1855,7 +1840,6 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
                 state.final_aux_recon = final_aux_recon
                 state.pending_aux_out = pending_aux_out
                 state.last_layer = layer
-        finish_probe_layers(early=False)
         state.pending_engram_stage = self._pending_engram_stage
         state.pending_engram_prefetch = self._pending_engram_prefetch
         return None

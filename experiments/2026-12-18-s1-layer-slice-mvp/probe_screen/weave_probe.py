@@ -8,7 +8,12 @@ core.py. It is never part of the 0883 candidate patch or its lock.
 
 Records are JSON lines under $SPARK_DS41F_WEAVE_PROBE_DIR, written by rank 0:
   e3_steps.jsonl             one line per measured forward (weave slice or decode substep)
-  e3_layers.jsonl            per-layer CUDA event ms inside each weave prefill slice
+  e3_layers.jsonl            one line per layer inside each weave prefill slice,
+                             appended and flushed right after that layer (a crash
+                             leaves the completed layers on disk and no line for
+                             the crashing layer)
+  e3_phases.jsonl            phase markers around the E1 reference forward, the
+                             disk-Engram restage and each slice forward start/return
   e3_prepare_global_kv.jsonl layer 20's prepare_global_kv CUDA event ms
   e1_compare.jsonl           full forward vs sliced hidden/aux hidden comparison
   e2_buffers.jsonl           shared-buffer overwrite vs private-clone isolation
@@ -75,6 +80,32 @@ def event_ms(start: torch.cuda.Event) -> float:
     end.record()
     end.synchronize()
     return start.elapsed_time(end)
+
+
+def record_layer(
+    slice_range: tuple[int, int] | list[int],
+    layer: int,
+    start: torch.cuda.Event | None,
+    *,
+    early: bool = False,
+) -> None:
+    """Append one layer's CUDA ms and flush it before the next layer starts.
+
+    ``event_ms`` records the end event after the layer's kernels and synchronizes
+    it, so a failing kernel raises here: the layer gets no line and the earlier
+    layers are already durable on disk.
+    """
+    if start is None:
+        return
+    append(
+        "e3_layers",
+        {
+            "slice": [int(slice_range[0]), int(slice_range[1])],
+            "layer": int(layer),
+            "ms": round(event_ms(start), 4),
+            "early": bool(early),
+        },
+    )
 
 
 def should_compare(tag: str) -> bool:

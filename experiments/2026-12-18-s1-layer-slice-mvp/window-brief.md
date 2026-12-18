@@ -8,19 +8,28 @@
 `tp4-switched-eb1a`，七个 copy31 开关全开，`SPARK_DS41F_PREFILL_CHUNK_TIER=8192`，阈值 16,288）。S1（补丁 0883，默认关）
 在切片点 20（CED 解码边界）把 prefill 前向切成 0–20 / 20–40 两片，片间由 engine core 插一个正常 decode 子步。
 本窗口**不建镜像、不 promotion、不 push、不碰权重**：用 dev 臂 + bind-mount 把补丁文件挂进生产镜像
-（`/opt/spark-ds41f/candidate/vllm` 在镜像 PYTHONPATH 最前），在三个启动里跑 E1–E4 探针：
+（`/opt/spark-ds41f/candidate/vllm` 在镜像 PYTHONPATH 最前），在三次启动里跑 E1–E4 探针：
 
 | 臂 | 配置文件 | 镜像 | 只差什么 |
 | --- | --- | --- | --- |
 | 同日对照 `control` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量 |
 | 探针 `probe` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1` + 13 个 bind-mount 覆盖文件（`screen/` 8 个 + `probe_screen/` 5 个）+ `SPARK_DS41F_PREFILL_LAYER_SLICES=20` + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`；vLLM 0001..0883（749 补丁，patch head `7608d714a267f37c8e32dcfedde28dd8c4e88bc2`，tree `a904dc0174fdd7330db872731d557cb947db6680`） |
+| 诊断 `diag` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-diag-dev.json` | `spark-ds41f:copy31-image-1` | 与 `probe` 逐项相同（同 13 挂载、同 env）+ `CUDA_LAUNCH_BLOCKING=1`；仅 5.3 崩溃分支用 |
 
 `tp4-switched-s1-weave.json` 是候选镜像臂（`spark-ds41f:s1-weave-1`，挂我们自己的锁），本窗口**不构建、不使用**。
 
 **三个启动**：Boot A = control（对照，采 greedy 输出基线）；Boot B = probe（E1 分片等价、E2 decode 子步干扰、
 E3 分层计时/profile、E4 CUDA graph 兼容）；Boot C = probe 重复（E2 的第二次启动，同时验证两次探针可重复）。
-每次启动：`boot-arm.sh`（启动门，约 3 分钟）→ 一次 `weave_probe_driver.py`（4 路 greedy 解码 240 token + 1.5 s 后
-一条 ~26K token 长提示词；约 10–40 s）→ 强制探针启动门。
+**5.2 长提示词崩溃时**：第三次启动改为 §5.3 诊断启动（`diag` 臂、label `weaveDiag`，重复同一驱动拿到精确到内核的报错），
+跳过 §5.4/§5.5，按负结果走第 6 节恢复并汇报。每次启动：`boot-arm.sh`（启动门，约 3 分钟）→ 一次
+`weave_probe_driver.py`（4 路 greedy 解码 240 token + 1.5 s 后一条 ~26K token 长提示词；约 10–40 s）→ 强制探针启动门。
+
+**已知情形：长提示词崩在 8192 行块**（第 4 轮窗口）。25633 token 长提示词的第一个 8192 行 encoder-only 块在
+`_run_weave_slice(…, 0)` 报 `CUDA error: unspecified launch failure`（四节点同时 Xid 43）：探针已写 `e4_slices`
+（slice 0，rows=8192）和一条 `e3_prepare_global_kv`（rows=8192，0.80 ms，来自 E1 参考前向），但旧的 `e3_layers`
+片末才落盘所以丢了；`e3_steps` 也没写出 8192 行 slice 0。本轮 `e3_layers` 改为**每层 append+flush**（每层一行
+`{"slice","layer","ms","early"}`，缺哪层就崩在/前于哪层），`e3_phases` 记录 E1 参考前向与 slice 前后阶段。
+处置：先跑 §5.6 失败取证（`FAIL_ARM=weaveB`）拿四节点日志，再跑 §5.3 诊断启动；仍崩则按负结果进第 6 节。
 
 **出口判据**：三次启动门全过、Boot B/C 探针 JSONL 齐全、`weave_probe_report.py` 打印 `weave probe report: PASS`
 （E1 encoder-only 与 final 块逐位相等；E2 slice→decode→slice、共享缓冲被覆盖而私有 clone 不变、control/weave/重复
@@ -51,9 +60,14 @@ epoch 秒。头节点登录 shell 是 zsh：多行远端命令用 `ssh sparkeb1a
 - **绝不探测 `POST /collective_rpc`**；存活检查只用 `/health` 和 `/v1/models`。
 - 向生产发任何请求之前先读 `~/spark-hold.json`；不是你的 hold 就停（STOP）。
 - 只允许清空/重建节点缓存目录 `~/nvmodels/spark-ds41f/cache/weave-probe`（探针 JSONL 输出，git-ignored cache）。
-- **即停并恢复**（任一条成立：跳到第 6 节恢复生产，然后汇报）：
+- **取证优先（任何启动/驱动/引擎失败都先做）**：任一条成立时，**在走第 6 节 `cluster stop` 之前**先运行 §5.6
+  失败取证（`FAIL_ARM` = 失败那次启动的 label：`controlA` / `weaveB` / `weaveC` / `weaveDiag`），四节点容器日志
+  和 `/tmp` 只在容器还存在时可读。之后再进第 6 节。
+- **即停并恢复**（任一条成立：先跑 §5.6 失败取证，再跳到第 6 节恢复生产并汇报；**例外**：5.2 长提示词崩溃
+  先按 §5.2/§5.3 跑诊断启动，诊断结束后取证再恢复）：
   1. 预检硬期望不符（先问协调员，不自行修复）——除 hold 归属这类歧义按 STOP 处理；
-  2. 任一次 `boot-arm.sh` 退出非 0（启动门失败），或启动日志出现 `KernelNotPreparedError`；
+  2. 任一次 `boot-arm.sh` 退出非 0（启动门失败），或启动日志出现 `KernelNotPreparedError`，或引擎死亡
+     （`EngineDeadError`、HTTP 500、`CUDA error`、容器退出）；
   3. `weave_probe_driver.py` rc 非 0，或响应里有 `ok=false`，或长提示词 `prompt_tokens` 不在 16000..40000；
   4. 探针 JSONL 缺失/空（`e1_compare`、`e2_buffers`、`e2_decode_substep`、`e3_steps`、`e3_layers`、
      `e3_prepare_global_kv`、`e4_slices`、`e4_sequence` 任一缺失或 `e1_error` 非空）；
@@ -185,11 +199,12 @@ pack_window_commit() {
   H_PROBE_PREFILL=$(git show "$WINDOW_SHA:$E/probe_screen/prefill_weave.py" | shasum -a 256 | cut -c1-64)
   H_PROBE_WEAVE=$(git show "$WINDOW_SHA:$E/probe_screen/weave_probe.py" | shasum -a 256 | cut -c1-64)
   H_SCREEN_SCHED=$(git show "$WINDOW_SHA:$E/screen/scheduler.py" | shasum -a 256 | cut -c1-64)
-  case "$H_BOOT $H_GATE $H_DRIVER $H_REPORT $H_LOCK $H_SRC $H_CTRL $H_PROBE $H_OVERLAY $H_CAND $H_PATCH $H_SERIES $H_PROBE_MODEL $H_PROBE_RUNNER $H_PROBE_CORE $H_PROBE_PREFILL $H_PROBE_WEAVE $H_SCREEN_SCHED" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a file is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
+  H_DIAG=$(git show "$WINDOW_SHA:$E/tp4-switched-s1-weave-diag-dev.json" | shasum -a 256 | cut -c1-64)
+  case "$H_BOOT $H_GATE $H_DRIVER $H_REPORT $H_LOCK $H_SRC $H_CTRL $H_PROBE $H_OVERLAY $H_CAND $H_PATCH $H_SERIES $H_PROBE_MODEL $H_PROBE_RUNNER $H_PROBE_CORE $H_PROBE_PREFILL $H_PROBE_WEAVE $H_SCREEN_SCHED $H_DIAG" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a file is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
   [ "$H_BOOT" = bd1b05a0eb1c8239f1ce4d45675915e6ea2cbc3cd16ebdd62f43cdffbe698948 ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
   [ "$H_GATE" = 726a6ed7cf4d28b1e7fcc63eb54ca924dd0f3e1594cf1f8d9a67cf5f603d7f9a ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_DRIVER" = 395f20e2e78d814433a13fff3e6134390dc3ae5a7de6fad0b9d53fcf43db630a ] || { echo "weave_probe_driver.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DRIVER)"; return 1; }
-  [ "$H_REPORT" = 340fd19329f57edf014b0ea1302df5e6288d8f1c6c746452bf5bb754a56ebfbe ] || { echo "weave_probe_report.py at WINDOW_SHA is not the script this brief checked (sha256 $H_REPORT)"; return 1; }
+  [ "$H_REPORT" = 915e6e29d3c86da63f6602456f1efb2844d204aa4ff914838ac7d0319f943393 ] || { echo "weave_probe_report.py at WINDOW_SHA is not the script this brief checked (sha256 $H_REPORT)"; return 1; }
   [ "$H_LOCK" = 9f64c1fbc1389e40fedc285719b7d0823d40bd5d80c5451b7deebc777f06789e ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
   [ "$H_SRC" = 98a93ff8eed0fe7fe4ceea963465c7d83ee86a6f2473d49562fdf40799b82d50 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
   [ "$H_CTRL" = f52f29ece3bafacd445447583f9f1d224774bda9a3dd64a600641593efd733da ] || { echo "control arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CTRL)"; return 1; }
@@ -198,18 +213,19 @@ pack_window_commit() {
   [ "$H_CAND" = 348e0a5ce4ec049042a64f147f1f93498ded96750804e5afc51e858b4f73db38 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CAND)"; return 1; }
   [ "$H_PATCH" = 825c49039a57fe8b07df83aa07a40a71c2e3c9bba483be1bdddeaaef85df9237 ] || { echo "0883 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
   [ "$H_SERIES" = 646a5086706398d9e49177e4df952d47bdafb04bedea42eeb6be54e93d576527 ] || { echo "vllm/series at WINDOW_SHA is not the series this brief checked (sha256 $H_SERIES)"; return 1; }
-  [ "$H_PROBE_MODEL" = 6f01a767c654b8ffb9c4a8051b6b01b1878b5b91dce7ecf6ec574f9c81770c07 ] || { echo "probe_screen/model.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_MODEL)"; return 1; }
-  [ "$H_PROBE_RUNNER" = acad0c69019a8e32ccc37e836cf69845de266b28162f381355de38f94109962f ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
+  [ "$H_PROBE_MODEL" = 6b1bc3a464c08baf1a6b62d179078810ab872ae9fa0dd4711ff4e4f5f9f266d1 ] || { echo "probe_screen/model.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_MODEL)"; return 1; }
+  [ "$H_PROBE_RUNNER" = a50d4103bac412bcd6c33187a90e3803393ace2d5f350040c60a659c5fbb2815 ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
   [ "$H_PROBE_CORE" = 979783c9f5281155ca7700f2766a7dd91c83af608382ec2807e1336ebf0173ec ] || { echo "probe_screen/core.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_CORE)"; return 1; }
   [ "$H_PROBE_PREFILL" = d9129b2448c8dc6ddef95a94b0ace4c3202be1ebc69090f7166b8fb0ef6570b0 ] || { echo "probe_screen/prefill_weave.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_PREFILL)"; return 1; }
-  [ "$H_PROBE_WEAVE" = 069d19078fd0cfa8e45ea08968e830085209b4079c987c90eac53877ec35169f ] || { echo "probe_screen/weave_probe.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_WEAVE)"; return 1; }
+  [ "$H_PROBE_WEAVE" = c3ed6d8a24fb3e77b5fc605c7dfc0e6a089394778fac36cb20ccd7301ea06e51 ] || { echo "probe_screen/weave_probe.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_WEAVE)"; return 1; }
   [ "$H_SCREEN_SCHED" = 71d86b2349e53583346ed447aed851ecef267512a3df9773b8cdc4d3c6d9fb92 ] || { echo "screen/scheduler.py at WINDOW_SHA is not the overlay file this brief checked (sha256 $H_SCREEN_SCHED)"; return 1; }
-  { echo "bundle_head=$bundle_head"; echo "H_BOOT=$H_BOOT"; echo "H_GATE=$H_GATE"; echo "H_DRIVER=$H_DRIVER"; echo "H_REPORT=$H_REPORT"; echo "H_LOCK=$H_LOCK"; echo "H_SRC=$H_SRC"; echo "H_CTRL=$H_CTRL"; echo "H_PROBE=$H_PROBE"; echo "H_OVERLAY=$H_OVERLAY"; echo "H_CAND=$H_CAND"; echo "H_PATCH=$H_PATCH"; echo "H_SERIES=$H_SERIES"; echo "H_PROBE_MODEL=$H_PROBE_MODEL"; echo "H_PROBE_RUNNER=$H_PROBE_RUNNER"; echo "H_PROBE_CORE=$H_PROBE_CORE"; echo "H_PROBE_PREFILL=$H_PROBE_PREFILL"; echo "H_PROBE_WEAVE=$H_PROBE_WEAVE"; echo "H_SCREEN_SCHED=$H_SCREEN_SCHED"; } | tee ~/rt1218s1/1-relay-local.txt
+  [ "$H_DIAG" = c284890843b26d18ca778af34019021d89fb81a657ffbf858eba30fdc11b9da8 ] || { echo "diag arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_DIAG)"; return 1; }
+  { echo "bundle_head=$bundle_head"; echo "H_BOOT=$H_BOOT"; echo "H_GATE=$H_GATE"; echo "H_DRIVER=$H_DRIVER"; echo "H_REPORT=$H_REPORT"; echo "H_LOCK=$H_LOCK"; echo "H_SRC=$H_SRC"; echo "H_CTRL=$H_CTRL"; echo "H_PROBE=$H_PROBE"; echo "H_OVERLAY=$H_OVERLAY"; echo "H_CAND=$H_CAND"; echo "H_PATCH=$H_PATCH"; echo "H_SERIES=$H_SERIES"; echo "H_PROBE_MODEL=$H_PROBE_MODEL"; echo "H_PROBE_RUNNER=$H_PROBE_RUNNER"; echo "H_PROBE_CORE=$H_PROBE_CORE"; echo "H_PROBE_PREFILL=$H_PROBE_PREFILL"; echo "H_PROBE_WEAVE=$H_PROBE_WEAVE"; echo "H_SCREEN_SCHED=$H_SCREEN_SCHED"; echo "H_DIAG=$H_DIAG"; } | tee ~/rt1218s1/1-relay-local.txt
 }
 pack_window_commit
 ```
 
-期望：`bundle_head=$WINDOW_SHA`，十八行 `H_*=…` 与写死的值相同。返回 1：停，问协调员，不往下走。
+期望：`bundle_head=$WINDOW_SHA`，十九行 `H_*=…` 与写死的值相同。返回 1：停，问协调员，不往下走。
 
 ## 2. hold 与停产（T+4 到 T+6，预计 2 分钟）
 
@@ -331,16 +347,16 @@ relay_bundle
 ### 3.2 头节点分发、四节点检出
 
 ```sh
-ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_LOCK=$H_LOCK H_CTRL=$H_CTRL H_PROBE=$H_PROBE H_OVERLAY=$H_OVERLAY H_PATCH=$H_PATCH H_SERIES=$H_SERIES H_PROBE_MODEL=$H_PROBE_MODEL H_PROBE_RUNNER=$H_PROBE_RUNNER H_PROBE_CORE=$H_PROBE_CORE H_PROBE_PREFILL=$H_PROBE_PREFILL H_PROBE_WEAVE=$H_PROBE_WEAVE H_SCREEN_SCHED=$H_SCREEN_SCHED bash -s" <<'EOF' | tee ~/rt1218s1/3-relay.txt
+ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_LOCK=$H_LOCK H_CTRL=$H_CTRL H_PROBE=$H_PROBE H_OVERLAY=$H_OVERLAY H_PATCH=$H_PATCH H_SERIES=$H_SERIES H_PROBE_MODEL=$H_PROBE_MODEL H_PROBE_RUNNER=$H_PROBE_RUNNER H_PROBE_CORE=$H_PROBE_CORE H_PROBE_PREFILL=$H_PROBE_PREFILL H_PROBE_WEAVE=$H_PROBE_WEAVE H_SCREEN_SCHED=$H_SCREEN_SCHED H_DIAG=$H_DIAG bash -s" <<'EOF' | tee ~/rt1218s1/3-relay.txt
 set -e
 for n in spark-141e spark-a89f spark-2fe7; do scp -q /tmp/s1-layer-slice-mvp.bundle $n:/tmp/s1-layer-slice-mvp.bundle </dev/null; done
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/s1-layer-slice-mvp.bundle >/dev/null; git fetch -q /tmp/s1-layer-slice-mvp.bundle '+refs/s1-weave/head:refs/heads/site/s1-weave'; git checkout -q --detach $WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ') lock \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/upstreams.lock.json | cut -c1-64) ctrl \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-control-dev.json | cut -c1-64) probe \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json | cut -c1-64) overlay \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-dev.json | cut -c1-64) patch \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/vllm/0883-prefill-layer-weave-cut20.patch | cut -c1-64) series \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/vllm/series | cut -c1-64) p_model \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/model.py | cut -c1-64) p_runner \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/model_runner.py | cut -c1-64) p_core \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/core.py | cut -c1-64) p_prefill \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/prefill_weave.py | cut -c1-64) p_weave \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/weave_probe.py | cut -c1-64) s_sched \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/screen/scheduler.py | cut -c1-64)\"" </dev/null
+  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/s1-layer-slice-mvp.bundle >/dev/null; git fetch -q /tmp/s1-layer-slice-mvp.bundle '+refs/s1-weave/head:refs/heads/site/s1-weave'; git checkout -q --detach $WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ') lock \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/upstreams.lock.json | cut -c1-64) ctrl \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-control-dev.json | cut -c1-64) probe \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json | cut -c1-64) overlay \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-dev.json | cut -c1-64) patch \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/vllm/0883-prefill-layer-weave-cut20.patch | cut -c1-64) series \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/vllm/series | cut -c1-64) p_model \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/model.py | cut -c1-64) p_runner \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/model_runner.py | cut -c1-64) p_core \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/core.py | cut -c1-64) p_prefill \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/prefill_weave.py | cut -c1-64) p_weave \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/probe_screen/weave_probe.py | cut -c1-64) s_sched \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/screen/scheduler.py | cut -c1-64) diag \$(sha256sum experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-diag-dev.json | cut -c1-64)\"" </dev/null
 done
 EOF
 ```
 
-期望：四行，每行 `<hostname> <WINDOW_SHA> dirty=0 lock <H_LOCK> ctrl <H_CTRL> probe <H_PROBE> overlay <H_OVERLAY> patch <H_PATCH> series <H_SERIES> p_model <H_PROBE_MODEL> p_runner <H_PROBE_RUNNER> p_core <H_PROBE_CORE> p_prefill <H_PROBE_PREFILL> p_weave <H_PROBE_WEAVE> s_sched <H_SCREEN_SCHED>`，四行相同。对不上：停，问协调员。
+期望：四行，每行 `<hostname> <WINDOW_SHA> dirty=0 lock <H_LOCK> ctrl <H_CTRL> probe <H_PROBE> overlay <H_OVERLAY> patch <H_PATCH> series <H_SERIES> p_model <H_PROBE_MODEL> p_runner <H_PROBE_RUNNER> p_core <H_PROBE_CORE> p_prefill <H_PROBE_PREFILL> p_weave <H_PROBE_WEAVE> s_sched <H_SCREEN_SCHED> diag <H_DIAG>`，四行相同。对不上：停，问协调员。
 
 ## 4. dev 挂载（无镜像构建；T+8 到 T+10，预计 2 分钟）
 
@@ -356,19 +372,24 @@ cd ~/nvmodels/spark-ds41f
 E=experiments/2026-12-18-s1-layer-slice-mvp
 python3 bin/spark --cluster-config $E/tp4-switched-control-dev.json doctor </dev/null; echo "doctor_control rc=$?"
 python3 bin/spark --cluster-config $E/tp4-switched-s1-weave-probe-dev.json doctor </dev/null; echo "doctor_probe rc=$?"
+python3 bin/spark --cluster-config $E/tp4-switched-s1-weave-diag-dev.json doctor </dev/null; echo "doctor_diag rc=$?"
 python3 bin/spark --cluster-config $E/tp4-switched-s1-weave-probe-dev.json render spark-eb1a </dev/null > /tmp/s1-probe-render.txt
+python3 bin/spark --cluster-config $E/tp4-switched-s1-weave-diag-dev.json render spark-eb1a </dev/null > /tmp/s1-diag-render.txt
 echo "probe_render_volumes=$(tr ' ' '\n' < /tmp/s1-probe-render.txt | grep -c '^/home/colin/nvmodels/spark-ds41f/experiments/2026-12-18-s1-layer-slice-mvp/')"
 tr ' ' '\n' < /tmp/s1-probe-render.txt | grep -c ':/opt/spark-ds41f/candidate/vllm/' | sed 's/^/probe_render_overlay_binds=/'
 tr ' ' '\n' < /tmp/s1-probe-render.txt | grep -c 'probe_screen/' | sed 's/^/probe_render_probe_sources=/'
 tr ' ' '\n' < /tmp/s1-probe-render.txt | grep -E 'SPARK_DS41F_PREFILL_LAYER_SLICES|SPARK_DS41F_WEAVE_PROBE_DIR|VLLM_SERVER_DEV_MODE' | sort
+echo "diag_render_cuda_blocking=$(tr ' ' '\n' < /tmp/s1-diag-render.txt | grep -c '^CUDA_LAUNCH_BLOCKING=1$')"
+echo "diag_render_probe_sources=$(tr ' ' '\n' < /tmp/s1-diag-render.txt | grep -c 'probe_screen/')"
 echo "no_image_built=1"
 EOF
 ```
 
-期望：两次 doctor rc=0；`probe_render_volumes=13`（13 overlay + cache + /hub；cache 绑定
+期望：三次 doctor rc=0；`probe_render_volumes=13`（13 overlay + cache + /hub；cache 绑定
 `/home/colin/nvmodels/spark-ds41f/cache:/cache:rw` 与 `/hub:ro` 不在该 experiments 前缀下），`probe_render_overlay_binds=13`，
 `probe_render_probe_sources=5`，三行环境变量 `SPARK_DS41F_PREFILL_LAYER_SLICES=20`、
-`SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`、`VLLM_SERVER_DEV_MODE=1`。不符：走第 6 节。
+`SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`、`VLLM_SERVER_DEV_MODE=1`；
+`diag_render_cuda_blocking=1`、`diag_render_probe_sources=5`。不符：走第 6 节。
 
 ## 5. 探针（T+10 到 T+65，预计 55 分钟）
 
@@ -405,7 +426,7 @@ EOF
 ```
 
 期望：`driver rc=0`，`responses_ok=True bad=[]`，`long_prompt_tokens` 在 16000..40000，`control gate ok`。
-任一不符：走第 6 节。
+任一不符：先跑 §5.6 失败取证（`FAIL_ARM=controlA`），再走第 6 节。
 
 ### 5.2 Boot B：探针第一次启动（E1/E2/E3/E4）
 
@@ -424,9 +445,18 @@ set -e
 cd ~/nvmodels/spark-ds41f
 mkdir -p ~/rt1218s1/probe/bootB
 BEFORE=$(docker logs spark-ds41f 2>&1 | grep -c 'Capturing CUDA graphs' || true)
-python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/weave_probe_driver.py ~/rt1218s1/probe/bootB/responses.json </dev/null; echo "driver rc=$?"
+set +e
+python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/weave_probe_driver.py ~/rt1218s1/probe/bootB/responses.json </dev/null; DRIVER_RC=$?
+set -e
+echo "driver rc=$DRIVER_RC"
 AFTER=$(docker logs spark-ds41f 2>&1 | grep -c 'Capturing CUDA graphs' || true)
 echo "capture_before=$BEFORE capture_after=$AFTER"
+cp ~/nvmodels/spark-ds41f/cache/weave-probe/*.jsonl ~/rt1218s1/probe/bootB/ 2>/dev/null || true
+for f in e3_layers e3_phases; do
+  p=~/rt1218s1/probe/bootB/$f.jsonl
+  if [ -s "$p" ]; then echo "$f lines=$(wc -l < $p | tr -d ' ') last=$(tail -n 1 $p)"; else echo "$f missing"; fi
+done
+[ "$DRIVER_RC" = 0 ] || { echo "ABORT: driver rc=$DRIVER_RC"; exit 1; }
 [ "$BEFORE" = "$AFTER" ] || { echo "ABORT: CUDA graphs recaptured during the probe"; exit 6; }
 python3 - <<'PY'
 import json
@@ -450,12 +480,61 @@ EOF
 ```
 
 期望：`driver rc=0`，`capture_before == capture_after`，`responses_ok=True`，八个 JSONL 行数均 >0，无 `e1_error`，
-`probe B gate ok`。任一不符：走第 6 节。
+`probe B gate ok`。任一不符：先跑 §5.6 失败取证（`FAIL_ARM=weaveB`）；若失败是长提示词崩溃（`responses.json` 的
+`long.ok=false`、driver rc 非 0、日志有 `CUDA error`/`EngineDeadError`），取证后走 §5.3 诊断启动（跳过 §5.4/§5.5），
+诊断结束仍崩或诊断启动失败则进第 6 节；其他失败直接进第 6 节。
 
-### 5.3 Boot C：探针第二次启动（E2 重复）
+### 5.3 诊断启动（仅当 5.2 的长提示词崩溃时执行）
+
+仅当 5.2 在长提示词处崩溃（driver rc 非 0、`responses.json` 的 `long.ok=false`、日志出现 `CUDA error`/`EngineDeadError`
+或引擎死亡）时执行；先完成 §5.6 `FAIL_ARM=weaveB` 取证。时间盒 +12 分钟。Boot C 改为诊断臂（`diag` 配置，label
+`weaveDiag`）重复同一驱动：`CUDA_LAUNCH_BLOCKING=1` 让失败报在具体内核的 launch 上，预期拿到精确到内核的报错；
+拿到后用 §5.6 `FAIL_ARM=weaveDiag` 取证，再按负结果进第 6 节恢复（跳过 §5.4/§5.5）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-3-probe-boot-c.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-3-diag-boot.txt
+rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe
+bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s1-layer-slice-mvp/scripts/boot-arm.sh experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-diag-dev.json weaveDiag spark-ds41f:copy31-image-1 7 16288 1 probe </dev/null; echo "boot rc=$?"
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  ssh -n $n 'echo "$(hostname) cuda_launch_blocking=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^CUDA_LAUNCH_BLOCKING=1") weave_probe=$(docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c "^SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe")"' </dev/null
+done
+EOF
+```
+
+期望：`boot rc=0`、`boot gate ok (weaveDiag)`、统计行同 5.2（`weave_env=20 x4 probe_env=/cache/weave-probe x4
+overlay_binds=13 x4 probe_sources=5 x4 weave_log_nodes=1`），四行 `<hostname> cuda_launch_blocking=1 weave_probe=1`。
+boot 失败：先跑 §5.6 失败取证（`FAIL_ARM=weaveDiag`），再进第 6 节，不再启动。
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-3-diag-driver.txt
+set -e
+cd ~/nvmodels/spark-ds41f
+mkdir -p ~/rt1218s1/probe/diag
+BEFORE=$(docker logs spark-ds41f 2>&1 | grep -c 'Capturing CUDA graphs' || true)
+set +e
+python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/weave_probe_driver.py ~/rt1218s1/probe/diag/responses.json </dev/null; DRIVER_RC=$?
+set -e
+echo "driver rc=$DRIVER_RC"
+AFTER=$(docker logs spark-ds41f 2>&1 | grep -c 'Capturing CUDA graphs' || true)
+echo "capture_before=$BEFORE capture_after=$AFTER"
+cp ~/nvmodels/spark-ds41f/cache/weave-probe/*.jsonl ~/rt1218s1/probe/diag/ 2>/dev/null || true
+for f in e3_layers e3_phases; do
+  p=~/rt1218s1/probe/diag/$f.jsonl
+  if [ -s "$p" ]; then echo "$f lines=$(wc -l < $p | tr -d ' ') last=$(tail -n 1 $p)"; else echo "$f missing"; fi
+done
+echo "diag done rc=$DRIVER_RC (expected non-zero with the kernel that failed)"
+EOF
+```
+
+期望：重复同一崩溃，但 `CUDA_LAUNCH_BLOCKING=1` 把报错对到具体内核的 launch（worker 日志 Python 栈 + `first-error`
+取证）；记录 `driver rc`、`e3_layers` 行数/末行（缺哪层）、`e3_phases` 末行与四节点容器日志。跑完先做 §5.6
+`FAIL_ARM=weaveDiag`，再进第 6 节恢复并汇报；若驱动意外 rc=0，也记录结果后进第 6 节按未解决/异常汇报
+（不伪造 report PASS）。不在本分支跑 §5.4/§5.5。
+
+### 5.4 Boot C：探针第二次启动（E2 重复，仅 5.2 通过时）
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-4-probe-boot-c.txt
 rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe
 bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s1-layer-slice-mvp/scripts/boot-arm.sh experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json weaveC spark-ds41f:copy31-image-1 7 16288 1 probe </dev/null; echo "boot rc=$?"
 EOF
@@ -464,7 +543,7 @@ EOF
 期望：同 5.2；`boot gate ok (weaveC)`。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-3-probe-driver-c.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-4-probe-driver-c.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 mkdir -p ~/rt1218s1/probe/bootC
@@ -494,12 +573,12 @@ echo "probe C gate ok"
 EOF
 ```
 
-期望：同 5.2；`probe C gate ok`。任一不符：走第 6 节。
+期望：同 5.2；`probe C gate ok`。任一不符：先跑 §5.6 失败取证（`FAIL_ARM=weaveC`），再走第 6 节。
 
-### 5.4 探针报告（E1–E4）
+### 5.5 探针报告（E1–E4）
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-4-report.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/5-5-report.txt
 cd ~/nvmodels/spark-ds41f
 python3 experiments/2026-12-18-s1-layer-slice-mvp/scripts/weave_probe_report.py ~/rt1218s1/probe/control/responses.json ~/rt1218s1/probe/bootB ~/rt1218s1/probe/bootC </dev/null; echo "report rc=$?"
 EOF
@@ -508,11 +587,59 @@ EOF
 期望：`report rc=0`，末行 `weave probe report: PASS`；输出含 E1 `encoder_only` 与 `final` 的 PASS、E2 的
 `slice -> decode -> slice` / 共享缓冲覆盖 / 私有 clone 不变 / control vs weave / weave vs repeat 响应相同、
 E3 的每层汇总 / `prepare_global_kv`(8192) / weave slice 与 weave decode 子步毫秒、E4 的 eager 切片 / 地址分离 /
-FULL decode 子步。`report rc` 非 0：走第 6 节恢复并汇报（把 `5-4-report.txt` 全部抄进汇报）。
+FULL decode 子步。`report rc` 非 0：走第 6 节恢复并汇报（把 `5-5-report.txt` 全部抄进汇报）。
+
+### 5.6 失败取证（任何启动门/驱动/引擎失败，先进这里，再进第 6 节）
+
+把下面 `FAIL_ARM=weaveB` 换成失败那次启动的 label（`controlA` / `weaveB` / `weaveC` / `weaveDiag`）。**必须在第 6 节
+`cluster stop` / `docker rm -f` 之前运行**：旧容器还在，四节点 `docker logs spark-ds41f` 可读；`§6` 之后旧日志丢失。
+四节点各写 `~/rt1218s1/failed-<arm>-$(hostname).log` 并 `docker cp spark-ds41f:/tmp`（若有 core dump/临时文件一并取），
+再在头节点汇总四份日志，从每份日志抽第一处 `Traceback`/`CUDA error`/`Xid` 前后各 40 行到
+`~/rt1218s1/failed-<arm>-first-error.txt`。§6 恢复完成后再按 §7 把 `failed-*` scp 回本机。
+
+```sh
+FAIL_ARM=weaveB
+ssh sparkeb1a "FAIL_ARM=$FAIL_ARM bash -s" <<'EOF' | tee ~/rt1218s1/5-6-failed-$FAIL_ARM.txt
+set -u
+mkdir -p ~/rt1218s1
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  ssh -n "$n" "FAIL_ARM=$FAIL_ARM bash -c 'mkdir -p ~/rt1218s1; H=\$(hostname); docker logs spark-ds41f > ~/rt1218s1/failed-\$FAIL_ARM-\$H.log 2>&1 || true; docker cp spark-ds41f:/tmp ~/rt1218s1/failed-\$FAIL_ARM-tmp-\$H >/dev/null 2>&1 || true; ls -l ~/rt1218s1/failed-\$FAIL_ARM-* 2>/dev/null || true'" </dev/null
+done
+for n in spark-141e spark-a89f spark-2fe7; do
+  H=$(ssh -n "$n" hostname </dev/null)
+  scp -q "$n:rt1218s1/failed-$FAIL_ARM-$H.log" ~/rt1218s1/ </dev/null || true
+  scp -r -q "$n:rt1218s1/failed-$FAIL_ARM-tmp-$H" ~/rt1218s1/ </dev/null || true
+done
+: > ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+for h in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  f=~/rt1218s1/failed-$FAIL_ARM-$h.log
+  if [ ! -s "$f" ]; then
+    echo "===== $h missing/empty =====" >> ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+    continue
+  fi
+  first=$(grep -n -m1 -E 'Traceback|CUDA error|Xid' "$f" | cut -d: -f1 || true)
+  echo "===== $h lines=$(wc -l < "$f") first=${first:-none} =====" >> ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+  if [ -n "${first:-}" ]; then
+    lo=$(( first > 40 ? first - 40 : 1 ))
+    hi=$(( first + 40 ))
+    sed -n "${lo},${hi}p" "$f" >> ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+  else
+    tail -80 "$f" >> ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+  fi
+done
+ls -l ~/rt1218s1/failed-$FAIL_ARM-* 2>/dev/null || true
+sed -n '1,200p' ~/rt1218s1/failed-$FAIL_ARM-first-error.txt
+EOF
+```
+
+期望：四节点各一行 `failed-<arm>-<hostname>.log`（可能还有 `failed-<arm>-tmp-<hostname>/`），头节点
+`failed-<arm>-first-error.txt` 每个节点一段（`first=<line>`；没有关键行则给该节点最后 80 行），终端打印前 200 行。
+取证失败/某节点容器已不存在：照实记录 `missing/empty`，不要为了取证重启或修复节点，继续第 6 节。
 
 ## 6. 恢复生产（硬门失败/超线/窗口结束都走这里）
 
-把四节点检出回到 `PROD_SHA`（`~/rt1218s1/prod-sha.txt`），从 `config/cluster.json` 启动，核对四节点一致。窗口臂的
+若本次由启动门/驱动/引擎死亡触发：**确认已先跑 §5.6 失败取证**（`FAIL_ARM=<失败标签>`）；未跑先回去跑完再执行本节
+（`cluster stop` 会停掉旧容器）。把四节点检出回到 `PROD_SHA`（`~/rt1218s1/prod-sha.txt`），从 `config/cluster.json` 启动，核对四节点一致。窗口臂的
 实验目录在 `PROD_SHA` 里不存在，所以恢复命令全部内联。探针输出是容器内 root 写的，宿主 `rm -rf` 对 root 属主文件会
 失败；旧容器已被 `cluster stop` 停掉、又被 `docker rm -f` 删除，`docker exec` 只能打在恢复后正在运行的新容器（同一
 `/cache:rw` 挂载，容器内 root 可删），所以清理固定放在 `cluster start` 与 `doctor --live` 之后：先宿主 `rm -rf`，
@@ -555,14 +682,17 @@ EOF
 - hold：`HOLD_END=keep` 时改写 `~/spark-hold.json` 的 rule/note 说明生产已恢复、窗口关闭（保留心跳进程）；`HOLD_END=remove`
   时先停 `hold.py`（按 PID `kill`，不用 `pkill -f` 匹配 ssh 自身），再删除 `~/spark-hold.json`。
 - 取回证据到本机（只在恢复后）：本机 `~/rt1218s1/` 已有各 `ssh … | tee` 回执；再从 head 取回
-  `~/rt1218s1/probe/`（control/bootB/bootC 的 responses 与 JSONL）与 `5-4-report.txt`（如未 tee 在本机则由协调员决定哪些进仓库）。
+  `~/rt1218s1/probe/`（control/bootB/bootC/diag 的 responses 与 JSONL）与 `5-5-report.txt`（如未 tee 在本机则由协调员决定哪些进仓库）。
+  若跑过失败取证，再执行 `scp -r sparkeb1a:rt1218s1/failed-\* ~/rt1218s1/ </dev/null`（§6 之后；取回四节点容器日志、
+  `failed-<arm>-tmp-*` 与 `failed-<arm>-first-error.txt`）。
 - 记下 `dsv41-watchdog.service` 状态，汇报里带四节点的最终状态。
 
 ## 8. 预先授权（哪些不需要中途停下）
 
 - 第 1 节全部只读预检、1.4 打 bundle、2.2 写 hold、3.x 经 git bundle 中继并检出 `WINDOW_SHA`。
-- 4.1 节点上离线doctor/render（只读）；5.1–5.4 三次 `cluster start --replace --apply`、驱动 HTTP 请求、收集探针
-  JSONL；清空/重建 `~/nvmodels/spark-ds41f/cache/weave-probe`；第 6 节恢复生产与清理该探针缓存目录（含在恢复后的运行容器里 `docker exec spark-ds41f rm -rf /cache/weave-probe` 删 root 属主文件，无需逐轮再授权）；第 7 节收尾（按 `HOLD_END`）。
+- 4.1 节点上离线doctor/render（只读）；5.1–5.4（含 5.3 崩溃分支诊断启动）最多三次 `cluster start --replace --apply`、驱动 HTTP 请求、收集探针
+  JSONL；§5.6 失败取证（四节点 `docker logs spark-ds41f` 重定向、`docker cp spark-ds41f:/tmp`、`scp` 回收到头节点）；
+  清空/重建 `~/nvmodels/spark-ds41f/cache/weave-probe`；第 6 节恢复生产与清理该探针缓存目录（含在恢复后的运行容器里 `docker exec spark-ds41f rm -rf /cache/weave-probe` 删 root 属主文件，无需逐轮再授权）；第 7 节收尾（按 `HOLD_END`）与 `failed-*` scp 回本机。
 - 未列出的写操作（改文件、commit、push、sync、删 `.packed`、改配置）都不授权；遇到一律停下问协调员。
 
 ## 9. sudo 表
@@ -580,11 +710,13 @@ EOF
 | 4 | dev 挂载医生/render 核对 | 2 | — | 10 |
 | 5.1 | control 启动 + 驱动 | 10 | — | 20 |
 | 5.2 | probe B 启动 + 驱动 + 收集 | 20 | — | 40 |
-| 5.3 | probe C 启动 + 驱动 + 收集 | 20 | — | 60 |
-| 5.4 | 探针报告 | 2 | — | 62 |
-| 6-7 | 恢复生产与收尾 | 10 | — | 72 |
+| 5.3 | 诊断启动（仅当 5.2 的长提示词崩溃时执行；跳过 5.4/5.5） | 12 | — | 52（崩溃分支） |
+| 5.4 | probe C 启动 + 驱动 + 收集（5.2 通过时） | 20 | — | 60（正常分支） |
+| 5.5 | 探针报告（5.2 通过时） | 2 | — | 62（正常分支） |
+| 6-7 | 恢复生产与收尾 | 10 | — | 72（正常）/ 62（崩溃分支） |
 
-预计全程 72 分钟（1h12m）；硬线 120 分钟。到硬线或任一 "开始前 left<25" 规则触发，跳到第 6 节。
+预计全程正常分支 72 分钟（1h12m）；5.2 崩溃分支（5.3 诊断 +12、跳过 5.4/5.5）62 分钟；表列分钟合计 84。
+硬线 120 分钟。到硬线或任一 "开始前 left<25" 规则触发，跳到第 6 节。
 
 ## 11. 只有窗口能答
 
@@ -603,7 +735,9 @@ EOF
 
 - 本机 `~/rt1218s1/`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、`2-watchdog`、
   `2-hold`、`2-stop`、`3-relay`、`4-mount-check`、`5-1-control-boot`、`5-1-control-driver`、`5-2-probe-boot-b`、
-  `5-2-probe-driver-b`、`5-3-probe-boot-c`、`5-3-probe-driver-c`、`5-4-report`、`6-restore`。
+  `5-2-probe-driver-b`、`5-3-diag-boot`（崩溃分支）、`5-3-diag-driver`（崩溃分支）、`5-4-probe-boot-c`（正常分支）、
+  `5-4-probe-driver-c`（正常分支）、`5-5-report`（正常分支）、`5-6-failed-<arm>`（若失败）、`6-restore`。
 - 头节点 `~/rt1218s1/`：`active-arm.txt`、`prod-sha.txt`、`nodes-head.txt`、`hold.py`、`boot-controlA.txt`、
-  `boot-weaveB.txt`、`boot-weaveC.txt`、`probe/control/responses.json`、`probe/bootB/{responses.json,*.jsonl}`、
-  `probe/bootC/{responses.json,*.jsonl}`。
+  `boot-weaveB.txt`、`boot-weaveC.txt`、`boot-weaveDiag.txt`、`probe/control/responses.json`、
+  `probe/bootB/{responses.json,*.jsonl}`、`probe/bootC/{responses.json,*.jsonl}`、`probe/diag/{responses.json,*.jsonl}`、
+  `failed-<arm>-spark-*.log`、`failed-<arm>-first-error.txt`（若失败取证）。

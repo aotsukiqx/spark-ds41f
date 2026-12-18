@@ -17,12 +17,13 @@ S2 的 0882 **不在** S1 序列里；S1 自己的序列从 copy31 打，只加 
 | `tp4-switched-control-dev.json` | 探针窗口同日对照 dev 臂：生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量。 |
 | `tp4-switched-s1-weave-dev.json` | overlay 探针臂（**E1–E4 窗口用**）：生产镜像 `spark-ds41f:copy31-image-1` + `screen/` 12 文件 bind-mount 覆盖 `/opt/spark-ds41f/candidate/vllm/`（候选补丁的干净内容）+ `VLLM_SERVER_DEV_MODE=1` + `SPARK_DS41F_PREFILL_LAYER_SLICES=20`。不建镜像。 |
 | `tp4-switched-s1-weave-probe-dev.json` | 探针窗口**带探针插桩**的 overlay 臂：13 个 bind-mount（`screen/` 8 个 + `probe_screen/` 5 个）+ 上面两变量 + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`。 |
+| `tp4-switched-s1-weave-diag-dev.json` | 诊断 overlay 臂（第 5 轮新增，仅 5.2 长提示词崩溃分支用）：与 probe 臂逐项相同 + `CUDA_LAUNCH_BLOCKING=1`；render 对 probe 只差这一个 `--env`，离线 `doctor` rc=0。 |
 | `screen/` | 12 个与锁定树（0001..0883，tree `a904dc0174fdd7330db872731d557cb947db6680`）逐字节相同的挂载副本（`cmp` 通过）。 |
-| `probe_screen/` | 探针窗口专用 overlay 变体：`model.py`、`prefill_weave.py`、`model_runner.py`、`core.py`、新 `weave_probe.py`（E1–E4 CUDA event / 参考前向 / 缓冲快照插桩，仅探针臂挂载，**不属于 0883 补丁与锁**）。 |
+| `probe_screen/` | 探针窗口专用 overlay 变体：`model.py`、`prefill_weave.py`、`model_runner.py`、`core.py`、新 `weave_probe.py`（E1–E4 CUDA event / 参考前向 / 缓冲快照插桩，仅探针臂挂载，**不属于 0883 补丁与锁**）。第 5 轮起 `e3_layers` 每层 append+flush（缺层即崩溃点），并新增 `e3_phases` 阶段标记。 |
 | `scripts/boot-arm.sh`, `scripts/boot-gate.sh` | 启动 + 启动门：Engram 8/8/0/0、1214 模型、镜像 tag/同 ID、profile、复制 31 七开关、tier 8192、dev 行、threshold 16288 / batched 16384、**weave/probe 环境值、overlay bind 数、weave 启动日志行**。 |
 | `scripts/weave_probe_driver.py`, `scripts/weave_probe_report.py` | 探针 HTTP 负载驱动（4 路 greedy 240 token 解码 + 1.5 s 后 ~26K token 长提示词）和 E1–E4 报告器（PASS/FAIL + E3 INFO）。 |
-| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、18 个 sha256 pin、stop gate 4 例、boot gate 12 例、report 合成 PASS + 4 个突变、锁/指纹/render/doctor/时间表、probe_screen 类归属 AST 检查。 |
-| `window-brief.md` | 探针窗口任务书（只探针不升，无镜像构建；约 72 分钟，硬线默认 120 分钟）：§0 硬门/STOP、§1 预检、§2 hold/停产、§3 relay、§4 dev 挂载检查、§5 三个启动与报告、§6 恢复、§7 回执。 |
+| `scripts/brief_check.py` | 任务书离线检查器：所有 sh 块/heredoc `bash -n`、PY heredoc 编译、stdin 命令 `</dev/null`、19 个 sha256 pin、stop gate 4 例、boot gate 13 例、report 合成 PASS + 4 个突变、锁/指纹/render/doctor/时间表、probe_screen 类归属 AST 检查、§6 前失败取证块与 5.3 诊断段静态检查。 |
+| `window-brief.md` | 探针窗口任务书（只探针不升，无镜像构建；正常路径约 72 分钟、5.2 崩溃分支 62 分钟，硬线默认 120 分钟）：§0 硬门/STOP/取证优先、§1 预检、§2 hold/停产、§3 relay、§4 dev 挂载检查、§5 三个启动（含 5.3 诊断启动）、§5.6 失败取证、§5.5 报告、§6 恢复、§7 回执。 |
 
 ## A. MVP 实现（vLLM 0001..0883 树）
 
@@ -476,3 +477,219 @@ decode 掩码而把第一行当 decoding 采样出 2 个 token）**：
   跨 weave 的读写并喂真实 AsyncScheduler：旧文件（无隔离）复现精确断言，新文件恢复掩码后通过。
 - probe_screen 只改了 `model_runner.py`/`prefill_weave.py`，`probe_screen/core.py` 等探针文件未动；`screen/` 仅
   `model_runner.py`、`prefill_weave.py` 随锁定树更新（其余 10 个 `cmp` 一致）。
+
+## L. 第 5 轮准备（2026-12-18，8192 行形状崩溃的取证缺口、离线定位与诊断臂）
+
+> K 节是第 4 轮窗口之后的记录；本轮不改 0883/锁/screen，只补任务书、探针 overlay 与诊断臂。
+
+### L.1 取证缺口（任务书 §0/§5.2/§5.3/§5.6/§6/§7）
+
+- **§0** 新增「取证优先」：任何启动门非 0、驱动 rc 非 0/`ok=false`/引擎死亡（`EngineDeadError`/HTTP 500/`CUDA error`/容器退出）
+  都**先**跑 §5.6，再进 §6；5.2 长提示词崩溃例外走 §5.3 诊断后再取证恢复。
+- **§5.2 驱动块**：`set +e` 保留 `DRIVER_RC`，失败后仍立即 `cp cache/weave-probe/*.jsonl` 到
+  `~/rt1218s1/probe/bootB/` 并打印 `e3_layers`/`e3_phases` 行数与末行（旧版 `set -e` 会在 driver 非 0 时直接退出，丢
+  掉片内已 flush 的逐层记录）。
+- **§5.6 失败取证**（在 §6 之前，可复用块，`FAIL_ARM` 取 `controlA`/`weaveB`/`weaveC`/`weaveDiag`）：
+  - 头节点循环四节点 `ssh -n` 各执行 `docker logs spark-ds41f > ~/rt1218s1/failed-<arm>-$(hostname).log 2>&1`
+    与 `docker cp spark-ds41f:/tmp ~/rt1218s1/failed-<arm>-tmp-$(hostname)`（容器还在时读，core dump/临时文件一并取）；
+  - 头节点用 `scp` 拉回三个 worker 的 `failed-<arm>-*.log` 和 `failed-<arm>-tmp-*`；
+  - 逐份日志 `grep -n -m1 -E 'Traceback|CUDA error|Xid'` 取第一处，前后各 40 行写入
+    `~/rt1218s1/failed-<arm>-first-error.txt`（无匹配则给最后 80 行；缺/空日志记为 `missing/empty`），终端打印前 200 行；
+  - §6 开头要求确认已先跑 §5.6（`cluster stop`/`docker rm -f` 之后旧日志丢失）；§7 恢复后从 Mac
+    `scp -r sparkeb1a:rt1218s1/failed-\* ~/rt1218s1/` 取回本机；§8 预先授权与 §12 回执同步补齐。
+- **brief_check 静态检查**：`### 5.6` 代码块必须在 `## 6.` 之前，含四节点循环、`docker logs spark-ds41f > ~/rt1218s1/failed-`、
+  `docker cp spark-ds41f:/tmp`、`first-error.txt`、`Traceback|CUDA error|Xid`、`first - 40`/`first + 40`；§7 含 `failed-` scp。
+  **咬人**：`/tmp/brief-no-forensics.md`（删 §5.6）→ `rc=1`、`FAIL failure forensics block exists before section 6`（1 FAIL）。
+
+### L.2 诊断臂与 §5.3 诊断启动
+
+- 新增 `tp4-switched-s1-weave-diag-dev.json`：与 `tp4-switched-s1-weave-probe-dev.json` 同 14 项 mounts（cache + 13 overlay）、
+  同 recipe、同 3 个环境变量，只多 `CUDA_LAUNCH_BLOCKING=1`。`render spark-eb1a` 对 probe 的 token 差恰为
+  `CUDA_LAUNCH_BLOCKING=1` + 1 个 `--env`（brief_check 断言计数均为 1）；离线 `doctor` rc=0
+  （`configuration OK with 18 warnings`）；`boot-gate.sh` 的 `probe` 模式事实对 diag 臂也 rc=0（新增 good_diag 用例）。
+- `window-brief.md` 新增 **5.3 诊断启动（仅当 5.2 的长提示词崩溃时执行）**：Boot C 改为 diag 臂（label `weaveDiag`）
+  重复同一驱动；先跑 §5.6 `FAIL_ARM=weaveB`；boot 后核对四节点 `cuda_launch_blocking=1` 与 `weave_probe=1`；驱动块保留
+  rc、复制 probe JSONL、打印 `e3_layers`/`e3_phases` 末行；预期拿到精确到内核的 launch 报错，随后 §5.6
+  `FAIL_ARM=weaveDiag` → §6 按负结果恢复，跳过 5.4/5.5。原 5.3/5.4 顺延为 **5.4**（probe C 重复）/**5.5**（报告）。
+- §10 时间表加 5.3 行 12 分钟：正常分支 72 分钟，崩溃分支 62 分钟（5.3 +12、跳过 5.4/5.5），表列合计 84 分钟（checker 改为 84）。
+  §5.2/§5.1/§5.4 失败分支都改为「先 §5.6，再 §6」；已知情形（第 4 轮 8192 行崩溃）写入任务书开头与 §5.2。
+  **咬人**：`/tmp/brief-no-diag.md`（删 §5.3 段）→ `rc=1`，5 FAIL（boot/driver 计数、needle、5.3 检查）。
+
+### L.3 探针 overlay 改动（不改 0883/screen/锁）
+
+- `probe_screen/weave_probe.py:85-108` 新增 `record_layer()`：在**每层** `layer(...)` 返回后立即 `event_ms()`（记录 end
+  event + `synchronize()`）并 `append("e3_layers", …)`（open+write+flush+close）；`e3_layers` 变为每层一行
+  `{"slice":[a,b],"layer":i,"ms":x,"early":bool}`。崩溃在层内核里时 `event_ms` 先抛错，该层无行、之前层已落盘。
+- `probe_screen/model.py:1633-1701` 去掉旧 `finish_probe_layers`（片末才写）；改为每层 `record_layer`（`early` 取该层的
+  `boundary_encoder_only`）。
+- `probe_screen/model_runner.py:4998-5090,5195-5240` 新增 `e3_phases.jsonl` 阶段标记：`e1_reference_start/returned/cloned`、
+  `e1_engram_restaged`、`e1_setup_done`、`slice_forward_start/returned`、`slice_resume_start/returned`（每行 flush）。即使
+  8192 块在 slice 0 第 0 层之前失败，也能区分 E1 参考前向、磁盘 Engram 重暂存与 slice setup。
+- `scripts/weave_probe_report.py:180-200` E3 层汇总兼容逐层行（也兼容旧 `layers` 列表）；`brief_check.py` 合成记录改为
+  40 行逐层格式，report 合成 PASS + 4 突变仍通过。
+- 探针 overlay 改动不触碰 `screen/` 12 文件（仍与锁定树逐字节一致）、`0883` 补丁、`upstreams.lock.json`、`source.json`。
+
+### L.4 8192 行形状崩溃的离线定位
+
+锁定树：`build prepare --only vllm`（`tp4-switched-s1-weave.json`，临时拷 `config/site.json` +
+`config/nodes-switched.local.json`）→ `HEAD=7608d714a267f37c8e32dcfedde28dd8c4e88bc2`，
+`HEAD^{tree}=a904dc0174fdd7330db872731d557cb947db6680`，与锁一致。以下 `vllm/...:line` 均指该树（`screen/` 同字节）。
+
+#### L.4.1 复核后的事实（两处对派工书前提的修正）
+
+1. **层 20 在 slice 1，不在 slice 0**。模型配置 `compress_ratios[20]=1`（`docs/serving-audit-2026-10-01/model-config.json:60-104`；
+   `kv_source_layer_ids=[2,8,14,20]` :106-111；`candidate_source_layer_id=20` :125），`ced_decoder_start(hf)` 返回 20
+   （`vllm/models/deepseek_v4_1/ced.py:25-38`）。`_prefill_slice_layers` 用 `islice(self.layers, slice_start, slice_end)`
+   （`vllm/models/deepseek_v4_1/nvidia/model.py:1635-1637`；`forward` 同构 :1135-1139），所以 `slices=((0,20),(20,40))`
+   的 slice 0 只跑层 0–19，**层 20（CED 边界、`prepare_global_kv` 与 encoder-only 早返回）在 slice 1（`is_last=True`）**。
+   因此「slice 0 含层 20 的 KV 写」不成立；`forward_prefill_slice(slice_start=0, slice_end=20, is_last=False)` 对
+   encoder-only 块正确地只跑层 0–19 并返回 `(None, state)`，层 20 的 KV 写/零输出在 slice 1 发生，且 slice 1 是最后一片
+   （见 L.4.2 第 2 条）。
+2. **第 4 轮 `e3_prepare_global_kv` rows=8192（0.8009 ms）来自探针的 E1 参考前向，不是 slice 0**。探针在
+   `_start_weave_slice` 的 slice 0 RPC 内、调用 `inner.forward_prefill_slice` 之前，对首个 `encoder_only` 块先跑一次完整
+   `inner(...)` 参考前向（`probe_screen/model_runner.py:4998-5022`；`probe_screen/model.py:360-374` 的
+   `_probe_prepare_global_kv` 在 `DeepseekV4DecoderLayer.forward` 的层 20 调用，`vllm/.../model.py:450-452,457,465`），
+   其中的 `event_ms` 会 `synchronize()`（`probe_screen/weave_probe.py:76-82`）。该记录写入证明：**8192 行时完整参考前向
+   已跑完层 0–19 和层 20 `prepare_global_kv` 且 CUDA event 同步干净**（含 SP 与私有 metadata clone）。随后才进入
+   probe 的重暂存与 slice 0；crash 发生在 `e4_slices`(8192, slice 0) 之后、`e3_steps`(8192, slice 0) 之前，旧 `e3_layers`
+   片末才写所以丢失。
+3. **8192 是首个走 SP 的 woven 块**：SP 阈值由 `sp_prefill.resolve_min_rows` 按 one-shot RoCE capacity 计算
+   （`vllm/models/deepseek_v4_1/sp_prefill.py:144-198`），第 4 轮 Boot B 日志第 40 行实证
+   `DeepSeek V4.1 prefill sequence parallelism from 205 tokens (capacity floor=2097152 bytes)`；141 行 E1 final 块
+   141<205 不触发 SP（且 E1 `equal=true` 通过），8192≥205 触发 SP（`plan_rows` `sp_prefill.py:907-919`）。
+   站点其他事实：`max_num_batched_tokens=16384`、`max_num_seqs=16`、`engram_on_disk=true`、`glp:false`、
+   `moe_backend=tilelang`（`_b12x_a4_prefill_enabled=False`，`vllm/v1/worker/gpu/model_runner.py:299-303`）、
+   `kv_sharing_fast_prefill` 未开（serve_args 无 `--enable-kv-sharing-fast-prefill`）、PP=DP=1；初始
+   `free_memory=20.21 GiB`（`~/rt1218s1/5-2-engine-full.log:102`），probe 额外 ~240 MiB 不会 OOM。
+4. 141 vs 8192 的规模差：磁盘 Engram 每步 `tokens*24` 次查表（`engram.py:849-862,699`）：141 行 = 3,384 次/层，
+   8192 行 = 196,608 次/层（58×）；SP 路径只在 8192 开启；`_encoder_only_zeros` 首次在 8192 encoder-only 块分配
+   （`model.py:1707-1733`，cap `max_num_batched_tokens=16384` × hidden 5120 × bf16 = 160 MiB）。
+
+#### L.4.2 缓冲 / staging 覆盖表（字段级）
+
+符号：`P`=`clone_prefill_private`（`vllm/models/deepseek_v4_1/prefill_weave.py:148-158`）；`B`=`clone_input_batch`
+（`:124-146`）；`M`=`clone_metadata_for_weave` → `clone_tensor_tree`（`model_state.py:319-336`；`prefill_weave.py:74-121`）；
+`memo` 在 `model_runner.py:4856-4869` 横跨 P/B/M/slot_mappings 共享。坐标均指锁定树。
+
+| 字段 / 缓冲 | 形状随 rows? | 私有 clone 覆盖 | 解码子步改写? | slice 1 读哪个 | 风险 |
+| --- | --- | --- | --- | --- | --- |
+| `InputBuffers.input_ids`（`input_batch.py:30`） | 是（前缀 `num_tokens_after_padding`） | `P`（`model_inputs["input_ids"]`）+ `B`（`InputBatch.input_ids` 同对象 memo 共享） | 是（decode `prepare_prefill_inputs`/`combine_sampled_and_draft_tokens`，`model_runner.py:2471-2749`） | 私有 clone | 低 |
+| `InputBuffers.positions`（:31） | 是 | `P` 的 `positions` + `B`（同对象 memo） | 是（`prepare_pos_seq_lens`） | 私有 clone | 低 |
+| `InputBuffers.is_padding`（:32） | 是 | `B`（`weave.is_padding` 即私有副本，`:4887`） | 是（`padding_rows`，`model_runner.py:2478-2481`） | 私有 clone（forward context + routing_mask 均已私有） | 低 |
+| `InputBuffers.logits_indices`（:33-35） | `total_num_logits` 随 reqs | `B` | 是（`combine_sampled_and_draft_tokens` out） | 私有（`execute_model_state.input_batch`，采样用） | 低 |
+| `InputBuffers.expanded_idx_mapping/expanded_local_pos`（:36-41） | 随 draft tokens | `B`（memo；无 draft 时别名 `idx_mapping`/常量 slice） | 是（decode drafts） | 私有 | 低 |
+| `InputBuffers.query_start_loc`（:42-44） | `num_reqs+1` | `B`（view 被 clone） | 是（`async_tensor_h2d`） | 私有（InputBatch、metadata、moe metadata 均为私有） | 低 |
+| `InputBuffers.seq_lens`（:45） | `num_reqs` | `B` | 是（`prepare_pos_seq_lens`） | 私有 | 低 |
+| `InputBuffers.one_logit_cu/zero_local_pos`（:49-55） | 常量 | `B` clone/memo | 否 | 私有/常量 | 低 |
+| `InputBuffers.dcp_local_seq_lens`（:56-58） | 随 reqs | `B`（若张量） | 仅在 DCP>1；站点 DCP=1 | 私有 | 低 |
+| `InputBatch` host numpy：`idx_mapping_np`、`num_scheduled_tokens`、`query_start_loc_np`、`seq_lens_cpu_upper_bound`、`num_computed_tokens_np`、`prefill_len_np`、`num_computed_prefill_tokens_np`、`is_prefilling_np`、`cu_num_logits_np`（`input_batch.py:62-160`） | 是 | `B` 对 ndarray `.copy()`（`prefill_weave.py:136-141`，`ndarray.copy`） | 是（decode 新 batch 数组；`req_states.num_computed_tokens_np` 拷贝） | 私有 | 低 |
+| `InputBatch` 标量/其它张量：`num_reqs/num_tokens/num_tokens_after_padding/num_draft_tokens/num_draft_tokens_per_req/max_query_len/has_prefill/...`、`idx_mapping`、`seq_lens_cpu_upper_bound`、`cu_num_logits`、`prompt_lens`、`query_start_loc`、`seq_lens`（:64-133） | 是 | `B`（张量 clone、标量 copy） | 是（decode 重新构造；`prompt_lens` 每步 gather） | 私有 | 低 |
+| `InputBatch.fast_prefill`（`attn_utils.py:73-129`） | 是 | **未覆盖**：`clone_input_batch` 只处理 Tensor/`.copy`/list/dict，非张量对象浅共享；其 `logits_indices_padded` 是 `FastPrefillHelper.logits_indices_buf`（`attn_utils.py:89,107-113`）的 view | 若启用：decode `prepare_inputs` 写 `logits_indices_buf` | 若启用：共享原件 | 站点关闭（serve_args 无 `--enable-kv-sharing-fast-prefill`）；启用后为真实缺口 |
+| `InputBatch._logits_rows`（:150-165） | 是 | `B` 显式置 `None`（`prefill_weave.py:143`） | n/a | 私有按需重算 | 低 |
+| `DeepseekV41Metadata` 标量：`num_actual_tokens/num_reqs/max_query_len/block_size/max_seq_len/is_decode/num_decode_tokens`（`sparse_mla.py:23-45`） | 随 batch/rows | `M`（dataclass.replace，仅张量变化时替换） | decode 新建 metadata | 私有 metadata | 低 |
+| `DeepseekV41Metadata` 张量：`block_table/query_start_loc/request_positions/live_counts/positions/req_id_per_token/slot_mapping/cache_lengths`（:28-35） | 是（builder `starts/request_positions/counts/positions/reqs/slots/lengths`，`sparse_mla.py:87-93`；`block_table` 来自 `BlockTables.input_block_tables` `block_table.py:92,201-233`） | `M` 逐字段 clone（dataclass init fields；memo 使同组层共享） | 是（builder kernel 每步重写持久 staging；`gather_block_tables` 重写 `input_block_tables`） | 私有 clone | 低 |
+| `DeepseekV41Metadata.decoder` 嵌套（`model_state.py:449-453` → `ced.py:374-403`）：`query_start_loc=starts`、`request_positions`、`live_counts=counts`、`positions/req_id_per_token/slot_mapping/cache_lengths`（`token_metadata` 新张量）、`swa_replay_start=replay_start`、`decoder=None`、`routing_mask`（`model_state.py:442-443`） | 是（`plan.num_tokens` 压缩行） | `M` 递归 dataclass clone（`clone_tensor_tree:107-121`），嵌套字段全为 init fields | 是（decode `_stage_ced` 写 CEDState.* 并生成新 decoder metadata） | 私有 nested clone | 低 |
+| `DeepseekV41Metadata.swa_replay_start` 外层、`routing_mask` 外层 | replay `[max_reqs]`、mask `[tokens]` | `M`（与 decoder 内复用 memo） | 是（`_stage_ced`/`routing_mask` kernel） | 私有 | 低 |
+| `slot_mappings_by_layer`（dict，view of `BlockTables.slot_mappings`，`block_table.py:96,244-275`；`attn_utils.py:467-475`）与基张量 `slot_mappings` | 是（`num_tokens_padded`） | `M` + `_start_weave_slice:4869`（memo 对每组共享） | 是（decode `compute_slot_mappings` 重写共享） | 私有（`_weave_forward_context` `slot_mapping=`，`:4800`） | 低 |
+| `BlockTables.block_tables` StagedWriteTensor / `num_blocks` UVA（`block_table.py:70-89,180-199`） | 每 req 块表 | 不在 weave clone 中；仅 `input_block_tables` 的 metadata view 被 clone | 是（decode `apply_staged_writes`） | 私有 metadata.block_table 副本；不在 forward 走原表 | 低 |
+| `CEDState.indices`（`ced.py:180,277-370`） | 是（`plan.capacity/num_tokens`） | `model_inputs["ced_indices"]`（`get_indices()` slice）由 `P` clone | 是（decode `stage` 写共享 indices/plan） | 私有 `ced_indices`（`model_runner.py:4965-4973` 传 `model_inputs.get("ced_indices")`） | 低 |
+| `CEDState.starts/request_positions/replay_start/counts`（`ced.py:181-186`） | 是（reqs） | `M` 通过 decoder metadata 字段 clone（memo） | 是（decode `stage`/`prepare_cudagraph_replay`） | 私有 metadata 副本 | 低 |
+| `CEDState.limits/floors`、pin rings `_limits_host_ring/_floors_host_ring`、`_staged_floors`、`plan`、`encoder_only`、`_ced_batch`（`ced.py:187-195,277-370`） | reqs | 未 clone（host staging） | 是（decode `_stage_ced` 重写） | slice 1 不读这些；`encoder_only` 在 slice 0 setup 捕获进 `PrefillSliceState`（`model.py:1550-1588`） | 低（若未来 slice1 读 CEDState 则高风险） |
+| `model._ced_encoder_only`（`model.py:755`；`model_state.py:380-388`） | bool | 捕获进 `PrefillSliceState.encoder_only`（`model.py:1550-1588`） | 是（decode `_stage_ced` 覆盖） | slice 1 读 `state.encoder_only`（`model.py:1615`）不读属性 | 低（已验证） |
+| `prepared_engram_hashes`（`model.py:809-829,831-887`） | `[max_tokens,2,24]` int64 | slice 0 后全量 `clone()` 快照（`model_runner.py:4803-4813,4929`），slice 1 前 `copy_` 恢复（`:4951`，`:4809-4813`） | 是（decode `run_native` 重写前缀） | 恢复后的共享 buffer；cut20 下 slice 1 无 Engram 层（层 1/14 在 slice 0） | 低（cut20） |
+| `EngramDiskRows` 控制块/mapped host `ids/weights/scales`、reader 序列/队列（`engram.py:699,724-742`；`engram_rows/rows.py:204-341`） | 查表数 `rows*24`；8192→196,608 | 不 clone（单引擎 reader） | 是（decode `prepare_disk_engram` 提交新 job、推进 `_sequence`/`ids_seq`/`control`） | slice 1 无 Engram 层（cut20） | cut20 低；**探针 E1 双暂存时高（见 L.4.4 #1）** |
+| `engram.staged_rows`、`hashes` view、`num_tokens`、`_disk_prepared/_disk_prepared_tokens`（`engram.py:849-865,1081-1103,1136`） | 是（tokens） | 未 clone | 是（decode `prepare_embeddings`/`gather_rows` 覆盖） | slice 1 无 Engram 层 | cut20 低；改切点需重暂存/换缓冲 |
+| `_pending_engram_stage/_pending_engram_prefetch`（`model.py:756-757`；`model_state.py:477-486`） | 回调 | 存入 `PrefillSliceState`（`model.py:1582-1583,1818-1819`） | 是（decode `prepare_disk_engram` 重设） | cut20 下在 slice 0 层 1/14 已消费，slice 1 不用 | cut20 低；探针 E1 恢复旧回调触发重暂存（L.4.4 #1） |
+| `lookback_token_ids`（`model_state.py:118-123,465-476,527-528`） | `[max_reqs,3]` | `P`（`model_inputs["lookback_token_ids"]`） | 是（decode `gather_lookback`） | slice 1 不读（仅 `_prefill_slice_setup` 的 Engram hash 用，slice 0） | 低 |
+| `_sink_decoding`（`model_runner.py:403-405,4046-4063,4108`） | `[max_reqs]` int8 | `capture_sink_decoding`/`restore_sink_decoding`（`prefill_weave.py:62-71`；`model_runner.py:4908,4950,5005`） | 是（decode `_set_sink_decoding` 写前缀） | 恢复后的共享 buffer（slice 1 前 + prefill 采样前） | 第 4 轮已修；低 |
+| `_sink_columns`（`model.py:748-754,1703-1706,1920-1929`） | `[max_tokens,hc_mult]` f32 | 未 clone | 是（decode finalize 写前缀） | slice 1 finalize 重写 `[:full_num_tokens]`（或 encoder-only 清零）后才轮到 prefill 采样读 | 低（依赖 finalize→采样顺序） |
+| `_encoder_only_zeros`（`model.py:758,1701-1733`） | `[16384,5120]` bf16 | 持久 cache | 否 | slice 1 encoder-only 复用/分配 | 低 |
+| `topk_indices_buffer`（`model.py:657-661`） | `[16384,512]` int32 | **未 clone** | 是（decode attention 写 `[:decode_rows]`，`attention.py:2170-2319`） | slice 1 每个 attention 先写本层 `selected`/copy 再读（`attention.py:2220-2319,2471`）；切点 20 把 encoder 源 2/8/14 与 decoder 源 20/24/28/32/36 分到两片 | cut20 低；改切点/不连续行复用 medium |
+| `_candidates` / `_candidate_lens`（layer 20，`attention.py:726-733`） | `[16384,2048]` int32 = 128 MiB / `[16384]` int32 | **未 clone** | 是（decode 层 20 写 `[:decode_rows]`） | slice 1 层 20 先写 `[row:row_end]`（`attention.py:2142-2145`），层 >20 再读同区间（`:2149-2153`），与 decode 写的 `[:≤24]` 重叠但被层 20 全覆盖 | cut20 安全（设计 §4.2）；改切点 >20 会读到 decode 覆盖的旧行 |
+| `_index_pages` / `_short_index_pages` / `_active`（每 attention 层，`attention.py:703-744,2040-2058,2122`） | 固定 capacity 的 staging，按 row 切片 | **未 clone** | 是（decode 的 `pages`/`select` kernel 写其 decode 行） | slice 1 每次 `pages` 先写后读；`ForwardContext.__dict__` 的 `_ds41_index_pages` 缓存随每片新 context 清空（`:2122`；`model_runner.py:4783-4802`） | 低/中（依赖新 context；`_short_index_pages` 仅层 <20，slice1 全 `is_ced_decoder` 无此 shape，`attention.py:476,737-744`） |
+| `moe_prefill_metadata`（`model_runner.py:2457-2469,4892-4896`；`utils/b12x.py:267-291`） | immutable（`num_tokens`+ranges） | 用 `private_input_batch` 重建（`:4893`） | decode 在其自身 context 重建；不共享 | 私有 immutable | 站点关闭（moe_backend=tilelang → `_b12x_a4_prefill_enabled=False`，`model_runner.py:299-303`）；低 |
+| `dp_sync`（`model_runner.py:4783-4802,4890`） | DP=1 为 None | 存引用（不 clone） | 若 DP>1 为共享；scheduler 拒绝 DP>1（`scheduler.py:602-605`） | n/a（站点 DP=1） | 低 |
+| `_step_draft_steps` / `_dead_row_cut` / `_last_batch_cg_mode` / `_pending_post_prefill_cache_flush`（`model_runner.py:4901-4904,4988-5004`） | 标量/small tensor | 存入 `PrefillWeaveState` | 是（decode 覆盖 runner 属性） | `_finish_weave_prefill` 在 prefill 采样前恢复 | 低 |
+| `execute_model_state` / `prefill_weave_state`（`model_runner.py:4197,4852-4855,4975-5032`） | 单槽 | weave 独立槽 `prefill_weave_state` | decode 用 `execute_model_state`；slice 1 入口 `weave_slice[2]>0` 直接 `_resume_weave_slice`（:4197） | 末片 `_finish_weave_prefill` 填 `execute_model_state` 给 prefill `sample_tokens` | 低 |
+| `req_states`（`states.py:36-90`：`all_token_ids/prompt_len/prefill_len/total_len/num_computed_tokens/num_computed_tokens_np/last_sampled_tokens/draft_tokens/next_prefill_tokens/max_seq_len`） | 每请求 | 不 clone（共享请求状态） | 是（decode `update_requests`/`postprocess_sampled` 改 decode 请求行；paused prefill 不在 decode batch） | slice 1 不跑 `prepare_inputs`；prefill 采样用私有 `input_batch.idx_mapping` 读/更共享 req_states 的 prefill 行 | 低/中；靠 E2 逐字段响应验证 |
+| `glp steering.rows`（`model_state.py:492-526`；`model.py:1517-1519,1541-1543,1561-1588` 等） | `[max_tokens]` marks | **未 clone**；slice 0 `state.steer_rows` 持共享 view | 若启用：decode `prepare_inputs` `mark_rows`/`zero_` 重写 | slice 1 读共享 view | **站点 `glp:false` 关闭**；启用后是真实跨片缺口 |
+| `l2_prefetch` plan/prefetcher 侧流（`l2_prefetch.py:222-234`；`model.py:2028`） | 权重 plan | 静态 plan | decode 用同一 prefetcher issue/join；每片边界 `l2_prefetch.join()`（`model.py:2028`） | slice 1 用静态 plan，片界已 join | 低 |
+| `sp_prefill` `SPRows`/`_ROWS`/`_SIDE_STREAMS`/`_GATHER_EVENTS`（`sp_prefill.py:204,337-370,558-747,907-937`） | 205 行起 `SPRows(T,4,rank,unreduced)`；141 行不触发 | `state.sp` 存 SPRows；carry（hidden/residual/mixes 等局部行）在 `PrefillSliceState` | decode ≤24 行 <205 不触发 SP；`_ROWS` contextvar reset（`:931-937`）；侧流 finally `main.wait_stream(side)`（`:558-747`）；async gather 每层 `wait_fn` 被等待（`attention.py:2213-2246`） | slice 1 用 `state.sp`/carry；片界 `wait_sinkhorn`+`l2_prefetch.join`（`model.py:2027-2028`） | medium：8192 首个 SP 跨片路径未实测；窗口 E1/E2 验证 |
+| `ForwardContext.__dict__` 缓存 `_ds41_index_pages`/`_ds41_split_metadata`（`attention.py:2122,2420-2478`） | 每 forward | 每片新建 context（`_weave_forward_context` `model_runner.py:4783-4802`） | decode 有独立 context | slice 1 新 context | 低 |
+| workspace arena / `_SINKHORN_SCRATCH`（`workspace.py`；`attention.py:2280-2300`；`mhc.py:1311,1487-1490`） | scratch | 每回 `get_simultaneous` 切片 | decode 复用同 lane；async sinkhorn 仅 ≤128 行走 persistent scratch（8192 走同步路径） | slice 1 先写后读；mHC 每层/边界 wait | 低 |
+
+#### L.4.3 8192 行专属路径发现（逐条带 file:line）
+
+1. **encoder-only 早返回在切片语义下正确（且不在 slice 0）**：`ced_decoder_start=20`（`ced.py:25-38`；config
+   `compress_ratios[20]=1`），slice 0=层 0–19，slice 1=层 20–39（`model.py:1635-1637`）；层 20 的
+   `boundary_encoder_only = boundary_indices is not None and encoder_only`（`model.py:1623`）在 slice 1 触发，执行
+   `self.attn.prepare_global_kv(positions, x, sp_rows=sp)`（`model.py:450-452`）后早返回零输出（`model.py:1213-1245` /
+   `1701-1733`）。slice 1 是 `is_last=True`，`forward_prefill_slice` 返回 `(early, None)`（`model.py:2018-2024`），
+   `_resume_weave_slice` 接受 `slice_state=None`（只有末片会返回 None）并走 `_finish_weave_prefill`（`model_runner.py:4933-4973,
+   4975-5032`）。`encoder_only` 在 slice 0 setup 捕获进 `PrefillSliceState`（`model.py:1550-1588`），decode 子步的
+   `_stage_ced` 覆盖 `model._ced_encoder_only`（`model_state.py:362-407`）不影响 slice 1（`model.py:1615`）。**无 bug**；
+   唯一前提是切点固定 20 且恰两片：若未来切点让含层 20 的片不是最后一片，早返回会丢后续片（MVP 的 `forward_prefill_slice`
+   已强制切点 20，`model.py:1983-2008`）。
+2. **SP 轨迹**：`resolve_min_rows`（`sp_prefill.py:144-198`）在本站点给 205 行（Boot B 日志 :40），141 行 round4 E1 final
+   不触发 SP，8192 触发；`_prefill_slice_setup` `plan_rows`（`model.py:1452-1465`），`PrefillSliceState.sp` 跨片保存
+   （`model.py:1561-1588` 等、`1591+`）；片界 `wait_sinkhorn` + `l2_prefetch.join()`（`model.py:2027-2028`）。`SPRows` 侧流
+   `_SIDE_STREAMS`/`_GATHER_EVENTS`/`gather_many_async` 在每层用 `wait_fn` 收尾（`attention.py:2213-2246`），
+   `project_reduce_scatter`/`_project_exchange` 的 side stream 在 `finally: main.wait_stream(side)`（`sp_prefill.py:558-747`）。
+   decode 子步 ≤24 行 <205 不进入 SP（`plan_rows` `:907-919`），`_ROWS` ContextVar 也按层 reset（`:931-937`）。**结论**：SP
+   carry 设计上自洽；8192 是首个真实跨片 SP 路径（第 4 轮没走到 decode 子步/slice 1），需窗口 E1/E2 验证。
+3. **`_candidates`（层 20，16384×2048 int32=128 MiB）与 `topk_indices_buffer`（16384×512 int32=32 MiB）**：都不在 weave
+   clone 里（`model.py:657-661`；`attention.py:726-733`）。切点 20 把写/读分区：encoder 源 2/8/14 与复用层 0–19 全在 slice 0；
+   decoder 源 20/24/28/32/36 与复用层 20–39 全在 slice 1；`forward_mqa` 的行号在 CED decoder 里走 `metadata.decoder`
+   （`attention.py:973-976`，compacted rows 从 0 开始），层 20 写 `_candidates[row:row_end]`
+   （`attention.py:2142-2145`）早于层 24/28/32/36 的读（`:2149-2153`）；`topk_indices_buffer` 也是每源层写后同层/后续层读
+   （`:2170-2319,2471`）。decode 子步写的 `[:decode_rows]`（≤24）被 slice 1 源层 20 的同一前缀写覆盖。**结论**：cut20 安全；
+   若切点 >20 或行域不连续会读到 decode 覆盖值（设计 §4.2 已列）。**不是 slice 0 崩溃的候选**（slice 0 未用 `_candidates`，
+   也不经 decode 子步）。
+4. **探针 E1 参考前向对磁盘 Engram 的重复暂存（8192 专属，高度可疑；见 L.4.4 #1）**：`probe_screen/model_runner.py:4998-5056`
+   在 `probe_tag`（首个 encoder_only/final 块）时先跑 `inner(...)` 完整前向，再调
+   `inner.prepare_disk_engram(..., None)`（`:5030-5045`，`early=None` 会把两个 Engram 层都 stage 一遍，GPU hash ids 拷贝 +
+   新序列），然后**又**把参考前向前的 `saved_pending`（含 `_pending_engram_stage`/`_pending_engram_prefetch`）恢复
+   （`:5049-5051`）；于是 slice 0 层 1 的循环（`probe_screen/model.py:1702-1713`）再次调用 stage 回调，把层 14 第三次
+   stage。`EngramDiskRows.stage` 每次提交 `tokens*24` 查表 job 并推进序列（`engram_rows/rows.py:282-327`）；8192 行 =
+   196,608 次/层/job（141 行仅 3,384），层 14 reader 队列排 2 个满量 job。层前向 `Engram.forward` 调 `gather_rows`
+   （`engram.py:1136`）→ `engram_rows_gather` 的等待内核（`tilelang/engram_rows.py:126-160,223+`），超时/reader 失败执行
+   `trap;`（`:120`；`rows_timeout_s` 默认 10s，`common/engram.py:164-166`、`engram_rows/rows.py:205,232`）。`trap` 在 CUDA
+   报 `unspecified launch failure` 并伴随四节点 Xid 43；四节点各自 reader 同样重复，时间点吻合（长提示词 ~03:44:38 →
+   Xid 03:44:50，约 12 s；旧 `e3_layers` 片末写所以丢；`e3_prepare_global_kv` 8192 已写说明参考前向的层 0–19/20 已过）。
+5. **内存/首次分配**：`_encoder_only_zeros` 16384×5120 bf16 = 160 MiB（`model.py:1707-1733`）+ E1 `ref_out.clone()` 80 MiB
+   （`probe_screen/model_runner.py:5014` 后 `clone_tensor_tree`）+ metadata clones 数 MiB；初始 `free_memory=20.21 GiB`
+   （Boot B 日志 :102），OOM 不成立。
+
+#### L.4.4 候选根因清单（按可能性排序）+ 窗口内验证手段
+
+| # | 候选根因 | 证据 | 窗口验证手段（本轮已备） |
+| ---: | --- | --- | --- |
+| 1 | **探针 E1 对磁盘 Engram 的双/三重暂存 → GPU wait 超 10s `trap;` → CUDA 719 + Xid 43（probe-only）** | probe-only 路径（`probe_screen/model_runner.py:4998-5056`）；仅 8192 行查表量 196,608 撞超时（141 行 3,384 已过）；参考前向层 0–19+层 20 已同步通过（e3_prepare_global_kv 8192）；`trap;` 精确对应 `unspecified launch failure`+Xid 43；时间线 ~12s；四节点同时 trap 因四节点各自重复 job | ① `e3_layers` 每层 flush：缺行应在层 1 或 14（Engram 层；层 1 是首个 Engram 层，层 14 是 `layer_hash_index=1`）；若层 0…13 在、层 14 缺 → 锁定层 14。② `e3_phases`：应有 `slice_forward_start`，可能无 `returned` 或 returned 后 `e3_steps` 缺；`e1_*` 全有 → 参考前向/重暂存已走完，死在内核同步。③ §5.3 `CUDA_LAUNCH_BLOCKING=1` + §5.6 四节点日志：Worker Python 栈应落在 `engram_rows_gather` 的 launch（`engram.py:1136`→`rows.py:337`→`tilelang/engram_rows.py:465+`）。④ 下一轮验证/修法：把 probe E1 重暂存改成单次（`prepare_disk_engram(..., None)` 已 stage 两层，只恢复 `_pending_engram_prefetch`、不恢复 `_pending_engram_stage`），或对 `encoder_only` 块跳过 E1 参考前向；也可用已有干净 overlay 臂 `tp4-switched-s1-weave-dev.json`（无 probe/E1）跑同一长提示词区分 probe-only vs 0883。 |
+| 2 | **真实 0883 weave/SP 在 8192 行 slice 0 的私有 clone 或内核错误** | 反向证据：同一 private clones + SP 的完整参考前向已过层 0–19 与层 20 `prepare_global_kv` 同步；`forward` 与 `_prefill_slice_layers` 逐行等价（仅 state 保存）；未发现 `InputBuffers`/metadata/CED 字段漏 clone（表 L.4.2）。若存在，可能是双层执行后 KV/scratch 二次写、某 TileLang kernel 对 8192 行边界、或 SP 异步 event 复用的时序问题 | ① `e3_layers` 缺行在非 Engram 层（如 0–13 恰某层）→ 该层内核；② §5.3 `CUDA_LAUNCH_BLOCKING=1` 的四节点 Worker Python 栈直接指出 launch 行；③ 若栈在某 kernel，下一轮加 `TORCH_USE_CUDA_DSA=1` 取 device assert；④ 镜像内是否有 `compute-sanitizer` 离线无法确认（无 docker），窗口可先 `docker exec spark-ds41f which compute-sanitizer`（只读，不在本任务书动作内；有则可下一轮）；⑤ 切换 `tp4-switched-s1-weave-dev.json` 干净 weave（无 probe）对照。 |
+| 3 | **探针 E1 参考前向尾部/克隆/首次分配（probe-only）** | `_encoder_only_zeros` 160 MiB + `ref_out` clone 80 MiB 首次在 8192 encoder-only；`columns_mod.zero_`/`torch.zeros`/`clone` 异步；但初始 free 20.21 GiB，OOM 不成立，概率低 | `e3_phases` 停在 `e1_reference_start` 且无 `e1_reference_returned`（死在参考前向）或 `e1_reference_cloned`/`e1_engram_restaged` 之间；`CUDA_LAUNCH_BLOCKING=1` 栈指向对应 torch kernel；全量日志已由 §5.6 取回。 |
+| 4 | **encoder-only 切片语义 bug（设计 §6.2 中风险）** | 离线核对：层 20 在 slice 1（最后一片），`state.encoder_only` 捕获，早返回后 `(early, None)` 处理正确，`forward` 与 slice 路径等价；第 4 轮崩溃在 slice 0 前，未到层 20 slice 1；**未发现 bug** | 若 5.2 跑通：E1 `encoder_only` 比较逐位相等 + `e3_layers` 含 slice [20,40] 层 20；若 slice 1 才崩：`e3_layers` 缺行在层 20，`e3_phases` 有 `slice_resume_start`；`CUDA_LAUNCH_BLOCKING=1` 栈定位。 |
+| 5 | **`_candidates`/`topk_indices_buffer` 跨片/跨 decode 复用** | 代码核对 cut20 安全：写者先于读者，decode 前缀被 slice 1 源层覆盖（L.4.3 #3）；slice 0 不涉及；未发现 bug | 若 5.2 跑通：E1 final 块 `equal=true` + E2 响应一致；若 slice 1 出数值差/非法访存，`e3_layers` 定位层 20–39，`CUDA_LAUNCH_BLOCKING=1` 栈，再对比 reference full forward。 |
+| 6 | **SP carry/侧流跨片（设计 §4.2）** | `state.sp`/局部行 carry 随 `PrefillSliceState`；片界 `wait_sinkhorn`+`l2_prefetch.join`；decode <205 不触发 SP；但 8192 首个 SP 跨片未实测（round4 死在 slice 0） | 若 5.2 跑通：E1 encoder_only/final 逐位、E2 响应一致；若 slice 1 层 20 出错：`e3_layers` 缺层 20/21，`e3_phases` 有 resume_start；`CUDA_LAUNCH_BLOCKING=1` 栈指向 `prepare_global_kv`/`gather_sp_rows`/SP collective。 |
+| 7 | **未 clone 的站点关闭字段（`glp`/`fast_prefill`）与共享 req_states** | `glp:false`、无 `--enable-kv-sharing-fast-prefill` → 均未启用；req_states decode 只改 decode 请求行；均不是 slice 0 崩溃路径 | 本轮无需验证；若未来启用 GLP/fast-prefill，先补 clone（`glp.steering.rows` / `FastPrefillBatchMetadata`）再跑 weave。 |
+
+> 说明：`compute-sanitizer` 是否在 `spark-ds41f:copy31-image-1` 镜像内离线无法确认（不 docker）；只列验证手段，不改镜像。
+
+### L.5 自检与重 pin
+
+- `test_prefill_yield.py` + `test_aligned_prefill_chunks.py`（`VLLM_PLATFORM=cpu`，`.work/venvu` + `.work/shim`，锁定树
+  `7608d714a267`）：`48 passed, 2 warnings in 7.45s`。本轮未改 0883/调度逻辑（无 bug 需改），故无旧树 FAIL/新树 PASS 咬人；
+  0883 仍是 `7608d714a267f37c8e32dcfedde28dd8c4e88bc2` / tree `a904dc0174fdd7330db872731d557cb947db6680` / patch_count 749。
+- `scripts/brief_check.py`：`171 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`；含新增 forensics 静态检查、
+  5.3 诊断段检查、diag arm render 差异（仅 `CUDA_LAUNCH_BLOCKING=1` + 1 个 `--env`）、diag 离线 doctor rc=0（18 warnings）、
+  boot gate good_diag rc=0、report 逐层 `e3_layers` 合成 PASS + 4 突变、时间表合计 84。
+- 两处咬人：删 §5.6 取证块 → `1 FAIL`（`failure forensics block exists before section 6`）；删 §5.3 诊断段 → `5 FAIL`。
+- 前台离线 shell 仿真：用 stub `ssh/docker/scp/hostname` 跑 §5.6 head 脚本，生成四节点
+  `failed-weaveB-spark-*.log`、四个 `-tmp-` 目录与 176 行 `failed-weaveB-first-error.txt`（每节点首错前后 40 行）。
+- 本轮变化 pin：`H_PROBE_MODEL=6b1bc3a464c08baf1a6b62d179078810ab872ae9fa0dd4711ff4e4f5f9f266d1`、
+  `H_PROBE_RUNNER=a50d4103bac412bcd6c33187a90e3803393ace2d5f350040c60a659c5fbb2815`、
+  `H_PROBE_WEAVE=c3ed6d8a24fb3e77b5fc605c7dfc0e6a089394778fac36cb20ccd7301ea06e51`、
+  `H_REPORT=915e6e29d3c86da63f6602456f1efb2844d204aa4ff914838ac7d0319f943393`、
+  `H_DIAG=c284890843b26d18ca778af34019021d89fb81a657ffbf858eba30fdc11b9da8`（新增）；其余 14 项（含
+  `H_PATCH=825c4903…`、`H_LOCK=9f64c1fb…`、`H_SRC=98a93ff8…`、`H_CAND=348e0a5c…`）不变。
+- 清理：删 `.work/`（venvu/shim/prepared tree）、临时 `config/site.json`、`config/nodes-switched.local.json`；
+  `git status --porcelain` 为空。

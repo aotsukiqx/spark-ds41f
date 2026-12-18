@@ -4996,6 +4996,15 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                 },
             )
         if probe_tag is not None:
+            weave_probe.append(
+                "e3_phases",
+                {
+                    "phase": "e1_reference_start",
+                    "tag": probe_tag,
+                    "slice": [start, end],
+                    "rows": int(weave.input_batch.num_tokens),
+                },
+            )
             saved_pending = (
                 getattr(inner, "_pending_engram_stage", None),
                 getattr(inner, "_pending_engram_prefetch", None),
@@ -5011,7 +5020,13 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                     lookback_token_ids=private_model_inputs.get("lookback_token_ids"),
                     ced_indices=private_model_inputs.get("ced_indices"),
                 )
+            weave_probe.append(
+                "e3_phases", {"phase": "e1_reference_returned", "tag": probe_tag}
+            )
             ref_out = clone_tensor_tree(ref_out, {})
+            weave_probe.append(
+                "e3_phases", {"phase": "e1_reference_cloned", "tag": probe_tag}
+            )
             if (
                 getattr(inner, "disk_engram", False)
                 and private_model_inputs.get("input_ids") is not None
@@ -5028,13 +5043,28 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                         "e1_error",
                         {"tag": probe_tag, "error": f"prepare_disk_engram: {exc}"},
                     )
+            weave_probe.append(
+                "e3_phases", {"phase": "e1_engram_restaged", "tag": probe_tag}
+            )
             inner._pending_engram_stage, inner._pending_engram_prefetch = (
                 saved_pending
+            )
+            weave_probe.append(
+                "e3_phases", {"phase": "e1_setup_done", "tag": probe_tag}
             )
             weave.probe_ref = ref_out
             weave.probe_tag = probe_tag
         self.kv_connector.pre_forward(**connector_kwargs)
         probe_slice_start = weave_probe.event() if probe else None
+        if probe:
+            weave_probe.append(
+                "e3_phases",
+                {
+                    "phase": "slice_forward_start",
+                    "slice": [start, end],
+                    "index": index,
+                },
+            )
         with self._weave_forward_context(weave):
             model_output, slice_state = inner.forward_prefill_slice(
                 input_ids=private_model_inputs.get("input_ids"),
@@ -5047,6 +5077,15 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                 slice_end=end,
                 state=None,
                 is_last=last,
+            )
+        if probe:
+            weave_probe.append(
+                "e3_phases",
+                {
+                    "phase": "slice_forward_returned",
+                    "slice": [start, end],
+                    "index": index,
+                },
             )
         if probe_slice_start is not None:
             weave_probe.append(
@@ -5155,6 +5194,15 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             weave.restore_sink_decoding(self._sink_decoding)
         self._restore_engram_hashes(inner, weave.engram_snapshot)
         probe_slice_start = weave_probe.event() if probe else None
+        if probe:
+            weave_probe.append(
+                "e3_phases",
+                {
+                    "phase": "slice_resume_start",
+                    "slice": [start, end],
+                    "index": index,
+                },
+            )
         with self._weave_forward_context(weave):
             model_output, slice_state = inner.forward_prefill_slice(
                 input_ids=model_inputs.get("input_ids"),
@@ -5167,6 +5215,15 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                 slice_end=end,
                 state=weave.slice_state,
                 is_last=last,
+            )
+        if probe:
+            weave_probe.append(
+                "e3_phases",
+                {
+                    "phase": "slice_resume_returned",
+                    "slice": [start, end],
+                    "index": index,
+                },
             )
         if probe_slice_start is not None:
             weave_probe.append(

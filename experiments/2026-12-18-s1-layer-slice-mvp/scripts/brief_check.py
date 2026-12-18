@@ -7,9 +7,10 @@ Nothing here reaches a node: ssh/scp/sftp/rsync refusing stubs are first on PATH
 every refusal is listed. Checks:
 1. Every ```sh block and heredoc body passes bash -n; every PY heredoc compiles; every
    stdin-reading command line ends with </dev/null; no unreplaced @@/__H placeholder.
-2. Three boot-arm.sh command lines (control/probe/probe), three driver lines, one report
-   line, zero sudo lines and only the whitelisted --apply lines; key content needles.
-3. The eighteen fixed sha256 literals in pack_window_commit equal the files' sha256.
+2. Four boot-arm.sh command lines (control/probe/probe/diag), four driver lines, one
+   report line, zero sudo lines and only the whitelisted --apply lines; key content
+   needles; failure forensics block before section 6; 5.3 diagnostic section.
+3. The nineteen fixed sha256 literals in pack_window_commit equal the files' sha256.
 4. The stop gate body runs with HOME redirected and fake docker/curl/ssh/bin/spark:
    drained -> stops; busy -> aborts without stopping; partial metrics -> aborts; already
    stopped -> skips.
@@ -69,6 +70,7 @@ HASHED = {
     "PROBE_PREFILL": "probe_screen/prefill_weave.py",
     "PROBE_WEAVE": "probe_screen/weave_probe.py",
     "SCREEN_SCHED": "screen/scheduler.py",
+    "DIAG": "tp4-switched-s1-weave-diag-dev.json",
 }
 
 
@@ -135,10 +137,10 @@ def static(text: str) -> None:
         + (f"; naked: {naked[:3]}" if naked else ""),
     )
     boots = [line for line in lines if "scripts/boot-arm.sh" in line and "tp4-switched-" in line]
-    check(len(boots) == 3 and all("</dev/null" in line for line in boots), f"3 boot-arm.sh command lines (got {len(boots)})")
-    check("controlA" in "\n".join(boots) and "weaveB" in "\n".join(boots) and "weaveC" in "\n".join(boots), "boot-arm labels controlA/weaveB/weaveC present")
+    check(len(boots) == 4 and all("</dev/null" in line for line in boots), f"4 boot-arm.sh command lines (got {len(boots)})")
+    check(all(label in "\n".join(boots) for label in ("controlA", "weaveB", "weaveC", "weaveDiag")), "boot-arm labels controlA/weaveB/weaveC/weaveDiag present")
     drivers = [line for line in lines if "scripts/weave_probe_driver.py" in line and line.strip().startswith("python3")]
-    check(len(drivers) == 3, f"3 weave_probe_driver.py commands (got {len(drivers)})")
+    check(len(drivers) == 4, f"4 weave_probe_driver.py commands (got {len(drivers)})")
     reports = [line for line in lines if "scripts/weave_probe_report.py" in line and line.strip().startswith("python3")]
     check(len(reports) == 1, f"1 weave_probe_report.py command (got {len(reports)})")
     sudo = [line.strip() for line in lines if re.search(r"(^|[;&|]\s*)sudo\b", line) and not line.lstrip().startswith("#")]
@@ -176,9 +178,51 @@ def static(text: str) -> None:
         "只探针不升",
         "HOLD_END",
         "只有窗口能答",
+        "CUDA_LAUNCH_BLOCKING=1",
+        "tp4-switched-s1-weave-diag-dev.json",
+        "5.3 诊断启动（仅当 5.2 的长提示词崩溃时执行）",
+        "failed-",
+        "first-error",
         PACK_BASE,
     ):
         check(needle in text, f"the brief carries: {needle}")
+    six_at = text.find("## 6. 恢复生产")
+    check(six_at >= 0, "the brief has section 6 restore")
+    prefix = text[:six_at] if six_at >= 0 else ""
+    forensics_blocks = [
+        block for block in re.findall(r"```sh\n(.*?)\n```", prefix, re.S)
+        if "docker cp spark-ds41f:/tmp" in block and "first-error.txt" in block
+    ]
+    check(bool(forensics_blocks), "failure forensics block exists before section 6")
+    if forensics_blocks:
+        fb = forensics_blocks[0]
+        check("for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do" in fb, "forensics block loops over all four nodes")
+        check(
+            "docker logs spark-ds41f > ~/rt1218s1/failed-" in fb
+            and ".log 2>&1" in fb
+            and ("H=$(hostname)" in fb or "$(hostname)" in fb),
+            "forensics block writes four-node docker logs to failed-<arm>-<hostname>.log",
+        )
+        check("docker cp spark-ds41f:/tmp" in fb, "forensics block copies the container /tmp directory")
+        check("failed-$FAIL_ARM-first-error.txt" in fb, "forensics block writes failed-<arm>-first-error.txt")
+        check(re.search(r"Traceback\|CUDA error\|Xid", fb) is not None, "forensics block finds the first Traceback/CUDA error/Xid")
+        check(
+            "first - 40" in fb and "first + 40" in fb,
+            "forensics block extracts 40 lines before and after the first error",
+        )
+    post = text[six_at:] if six_at >= 0 else ""
+    check("scp" in post and "failed-" in post, "section 7 scps the failed-* logs to the Mac after restore")
+    diag_at = text.find("### 5.3 诊断启动（仅当 5.2 的长提示词崩溃时执行）")
+    diag_end = text.find("### 5.4 Boot C")
+    diag_text = text[diag_at:diag_end] if diag_at >= 0 and diag_end > diag_at else ""
+    check(
+        bool(diag_text)
+        and "tp4-switched-s1-weave-diag-dev.json" in diag_text
+        and "CUDA_LAUNCH_BLOCKING=1" in diag_text
+        and "weave_probe_driver.py" in diag_text
+        and "weaveDiag" in diag_text,
+        "5.3 diagnostic boot section sits between 5.2 and 5.4 with diag arm, env and driver",
+    )
     check("@@" not in text and "__H_" not in text, "no unreplaced placeholder remains")
     for key, rel in HASHED.items():
         digest = hashlib.sha256((EXP / rel).read_bytes()).hexdigest()
@@ -280,10 +324,12 @@ def boot_facts(arm: str, image: str, *, mode: str = "probe", reused_false: bool 
 def simulate_boot_gate() -> None:
     ctrl = f"experiments/{NAME}/tp4-switched-control-dev.json"
     probe_arm = f"experiments/{NAME}/tp4-switched-s1-weave-probe-dev.json"
+    diag_arm = f"experiments/{NAME}/tp4-switched-s1-weave-diag-dev.json"
     image = "spark-ds41f:copy31-image-1"
     cases = [
         ("good_control", ctrl, image, "1", "control", boot_facts(ctrl, image, mode="control"), 0, True),
         ("good_probe", probe_arm, image, "1", "probe", boot_facts(probe_arm, image, mode="probe"), 0, True),
+        ("good_diag", diag_arm, image, "1", "probe", boot_facts(diag_arm, image, mode="probe"), 0, True),
         ("reused_false", probe_arm, image, "1", "probe", boot_facts(probe_arm, image, mode="probe", reused_false=True), 3, False),
         ("wrong_image", probe_arm, image, "1", "probe", boot_facts(probe_arm, image, mode="probe", image_override="spark-ds41f:s1-weave-1"), 5, False),
         ("missing_dev", probe_arm, image, "1", "probe", boot_facts(probe_arm, image, mode="probe", dev="0"), 6, False),
@@ -350,10 +396,11 @@ def make_probe_records(directory: Path) -> None:
             {"kind": "weave_slice", "slice": [20, 40], "index": 1, "cg_mode": "NONE", "rows": 8192, "reqs": 1, "ms": 350.0},
         ],
         "e3_layers": [
-            {"slice": [0, 20], "early": False, "sum_ms": 300.0,
-             "layers": [{"layer": i, "ms": 15.0} for i in range(0, 20)]},
-            {"slice": [20, 40], "early": False, "sum_ms": 350.0,
-             "layers": [{"layer": i, "ms": 17.5} for i in range(20, 40)]},
+            {"slice": [0, 20], "layer": i, "ms": 15.0, "early": False}
+            for i in range(0, 20)
+        ] + [
+            {"slice": [20, 40], "layer": i, "ms": 17.5, "early": False}
+            for i in range(20, 40)
         ],
         "e3_prepare_global_kv": [{"rows": 8192, "ms": 120.0}],
         "e4_slices": [
@@ -626,6 +673,7 @@ def facts() -> None:
         prod = render(["--cluster-config", "config/cluster.json", "--shape", "tp4-switched-eb1a"])
         ctrl = render(["--cluster-config", f"experiments/{NAME}/tp4-switched-control-dev.json"])
         probe = render(["--cluster-config", f"experiments/{NAME}/tp4-switched-s1-weave-probe-dev.json"])
+        diag = render(["--cluster-config", f"experiments/{NAME}/tp4-switched-s1-weave-diag-dev.json"])
         overlay = render(["--cluster-config", f"experiments/{NAME}/tp4-switched-s1-weave-dev.json"])
         cand = render(["--cluster-config", f"experiments/{NAME}/tp4-switched-s1-weave.json"])
         ctrl_diff = (ctrl - prod) + (prod - ctrl)
@@ -646,10 +694,15 @@ def facts() -> None:
                                   "--env", "--volume"} | probe_vols
               and len(probe_vols) == 13,
               f"probe arm render diff vs control is only 13 bind mounts + weave/probe env ({len(probe_vols)} mounts)")
+        diag_diff = (diag - probe) + (probe - diag)
+        check(set(diag_diff) == {"CUDA_LAUNCH_BLOCKING=1", "--env"}
+              and diag_diff["CUDA_LAUNCH_BLOCKING=1"] == 1 and diag_diff["--env"] == 1,
+              f"diag arm render diff vs probe is only CUDA_LAUNCH_BLOCKING=1 + one --env: {sorted(diag_diff)}")
         for label, arm in (
             ("control-dev", f"experiments/{NAME}/tp4-switched-control-dev.json"),
             ("s1-weave-dev", f"experiments/{NAME}/tp4-switched-s1-weave-dev.json"),
             ("s1-weave-probe-dev", f"experiments/{NAME}/tp4-switched-s1-weave-probe-dev.json"),
+            ("s1-weave-diag-dev", f"experiments/{NAME}/tp4-switched-s1-weave-diag-dev.json"),
             ("s1-weave", f"experiments/{NAME}/tp4-switched-s1-weave.json"),
         ):
             r = run(["./bin/spark", "--cluster-config", arm, "doctor"], cwd=REPO)
@@ -659,7 +712,8 @@ def facts() -> None:
         check(True, "config/nodes-switched.local.json absent: render/doctor checks skipped")
     rows = re.findall(r"^\| [\d.\-]+ \| [^|]+ \| (\d+) \|", BRIEF.read_text(), re.M)
     total = sum(int(x) for x in rows)
-    check(total == 72, f"timetable rows sum to {total} (72 expected)")
+    check(total == 84, f"timetable rows sum to {total} (84 expected incl. 12-min diagnostic row)")
+    check("| 5.3 | 诊断启动" in BRIEF.read_text(), "timetable carries the 5.3 diagnostic row")
     check('WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-120}"' in BRIEF.read_text(), "hard line defaults to 120")
 
 
