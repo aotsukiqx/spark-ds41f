@@ -1,0 +1,107 @@
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+START health {'returncode': 0, 'http_code': '200', 'stderr': ''} nvidia 2197 MHz, 50
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+WARMUP 10 calls each
+=== GROUP forward order=AB n=30 ===
+PAIR forward 00 AB a=15180.16 b=15618.78 diff=+438.62
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "forward_pair_0"}
+PAIR forward 01 AB a=15590.62 b=15737.86 diff=+147.23
+PAIR forward 02 AB a=15599.65 b=15590.40 diff=-9.25
+PAIR forward 03 AB a=14754.85 b=15634.18 diff=+879.33
+PAIR forward 04 AB a=14807.62 b=14719.04 diff=-88.58
+NVIDIA forward 4 2197 MHz, 50
+PAIR forward 05 AB a=14873.73 b=15524.83 diff=+651.10
+PAIR forward 06 AB a=14789.22 b=15585.63 diff=+796.42
+PAIR forward 07 AB a=14760.42 b=15631.36 diff=+870.94
+PAIR forward 08 AB a=14769.89 b=15432.96 diff=+663.07
+PAIR forward 09 AB a=14782.02 b=15515.55 diff=+733.54
+NVIDIA forward 9 2197 MHz, 50
+PAIR forward 10 AB a=14766.62 b=15616.90 diff=+850.27
+PAIR forward 11 AB a=14796.26 b=15782.27 diff=+986.02
+PAIR forward 12 AB a=15633.70 b=15637.25 diff=+3.55
+PAIR forward 13 AB a=14821.60 b=15257.66 diff=+436.06
+PAIR forward 14 AB a=14754.21 b=14750.08 diff=-4.13
+NVIDIA forward 14 2210 MHz, 55
+PAIR forward 15 AB a=14832.22 b=15619.42 diff=+787.20
+PAIR forward 16 AB a=14828.96 b=14746.05 diff=-82.91
+PAIR forward 17 AB a=15602.56 b=15644.83 diff=+42.27
+PAIR forward 18 AB a=14816.35 b=15597.18 diff=+780.83
+PAIR forward 19 AB a=14745.54 b=14732.00 diff=-13.54
+NVIDIA forward 19 2210 MHz, 55
+PAIR forward 20 AB a=14789.95 b=15645.38 diff=+855.42
+PAIR forward 21 AB a=14827.26 b=14737.95 diff=-89.31
+PAIR forward 22 AB a=14798.24 b=15625.89 diff=+827.65
+PAIR forward 23 AB a=15304.29 b=15855.07 diff=+550.78
+PAIR forward 24 AB a=14791.14 b=15543.01 diff=+751.87
+NVIDIA forward 24 2210 MHz, 55
+PAIR forward 25 AB a=15598.05 b=15619.62 diff=+21.57
+PAIR forward 26 AB a=15121.44 b=14731.62 diff=-389.82
+PAIR forward 27 AB a=15647.52 b=15607.33 diff=-40.19
+PAIR forward 28 AB a=14806.62 b=15582.69 diff=+776.06
+PAIR forward 29 AB a=14759.42 b=14730.59 diff=-28.83
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "forward_pair_29"}
+NVIDIA forward 29 2197 MHz, 51
+=== GROUP reverse order=BA n=30 ===
+PAIR reverse 00 BA a=15490.62 b=14903.04 diff=-587.58
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "reverse_pair_0"}
+PAIR reverse 01 BA a=16276.77 b=14931.04 diff=-1345.73
+PAIR reverse 02 BA a=15588.86 b=14805.09 diff=-783.78
+PAIR reverse 03 BA a=14895.36 b=15623.94 diff=+728.58
+PAIR reverse 04 BA a=14815.97 b=15683.81 diff=+867.84
+NVIDIA reverse 4 2197 MHz, 51
+PAIR reverse 05 BA a=14895.39 b=15544.99 diff=+649.60
+PAIR reverse 06 BA a=15632.16 b=14913.25 diff=-718.91
+PAIR reverse 07 BA a=14757.82 b=15706.88 diff=+949.06
+PAIR reverse 08 BA a=15147.17 b=15607.78 diff=+460.61
+PAIR reverse 09 BA a=14800.38 b=15641.73 diff=+841.34
+NVIDIA reverse 9 2197 MHz, 51
+PAIR reverse 10 BA a=14884.67 b=15500.16 diff=+615.49
+PAIR reverse 11 BA a=15611.33 b=15045.66 diff=-565.66
+PAIR reverse 12 BA a=15676.42 b=15572.99 diff=-103.42
+PAIR reverse 13 BA a=15053.28 b=15692.00 diff=+638.72
+PAIR reverse 14 BA a=14785.18 b=15598.27 diff=+813.09
+NVIDIA reverse 14 2210 MHz, 56
+PAIR reverse 15 BA a=14763.36 b=15689.18 diff=+925.82
+PAIR reverse 16 BA a=15522.08 b=14881.06 diff=-641.02
+PAIR reverse 17 BA a=15636.03 b=14784.38 diff=-851.65
+PAIR reverse 18 BA a=15536.10 b=15672.35 diff=+136.26
+PAIR reverse 19 BA a=14894.43 b=15616.29 diff=+721.86
+NVIDIA reverse 19 2210 MHz, 56
+PAIR reverse 20 BA a=14804.51 b=15697.09 diff=+892.58
+PAIR reverse 21 BA a=14791.17 b=15665.18 diff=+874.02
+PAIR reverse 22 BA a=15125.95 b=15284.64 diff=+158.69
+PAIR reverse 23 BA a=15588.00 b=15111.94 diff=-476.06
+PAIR reverse 24 BA a=15567.52 b=15610.40 diff=+42.88
+NVIDIA reverse 24 2210 MHz, 56
+PAIR reverse 25 BA a=15361.31 b=15714.21 diff=+352.90
+PAIR reverse 26 BA a=14886.94 b=15693.28 diff=+806.34
+PAIR reverse 27 BA a=14751.46 b=15627.74 diff=+876.29
+PAIR reverse 28 BA a=15447.04 b=14827.68 diff=-619.36
+PAIR reverse 29 BA a=14778.94 b=14812.26 diff=+33.31
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "reverse_pair_29"}
+NVIDIA reverse 29 2197 MHz, 51
+wrote /work/out/step2_interleave.json
+SUMMARY forward {"baseline_max_us": 15647.520065307617, "baseline_mean_us": 14998.337046305338, "baseline_median_us": 14811.984062194824, "baseline_min_us": 14745.535850524902, "candidate_max_us": 15855.072021484375, "candidate_mean_us": 15401.779174804688, "candidate_median_us": 15593.791961669922, "candidate_min_us": 14719.039916992188, "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218", "conclusion": "candidate_slower", "count_diff_negative_b_faster": 9, "count_diff_positive_b_slower": 21, "count_diff_zero": 0, "diff_us_ci95_bootstrap_hi": 763.9679908752441, "diff_us_ci95_bootstrap_lo": 12.559890747070312, "diff_us_max": 986.0162734985352, "diff_us_mean": 403.44212849934894, "diff_us_median": 494.7042465209961, "diff_us_min": -389.82391357421875, "n_pairs": 30, "ratio_candidate_median_over_baseline_median": 1.052782118600204, "ratio_paired_median": 1.032704852498807}
+SUMMARY reverse {"baseline_max_us": 16276.76773071289, "baseline_mean_us": 15192.208035786947, "baseline_median_us": 15089.615821838379, "baseline_min_us": 14751.456260681152, "candidate_max_us": 15714.207649230957, "candidate_mean_us": 15381.943480173746, "candidate_median_us": 15603.024005889893, "candidate_min_us": 14784.383773803711, "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218", "conclusion": "tie", "count_diff_negative_b_faster": 10, "count_diff_positive_b_slower": 20, "count_diff_zero": 0, "diff_us_ci95_bootstrap_hi": 725.2159118652344, "diff_us_ci95_bootstrap_lo": -35.056114196777344, "diff_us_max": 949.0556716918945, "diff_us_mean": 189.73544438680014, "diff_us_median": 406.7516326904297, "diff_us_min": -1345.7279205322266, "n_pairs": 30, "ratio_candidate_median_over_baseline_median": 1.0340239400468028, "ratio_paired_median": 1.0266909209693047}
+SUMMARY combined {"baseline_max_us": 16276.76773071289, "baseline_mean_us": 15095.272541046143, "baseline_median_us": 14879.199981689453, "baseline_min_us": 14745.535850524902, "candidate_max_us": 15855.072021484375, "candidate_mean_us": 15391.861327489218, "candidate_median_us": 15597.728252410889, "candidate_min_us": 14719.039916992188, "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218", "conclusion": "candidate_slower", "count_diff_negative_b_faster": 19, "count_diff_positive_b_slower": 41, "count_diff_zero": 0, "diff_us_ci95_bootstrap_hi": 721.8561172485352, "diff_us_ci95_bootstrap_lo": 42.27161407470703, "diff_us_max": 986.0162734985352, "diff_us_mean": 296.5887864430745, "diff_us_median": 449.6159553527832, "diff_us_min": -1345.7279205322266, "n_pairs": 60, "ratio_candidate_median_over_baseline_median": 1.0482907865749278, "ratio_paired_median": 1.029914825402575}
+ORDER_CONSISTENCY {"directions_agree": false, "forward_conclusion": "candidate_slower", "note": "order_effect_not_excluded", "reverse_conclusion": "tie"}
+DONE elapsed_s 15.700773477554321
