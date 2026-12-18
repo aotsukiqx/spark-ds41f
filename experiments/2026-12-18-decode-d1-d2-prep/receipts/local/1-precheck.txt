@@ -1,0 +1,54 @@
+2026-12-17T19:35:39Z
+NO HOLD
+NO REQUEST
+== spark-eb1a up up 2 weeks, 6 days, 21 hours, 59 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 21 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-17T19:14:21.088558817Z profile config/cluster.json
+bind /home/colin/nvmodels/spark-ds41f/cache:/cache:rw /home/colin/nvmodels:/hub:ro 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+0
+48
+== spark-141e up up 2 weeks, 6 days, 21 hours, 59 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 21 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-17T19:14:20.31723735Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+0
+52
+== spark-a89f up up 2 weeks, 6 days, 21 hours, 59 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 21 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-17T19:14:20.273127664Z profile config/cluster.json
+bind /home/colin/nvmodels/spark-ds41f/cache:/cache:rw /home/colin/nvmodels:/hub:ro 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+0
+50
+== spark-2fe7 up up 2 weeks, 6 days, 21 hours, 59 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 21 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-17T19:14:20.440522441Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+0
+50
+health 200
+models 200
+"root":"/hub/DeepSeek-V4.1-Flash-1214"
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+inactive
+spark-eb1a no probe process
+spark-141e no probe process
+spark-a89f no probe process
+spark-2fe7 no probe process
+/dev/nvme0n1p2  3.7T  1.6T  2.0T  44% /

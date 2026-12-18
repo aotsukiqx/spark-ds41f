@@ -1,0 +1,42 @@
+{
+  "name": "screen-decode-d1-d2-eb1a",
+  "version": 1,
+  "description": "Short screening suite for the spark-eb1a site (16 sequences, context 716,800, copy31 production configuration): the engine grid (decode step times), c16 closed-loop decode throughput and real-text prefill at 32K / 131K / 262K (three repeats) - the same steps and arguments as config/suites/release-eb1a.json's grid, c16 and prefill, without model, c8, poisson or stalls. Its grid needs the dev-mode collective RPC, so it runs on the dev arms. About 16-18 minutes a boot.",
+  "steps": [
+    {
+      "id": "grid",
+      "command": "engine",
+      "args": {
+        "replays": 100,
+        "settle": 1
+      }
+    },
+    {
+      "id": "c16",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 16,
+        "warmup": 60,
+        "duration": 300,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prefill",
+      "command": "prefill",
+      "args": {
+        "sizes": [
+          32768,
+          131072,
+          262144
+        ],
+        "repeats": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "notes": "D1+D2 candidate image arm in dev mode (VLLM_SERVER_DEV_MODE=1) so the screening suite's engine grid step can run; same image and config as tp4-switched-d1-d2.json.",
+  "extends": {
+    "config": "experiments/2026-12-18-decode-d1-d2-prep/tp4-switched-d1-d2.json"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}

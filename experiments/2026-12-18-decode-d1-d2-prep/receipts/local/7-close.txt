@@ -1,0 +1,18 @@
+2026-12-17T22:06:24Z
+== hold removal ==
+hold.py pids before: 3756764
+hold.py alive after: 0
+ls: cannot access '/home/colin/spark-hold.json': No such file or directory
+spark-hold.json removed
+== watchdog ==
+inactive
+== engram lines after restore ==
+spark-eb1a reused_true=2 written_zero=2 written_positive=0 reused_false=0 head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e reused_true=2 written_zero=2 written_positive=0 reused_false=0 head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f reused_true=2 written_zero=2 written_positive=0 reused_false=0 head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 reused_true=2 written_zero=2 written_positive=0 reused_false=0 head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+== final health ==
+health 200
+"root":"/hub/DeepSeek-V4.1-Flash-1214"
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0

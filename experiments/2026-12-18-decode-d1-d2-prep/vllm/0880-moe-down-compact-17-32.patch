@@ -1,0 +1,724 @@
+From 6fc9ee705df2bc589741cc9e58bea45e8e1d39e8 Mon Sep 17 00:00:00 2001
+From: Christopher Owen <3221756+christopherowen@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 03:27:12 +0800
+Subject: [PATCH] perf(dsv41,moe): fuse down projection and route sum for
+ 17..32 rows
+
+grouped_fp8_fp4_gemm's down pass writes each tile's live rows to the global layout buffer and moe_combine_v41 reads them back in a second launch. For 17..32 rows every route has its own 16-row tile (copy31's raised draft cap makes those calls common), so the two kernels materialize and re-read rows * topk * N BF16 values through global memory and pay a combine launch per layer.
+
+Add moe_down_compact_v41: one CTA per 128-column output block walks the live dispatch tiles in expert-id order, runs the same coded-scale K pipeline and writes each live route's BF16 row into a disjoint shared slot slots[token, slot]. One barrier, then each thread folds one output column over the token's route slots in slot order in FP32, adds the shared expert row in FP32 when present and rounds once to BF16. MoeExpertsV41Plan selects it for 17..32-row calls (compact_down_17_32, default True) when narrow codes, BF16 output and down_num_stages=2 hold; other rows keep the grouped down GEMM. The candidate window's determinism gate and moe.py tests (M = 8, 17, 24, 31, 32) compare it bit for bit against the old path.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354 with the spark-ds41f site series through 0876.
+Rationale: 17..32-row decode calls are common with copy31 and have no dedicated path; fusing the down projection with the route sum removes the global route-output round trip and the combine launch while keeping the exact slot-order FP32 fold.
+Quality: arithmetic and fold order unchanged; outputs must be bit-identical to grouped down + moe_combine_v41, checked by tests/kernels/moe/test_deepseek_v41_tilelang_moe.py and the window determinism gate.
+Tests: tests/kernels/moe/test_deepseek_v41_tilelang_moe.py adds test_moe_experts_compact_down_matches_old_path (M = 8, 17, 24, 31, 32, with and without shared rows) and test_moe_experts_compact_down_selection; tests/kernels/deepseek_v41_pdl_sources.py lists moe_down_compact in CHAIN.
+Upstream status: local candidate, not submitted.
+---
+ tests/kernels/deepseek_v41_pdl_sources.py     |   1 +
+ .../moe/test_deepseek_v41_tilelang_moe.py     |  46 ++
+ vllm/models/deepseek_v4_1/tilelang/moe.py     | 562 +++++++++++++++++-
+ 3 files changed, 596 insertions(+), 13 deletions(-)
+
+diff --git a/tests/kernels/deepseek_v41_pdl_sources.py b/tests/kernels/deepseek_v41_pdl_sources.py
+index 2fb24f8..adf6985 100644
+--- a/tests/kernels/deepseek_v41_pdl_sources.py
++++ b/tests/kernels/deepseek_v41_pdl_sources.py
+@@ -80,6 +80,7 @@ CHAIN = {
+     "mhc_project_streams",
+     "moe_combine",
+     "moe_dispatch",
++    "moe_down_compact",
+     "moe_grouped_fp8_fp4_gemm",
+     "moe_swiglu_cast_kernel",
+     "oneshot_allgather",
+diff --git a/tests/kernels/moe/test_deepseek_v41_tilelang_moe.py b/tests/kernels/moe/test_deepseek_v41_tilelang_moe.py
+index 03c8a4d..a0ec371 100644
+--- a/tests/kernels/moe/test_deepseek_v41_tilelang_moe.py
++++ b/tests/kernels/moe/test_deepseek_v41_tilelang_moe.py
+@@ -1000,3 +1000,49 @@ def test_grouped_fp8_fp4_gemm_unswizzled_tma_evict_first():
+     assert "EVICT_FIRST" not in swizzled_src
+     assert "tl::tma_load(B_desc," in normal_src
+     assert "EVICT_FIRST" not in normal_src
++
++
++@pytest.mark.parametrize("rows", [8, 17, 24, 31, 32])
++@pytest.mark.parametrize("with_shared", [False, True])
++def test_moe_experts_compact_down_matches_old_path(rows, with_shared):
++    """The fused 17..32-row down+combine kernel gives the old grouped down GEMM
++    plus ``moe_combine_v41``'s bits, with and without the shared expert row."""
++    w13_packed, w13_sf, _ = _experts(32, 2 * 576, 384, 1)
++    w2_packed, w2_sf, _ = _experts(32, 384, 576, 2)
++    plans = {
++        compact: _plan(
++            32, 6, 384, 576, swiglu_limit=LIMIT, compact_down_17_32=compact
++        )
++        for compact in (True, False)
++    }
++    weights = plans[True].prepare_weights(w13_packed, w13_sf, w2_packed, w2_sf)
++    x = (torch.randn((rows, 384), generator=_gen(3), device=DEVICE) * 0.5).bfloat16()
++    ids, route_weights = _routes(rows, 32, 6, 4, torch.int32)
++    shared = (
++        torch.randn((rows, 384), generator=_gen(5), device=DEVICE).bfloat16()
++        if with_shared
++        else None
++    )
++    outs = {}
++    for compact, plan in plans.items():
++        out = torch.empty((rows, 384), dtype=torch.bfloat16, device=DEVICE)
++        plan.run(cast_mxfp8(x), ids, route_weights, weights, out, shared=shared)
++        outs[compact] = out
++    assert torch.equal(outs[True].view(torch.int16), outs[False].view(torch.int16))
++
++
++def test_moe_experts_compact_down_selection():
++    """Only 17..32-row calls with a BF16 output and the fused plan take the compact
++    kernel; 16 and 33 rows keep the grouped down path."""
++    plan = _plan(32, 6, 384, 576, swiglu_limit=LIMIT)
++    calls = plan.kernels()
++    assert "compact_down" in calls and "compact_down_shared" in calls
++    out = torch.empty((17, 384), dtype=torch.bfloat16, device=DEVICE)
++    assert plan._compact_down_supported()
++    assert plan._compact_down_eligible(17, out)
++    assert not plan._compact_down_eligible(8, out)
++    assert not plan._compact_down_eligible(33, torch.empty((33, 384), dtype=torch.bfloat16, device=DEVICE))
++    assert not plan._compact_down_eligible(17, out.float())
++    off = _plan(32, 6, 384, 576, swiglu_limit=LIMIT, compact_down_17_32=False)
++    assert "compact_down" not in off.kernels()
++    assert not off._compact_down_eligible(17, out)
+diff --git a/vllm/models/deepseek_v4_1/tilelang/moe.py b/vllm/models/deepseek_v4_1/tilelang/moe.py
+index 0b6e29c..296340c 100644
+--- a/vllm/models/deepseek_v4_1/tilelang/moe.py
++++ b/vllm/models/deepseek_v4_1/tilelang/moe.py
+@@ -1601,6 +1601,439 @@ def grouped_fp8_fp4_gemm(
+     return moe_grouped_fp8_fp4_gemm
+ 
+ 
++@tilelang.jit(
++    pass_configs={
++        tilelang.PassConfigKey.TL_DISABLE_WARP_SPECIALIZED: True,
++        tilelang.PassConfigKey.TL_DISABLE_THREAD_STORAGE_SYNC: True,
++        tilelang.PassConfigKey.TL_DISABLE_SAFE_MEMORY_ACCESS: True,
++    },
++)
++def moe_down_compact_v41(
++    num_experts: int,
++    N: int,
++    K: int,
++    topk: int = 6,
++    block_M: int = 16,
++    block_N: int = 128,
++    num_stages: int = 2,
++    threads: int = 128,
++    shared: bool = False,
++    compact_rows: int = 32,
++):
++    """Down projection and route sum in one kernel for 17..32-row calls.
++
++    ``grouped_fp8_fp4_gemm``'s down pass writes each tile's live rows to the
++    global ``[layout_rows, N]`` buffer and ``moe_combine_v41`` reads them back
++    in a second launch. For 17..32 rows that layout is up to 32 * topk route
++    rows, each padded to a 16-row tile, so the two kernels materialize and
++    re-read ``rows * topk * N`` BF16 values through global memory.
++
++    Here one CTA owns a 128-column output block. It walks the live expert tiles
++    in dispatch order (ascending expert id), computes each tile's 16 x 128
++    down tile with the same K pipeline and scale-code expansion as
++    ``grouped_fp8_fp4_gemm``, and writes every live route's BF16 row into its
++    own shared slot ``slots[token, slot]`` -- disjoint per (token, route slot),
++    because each route is written by exactly one tile. After the tile loop one
++    barrier orders the slot writes, and each thread folds one output column over
++    the token's route slots in slot order in FP32, adds the shared expert's
++    BF16 row (when ``shared``) in FP32, and rounds once to BF16. That is
++    ``moe_combine_v41``'s exact arithmetic and slot order, so every output is
++    bit-identical to the grouped down GEMM followed by the combine.
++
++    ``A`` is the fused SwiGLU output at layout rows; ``Order`` maps a live
++    layout row to its route index ``token * topk + slot``. ``NumTiles`` is the
++    dispatch layout's live tile count. Must be launched with ``block_M = 16``,
++    ``block_N = 128``, ``threads = 128`` and rows <= ``compact_rows``.
++    """
++    assert block_M == 16 and block_N == 128 and threads == block_N
++    assert num_stages >= 2 and N % block_N == 0 and topk >= 1
++    assert compact_rows >= 32
++    block_K = FP4_TMA_K
++    tail = K % block_K
++    k_full = K // block_K
++    assert tail in (0, 64) and k_full >= 1, "K must be a multiple of 64, at least 128"
++    k_blocks = k_full + (tail > 0)
++    n_blocks = N // block_N
++    tiles = T.dynamic("tiles")
++    a_rows = tiles * block_M
++    accum_dtype = T.float32
++    sf_words = scale_words(K)
++    row_segments = block_K // 16
++    a_segments = block_M * row_segments
++    a_copies = tilelang.cdiv(a_segments, threads)
++    sfa_copies = tilelang.cdiv(block_M, threads)
++    sfb_copies = tilelang.cdiv(block_N, threads)
++    tail_groups = tail // 16
++    bt_copies = tilelang.cdiv(block_N * tail_groups, threads)
++    stages = num_stages
++    code_rows = T.dynamic("code_rows")
++    b_shape = (num_experts * n_blocks * k_full, block_N, block_K)
++    bt_shape = (num_experts * n_blocks, block_N, tail // 2)
++    code_chunks = block_N * 2 // 16
++    code_chunks8 = block_N // 16
++    assert block_N % 16 == 0 and code_chunks8 <= threads and code_chunks <= threads
++    M = T.dynamic("M")
++
++    @T.macro
++    def tma_weight_tile(B, B_shared, loaded, expert, bx, ko, s):
++        tile = (expert * n_blocks + bx) * k_full + ko
++        T.tma_copy(
++            B[tile : tile + 1, 0:block_N, 0:block_K],
++            B_shared[s : s + 1, :, :],
++            barrier=loaded[s],
++            eviction_policy="evict_first",
++        )
++
++    @T.macro
++    def load_weight_tile(
++        B, BT, SFB, B_shared, sf_dest, loaded, expert, bx, tx, ko, s,
++        SFB8, SFC8, Narrow_flag, code_base,
++    ):  # fmt: skip
++        if ko < k_full:
++            tma_weight_tile(B, B_shared, loaded, expert, bx, ko, s)
++        if BT is not None:  # noqa: SIM102
++            if ko == k_full:
++                for c in T.unroll(bt_copies):
++                    e = c * threads + tx
++                    if e < block_N * tail_groups:
++                        n = e // tail_groups
++                        g = e % tail_groups
++                        T.ptx_cp_async(
++                            T.access_ptr(B_shared[s, n, g * 16], "w", 8),
++                            T.access_ptr(
++                                BT[expert * n_blocks + bx, n, g * 8], "r", 8
++                            ),
++                            8,
++                        )
++        if Narrow_flag != 0:
++            if tx < code_chunks8:
++                T.ptx_cp_async(
++                    T.access_ptr(SFC8[s, tx * 16], "w", 16),
++                    T.access_ptr(SFB8[code_base + ko, tx * 16], "r", 16),
++                    16,
++                )
++        else:
++            if tx < code_chunks:
++                T.ptx_cp_async(
++                    T.access_ptr(sf_dest[s, tx * 8], "w", 8),
++                    T.access_ptr(
++                        SFB[
++                            code_base + 2 * ko + tx // code_chunks8,
++                            (tx % code_chunks8) * 8,
++                        ],
++                        "r",
++                        8,
++                    ),
++                    8,
++                )
++
++    @T.macro
++    def load_act_tile(
++        A, SFA, A_shared, SFA_shared, a_row, sfa_row, loaded, tx, ko, s
++    ):  # fmt: skip
++        columns = T.if_then_else(ko < k_full, row_segments, tail_groups)
++        for c in T.unroll(a_copies):
++            e = c * threads + tx
++            if e < a_segments and e % row_segments < columns:
++                T.ptx_cp_async(
++                    T.access_ptr(
++                        A_shared[s, e // row_segments, e % row_segments * 16],
++                        "w",
++                        16,
++                    ),
++                    T.access_ptr(
++                        A[T.max(a_row[c], 0), ko * block_K + e % row_segments * 16],
++                        "r",
++                        16,
++                    ),
++                    16,
++                    a_row[c] >= 0,
++                )
++        for c in T.unroll(sfa_copies):
++            i = c * threads + tx
++            if i < block_M:
++                T.ptx_cp_async(
++                    T.access_ptr(SFA_shared[s, i, 0], "w", 1),
++                    T.access_ptr(SFA[T.max(sfa_row[c], 0), ko], "r", 1),
++                    1,
++                    sfa_row[c] >= 0,
++                )
++        cp_async_barrier_noinc(loaded[s])
++
++    @T.macro
++    def load_k_tile(
++        A, SFA, B, BT, SFB, SFB8, SFC8, A_shared, B_shared, SFA_shared,
++        sf_dest, a_row, sfa_row, loaded, expert, bx, tx, ko, s,
++        Narrow_flag, code_base,
++    ):  # fmt: skip
++        load_weight_tile(
++            B, BT, SFB, B_shared, sf_dest, loaded, expert, bx, tx, ko, s,
++            SFB8, SFC8, Narrow_flag, code_base,
++        )
++        load_act_tile(
++            A, SFA, A_shared, SFA_shared, a_row, sfa_row, loaded, tx, ko, s
++        )
++
++    @T.macro
++    def expand_wide_sfb(SFC_shared, SFB_shared, base_word, s, j):
++        code = T.cast(SFC_shared[s, j], T.uint32)
++        SFB_shared[s, j, 0] = (
++            (code & T.uint32(0xF))
++            | ((code >> 4) & T.uint32(0xF)) << 8
++            | ((code >> 8) & T.uint32(0xF)) << 16
++            | ((code >> 12) & T.uint32(0xF)) << 24
++        ) + base_word
++
++    @T.macro
++    def mma_full_k_tile(A_shared, B_shared, C_local, SFA_shared, SFB_shared, s):
++        T.mma_gemm_blockscaled(
++            A_shared[s, :, :],
++            B_shared[s, :, :],
++            C_local,
++            SFA_shared[s, :, :],
++            SFB_shared[s, :, :],
++            transpose_B=True,
++            k_start=0,
++            sf_a_granularity_k=SF_BLOCK,
++            sf_b_granularity_k=SF_BLOCK,
++        )
++
++    @T.macro
++    def k_step(
++        A, SFA, B, BT, SFB, SFB8, SFC8, SFC_shared, A_shared, B_shared,
++        SFA_shared, SFB_shared, sf_dest, base_words, a_row, sfa_row, loaded,
++        expert, bx, tx, C_local, Narrow_flag, code_base, ko, s, phase, nxt_s,
++    ):  # fmt: skip
++        T.sync_threads()
++        nxt = ko + stages - 1
++        if nxt < k_blocks:
++            load_k_tile(
++                A, SFA, B, BT, SFB, SFB8, SFC8, A_shared, B_shared,
++                SFA_shared, sf_dest, a_row, sfa_row, loaded, expert, bx, tx,
++                nxt, nxt_s, Narrow_flag, code_base,
++            )
++        T.barrier_wait(loaded[s], phase)
++        for c in T.unroll(sfb_copies):
++            j = c * threads + tx
++            if j < block_N:
++                if Narrow_flag != 0:
++                    code8 = T.cast(SFC8[s, j], T.uint32)
++                    SFB_shared[s, j, 0] = (
++                        (code8 & T.uint32(0x3))
++                        | ((code8 >> 2) & T.uint32(0x3)) << 8
++                        | ((code8 >> 4) & T.uint32(0x3)) << 16
++                        | ((code8 >> 6) & T.uint32(0x3)) << 24
++                    ) + base_words[c]
++                else:
++                    expand_wide_sfb(SFC_shared, SFB_shared, base_words[c], s, j)
++        if block_M == 16 and sfb_copies == 1:
++            T.sync_warp()
++        else:
++            T.sync_threads()
++        if ko < k_full:
++            mma_full_k_tile(A_shared, B_shared, C_local, SFA_shared, SFB_shared, s)
++        if BT is not None:  # noqa: SIM102
++            if ko == k_full:
++                T.mma_gemm_blockscaled(
++                    A_shared[s, :, 0:tail],
++                    B_shared[s, :, 0:tail],
++                    C_local,
++                    SFA_shared[s, :, :],
++                    SFB_shared[s, :, :],
++                    transpose_B=True,
++                    k_start=0,
++                    sf_a_granularity_k=SF_BLOCK,
++                    sf_b_granularity_k=SF_BLOCK,
++                )
++
++    @T.macro
++    def body(
++        A, SFA, B, BT, SFB, SFB8, Narrow, SFBase, Order, TileExpert,
++        NumTiles, RoutePos, Shared, Out,
++    ):
++        with T.Kernel(n_blocks, threads=threads) as bx:
++            pdl.wait()
++            A_shared = T.alloc_shared((stages, block_M, block_K), T.float8_e4m3fn)
++            B_shared = T.alloc_shared(
++                (stages, block_N, block_K), T.float4_e2m1_unpacked
++            )
++            SFA_shared = T.alloc_shared((stages, block_M, 1), T.uint32)
++            SFB_shared = T.alloc_shared((stages, block_N, 1), T.uint32)
++            SFC_shared = T.alloc_shared((stages, block_N), T.uint16)
++            SFC8 = T.alloc_shared((stages, block_N), T.uint8)
++            rows_shared = T.alloc_shared((block_M,), T.int32)
++            row_token = T.alloc_shared((block_M,), T.int32)
++            row_slot = T.alloc_shared((block_M,), T.int32)
++            C_tile = T.alloc_shared((block_M, block_N), T.bfloat16)
++            # One BF16 slot per (token, route slot): disjoint writes across
++            # tiles, folded in slot order after one barrier.
++            slots = T.alloc_shared((compact_rows, topk, block_N), T.bfloat16)
++            a_row = T.alloc_local((a_copies,), T.int32)
++            sfa_row = T.alloc_local((sfa_copies,), T.int32)
++            base_words = T.alloc_local((sfb_copies,), T.uint32)
++            pos = T.alloc_local((topk,), T.int32)
++            C_local = T.alloc_fragment((block_M, block_N), accum_dtype)
++            acc = T.alloc_var(T.float32)
++            tx = T.get_thread_binding()
++            code_base = T.alloc_var(T.int32)
++            Narrow_flag = T.alloc_var(T.int32)
++            with T.sblock("gemm"):
++                loaded = T.alloc_barrier([threads] * stages)
++                sf_dest = SFC_shared
++                period = 2 * stages
++                full_groups = k_blocks // period
++                rem = k_blocks % period
++                q, r = divmod(k_blocks, stages)
++                n_tiles = NumTiles[0]
++                for t in T.serial(n_tiles):
++                    T.sync_threads()
++                    expert = TileExpert[t]
++                    for i in T.Parallel(block_M):
++                        route = Order[t * block_M + i]
++                        rows_shared[i] = T.if_then_else(
++                            route >= 0, t * block_M + i, -1
++                        )
++                        row_token[i] = T.if_then_else(
++                            route >= 0, route // topk, -1
++                        )
++                        row_slot[i] = T.if_then_else(
++                            route >= 0, route % topk, 0
++                        )
++                    T.clear(C_local)
++                    for c in T.unroll(sfb_copies):
++                        j = c * threads + tx
++                        if j < block_N:
++                            base_words[c] = T.cast(
++                                SFBase[expert, bx * block_N + j], T.uint32
++                            ) * T.uint32(0x01010101)
++                    code_base = T.cast(Narrow[expert], T.int32)
++                    Narrow_flag = code_base & 1
++                    code_base = (
++                        (code_base >> 1) * n_blocks + bx * (2 - Narrow_flag)
++                    ) * k_blocks
++                    T.sync_threads()
++                    for c in T.unroll(a_copies):
++                        a_row[c] = rows_shared[
++                            T.min((c * threads + tx) // row_segments, block_M - 1)
++                        ]
++                    for c in T.unroll(sfa_copies):
++                        sfa_row[c] = rows_shared[
++                            T.min(c * threads + tx, block_M - 1)
++                        ]
++                    for p in T.unroll(stages - 1):
++                        if p < k_blocks:
++                            load_k_tile(
++                                A, SFA, B, BT, SFB, SFB8, SFC8, A_shared,
++                                B_shared, SFA_shared, sf_dest, a_row, sfa_row,
++                                loaded, expert, bx, tx, p, p, Narrow_flag,
++                                code_base,
++                            )
++                    if full_groups > 0:
++                        for ko_outer in T.serial(full_groups):
++                            for ko_inner in T.unroll(period):
++                                ko = ko_outer * period + ko_inner
++                                s = ko_inner % stages
++                                uses_s = q + T.if_then_else(s < r, 1, 0)
++                                phase = (
++                                    (t * uses_s) + ko_inner // stages
++                                ) % 2
++                                k_step(
++                                    A, SFA, B, BT, SFB, SFB8, SFC8, SFC_shared,
++                                    A_shared, B_shared, SFA_shared, SFB_shared,
++                                    sf_dest, base_words, a_row, sfa_row, loaded,
++                                    expert, bx, tx, C_local, Narrow_flag,
++                                    code_base, ko, s, phase,
++                                    (ko_inner + stages - 1) % stages,
++                                )
++                    for ko_inner in T.unroll(rem):
++                        ko = full_groups * period + ko_inner
++                        s = ko % stages
++                        uses_s = q + T.if_then_else(s < r, 1, 0)
++                        phase = ((t * uses_s) + ko // stages) % 2
++                        k_step(
++                            A, SFA, B, BT, SFB, SFB8, SFC8, SFC_shared,
++                            A_shared, B_shared, SFA_shared, SFB_shared,
++                            sf_dest, base_words, a_row, sfa_row, loaded,
++                            expert, bx, tx, C_local, Narrow_flag, code_base,
++                            ko, s, phase, (ko + stages - 1) % stages,
++                        )
++                    for i, j in T.Parallel(block_M, block_N):
++                        if rows_shared[i] >= 0:
++                            C_tile[i, j] = T.cast(C_local[i, j], T.bfloat16)
++                    T.sync_threads()
++                    for i in T.unroll(block_M):
++                        if row_token[i] >= 0:
++                            slots[row_token[i], row_slot[i], tx] = C_tile[i, tx]
++                T.sync_threads()
++                for row in T.serial(M):
++                    for k in T.unroll(topk):
++                        pos[k] = RoutePos[row, k]
++                    acc = T.float32(0.0)
++                    for k in T.unroll(topk):
++                        if pos[k] >= 0:
++                            acc = acc + T.cast(slots[row, k, tx], T.float32)
++                    if shared:
++                        acc = acc + T.cast(
++                            Shared[row, bx * block_N + tx], T.float32
++                        )
++                    Out[row, bx * block_N + tx] = T.cast(acc, T.bfloat16)
++            pdl.trigger()
++
++    sfb_spec = T.Tensor((code_rows, block_N // 2), T.uint16)
++    sfb8_spec = T.Tensor((code_rows, block_N), T.uint8)
++    narrow_spec = T.Tensor((num_experts,), T.uint16)
++    base_spec = T.Tensor((num_experts, N), T.uint8)
++
++    if tail:
++
++        @T.prim_func
++        def moe_down_compact(
++            A: T.Tensor((a_rows, K), T.float8_e4m3fn),
++            SFA: T.Tensor((a_rows, sf_words), T.uint32),
++            B: T.Tensor(b_shape, T.float4_e2m1fn),
++            BT: T.Tensor(bt_shape, T.uint8),
++            SFB: sfb_spec,
++            SFB8: sfb8_spec,
++            Narrow: narrow_spec,
++            SFBase: base_spec,
++            Order: T.Tensor((tiles * block_M,), T.int32),
++            TileExpert: T.Tensor((tiles,), T.int32),
++            NumTiles: T.Tensor((1,), T.int32),
++            RoutePos: T.Tensor((M, topk), T.int32),
++            Shared: T.Tensor((M, N), T.bfloat16),
++            Out: T.Tensor((M, N), T.bfloat16),
++        ):
++            body(
++                A, SFA, B, BT, SFB, SFB8, Narrow, SFBase, Order, TileExpert,
++                NumTiles, RoutePos, Shared, Out,
++            )
++
++    else:
++
++        @T.prim_func
++        def moe_down_compact(
++            A: T.Tensor((a_rows, K), T.float8_e4m3fn),
++            SFA: T.Tensor((a_rows, sf_words), T.uint32),
++            B: T.Tensor(b_shape, T.float4_e2m1fn),
++            SFB: sfb_spec,
++            SFB8: sfb8_spec,
++            Narrow: narrow_spec,
++            SFBase: base_spec,
++            Order: T.Tensor((tiles * block_M,), T.int32),
++            TileExpert: T.Tensor((tiles,), T.int32),
++            NumTiles: T.Tensor((1,), T.int32),
++            RoutePos: T.Tensor((M, topk), T.int32),
++            Shared: T.Tensor((M, N), T.bfloat16),
++            Out: T.Tensor((M, N), T.bfloat16),
++        ):
++            body(
++                A, SFA, B, None, SFB, SFB8, Narrow, SFBase, Order, TileExpert,
++                NumTiles, RoutePos, Shared, Out,
++            )
++
++    return moe_down_compact
++
++
+ def _interleave_gate_up_slabs(tensor: torch.Tensor, slab: int = 64) -> torch.Tensor:
+     """Interleave ``[E, 2 * I, ...]`` gate and up rows in ``slab``-row pairs.
+ 
+@@ -2008,6 +2441,7 @@ class MoeExpertsV41Plan:
+         num_slots: int | None = None,
+         narrow_codes: bool | None = None,
+         slot_map: bool | None = None,
++        compact_down_17_32: bool = True,
+     ):
+         self.num_experts, self.topk, self.hidden, self.intermediate = (
+             num_experts,
+@@ -2026,6 +2460,9 @@ class MoeExpertsV41Plan:
+         self.narrow_codes = (
+             (not self.slot_map) if narrow_codes is None else bool(narrow_codes)
+         )
++        # Fuse the down projection and route sum into ``moe_down_compact_v41``
++        # for 17..32-row calls when its production configuration holds.
++        self.compact_down_17_32 = bool(compact_down_17_32)
+         (
+             self.decode_block_M,
+             self.block_M,
+@@ -2145,6 +2582,30 @@ class MoeExpertsV41Plan:
+             out.extend(self.prefill_dispatch.values())
+         return tuple(out)
+ 
++    def _compact_down_supported(self) -> bool:
++        """Whether the fused 17..32-row down kernel can serve this plan's shapes."""
++        return (
++            self.compact_down_17_32
++            and self.narrow_codes
++            and not self.slot_map
++            and self.out_dtype == torch.bfloat16
++            and self.down_num_stages == 2
++            and self.decode_block_M == 16
++            and self.block_N == 128
++            and self.hidden % self.block_N == 0
++            and self.intermediate % 64 == 0
++        )
++
++    def _compact_down_eligible(self, rows: int, out) -> bool:
++        return (
++            out is not None
++            and self._compact_down_supported()
++            and out.dtype == torch.bfloat16
++            and out.shape == (rows, self.hidden)
++            and 17 <= rows <= 32
++            and (self.max_rows is None or rows <= self.max_rows)
++        )
++
+     def kernels(self) -> dict:
+         """The grouped GEMMs and the fused SwiGLU at each reachable tile height, as
+         the calls ``bind`` makes: ``gate_up``, ``down`` and ``swiglu`` at
+@@ -2164,6 +2625,7 @@ class MoeExpertsV41Plan:
+             self.hidden,
+             self.intermediate,
+         )
++        kernels = {}
+         tiers = [("", self.decode_block_M, False, 0)]
+         if self.max_rows is None or self.max_rows >= LATE_TRIGGER_ROWS:
+             tiers.append(("late_", self.decode_block_M, True, 0))
+@@ -2173,7 +2635,24 @@ class MoeExpertsV41Plan:
+             tiers.append(
+                 ("prefill_", self.prefill_block_M, True, self.prefill_swizzle_panel)
+             )
+-        kernels = {}
++        if self._compact_down_supported() and (
++            self.max_rows is None or self.max_rows >= 17
++        ):
++            for name, shared_flag in (
++                ("compact_down", False),
++                ("compact_down_shared", True),
++            ):
++                kernels[name] = prepare.call(
++                    moe_down_compact_v41,
++                    num_experts,
++                    hidden,
++                    inter,
++                    topk,
++                    block_M=self.decode_block_M,
++                    block_N=self.block_N,
++                    num_stages=self.down_num_stages,
++                    shared=shared_flag,
++                )
+         fuse_prefill = self._has_prefill_swiglu_fusion()
+         for prefix, block_M, late, swizzle in tiers:
+             down_stages = (
+@@ -2378,6 +2857,34 @@ class MoeExpertsV41Plan:
+         and ``shared`` (a callable one is still called here), which must stay
+         unchanged until its last call.
+         """
++        rows = topk_ids.shape[0]
++        if self._compact_down_eligible(rows, out):
++            _, dispatch, layout, hq, h_words, down, _, y = self._routed_setup(
++                x,
++                topk_ids,
++                topk_weights,
++                weights,
++                workspace,
++                expert_to_slot,
++                wait_w2,
++            )
++            if callable(shared):
++                shared = shared()
++            kernel = (
++                self.compact_down_shared if shared is not None else self.compact_down
++            )
++            kernel(
++                hq,
++                h_words,
++                *_present(down),
++                layout["order"],
++                layout["tile_expert"],
++                layout["num_tiles"],
++                layout["route_pos"],
++                out if shared is None else shared,
++                out,
++            )
++            return out
+         dispatch, layout, y = self.run_routed(
+             x,
+             topk_ids,
+@@ -2397,22 +2904,17 @@ class MoeExpertsV41Plan:
+ 
+         return combine
+ 
+-    def run_routed(
++    def _routed_setup(
+         self,
+-        x: MXFP8Rows,
++        x,
+         topk_ids,
+         topk_weights,
+         weights,
+-        workspace=None,
+-        *,
+-        expert_to_slot=None,
+-        wait_w2=None,
++        workspace,
++        expert_to_slot,
++        wait_w2,
+     ):
+-        """Run dispatch, gate_up/swiglu, and down without combining routes.
+-
+-        Returns ``(dispatch, layout, y)`` where ``y`` holds the BF16 per-route
+-        down-projection rows addressed by ``layout["route_pos"]``.
+-        """
++        """Dispatch, gate/up, SwiGLU and the down weights' wait for one call."""
+         rows = topk_ids.shape[0]
+         dispatch = self._dispatch_for(rows, topk_ids.dtype)
+         gate_up_kernel, swiglu_kernel, down_kernel = self._kernels_for(rows)
+@@ -2454,7 +2956,41 @@ class MoeExpertsV41Plan:
+             swiglu_kernel(h, hq, h_sf, order, layout["layout_weights"], tile_expert)
+         if wait_w2 is not None:
+             wait_w2()
+-        down_kernel(hq, h_words, *_present(down), order, tile_expert, y)
++        return rows, dispatch, layout, hq, h_words, down, down_kernel, y
++
++    def run_routed(
++        self,
++        x: MXFP8Rows,
++        topk_ids,
++        topk_weights,
++        weights,
++        workspace=None,
++        *,
++        expert_to_slot=None,
++        wait_w2=None,
++    ):
++        """Run dispatch, gate_up/swiglu, and down without combining routes.
++
++        Returns ``(dispatch, layout, y)`` where ``y`` holds the BF16 per-route
++        down-projection rows addressed by ``layout["route_pos"]``.
++        """
++        _, dispatch, layout, hq, h_words, down, down_kernel, y = self._routed_setup(
++            x,
++            topk_ids,
++            topk_weights,
++            weights,
++            workspace,
++            expert_to_slot,
++            wait_w2,
++        )
++        down_kernel(
++            hq,
++            h_words,
++            *_present(down),
++            layout["order"],
++            layout["tile_expert"],
++            y,
++        )
+         return dispatch, layout, y
+ 
+ 
+-- 
+2.56.1
+

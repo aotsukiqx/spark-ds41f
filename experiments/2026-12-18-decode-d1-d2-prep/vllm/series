@@ -1,0 +1,3 @@
+include ../../2026-12-16-copy31-image/vllm/series
+0880-moe-down-compact-17-32.patch
+0881-mhc-post-pre-wait-residual-product.patch

@@ -1,0 +1,75 @@
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+across det-b1 and det-b2: every run equals its counterpart
+det-compare rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same-b1 rc=0
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+det-b2 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b2 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b2 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b2 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+same-boot determinism: 6 runs, all equal in 1-8
+det-same-b2 rc=0
+det-b1 lp1     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 lp2     identical=True tokens=192 2567aa0de3e2 c79510cd8176 a36a043998d3 12c78acb1858
+det-b1 txt1    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 txt2    identical=True tokens=192 a36a043998d3 12c78acb1858 a36a043998d3 12c78acb1858
+det-b1 r6g_lp  identical=True tokens=192 2567aa0de3e2 cbd044b27e93 a36a043998d3 0f1b2a04fb7b
+det-b1 r6g_txt identical=True tokens=192 a36a043998d3 0f1b2a04fb7b a36a043998d3 0f1b2a04fb7b
+record: 6 of 6 lines equal the record in fields 2-8; all repeats agree
+det-record rc=0
+2 boot pair(s): /home/colin/rt1218d1d2/suites/control-b1 -> /home/colin/rt1218d1d2/suites/d1d2-b1, /home/colin/rt1218d1d2/suites/control-b2 -> /home/colin/rt1218d1d2/suites/d1d2-b2
+c16     decode tok/s, paired      suites/control-b1 -> suites/d1d2-b1  +0.06%  ±0.24%
+c16     decode tok/s, paired      suites/control-b2 -> suites/d1d2-b2  -0.13%  ±0.26%
+c16     decode tok/s, paired      mean of 2  -0.03%  -> pass (pass >= -1.00%, fail < -2.00%, stop between)
+grid    decode geometric mean (20) suites/control-b1 -> suites/d1d2-b1  -0.06%  ±0.09%
+grid    decode geometric mean (20) suites/control-b2 -> suites/d1d2-b2  -0.24%  ±0.10%
+grid    decode geometric mean (20) mean of 2  -0.15%  -> pass (pass <= +1.00% slower, fail > +2.00%, stop between (step_ms))
+prefill 32,768 tok/s           suites/control-b1 -> suites/d1d2-b1  +0.33%  ±0.78%
+prefill 32,768 tok/s           suites/control-b2 -> suites/d1d2-b2  +0.56%  ±0.79%
+prefill 32,768 tok/s           mean of 2  +0.44%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 131,072 tok/s          suites/control-b1 -> suites/d1d2-b1  +0.51%  ±0.57%
+prefill 131,072 tok/s          suites/control-b2 -> suites/d1d2-b2  +0.47%  ±0.60%
+prefill 131,072 tok/s          mean of 2  +0.49%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+prefill 262,144 tok/s          suites/control-b1 -> suites/d1d2-b1  +0.46%  ±0.13%
+prefill 262,144 tok/s          suites/control-b2 -> suites/d1d2-b2  +0.45%  ±0.27%
+prefill 262,144 tok/s          mean of 2  +0.45%  -> pass (pass >= -2.00%, fail < -3.00%, stop between; positive reported)
+screen gate: PASS
+screen gate rc=0
+c16     decode tok/s, paired      record -> boot  -0.01%  ±0.16%
+grid    decode geometric mean (20) record -> boot  -0.06%  ±0.09%
+prefill 32,768 tok/s           record -> boot  -0.35%  ±0.64%
+prefill 131,072 tok/s          record -> boot  +0.07%  ±0.60%
+prefill 262,144 tok/s          record -> boot  +0.08%  ±0.41%
+record comparison: /home/colin/rt1218d1d2/suites/d1d2-b1 against manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched (no gate)
+record rc=0

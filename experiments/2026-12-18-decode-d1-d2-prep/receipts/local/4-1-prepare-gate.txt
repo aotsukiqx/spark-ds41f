@@ -1,0 +1,9 @@
+rc=0 start=2026-12-17T19:36:44Z end=2026-12-17T19:44:00Z
+tile_kernels: prepared edfa64d018bc (tree cb2fa41c8af2)
+sparknet: prepared f684d710ef99 (tree 984254146ae2)
+cutlass: prepared v4.7.1 (cb4247394dd8)
+cutlass-dsl wheels: downloaded and verified
+cuda-toolkit debs: reusing 23 verified packages
+build inputs ready: .work/build/vllm-19f2c20ed4d6-d7479bba (1 vLLM deletions)
+prepared tree .work/build/vllm-19f2c20ed4d6-d7479bba/src/vllm head f22bb3283acd8c00ac5dc0e2ba7ece7c47ac0bab tree a3645bac26b9ffc31d7f38a9fff7caaad378a682
+prepare gate ok

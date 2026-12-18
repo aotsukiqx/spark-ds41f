@@ -1,0 +1,10 @@
+3756764 python3 /home/colin/rt1218d1d2/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_b8c44cc38090",
+  "since": "2026-12-17T19:36:11Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-17T19:36:11Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the decode D1+D2 screening window (image spark-ds41f:decode-d1-d2-1, config arm experiments/2026-12-18-decode-d1-d2-prep/tp4-switched-d1-d2-dev.json, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-18-decode-d1-d2-prep/window-brief.md; owner opened the window"
+}
