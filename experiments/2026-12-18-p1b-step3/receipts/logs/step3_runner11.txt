@@ -1,0 +1,75 @@
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL baseline 009 us=15793.12 slow=True smi=2210 MHz, 57, 57 %
+CALL baseline 019 us=15652.96 slow=True smi=2210 MHz, 57, 57 %
+CALL baseline 029 us=15663.49 slow=True smi=2210 MHz, 57, 44 %
+CALL baseline 039 us=15691.58 slow=True smi=2210 MHz, 57, 44 %
+CALL baseline 049 us=15656.16 slow=True smi=2210 MHz, 57, 44 %
+CALL baseline 059 us=15184.42 slow=False smi=2210 MHz, 55, 30 %
+CALL baseline 069 us=15686.66 slow=True smi=2210 MHz, 55, 30 %
+CALL baseline 079 us=15696.83 slow=True smi=2210 MHz, 55, 30 %
+CALL baseline 089 us=15651.97 slow=True smi=2210 MHz, 56, 30 %
+CALL baseline 099 us=15329.79 slow=True smi=2210 MHz, 56, 30 %
+CALL baseline 109 us=14866.46 slow=False smi=2210 MHz, 56, 32 %
+CALL baseline 119 us=14936.03 slow=False smi=2210 MHz, 56, 32 %
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "gate_end"}
+wrote /work/out/step3_arm11_baseline_memclock.json
+CLOCK_BY_MODE {'slow_n': 92, 'fast_n': 28, 'slow_dist': {'2210': 92}, 'fast_dist': {'2210': 28}}
+DONE elapsed_s 10.21451997756958
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+MEM weights_generated: alloc=575.1 MiB peak=575.1 MiB
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+MEM weights_prepared: alloc=591.8 MiB peak=1169.6 MiB
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+MEM baseline_layout: alloc=593.7 MiB peak=1169.6 MiB
+down input baseline (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32 candidate (16288, 576) torch.float8_e4m3fn (16288, 5) torch.uint32
+MEM shared_and_outputs: alloc=2346.4 MiB peak=2346.4 MiB
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+fold compiled
+tiles_full (61440, 128, 64) torch.int8 tails_full (15360, 128, 32) torch.uint8 sfb_view (15360, 128, 5) torch.uint32
+candidate kernel compiled
+MEM all_compiled: alloc=2372.8 MiB peak=2372.8 MiB
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "initial_after_build"}
+CALL candidate 009 us=16680.64 slow=True smi=2210 MHz, 59, 4 %
+CALL candidate 019 us=16879.23 slow=True smi=2210 MHz, 58, 37 %
+CALL candidate 029 us=15855.39 slow=True smi=2210 MHz, 56, 37 %
+CALL candidate 039 us=16761.34 slow=True smi=2210 MHz, 56, 34 %
+CALL candidate 049 us=16663.58 slow=True smi=2210 MHz, 56, 34 %
+CALL candidate 059 us=16761.92 slow=True smi=2210 MHz, 57, 34 %
+CALL candidate 069 us=16814.56 slow=True smi=2210 MHz, 59, 45 %
+CALL candidate 079 us=16818.62 slow=True smi=2210 MHz, 57, 45 %
+CALL candidate 089 us=16834.21 slow=True smi=2210 MHz, 59, 46 %
+CALL candidate 099 us=16791.23 slow=True smi=2210 MHz, 59, 46 %
+CALL candidate 109 us=16405.50 slow=True smi=2210 MHz, 57, 46 %
+CALL candidate 119 us=16750.75 slow=True smi=2210 MHz, 57, 42 %
+GATE {"checks": {"A_baseline": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}, "B_candidate": {"sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1", "sha_match": true, "torch_equal_ref": true}}, "ok": true, "tag": "gate_end"}
+wrote /work/out/step3_arm11_candidate_memclock.json
+CLOCK_BY_MODE {'slow_n': 120, 'fast_n': 0, 'slow_dist': {'2210': 120}, 'fast_dist': {}}
+DONE elapsed_s 10.310225248336792
+RUNNER11_ALL_DONE

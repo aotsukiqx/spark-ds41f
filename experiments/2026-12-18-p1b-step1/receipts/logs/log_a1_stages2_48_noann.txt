@@ -1,0 +1,18 @@
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+inputs built in 2.22s
+2026-12-18 06:48:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:48:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+kernel compiled a1_stages2_48_noann
+Traceback (most recent call last):
+  File "/work/scripts/bench_step1.py", line 315, in <module>
+    main()
+  File "/work/scripts/bench_step1.py", line 239, in main
+    torch.cuda.synchronize()
+  File "/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py", line 1219, in synchronize
+    return torch._C._cuda_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: CUDA error: unspecified launch failure
+Search for `cudaErrorLaunchFailure' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+

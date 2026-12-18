@@ -1,0 +1,28 @@
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+inputs built in 2.23s
+2026-12-18 06:49:03  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:49:06  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+kernel compiled a1_stages2_96_noann
+Traceback (most recent call last):
+  File "/work/scripts/bench_step1.py", line 315, in <module>
+    main()
+  File "/work/scripts/bench_step1.py", line 238, in main
+    run()
+  File "/work/scripts/bench_step1.py", line 224, in run
+    kernel(
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/jit/kernel.py", line 233, in __call__
+    return self.torch_function(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/jit/adapter/tvm_ffi.py", line 386, in func
+    self._call_on_device(executable, None if has_host_mapped_params else out_device, *tensor_list)
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/jit/adapter/tvm_ffi.py", line 97, in _call_on_device
+    return executable(*args)
+           ^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/3rdparty/tvm/python/tvm/runtime/executable.py", line 46, in __call__
+    return self.jit().main(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+  File "/workspace/tilelang/3rdparty/tvm/src/runtime/cuda/cuda_module.cc", line 367, in void tvm::runtime::CUDAWrappedFunc::operator()(tvm::ffi::PackedArgs, tvm::ffi::Any*, void**) const
+tvm.error.InternalError: CUDALaunch Error: CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE
+ grid=(96,1,1),  block=(128,1,1) dyn_smem_bytes=50944
+

@@ -1,0 +1,11 @@
+2026-12-18 06:25:33  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:25:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:25:35  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:25:36  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:25:37  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:25:38  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:25:40  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:893): PTX saved to /work/out/probe_d.ptx
+2026-12-18 06:25:41  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:893): PTX saved to /work/out/probe_d_sys.ptx
+wrote /work/out/probe_d.json
+PROBE_D_DONE
+{'warm_median': 42.25599952042103, 'warm_mean': 43.53066657980283, 'cold_median': 64.41599875688553, 'cold_mean': 65.69866618762414, 'cold_over_warm': 1.5244225550919759, 'warm_gbps': np.float64(197.3555493810955), 'cold_gbps': np.float64(129.46249628875904)} {'flag': 1, 'data': 305419896, 'out': [1, 305419896], 'ok': True}

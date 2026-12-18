@@ -1,0 +1,7 @@
+2026-12-18 07:01:51  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `moe_grouped_fp8_fp4_gemm` with `out_idx=None`
+2026-12-18 07:01:54  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `moe_grouped_fp8_fp4_gemm`
+compiled swizzle 0
+swizzle 0 median_us 11618.896007537842
+compiled swizzle 4
+swizzle 4 median_us 9468.463897705078
+wrote /work/out/step1_diag_baseline_swizzle.json

@@ -1,0 +1,259 @@
+{
+  "case_49_smem74k": {
+    "returncode": 0,
+    "stderr": "",
+    "stdout": "2026-12-18 06:23:17  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`\n2026-12-18 06:23:17  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`\nONLY49_ERROR InternalError CUDALaunch Error: CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE"
+  },
+  "cases": {
+    "min_46": {
+      "counter": 46,
+      "ctas": 46,
+      "kernel_source_has_cooperative_groups": true,
+      "kernel_source_launch_bounds": [
+        "extern \"C\" __global__ void __launch_bounds__(512, 1) main_kernel(int* __restrict__ Counter, int* __restrict__ Seen) {"
+      ],
+      "label": "min_46",
+      "launch_ok": true,
+      "launch_params": "[KernelParam(dtype=dtype('int32'), shape=[1]), KernelParam(dtype=dtype('int32'), shape=[46])]",
+      "seen_after_max": 46,
+      "seen_after_min": 46,
+      "seen_old_max": 45,
+      "seen_old_min": 0,
+      "shared_bytes": 0,
+      "smem_floats": 0,
+      "threads": 512,
+      "timing": {
+        "iters": 20,
+        "max_us": 106.08000308275223,
+        "mean_us": 75.30560046434402,
+        "median_us": 73.00799712538719,
+        "min_us": 71.29599899053574,
+        "p10_us": 71.7248022556305,
+        "p90_us": 78.82879748940469,
+        "warmup": 3
+      }
+    },
+    "min_48": {
+      "counter": 48,
+      "ctas": 48,
+      "kernel_source_has_cooperative_groups": true,
+      "kernel_source_launch_bounds": [
+        "extern \"C\" __global__ void __launch_bounds__(512, 1) main_kernel(int* __restrict__ Counter, int* __restrict__ Seen) {"
+      ],
+      "label": "min_48",
+      "launch_ok": true,
+      "launch_params": "[KernelParam(dtype=dtype('int32'), shape=[1]), KernelParam(dtype=dtype('int32'), shape=[48])]",
+      "seen_after_max": 48,
+      "seen_after_min": 48,
+      "seen_old_max": 47,
+      "seen_old_min": 0,
+      "shared_bytes": 0,
+      "smem_floats": 0,
+      "threads": 512,
+      "timing": {
+        "iters": 20,
+        "max_us": 102.24000364542007,
+        "mean_us": 76.54720060527325,
+        "median_us": 73.74400272965431,
+        "min_us": 72.31999933719635,
+        "p10_us": 72.64640182256699,
+        "p90_us": 84.21759977936745,
+        "warmup": 3
+      }
+    },
+    "smem74k_46": {
+      "counter": 46,
+      "ctas": 46,
+      "kernel_source_has_cooperative_groups": true,
+      "kernel_source_launch_bounds": [
+        "extern \"C\" __global__ void __launch_bounds__(512, 1) main_kernel(int* __restrict__ Counter, int* __restrict__ Seen) {"
+      ],
+      "label": "smem74k_46",
+      "launch_ok": true,
+      "launch_params": "[KernelParam(dtype=dtype('int32'), shape=[1]), KernelParam(dtype=dtype('int32'), shape=[46])]",
+      "seen_after_max": 46,
+      "seen_after_min": 46,
+      "seen_old_max": 45,
+      "seen_old_min": 0,
+      "shared_bytes": 74000,
+      "smem_floats": 18500,
+      "threads": 512,
+      "timing": {
+        "iters": 20,
+        "max_us": 90.59199690818787,
+        "mean_us": 75.07039941847324,
+        "median_us": 73.85599985718727,
+        "min_us": 72.38399982452393,
+        "p10_us": 72.88319692015648,
+        "p90_us": 76.8544003367424,
+        "warmup": 3
+      }
+    },
+    "smem74k_48": {
+      "counter": 48,
+      "ctas": 48,
+      "kernel_source_has_cooperative_groups": true,
+      "kernel_source_launch_bounds": [
+        "extern \"C\" __global__ void __launch_bounds__(512, 1) main_kernel(int* __restrict__ Counter, int* __restrict__ Seen) {"
+      ],
+      "label": "smem74k_48",
+      "launch_ok": true,
+      "launch_params": "[KernelParam(dtype=dtype('int32'), shape=[1]), KernelParam(dtype=dtype('int32'), shape=[48])]",
+      "seen_after_max": 48,
+      "seen_after_min": 48,
+      "seen_old_max": 47,
+      "seen_old_min": 0,
+      "shared_bytes": 74000,
+      "smem_floats": 18500,
+      "threads": 512,
+      "timing": {
+        "iters": 20,
+        "max_us": 90.55999666452408,
+        "mean_us": 75.01599937677383,
+        "median_us": 72.76800274848938,
+        "min_us": 70.78400254249573,
+        "p10_us": 71.12319767475128,
+        "p90_us": 81.32799789309502,
+        "warmup": 3
+      }
+    }
+  },
+  "gpu_attrs": {
+    "L2_CACHE_SIZE": {
+      "rc": 0,
+      "value": 25165824
+    },
+    "MAX_BLOCKS_PER_MULTIPROCESSOR": {
+      "rc": 0,
+      "value": 24
+    },
+    "MAX_PERSISTING_L2_CACHE_SIZE": {
+      "rc": 0,
+      "value": 18874368
+    },
+    "MAX_REGISTERS_PER_MULTIPROCESSOR": {
+      "rc": 0,
+      "value": 65536
+    },
+    "MAX_SHARED_MEMORY_PER_BLOCK": {
+      "rc": 0,
+      "value": 49152
+    },
+    "MAX_SHARED_MEMORY_PER_MULTIPROCESSOR": {
+      "rc": 0,
+      "value": 102400
+    },
+    "MAX_THREADS_PER_BLOCK": {
+      "rc": 0,
+      "value": 1024
+    },
+    "MAX_THREADS_PER_MULTIPROCESSOR": {
+      "rc": 0,
+      "value": 1536
+    },
+    "MULTIPROCESSOR_COUNT": {
+      "rc": 0,
+      "value": 48
+    }
+  },
+  "launch_log": [
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0",
+    "cuLaunchCooperativeKernel grid=49,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0"
+  ],
+  "launch_log_path": "/work/out/probe_b_calls.log"
+}

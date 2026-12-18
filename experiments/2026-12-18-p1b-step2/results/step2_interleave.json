@@ -1,0 +1,2233 @@
+{
+  "combined": {
+    "pairs": [
+      {
+        "a_us": 15180.159568786621,
+        "b_us": 15618.783950805664,
+        "diff_us": 438.62438201904297,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 0,
+        "ratio_us": 1.0288945830925875,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15590.62385559082,
+        "b_us": 15737.855911254883,
+        "diff_us": 147.2320556640625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 1,
+        "ratio_us": 1.0094436282362917,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15599.648475646973,
+        "b_us": 15590.399742126465,
+        "diff_us": -9.248733520507812,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 2,
+        "ratio_us": 0.9994071191068858,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14754.847526550293,
+        "b_us": 15634.176254272461,
+        "diff_us": 879.328727722168,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 3,
+        "ratio_us": 1.0595959210110357,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14807.616233825684,
+        "b_us": 14719.039916992188,
+        "diff_us": -88.5763168334961,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 4,
+        "ratio_us": 0.9940181920280216,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14873.727798461914,
+        "b_us": 15524.831771850586,
+        "diff_us": 651.1039733886719,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 5,
+        "ratio_us": 1.0437754396349785,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14789.216041564941,
+        "b_us": 15585.63232421875,
+        "diff_us": 796.4162826538086,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 6,
+        "ratio_us": 1.0538511494061273,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14760.416030883789,
+        "b_us": 15631.360054016113,
+        "diff_us": 870.9440231323242,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 7,
+        "ratio_us": 1.059005384489842,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14769.887924194336,
+        "b_us": 15432.95955657959,
+        "diff_us": 663.0716323852539,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 8,
+        "ratio_us": 1.0448934775800895,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14782.015800476074,
+        "b_us": 15515.551567077637,
+        "diff_us": 733.5357666015625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 9,
+        "ratio_us": 1.0496235274337846,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14766.624450683594,
+        "b_us": 15616.89567565918,
+        "diff_us": 850.2712249755859,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 10,
+        "ratio_us": 1.057580608744758,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14796.256065368652,
+        "b_us": 15782.272338867188,
+        "diff_us": 986.0162734985352,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 11,
+        "ratio_us": 1.0666395789003917,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15633.695602416992,
+        "b_us": 15637.248039245605,
+        "diff_us": 3.5524368286132812,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 12,
+        "ratio_us": 1.0002272294995986,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14821.599960327148,
+        "b_us": 15257.66372680664,
+        "diff_us": 436.0637664794922,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 13,
+        "ratio_us": 1.0294208295762064,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14754.207611083984,
+        "b_us": 14750.080108642578,
+        "diff_us": -4.12750244140625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 14,
+        "ratio_us": 0.9997202491282348,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14832.223892211914,
+        "b_us": 15619.423866271973,
+        "diff_us": 787.1999740600586,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 15,
+        "ratio_us": 1.0530736307502344,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14828.960418701172,
+        "b_us": 14746.047973632812,
+        "diff_us": -82.91244506835938,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 16,
+        "ratio_us": 0.9944087486427035,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15602.560043334961,
+        "b_us": 15644.831657409668,
+        "diff_us": 42.27161407470703,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 17,
+        "ratio_us": 1.0027092742445662,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14816.351890563965,
+        "b_us": 15597.184181213379,
+        "diff_us": 780.8322906494141,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 18,
+        "ratio_us": 1.0527007117822775,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14745.535850524902,
+        "b_us": 14732.000350952148,
+        "diff_us": -13.535499572753906,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 19,
+        "ratio_us": 0.9990820611939801,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14789.952278137207,
+        "b_us": 15645.376205444336,
+        "diff_us": 855.4239273071289,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 20,
+        "ratio_us": 1.0578381803551613,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14827.263832092285,
+        "b_us": 14737.95223236084,
+        "diff_us": -89.31159973144531,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 21,
+        "ratio_us": 0.9939765285933513,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14798.239707946777,
+        "b_us": 15625.887870788574,
+        "diff_us": 827.6481628417969,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 22,
+        "ratio_us": 1.0559288252640848,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15304.287910461426,
+        "b_us": 15855.072021484375,
+        "diff_us": 550.7841110229492,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 23,
+        "ratio_us": 1.0359888754214075,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14791.135787963867,
+        "b_us": 15543.007850646973,
+        "diff_us": 751.8720626831055,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 24,
+        "ratio_us": 1.0508326117386424,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15598.048210144043,
+        "b_us": 15619.61555480957,
+        "diff_us": 21.567344665527344,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 25,
+        "ratio_us": 1.0013826950894729,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15121.439933776855,
+        "b_us": 14731.616020202637,
+        "diff_us": -389.82391357421875,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 26,
+        "ratio_us": 0.9742204502162874,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15647.520065307617,
+        "b_us": 15607.328414916992,
+        "diff_us": -40.191650390625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 27,
+        "ratio_us": 0.9974314364050739,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14806.624412536621,
+        "b_us": 15582.688331604004,
+        "diff_us": 776.0639190673828,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 28,
+        "ratio_us": 1.0524132913380513,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14759.424209594727,
+        "b_us": 14730.591773986816,
+        "diff_us": -28.832435607910156,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 29,
+        "ratio_us": 0.9980465067472506,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15490.62442779541,
+        "b_us": 14903.039932250977,
+        "diff_us": -587.5844955444336,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 0,
+        "ratio_us": 0.9620683789550725,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 16276.76773071289,
+        "b_us": 14931.039810180664,
+        "diff_us": -1345.7279205322266,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 1,
+        "ratio_us": 0.917322164769056,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15588.86432647705,
+        "b_us": 14805.08804321289,
+        "diff_us": -783.7762832641602,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 2,
+        "ratio_us": 0.9497220408844698,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14895.359992980957,
+        "b_us": 15623.93569946289,
+        "diff_us": 728.5757064819336,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 3,
+        "ratio_us": 1.0489129303907563,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14815.967559814453,
+        "b_us": 15683.808326721191,
+        "diff_us": 867.8407669067383,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 4,
+        "ratio_us": 1.0585746940524219,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14895.392417907715,
+        "b_us": 15544.992446899414,
+        "diff_us": 649.6000289916992,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 5,
+        "ratio_us": 1.0436108033119509,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15632.160186767578,
+        "b_us": 14913.248062133789,
+        "diff_us": -718.9121246337891,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 6,
+        "ratio_us": 0.9540106987105762,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14757.823944091797,
+        "b_us": 15706.879615783691,
+        "diff_us": 949.0556716918945,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 7,
+        "ratio_us": 1.0643086457249575,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15147.168159484863,
+        "b_us": 15607.775688171387,
+        "diff_us": 460.60752868652344,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 8,
+        "ratio_us": 1.0304088212289437,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14800.383567810059,
+        "b_us": 15641.728401184082,
+        "diff_us": 841.3448333740234,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 9,
+        "ratio_us": 1.0568461506094948,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14884.672164916992,
+        "b_us": 15500.160217285156,
+        "diff_us": 615.4880523681641,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 10,
+        "ratio_us": 1.041350460765865,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15611.328125,
+        "b_us": 15045.663833618164,
+        "diff_us": -565.6642913818359,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 11,
+        "ratio_us": 0.9637657804094207,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15676.416397094727,
+        "b_us": 15572.992324829102,
+        "diff_us": -103.424072265625,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 12,
+        "ratio_us": 0.993402569206774,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15053.279876708984,
+        "b_us": 15692.000389099121,
+        "diff_us": 638.7205123901367,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 13,
+        "ratio_us": 1.0424306541578616,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14785.183906555176,
+        "b_us": 15598.272323608398,
+        "diff_us": 813.0884170532227,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 14,
+        "ratio_us": 1.054993459817076,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14763.360023498535,
+        "b_us": 15689.184188842773,
+        "diff_us": 925.8241653442383,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 15,
+        "ratio_us": 1.0627109386935374,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15522.080421447754,
+        "b_us": 14881.05583190918,
+        "diff_us": -641.0245895385742,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 16,
+        "ratio_us": 0.9587024050814198,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15636.032104492188,
+        "b_us": 14784.383773803711,
+        "diff_us": -851.6483306884766,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 17,
+        "ratio_us": 0.9455329635423426,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15536.09561920166,
+        "b_us": 15672.351837158203,
+        "diff_us": 136.25621795654297,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 18,
+        "ratio_us": 1.0087702999065054,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14894.432067871094,
+        "b_us": 15616.288185119629,
+        "diff_us": 721.8561172485352,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 19,
+        "ratio_us": 1.0484648299417645,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14804.512023925781,
+        "b_us": 15697.088241577148,
+        "diff_us": 892.5762176513672,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 20,
+        "ratio_us": 1.0602908232442152,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14791.168212890625,
+        "b_us": 15665.184020996094,
+        "diff_us": 874.0158081054688,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 21,
+        "ratio_us": 1.0590903839051575,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15125.951766967773,
+        "b_us": 15284.640312194824,
+        "diff_us": 158.68854522705078,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 22,
+        "ratio_us": 1.010491144469573,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15588.000297546387,
+        "b_us": 15111.93561553955,
+        "diff_us": -476.06468200683594,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 23,
+        "ratio_us": 0.9694595411265311,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15567.520141601562,
+        "b_us": 15610.400199890137,
+        "diff_us": 42.88005828857422,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 24,
+        "ratio_us": 1.0027544565800166,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15361.311912536621,
+        "b_us": 15714.207649230957,
+        "diff_us": 352.89573669433594,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 25,
+        "ratio_us": 1.0229730207096654,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14886.943817138672,
+        "b_us": 15693.280220031738,
+        "diff_us": 806.3364028930664,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 26,
+        "ratio_us": 1.0541639985209568,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14751.456260681152,
+        "b_us": 15627.7437210083,
+        "diff_us": 876.2874603271484,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 27,
+        "ratio_us": 1.0594034544686157,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15447.039604187012,
+        "b_us": 14827.679634094238,
+        "diff_us": -619.3599700927734,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 28,
+        "ratio_us": 0.9599042932520939,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14778.94401550293,
+        "b_us": 14812.255859375,
+        "diff_us": 33.31184387207031,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 29,
+        "ratio_us": 1.0022540070411747,
+        "second_call": "A_baseline"
+      }
+    ],
+    "summary": {
+      "baseline_max_us": 16276.76773071289,
+      "baseline_mean_us": 15095.272541046143,
+      "baseline_median_us": 14879.199981689453,
+      "baseline_min_us": 14745.535850524902,
+      "candidate_max_us": 15855.072021484375,
+      "candidate_mean_us": 15391.861327489218,
+      "candidate_median_us": 15597.728252410889,
+      "candidate_min_us": 14719.039916992188,
+      "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218",
+      "conclusion": "candidate_slower",
+      "count_diff_negative_b_faster": 19,
+      "count_diff_positive_b_slower": 41,
+      "count_diff_zero": 0,
+      "diff_us_ci95_bootstrap_hi": 721.8561172485352,
+      "diff_us_ci95_bootstrap_lo": 42.27161407470703,
+      "diff_us_max": 986.0162734985352,
+      "diff_us_mean": 296.5887864430745,
+      "diff_us_median": 449.6159553527832,
+      "diff_us_min": -1345.7279205322266,
+      "n_pairs": 60,
+      "ratio_candidate_median_over_baseline_median": 1.0482907865749278,
+      "ratio_paired_median": 1.029914825402575
+    }
+  },
+  "elapsed_s": 15.700773477554321,
+  "experiment": "2026-12-18-p1b-step2 interleaved A/B",
+  "forward_AB": {
+    "order": "AB",
+    "pairs": [
+      {
+        "a_us": 15180.159568786621,
+        "b_us": 15618.783950805664,
+        "diff_us": 438.62438201904297,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 0,
+        "ratio_us": 1.0288945830925875,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15590.62385559082,
+        "b_us": 15737.855911254883,
+        "diff_us": 147.2320556640625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 1,
+        "ratio_us": 1.0094436282362917,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15599.648475646973,
+        "b_us": 15590.399742126465,
+        "diff_us": -9.248733520507812,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 2,
+        "ratio_us": 0.9994071191068858,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14754.847526550293,
+        "b_us": 15634.176254272461,
+        "diff_us": 879.328727722168,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 3,
+        "ratio_us": 1.0595959210110357,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14807.616233825684,
+        "b_us": 14719.039916992188,
+        "diff_us": -88.5763168334961,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 4,
+        "ratio_us": 0.9940181920280216,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14873.727798461914,
+        "b_us": 15524.831771850586,
+        "diff_us": 651.1039733886719,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 5,
+        "ratio_us": 1.0437754396349785,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14789.216041564941,
+        "b_us": 15585.63232421875,
+        "diff_us": 796.4162826538086,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 6,
+        "ratio_us": 1.0538511494061273,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14760.416030883789,
+        "b_us": 15631.360054016113,
+        "diff_us": 870.9440231323242,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 7,
+        "ratio_us": 1.059005384489842,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14769.887924194336,
+        "b_us": 15432.95955657959,
+        "diff_us": 663.0716323852539,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 8,
+        "ratio_us": 1.0448934775800895,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14782.015800476074,
+        "b_us": 15515.551567077637,
+        "diff_us": 733.5357666015625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 9,
+        "ratio_us": 1.0496235274337846,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14766.624450683594,
+        "b_us": 15616.89567565918,
+        "diff_us": 850.2712249755859,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 10,
+        "ratio_us": 1.057580608744758,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14796.256065368652,
+        "b_us": 15782.272338867188,
+        "diff_us": 986.0162734985352,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 11,
+        "ratio_us": 1.0666395789003917,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15633.695602416992,
+        "b_us": 15637.248039245605,
+        "diff_us": 3.5524368286132812,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 12,
+        "ratio_us": 1.0002272294995986,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14821.599960327148,
+        "b_us": 15257.66372680664,
+        "diff_us": 436.0637664794922,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 13,
+        "ratio_us": 1.0294208295762064,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14754.207611083984,
+        "b_us": 14750.080108642578,
+        "diff_us": -4.12750244140625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 14,
+        "ratio_us": 0.9997202491282348,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14832.223892211914,
+        "b_us": 15619.423866271973,
+        "diff_us": 787.1999740600586,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 15,
+        "ratio_us": 1.0530736307502344,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14828.960418701172,
+        "b_us": 14746.047973632812,
+        "diff_us": -82.91244506835938,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 16,
+        "ratio_us": 0.9944087486427035,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15602.560043334961,
+        "b_us": 15644.831657409668,
+        "diff_us": 42.27161407470703,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 17,
+        "ratio_us": 1.0027092742445662,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14816.351890563965,
+        "b_us": 15597.184181213379,
+        "diff_us": 780.8322906494141,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 18,
+        "ratio_us": 1.0527007117822775,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14745.535850524902,
+        "b_us": 14732.000350952148,
+        "diff_us": -13.535499572753906,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 19,
+        "ratio_us": 0.9990820611939801,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14789.952278137207,
+        "b_us": 15645.376205444336,
+        "diff_us": 855.4239273071289,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 20,
+        "ratio_us": 1.0578381803551613,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14827.263832092285,
+        "b_us": 14737.95223236084,
+        "diff_us": -89.31159973144531,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 21,
+        "ratio_us": 0.9939765285933513,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14798.239707946777,
+        "b_us": 15625.887870788574,
+        "diff_us": 827.6481628417969,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 22,
+        "ratio_us": 1.0559288252640848,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15304.287910461426,
+        "b_us": 15855.072021484375,
+        "diff_us": 550.7841110229492,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 23,
+        "ratio_us": 1.0359888754214075,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14791.135787963867,
+        "b_us": 15543.007850646973,
+        "diff_us": 751.8720626831055,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 24,
+        "ratio_us": 1.0508326117386424,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15598.048210144043,
+        "b_us": 15619.61555480957,
+        "diff_us": 21.567344665527344,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 25,
+        "ratio_us": 1.0013826950894729,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15121.439933776855,
+        "b_us": 14731.616020202637,
+        "diff_us": -389.82391357421875,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 26,
+        "ratio_us": 0.9742204502162874,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 15647.520065307617,
+        "b_us": 15607.328414916992,
+        "diff_us": -40.191650390625,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 27,
+        "ratio_us": 0.9974314364050739,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14806.624412536621,
+        "b_us": 15582.688331604004,
+        "diff_us": 776.0639190673828,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 28,
+        "ratio_us": 1.0524132913380513,
+        "second_call": "B_candidate"
+      },
+      {
+        "a_us": 14759.424209594727,
+        "b_us": 14730.591773986816,
+        "diff_us": -28.832435607910156,
+        "first_call": "A_baseline",
+        "group": "forward",
+        "order": "AB",
+        "pair_index": 29,
+        "ratio_us": 0.9980465067472506,
+        "second_call": "B_candidate"
+      }
+    ],
+    "summary": {
+      "baseline_max_us": 15647.520065307617,
+      "baseline_mean_us": 14998.337046305338,
+      "baseline_median_us": 14811.984062194824,
+      "baseline_min_us": 14745.535850524902,
+      "candidate_max_us": 15855.072021484375,
+      "candidate_mean_us": 15401.779174804688,
+      "candidate_median_us": 15593.791961669922,
+      "candidate_min_us": 14719.039916992188,
+      "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218",
+      "conclusion": "candidate_slower",
+      "count_diff_negative_b_faster": 9,
+      "count_diff_positive_b_slower": 21,
+      "count_diff_zero": 0,
+      "diff_us_ci95_bootstrap_hi": 763.9679908752441,
+      "diff_us_ci95_bootstrap_lo": 12.559890747070312,
+      "diff_us_max": 986.0162734985352,
+      "diff_us_mean": 403.44212849934894,
+      "diff_us_median": 494.7042465209961,
+      "diff_us_min": -389.82391357421875,
+      "n_pairs": 30,
+      "ratio_candidate_median_over_baseline_median": 1.052782118600204,
+      "ratio_paired_median": 1.032704852498807
+    }
+  },
+  "gates": {
+    "forward_pair_0": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "forward_pair_0"
+    },
+    "forward_pair_29": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "forward_pair_29"
+    },
+    "initial_after_build": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "initial_after_build"
+    },
+    "reverse_pair_0": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "reverse_pair_0"
+    },
+    "reverse_pair_29": {
+      "checks": {
+        "A_baseline": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        },
+        "B_candidate": {
+          "sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+          "sha_match": true,
+          "torch_equal_ref": true
+        }
+      },
+      "ok": true,
+      "tag": "reverse_pair_29"
+    }
+  },
+  "gpu_peak_mib": 2607.9013671875,
+  "gpu_samples": [
+    {
+      "after_pair_index": null,
+      "clocks_sm_mhz": 2197,
+      "group": "start",
+      "n_pairs_done": 0,
+      "order": null,
+      "raw": "2197 MHz, 50",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 50,
+      "time_utc": "2026-12-18T07:13:56Z"
+    },
+    {
+      "after_pair_index": 4,
+      "clocks_sm_mhz": 2197,
+      "group": "forward",
+      "n_pairs_done": 5,
+      "order": "AB",
+      "raw": "2197 MHz, 50",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 50,
+      "time_utc": "2026-12-18T07:14:02Z"
+    },
+    {
+      "after_pair_index": 9,
+      "clocks_sm_mhz": 2197,
+      "group": "forward",
+      "n_pairs_done": 10,
+      "order": "AB",
+      "raw": "2197 MHz, 50",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 50,
+      "time_utc": "2026-12-18T07:14:02Z"
+    },
+    {
+      "after_pair_index": 14,
+      "clocks_sm_mhz": 2210,
+      "group": "forward",
+      "n_pairs_done": 15,
+      "order": "AB",
+      "raw": "2210 MHz, 55",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 55,
+      "time_utc": "2026-12-18T07:14:02Z"
+    },
+    {
+      "after_pair_index": 19,
+      "clocks_sm_mhz": 2210,
+      "group": "forward",
+      "n_pairs_done": 20,
+      "order": "AB",
+      "raw": "2210 MHz, 55",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 55,
+      "time_utc": "2026-12-18T07:14:02Z"
+    },
+    {
+      "after_pair_index": 24,
+      "clocks_sm_mhz": 2210,
+      "group": "forward",
+      "n_pairs_done": 25,
+      "order": "AB",
+      "raw": "2210 MHz, 55",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 55,
+      "time_utc": "2026-12-18T07:14:02Z"
+    },
+    {
+      "after_pair_index": 29,
+      "clocks_sm_mhz": 2197,
+      "group": "forward",
+      "n_pairs_done": 30,
+      "order": "AB",
+      "raw": "2197 MHz, 51",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 51,
+      "time_utc": "2026-12-18T07:14:04Z"
+    },
+    {
+      "after_pair_index": 4,
+      "clocks_sm_mhz": 2197,
+      "group": "reverse",
+      "n_pairs_done": 5,
+      "order": "BA",
+      "raw": "2197 MHz, 51",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 51,
+      "time_utc": "2026-12-18T07:14:06Z"
+    },
+    {
+      "after_pair_index": 9,
+      "clocks_sm_mhz": 2197,
+      "group": "reverse",
+      "n_pairs_done": 10,
+      "order": "BA",
+      "raw": "2197 MHz, 51",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 51,
+      "time_utc": "2026-12-18T07:14:06Z"
+    },
+    {
+      "after_pair_index": 14,
+      "clocks_sm_mhz": 2210,
+      "group": "reverse",
+      "n_pairs_done": 15,
+      "order": "BA",
+      "raw": "2210 MHz, 56",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 56,
+      "time_utc": "2026-12-18T07:14:06Z"
+    },
+    {
+      "after_pair_index": 19,
+      "clocks_sm_mhz": 2210,
+      "group": "reverse",
+      "n_pairs_done": 20,
+      "order": "BA",
+      "raw": "2210 MHz, 56",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 56,
+      "time_utc": "2026-12-18T07:14:06Z"
+    },
+    {
+      "after_pair_index": 24,
+      "clocks_sm_mhz": 2210,
+      "group": "reverse",
+      "n_pairs_done": 25,
+      "order": "BA",
+      "raw": "2210 MHz, 56",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 56,
+      "time_utc": "2026-12-18T07:14:06Z"
+    },
+    {
+      "after_pair_index": 29,
+      "clocks_sm_mhz": 2197,
+      "group": "reverse",
+      "n_pairs_done": 30,
+      "order": "BA",
+      "raw": "2197 MHz, 51",
+      "returncode": 0,
+      "stderr": "",
+      "temperature_gpu_c": 51,
+      "time_utc": "2026-12-18T07:14:08Z"
+    }
+  ],
+  "health_checks": [
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:13:56Z",
+      "where": "start"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:00Z",
+      "where": "after_warmup"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:00Z",
+      "where": "forward_pair_0_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:01Z",
+      "where": "forward_pair_1_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:01Z",
+      "where": "forward_pair_2_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:01Z",
+      "where": "forward_pair_3_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:01Z",
+      "where": "forward_pair_4_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_5_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_6_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_7_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_8_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_9_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_10_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_11_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_12_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_13_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_14_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_15_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_16_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_17_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_18_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_19_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_20_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_21_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_22_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_23_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_24_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_25_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_26_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_27_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_28_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:02Z",
+      "where": "forward_pair_29_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:04Z",
+      "where": "forward_end"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:04Z",
+      "where": "reverse_pair_0_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:05Z",
+      "where": "reverse_pair_1_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:05Z",
+      "where": "reverse_pair_2_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:05Z",
+      "where": "reverse_pair_3_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:05Z",
+      "where": "reverse_pair_4_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_5_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_6_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_7_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_8_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_9_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_10_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_11_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_12_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_13_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_14_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_15_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_16_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_17_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_18_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_19_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_20_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_21_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_22_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_23_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_24_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_25_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_26_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_27_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:06Z",
+      "where": "reverse_pair_28_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:07Z",
+      "where": "reverse_pair_29_pre"
+    },
+    {
+      "http_code": "200",
+      "returncode": 0,
+      "stderr": "",
+      "time_utc": "2026-12-18T07:14:08Z",
+      "where": "reverse_end"
+    }
+  ],
+  "meta": {
+    "baseline_down_call": {
+      "args": [
+        "384",
+        "5120",
+        "576",
+        "6",
+        "False",
+        "64"
+      ],
+      "kwargs": {
+        "block_N": "128",
+        "coded_scales": "True",
+        "narrow_codes": "True",
+        "num_stages": "3",
+        "swizzle_panel": "4",
+        "trigger_after_loop": "True"
+      }
+    },
+    "candidate_config": {
+      "annotate_a": false,
+      "annotate_l2": true,
+      "block_m": 64,
+      "block_n": 128,
+      "combined_l2": false,
+      "ctas": 48,
+      "diag_no_grid_sync": false,
+      "diag_skip_epilogue": false,
+      "diag_skip_gemm": false,
+      "epilogue_shared": false,
+      "epilogue_split": true,
+      "evict_first": true,
+      "extra_grid_syncs": 0,
+      "mode": "a1",
+      "stages": 3,
+      "threads": 256,
+      "use_discard": true
+    },
+    "gpu_attrs": {
+      "L2_CACHE_SIZE": {
+        "rc": 0,
+        "value": 25165824
+      },
+      "MAX_BLOCKS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 24
+      },
+      "MAX_PERSISTING_L2_CACHE_SIZE": {
+        "rc": 0,
+        "value": 18874368
+      },
+      "MAX_REGISTERS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 65536
+      },
+      "MAX_SHARED_MEMORY_PER_BLOCK": {
+        "rc": 0,
+        "value": 49152
+      },
+      "MAX_SHARED_MEMORY_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 102400
+      },
+      "MAX_THREADS_PER_BLOCK": {
+        "rc": 0,
+        "value": 1024
+      },
+      "MAX_THREADS_PER_MULTIPROCESSOR": {
+        "rc": 0,
+        "value": 1536
+      },
+      "MULTIPROCESSOR_COUNT": {
+        "rc": 0,
+        "value": 48
+      }
+    },
+    "inputs_built_s": 4.034759044647217,
+    "layout_rows": 122304,
+    "live_rows_candidate": 97728,
+    "live_tiles_baseline": 1683,
+    "routing_stats": {
+      "active_expert_hist": {
+        "h1": 0.06374501992031872,
+        "h17_32": 0.04780876494023904,
+        "h2": 0.043824701195219126,
+        "h33p": 0.6215139442231076,
+        "h3_4": 0.07171314741035857,
+        "h5_8": 0.08366533864541832,
+        "h9_16": 0.06772908366533864
+      },
+      "distinct": 251,
+      "max_per_expert": 5506,
+      "mean_per_expert": 254.5,
+      "min_per_expert": 0,
+      "p50_per_expert": 7.0,
+      "routes": 97728,
+      "rows": 16288
+    },
+    "rows": 16288,
+    "seed": 20261218,
+    "tiles_baseline": 1911,
+    "tiles_per_phase": [
+      392,
+      398,
+      391,
+      403,
+      391,
+      398
+    ],
+    "total_tiles_candidate": 2373
+  },
+  "order_consistency": {
+    "directions_agree": false,
+    "forward_conclusion": "candidate_slower",
+    "note": "order_effect_not_excluded",
+    "reverse_conclusion": "tie"
+  },
+  "protocol": {
+    "between_pair_calls": "one torch.cuda.synchronize()",
+    "clock_locked": false,
+    "groups": [
+      "forward: A(baseline) then B(candidate)",
+      "reverse: B(candidate) then A(baseline)"
+    ],
+    "health_note": "in-container curl of the Docker bridge gateway 172.17.0.1:8000 hits the same 0.0.0.0:8000 production listener as host localhost:8000; checked before every timed pair",
+    "health_url_inside_container": "http://172.17.0.1:8000/health",
+    "nvidia_smi_query": "nvidia-smi --query-gpu=clocks.sm,temperature.gpu --format=csv,noheader every 5 pairs",
+    "pairs_per_order": 30,
+    "timer": "torch.cuda.Event(enable_timing=True), 4 events per pair, one torch.cuda.synchronize() between the pair's two calls and one after the second",
+    "warmup_calls_each": 10
+  },
+  "reverse_BA": {
+    "order": "BA",
+    "pairs": [
+      {
+        "a_us": 15490.62442779541,
+        "b_us": 14903.039932250977,
+        "diff_us": -587.5844955444336,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 0,
+        "ratio_us": 0.9620683789550725,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 16276.76773071289,
+        "b_us": 14931.039810180664,
+        "diff_us": -1345.7279205322266,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 1,
+        "ratio_us": 0.917322164769056,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15588.86432647705,
+        "b_us": 14805.08804321289,
+        "diff_us": -783.7762832641602,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 2,
+        "ratio_us": 0.9497220408844698,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14895.359992980957,
+        "b_us": 15623.93569946289,
+        "diff_us": 728.5757064819336,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 3,
+        "ratio_us": 1.0489129303907563,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14815.967559814453,
+        "b_us": 15683.808326721191,
+        "diff_us": 867.8407669067383,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 4,
+        "ratio_us": 1.0585746940524219,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14895.392417907715,
+        "b_us": 15544.992446899414,
+        "diff_us": 649.6000289916992,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 5,
+        "ratio_us": 1.0436108033119509,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15632.160186767578,
+        "b_us": 14913.248062133789,
+        "diff_us": -718.9121246337891,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 6,
+        "ratio_us": 0.9540106987105762,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14757.823944091797,
+        "b_us": 15706.879615783691,
+        "diff_us": 949.0556716918945,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 7,
+        "ratio_us": 1.0643086457249575,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15147.168159484863,
+        "b_us": 15607.775688171387,
+        "diff_us": 460.60752868652344,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 8,
+        "ratio_us": 1.0304088212289437,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14800.383567810059,
+        "b_us": 15641.728401184082,
+        "diff_us": 841.3448333740234,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 9,
+        "ratio_us": 1.0568461506094948,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14884.672164916992,
+        "b_us": 15500.160217285156,
+        "diff_us": 615.4880523681641,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 10,
+        "ratio_us": 1.041350460765865,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15611.328125,
+        "b_us": 15045.663833618164,
+        "diff_us": -565.6642913818359,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 11,
+        "ratio_us": 0.9637657804094207,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15676.416397094727,
+        "b_us": 15572.992324829102,
+        "diff_us": -103.424072265625,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 12,
+        "ratio_us": 0.993402569206774,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15053.279876708984,
+        "b_us": 15692.000389099121,
+        "diff_us": 638.7205123901367,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 13,
+        "ratio_us": 1.0424306541578616,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14785.183906555176,
+        "b_us": 15598.272323608398,
+        "diff_us": 813.0884170532227,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 14,
+        "ratio_us": 1.054993459817076,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14763.360023498535,
+        "b_us": 15689.184188842773,
+        "diff_us": 925.8241653442383,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 15,
+        "ratio_us": 1.0627109386935374,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15522.080421447754,
+        "b_us": 14881.05583190918,
+        "diff_us": -641.0245895385742,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 16,
+        "ratio_us": 0.9587024050814198,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15636.032104492188,
+        "b_us": 14784.383773803711,
+        "diff_us": -851.6483306884766,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 17,
+        "ratio_us": 0.9455329635423426,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15536.09561920166,
+        "b_us": 15672.351837158203,
+        "diff_us": 136.25621795654297,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 18,
+        "ratio_us": 1.0087702999065054,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14894.432067871094,
+        "b_us": 15616.288185119629,
+        "diff_us": 721.8561172485352,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 19,
+        "ratio_us": 1.0484648299417645,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14804.512023925781,
+        "b_us": 15697.088241577148,
+        "diff_us": 892.5762176513672,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 20,
+        "ratio_us": 1.0602908232442152,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14791.168212890625,
+        "b_us": 15665.184020996094,
+        "diff_us": 874.0158081054688,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 21,
+        "ratio_us": 1.0590903839051575,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15125.951766967773,
+        "b_us": 15284.640312194824,
+        "diff_us": 158.68854522705078,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 22,
+        "ratio_us": 1.010491144469573,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15588.000297546387,
+        "b_us": 15111.93561553955,
+        "diff_us": -476.06468200683594,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 23,
+        "ratio_us": 0.9694595411265311,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15567.520141601562,
+        "b_us": 15610.400199890137,
+        "diff_us": 42.88005828857422,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 24,
+        "ratio_us": 1.0027544565800166,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15361.311912536621,
+        "b_us": 15714.207649230957,
+        "diff_us": 352.89573669433594,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 25,
+        "ratio_us": 1.0229730207096654,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14886.943817138672,
+        "b_us": 15693.280220031738,
+        "diff_us": 806.3364028930664,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 26,
+        "ratio_us": 1.0541639985209568,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14751.456260681152,
+        "b_us": 15627.7437210083,
+        "diff_us": 876.2874603271484,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 27,
+        "ratio_us": 1.0594034544686157,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 15447.039604187012,
+        "b_us": 14827.679634094238,
+        "diff_us": -619.3599700927734,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 28,
+        "ratio_us": 0.9599042932520939,
+        "second_call": "A_baseline"
+      },
+      {
+        "a_us": 14778.94401550293,
+        "b_us": 14812.255859375,
+        "diff_us": 33.31184387207031,
+        "first_call": "B_candidate",
+        "group": "reverse",
+        "order": "BA",
+        "pair_index": 29,
+        "ratio_us": 1.0022540070411747,
+        "second_call": "A_baseline"
+      }
+    ],
+    "summary": {
+      "baseline_max_us": 16276.76773071289,
+      "baseline_mean_us": 15192.208035786947,
+      "baseline_median_us": 15089.615821838379,
+      "baseline_min_us": 14751.456260681152,
+      "candidate_max_us": 15714.207649230957,
+      "candidate_mean_us": 15381.943480173746,
+      "candidate_median_us": 15603.024005889893,
+      "candidate_min_us": 14784.383773803711,
+      "ci_method": "percentile bootstrap of the paired-diff median, 10000 resamples, seed 20261218",
+      "conclusion": "tie",
+      "count_diff_negative_b_faster": 10,
+      "count_diff_positive_b_slower": 20,
+      "count_diff_zero": 0,
+      "diff_us_ci95_bootstrap_hi": 725.2159118652344,
+      "diff_us_ci95_bootstrap_lo": -35.056114196777344,
+      "diff_us_max": 949.0556716918945,
+      "diff_us_mean": 189.73544438680014,
+      "diff_us_median": 406.7516326904297,
+      "diff_us_min": -1345.7279205322266,
+      "n_pairs": 30,
+      "ratio_candidate_median_over_baseline_median": 1.0340239400468028,
+      "ratio_paired_median": 1.0266909209693047
+    }
+  },
+  "target_sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1"
+}

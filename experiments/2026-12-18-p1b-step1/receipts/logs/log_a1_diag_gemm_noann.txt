@@ -1,0 +1,8 @@
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+inputs built in 2.20s
+2026-12-18 06:48:00  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:48:04  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+kernel compiled a1_diag_gemm_noann
+correctness check skipped
+wrote /work/out/step1_a1_diag_gemm_noann.json
+RESULT a1_diag_gemm_noann median_us 8701.232433319092 ratio 0.5619499117359269 equal None

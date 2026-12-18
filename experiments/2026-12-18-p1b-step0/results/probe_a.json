@@ -1,0 +1,253 @@
+{
+  "band_bytes": 8339456,
+  "band_cols": 128,
+  "band_rows": 16288,
+  "grid": 48,
+  "host_source": {
+    "annotated": {
+      "has_reset": true,
+      "has_set_window": true,
+      "reset_call_num_args_0": true,
+      "set_call_num_args_3": true
+    },
+    "unannotated": {
+      "has_reset": false,
+      "has_set_window": false,
+      "reset_call_num_args_0": false,
+      "set_call_num_args_3": false
+    }
+  },
+  "iters": 16,
+  "max_access_policy_window_size": {
+    "rc": 0,
+    "value": 134217728
+  },
+  "ratios_unannotated_over_annotated": {
+    "band_only_read_total_and_band": [
+      0.764872554665734,
+      null
+    ],
+    "band_only_rw_total_and_band": [
+      0.9725751408228711,
+      null
+    ],
+    "band_stream_read_total_and_band": [
+      1.148810537023164,
+      2.4146458253633662
+    ],
+    "band_stream_rw_total_and_band": [
+      1.092299793987619,
+      1.6842359708219519
+    ]
+  },
+  "reset_check": {
+    "annotated_and_plain_after_reset_ok": true,
+    "cuCtxGetLimit_rc": 0,
+    "cuCtxResetPersistingL2Cache_rc": 0,
+    "final_limit_bytes": 4718592,
+    "final_reset_rc": 0,
+    "limit_after_reset_bytes": 4718592,
+    "normal_kernel_equal": true,
+    "normal_kernel_timing": {
+      "iters": 20,
+      "max_us": 56.15999922156334,
+      "mean_us": 46.47359997034073,
+      "median_us": 46.01600021123886,
+      "min_us": 41.6640006005764,
+      "p10_us": 43.375999480485916,
+      "p90_us": 49.81759898364544,
+      "warmup": 3
+    }
+  },
+  "stream_bytes": 50331648,
+  "stream_only": {
+    "bytes_moved": 805306368,
+    "gbps": 254.87604856355165,
+    "iters": 20,
+    "max_us": 3320.352077484131,
+    "mean_us": 3180.724811553955,
+    "median_us": 3159.600019454956,
+    "min_us": 3144.0000534057617,
+    "p10_us": 3146.3136196136475,
+    "p90_us": 3273.843288421631,
+    "warmup": 3
+  },
+  "threads": 512,
+  "timings_default_stream": {
+    "band_only_read_annotated": {
+      "bytes_moved": 133431296,
+      "gbps": 674.9863333108005,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 208.28799903392792,
+      "mean_us": 198.54079857468605,
+      "median_us": 197.67999649047852,
+      "min_us": 194.33599710464478,
+      "p10_us": 195.4848051071167,
+      "p90_us": 203.02079319953918,
+      "warmup": 3
+    },
+    "band_only_read_unannotated": {
+      "bytes_moved": 133431296,
+      "gbps": 882.482093511362,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 157.21599757671356,
+      "mean_us": 151.30400136113167,
+      "median_us": 151.20000392198563,
+      "min_us": 146.97599411010742,
+      "p10_us": 149.58079904317856,
+      "p90_us": 152.9631957411766,
+      "warmup": 3
+    },
+    "band_only_rw_annotated": {
+      "bytes_moved": 266862592,
+      "gbps": 840.8405244410909,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 324.0320086479187,
+      "mean_us": 317.9168000817299,
+      "median_us": 317.3759877681732,
+      "min_us": 315.0399923324585,
+      "p10_us": 316.0191923379898,
+      "p90_us": 319.83679831027985,
+      "warmup": 3
+    },
+    "band_only_rw_unannotated": {
+      "bytes_moved": 266862592,
+      "gbps": 864.550705799119,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 542.8159832954407,
+      "mean_us": 324.7711971402168,
+      "median_us": 308.6719959974289,
+      "min_us": 302.14399099349976,
+      "p10_us": 303.0847907066345,
+      "p90_us": 334.6303910017014,
+      "warmup": 3
+    },
+    "band_stream_read_annotated": {
+      "band_estimated_gbps": 359.22711552107796,
+      "band_estimated_us": 371.43993377685547,
+      "bytes_moved": 938737664,
+      "gbps": 265.85302812583956,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 3723.615884780884,
+      "mean_us": 3542.5407767295837,
+      "median_us": 3531.0399532318115,
+      "min_us": 3521.5039253234863,
+      "p10_us": 3522.5280046463013,
+      "p90_us": 3543.4207916259766,
+      "warmup": 3
+    },
+    "band_stream_read_unannotated": {
+      "band_estimated_gbps": 148.77010605355338,
+      "band_estimated_us": 896.8958854675293,
+      "bytes_moved": 938737664,
+      "gbps": 231.4159032826481,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 4508.639812469482,
+      "mean_us": 4080.300748348236,
+      "median_us": 4056.4959049224854,
+      "min_us": 3987.488031387329,
+      "p10_us": 4005.5263996124268,
+      "p90_us": 4120.316648483276,
+      "warmup": 3
+    },
+    "band_stream_rw_annotated": {
+      "band_estimated_gbps": 541.6637144912306,
+      "band_estimated_us": 492.6720857620239,
+      "bytes_moved": 1072168960,
+      "gbps": 293.56217968220164,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 3689.311981201172,
+      "mean_us": 3652.2240042686462,
+      "median_us": 3652.27210521698,
+      "min_us": 3632.5440406799316,
+      "p10_us": 3636.3263368606567,
+      "p90_us": 3667.2959327697754,
+      "warmup": 3
+    },
+    "band_stream_rw_unannotated": {
+      "band_estimated_gbps": 321.60797173028215,
+      "band_estimated_us": 829.7760486602783,
+      "bytes_moved": 1072168960,
+      "gbps": 268.7560514961785,
+      "iters": 20,
+      "limit_after_bytes": 4718592,
+      "limit_before_bytes": 4718592,
+      "limit_rc": [
+        0,
+        0
+      ],
+      "max_us": 4485.119819641113,
+      "mean_us": 3956.5136075019836,
+      "median_us": 3989.3760681152344,
+      "min_us": 3160.9599590301514,
+      "p10_us": 3613.6255264282227,
+      "p90_us": 4279.232025146484,
+      "warmup": 3
+    }
+  },
+  "timings_side_stream": {
+    "band_stream_rw_annotated": {
+      "iters": 10,
+      "max_us": 4130.40018081665,
+      "mean_us": 3906.287956237793,
+      "median_us": 3988.3679151535034,
+      "min_us": 3586.3358974456787,
+      "p10_us": 3623.7183809280396,
+      "p90_us": 4094.6014881134033,
+      "warmup": 3
+    },
+    "band_stream_rw_unannotated": {
+      "iters": 10,
+      "max_us": 4339.55192565918,
+      "mean_us": 4018.406391143799,
+      "median_us": 4067.983865737915,
+      "min_us": 3687.3600482940674,
+      "p10_us": 3780.4414987564087,
+      "p90_us": 4177.840042114258,
+      "warmup": 3
+    },
+    "side_stream_handle": 976143456
+  }
+}

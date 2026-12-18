@@ -1,0 +1,30 @@
+Recorded on head node sparkeb1a before the step-2 side-container run.
+
+2026-12-18T07:09:14Z (session start, read-only):
+  MemTotal:       127598764 kB
+  MemAvailable:   21335036 kB
+  docker ps -a:   0c88747ea9d0 spark-ds41f spark-ds41f:copy31-image-1 Up About an hour
+  docker inspect spark-ds41f:
+    ID=0c88747ea9d0bb686d8abf9a10bf8a6bd2b77921b8b6953b316f676d890b9dfc
+    STARTED=2026-12-18T05:50:44.303026916Z
+    STATUS=running
+  curl localhost:8000/health -> 200
+  ~/spark-hold.json: absent
+  ss -ltn: LISTEN 0 2048 0.0.0.0:8000 0.0.0.0:*
+
+2026-12-18T07:13:40Z (immediately before the 30+30-pair run):
+  MemTotal:       127598764 kB
+  MemAvailable:   20469920 kB
+  PROD ID=0c88747ea9d0bb686d8abf9a10bf8a6bd2b77921b8b6953b316f676d890b9dfc STARTED=2026-12-18T05:50:44.303026916Z STATUS=running
+  host_health_pre=200
+  ~/spark-hold.json: absent
+  side container p1b-side launched with:
+    docker run -d --rm --name p1b-side --gpus all --memory=8g --cpuset-cpus=0-4,10-14 --entrypoint bash \
+      -e TILELANG_CACHE_DIR=/tmp/tljit -e XDG_CACHE_HOME=/tmp/xdg spark-ds41f:copy31-image-1 -lc "sleep infinity"
+  side container id: 4fa13f7a9b3758bbcae9b865877634e1d2fc1468854a867d25ae3f603a5598e5
+  host health monitor: every 2 s during the run -> 16/16 samples returned 200 (receipts/logs/host_health_monitor.txt)
+
+2026-12-18T07:14:11Z (immediately after the run):
+  MemTotal:       127598764 kB
+  MemAvailable:   20616768 kB
+  side container still present until cleanup at 07:14:58Z (receipts/cleanup_check.txt)
