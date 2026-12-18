@@ -1,0 +1,20 @@
+2026-12-18T02:22:15Z
+decoders ok: 4/4   per-decoder tok/s: [16.2, 17.7, 20.9, 23.7]
+long prompts ok: 4/4   prompt_tokens: [170087, 261996, 321825, 267014]
+long prompt wall seconds (pre fill + 40 tokens): [28.1, 53.6, 88.6, 106.2]
+longest_prompt_s=106.24
+errors: []
+burst rc=0
+label=control-b2
+deadline_expected=unset
+deadline_in_container=unset
+guard_in_container=unset
+tier_expected=8192
+tier_in_container=8192
+dev_mode=yes
+decoders ok: 4/4   per-decoder tok/s: [16.2, 17.7, 20.9, 23.7]
+long prompts ok: 4/4   prompt_tokens: [170087, 261996, 321825, 267014]
+long prompt wall seconds (pre fill + 40 tokens): [28.1, 53.6, 88.6, 106.2]
+longest_prompt_s=106.24
+errors: []
+2026-12-18T02:25:41Z

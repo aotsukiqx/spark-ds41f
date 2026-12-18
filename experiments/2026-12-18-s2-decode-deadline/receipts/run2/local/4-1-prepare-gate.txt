@@ -1,0 +1,9 @@
+rc=0 start=2026-12-18T01:33:51Z end=2026-12-18T01:38:28Z
+cuda-toolkit debs: downloading libnvjitlink-13-5_13.5.37-1_arm64.deb (30.0 MB)
+cuda-toolkit debs: downloading libnvjitlink-dev-13-5_13.5.37-1_arm64.deb (29.1 MB)
+cuda-toolkit debs: downloading libnvptxcompiler-13-5_13.5.37-1_arm64.deb (0.0 MB)
+cuda-toolkit debs: downloading libnvvm-13-5_13.5.37-1_arm64.deb (46.5 MB)
+cuda-toolkit debs: 23 downloaded, 0 reused, all verified against the lock
+build inputs ready: .work/build/vllm-19f2c20ed4d6-3561ea81 (1 vLLM deletions)
+prepared tree .work/build/vllm-19f2c20ed4d6-3561ea81/src/vllm head 8061a5eecb925457b7ca5fa2c76ba3f58ed5bd96 tree fa01b1313804423a701174874db129ac28449f89
+prepare gate ok

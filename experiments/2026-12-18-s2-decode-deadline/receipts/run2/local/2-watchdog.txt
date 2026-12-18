@@ -1,0 +1,1 @@
+watchdog_state=inactive (inactive: 2.1 stop skipped)

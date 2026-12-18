@@ -1,0 +1,8 @@
+{"kind": "decoder", "i": 0, "rc": "ok", "secs": 185.88, "prompt_tokens": 52, "completion_tokens": 3212, "err": null, "t_start": 1797559569.674, "t_done": 1797559755.551}
+{"kind": "decoder", "i": 1, "rc": "ok", "secs": 204.52, "prompt_tokens": 52, "completion_tokens": 4642, "err": null, "t_start": 1797559569.674, "t_done": 1797559774.199}
+{"kind": "decoder", "i": 3, "rc": "ok", "secs": 189.7, "prompt_tokens": 52, "completion_tokens": 3331, "err": null, "t_start": 1797559569.675, "t_done": 1797559759.38}
+{"kind": "decoder", "i": 2, "rc": "ok", "secs": 202.33, "prompt_tokens": 52, "completion_tokens": 4195, "err": null, "t_start": 1797559569.675, "t_done": 1797559772.005}
+{"kind": "long", "name": "p1", "rc": "ok", "secs": 28.25, "ttft_approx_s": 28.3, "prompt_tokens": 170087, "err": null, "t_start": 1797559577.678, "t_done": 1797559605.934}
+{"kind": "long", "name": "p2", "rc": "ok", "secs": 54.8, "ttft_approx_s": 54.8, "prompt_tokens": 261996, "err": null, "t_start": 1797559587.679, "t_done": 1797559642.48}
+{"kind": "long", "name": "p3", "rc": "ok", "secs": 87.91, "ttft_approx_s": 87.9, "prompt_tokens": 321825, "err": null, "t_start": 1797559597.681, "t_done": 1797559685.598}
+{"kind": "long", "name": "p4", "rc": "ok", "secs": 106.45, "ttft_approx_s": 106.4, "prompt_tokens": 267014, "err": null, "t_start": 1797559607.68, "t_done": 1797559714.132}

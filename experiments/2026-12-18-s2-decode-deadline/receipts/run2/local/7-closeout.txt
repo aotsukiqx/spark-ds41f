@@ -1,0 +1,14 @@
+2026-12-18T03:01:21Z
+hold_pid=129040
+hold_file_exists=no
+hold_pid_alive=no
+hold_process_after=none
+request_file_exists=no
+watchdog=inactive
+spark-eb1a head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running=true engram_reused=2
+spark-141e head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running=true engram_reused=2
+spark-a89f head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running=true engram_reused=2
+spark-2fe7 head=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 image=spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running=true engram_reused=2
+health 200
+"root":"/hub/DeepSeek-V4.1-Flash-1214"
+2026-12-18T03:01:23Z

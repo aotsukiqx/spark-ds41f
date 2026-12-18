@@ -1,0 +1,26 @@
+{
+  "seed": 20261216,
+  "created": "2026-12-18T09:55:14+0800",
+  "files": {
+    "p1": {
+      "path": "/home/colin/rt1218s2/replay/p1.txt",
+      "target_tokens": 170000,
+      "chars": 860204
+    },
+    "p2": {
+      "path": "/home/colin/rt1218s2/replay/p2.txt",
+      "target_tokens": 262000,
+      "chars": 1325725
+    },
+    "p3": {
+      "path": "/home/colin/rt1218s2/replay/p3.txt",
+      "target_tokens": 322000,
+      "chars": 1629318
+    },
+    "p4": {
+      "path": "/home/colin/rt1218s2/replay/p4.txt",
+      "target_tokens": 267000,
+      "chars": 1351020
+    }
+  }
+}

@@ -1,0 +1,101 @@
+2026-12-18T01:33:05Z
+NO HOLD
+NO REQUEST
+== spark-eb1a up up 3 weeks, 3 hours, 56 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 3 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-18T01:29:10.240264613Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+engram packed count=2
+SPARK_DS41F_C1_CONCAVE_COPY=1
+SPARK_DS41F_COPY_INITIAL_DRAFTS=8
+SPARK_DS41F_COPY_MAX_DRAFTS=31
+SPARK_DS41F_COPY_MIN_MATCH=16
+SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0
+SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2
+SPARK_DS41F_DSPARK_MAIN_PROJ_TP=1
+SPARK_DS41F_DSPARK_VOCAB_PARALLEL=1
+SPARK_DS41F_MARGINAL_TAU=1
+SPARK_DS41F_MARGINAL_TAU_CAP=0.25
+SPARK_DS41F_ONESHOT_MAX_BYTES=4194304
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1
+== spark-141e up up 3 weeks, 3 hours, 56 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 3 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-18T01:29:09.536408554Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+engram packed count=2
+SPARK_DS41F_C1_CONCAVE_COPY=1
+SPARK_DS41F_COPY_INITIAL_DRAFTS=8
+SPARK_DS41F_COPY_MAX_DRAFTS=31
+SPARK_DS41F_COPY_MIN_MATCH=16
+SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0
+SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2
+SPARK_DS41F_DSPARK_MAIN_PROJ_TP=1
+SPARK_DS41F_DSPARK_VOCAB_PARALLEL=1
+SPARK_DS41F_MARGINAL_TAU=1
+SPARK_DS41F_MARGINAL_TAU_CAP=0.25
+SPARK_DS41F_ONESHOT_MAX_BYTES=4194304
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1
+== spark-a89f up up 3 weeks, 3 hours, 56 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 3 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-18T01:29:09.683843792Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+engram packed count=2
+SPARK_DS41F_C1_CONCAVE_COPY=1
+SPARK_DS41F_COPY_INITIAL_DRAFTS=8
+SPARK_DS41F_COPY_MAX_DRAFTS=31
+SPARK_DS41F_COPY_MIN_MATCH=16
+SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0
+SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2
+SPARK_DS41F_DSPARK_MAIN_PROJ_TP=1
+SPARK_DS41F_DSPARK_VOCAB_PARALLEL=1
+SPARK_DS41F_MARGINAL_TAU=1
+SPARK_DS41F_MARGINAL_TAU_CAP=0.25
+SPARK_DS41F_ONESHOT_MAX_BYTES=4194304
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1
+== spark-2fe7 up up 3 weeks, 3 hours, 56 minutes
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+dirty=0
+ps spark-ds41f spark-ds41f:copy31-image-1 Up 3 minutes
+image spark-ds41f:copy31-image-1 sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 running true started 2026-12-18T01:29:09.622917081Z profile config/cluster.json
+bind /home/colin/nvmodels:/hub:ro /home/colin/nvmodels/spark-ds41f/cache:/cache:rw 
+/hub/DeepSeek-V4.1-Flash-1214
+1214 weights present
+engram packed count=2
+SPARK_DS41F_C1_CONCAVE_COPY=1
+SPARK_DS41F_COPY_INITIAL_DRAFTS=8
+SPARK_DS41F_COPY_MAX_DRAFTS=31
+SPARK_DS41F_COPY_MIN_MATCH=16
+SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0
+SPARK_DS41F_DSPARK_DEAD_ROWS_TAU=0.2
+SPARK_DS41F_DSPARK_MAIN_PROJ_TP=1
+SPARK_DS41F_DSPARK_VOCAB_PARALLEL=1
+SPARK_DS41F_MARGINAL_TAU=1
+SPARK_DS41F_MARGINAL_TAU_CAP=0.25
+SPARK_DS41F_ONESHOT_MAX_BYTES=4194304
+SPARK_DS41F_PREFILL_CHUNK_TIER=8192
+SPARK_DS41F_UNCLAMP_DEAD_ROWS_TAU=1
+health 200
+models 200
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+inactive
+spark-eb1a no probe process
+spark-141e no probe process
+spark-a89f no probe process
+spark-2fe7 no probe process
+/dev/nvme0n1p2  3.7T  1.6T  2.0T  44% /
