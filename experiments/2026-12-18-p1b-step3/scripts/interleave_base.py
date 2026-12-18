@@ -361,35 +361,6 @@ def build_problem(diag="none"):
             policy_buf,
         )
 
-    def down_segment_runner(problem_runners):
-        """arm7 helper: A timed as two segments (down events, fold events).
-
-        Takes the dict returned by build_problem() (it needs the compiled
-        down/fold launchers and the argument closures), returns a runner
-        that takes four CUDA events and returns (down_us, fold_us, wall).
-        The tensor sequence is exactly run_baseline()'s; only the event
-        brackets differ.
-        """
-        down_fn = problem_runners["down_fn"]
-        fold_fn = problem_runners["fold_fn"]
-
-        def runner(ev0, ev1, ev2, ev3):
-            ev0.record()
-            down_fn()
-            ev1.record()
-            torch.cuda.synchronize()
-            ev2.record()
-            fold_fn()
-            ev3.record()
-            torch.cuda.synchronize()
-            return (
-                float(ev0.elapsed_time(ev1) * 1000.0),
-                float(ev2.elapsed_time(ev3) * 1000.0),
-                time.time(),
-            )
-
-        return runner
-
     meta = {
         "rows": ROWS,
         "layout_rows": layout_rows,
@@ -418,6 +389,35 @@ def build_problem(diag="none"):
         "out_candidate": out_cand,
         "meta": meta,
     }
+
+
+def down_segment_runner(problem):
+    """arm7 helper: A timed as two segments (down events, fold events).
+
+    Takes the dict returned by build_problem() (uses its compiled down/fold
+    launchers), returns a runner that takes four CUDA events and returns
+    (down_us, fold_us, wall). The tensor sequence is exactly run_baseline()'s;
+    only the event brackets differ.
+    """
+    down_fn = problem["down_fn"]
+    fold_fn = problem["fold_fn"]
+
+    def runner(ev0, ev1, ev2, ev3):
+        ev0.record()
+        down_fn()
+        ev1.record()
+        torch.cuda.synchronize()
+        ev2.record()
+        fold_fn()
+        ev3.record()
+        torch.cuda.synchronize()
+        return (
+            float(ev0.elapsed_time(ev1) * 1000.0),
+            float(ev2.elapsed_time(ev3) * 1000.0),
+            time.time(),
+        )
+
+    return runner
 
 
 def make_gate(out_base, out_cand, ref, tag):
