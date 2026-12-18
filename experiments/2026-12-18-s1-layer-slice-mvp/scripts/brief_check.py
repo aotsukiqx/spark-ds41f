@@ -16,15 +16,17 @@ every refusal is listed. Checks:
 5. boot-gate.sh on synthetic good control and probe fact files and mutations (reused=False,
    wrong image, missing dev line, wrong threshold, wrong weave env, wrong probe env,
    wrong overlay binds, wrong probe sources, missing weave startup log, not running).
-6. weave_probe_report.py on synthetic PASS data and three mutations (E1 unequal, response
-   differs, missing FULL decode mode) prints PASS/FAIL with rc 0/1.
-7. Facts: lock differs from the copy31 release lock in only the expected fields; source
-   fingerprint equals patchset_sha256(lock); series expands to 749 patches ending with 0883;
-   patch contains the weave symbols and tests; release-tests gate has 175 files including
-   test_prefill_yield.py; render diffs are only intentional; doctor offline on four arms is
-   configuration OK; timetable rows sum to 72 and the hard line defaults to 120.
+6. weave_probe_report.py on synthetic PASS data and four mutations (E1 unequal, content
+   differs, reasoning differs, missing FULL decode mode) prints PASS/FAIL with rc 0/1.
+7. Facts: every probe_screen self._probe_* hook resolves on its class or a local base
+   (AST check); lock differs from the copy31 release lock in only the expected fields;
+   source fingerprint equals patchset_sha256(lock); series expands to 749 patches ending
+   with 0883; patch contains the weave symbols and tests; release-tests gate has 175 files
+   including test_prefill_yield.py; render diffs are only intentional; doctor offline on
+   four arms is configuration OK; timetable rows sum to 72 and the hard line defaults to 120.
 Exit 0 when every check holds.
 """
+import ast
 import hashlib
 import json
 import os
@@ -307,6 +309,9 @@ def write_responses(path: Path, sha: str) -> None:
             "content": "x" * 10,
             "content_len": 10,
             "content_sha256": sha,
+            "reasoning": "y" * 5,
+            "reasoning_len": 5,
+            "reasoning_sha256": "rsha-ok",
             "secs": 1.0,
         })
     path.write_text(json.dumps({"results": results}, indent=2) + "\n")
@@ -397,10 +402,128 @@ def simulate_report() -> None:
     (bad3 / "e3_steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     result = run([sys.executable, script, str(control), str(bad3), str(probe_c)])
     check(result.returncode == 1 and "FAIL" in result.stdout, f"probe report non-FULL decode fails: rc={result.returncode}")
+    # Mutation 4: reasoning differs while content stays identical.
+    bad4 = sim / "bad4"
+    shutil.copytree(probe_b, bad4)
+    doc = json.loads((bad4 / "responses.json").read_text())
+    for item in doc["results"]:
+        item["reasoning_sha256"] = "rsha-other"
+    (bad4 / "responses.json").write_text(json.dumps(doc, indent=2) + "\n")
+    result = run([sys.executable, script, str(control), str(bad4), str(probe_c)])
+    check(result.returncode == 1 and "FAIL" in result.stdout, f"probe report reasoning diff fails: rc={result.returncode}")
     shutil.rmtree(sim)
 
 
+def _probe_class_members(node: ast.ClassDef) -> set[str]:
+    """Methods, class attributes and ``self.<attr> = ...`` stores of one class."""
+    members: set[str] = set()
+    for child in node.body:
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            members.add(child.name)
+            for sub in ast.walk(child):
+                if (
+                    isinstance(sub, ast.Attribute)
+                    and isinstance(sub.ctx, ast.Store)
+                    and isinstance(sub.value, ast.Name)
+                    and sub.value.id == "self"
+                ):
+                    members.add(sub.attr)
+        elif isinstance(child, ast.Assign):
+            for target in child.targets:
+                if isinstance(target, ast.Name):
+                    members.add(target.id)
+        elif isinstance(child, ast.AnnAssign) and isinstance(child.target, ast.Name):
+            members.add(child.target.id)
+    return members
+
+
+def audit_probe_hooks(exp_dir: Path = EXP) -> tuple[list[str], int, int]:
+    """Check every ``self._probe_*`` access in probe_screen/* resolves on its class.
+
+    A method defined on a sibling class is not visible to ``self``: the first
+    probe window failed at CUDA graph capture because DeepseekV4DecoderLayer
+    called ``self._probe_prepare_global_kv`` while the method lived only on
+    DeepseekV4Model. Bases defined in the same module are resolved; external
+    bases are unknown, and probe hooks must be defined locally.
+    """
+    errors: list[str] = []
+    accesses = 0
+    files = sorted((exp_dir / "probe_screen").glob("*.py"))
+    hook_re = re.compile(r"^_*(?:weave_)?probe_")
+    for path in files:
+        rel = path.relative_to(exp_dir)
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(rel))
+        except SyntaxError as error:
+            errors.append(f"{rel}: syntax error: {error}")
+            continue
+        classes = {
+            node.name: node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+        }
+        own = {name: _probe_class_members(node) for name, node in classes.items()}
+
+        def resolved(name: str, seen: set[str] | None = None) -> set[str]:
+            seen = set() if seen is None else seen
+            if name in seen:
+                return set()
+            seen.add(name)
+            members = set(own[name])
+            for base in classes[name].bases:
+                base_name = (
+                    base.id
+                    if isinstance(base, ast.Name)
+                    else base.attr
+                    if isinstance(base, ast.Attribute)
+                    else None
+                )
+                if base_name in classes:
+                    members |= resolved(base_name, seen)
+            return members
+
+        resolved_members = {name: resolved(name) for name in classes}
+
+        class Visitor(ast.NodeVisitor):
+            def __init__(self) -> None:
+                self.stack: list[str] = []
+
+            def visit_ClassDef(self, node: ast.ClassDef) -> None:
+                self.stack.append(node.name)
+                self.generic_visit(node)
+                self.stack.pop()
+
+            def visit_Attribute(self, node: ast.Attribute) -> None:
+                nonlocal accesses
+                if (
+                    isinstance(node.value, ast.Name)
+                    and node.value.id == "self"
+                    and hook_re.match(node.attr)
+                ):
+                    accesses += 1
+                    if not self.stack:
+                        errors.append(
+                            f"{rel}:{node.lineno}: self.{node.attr} outside a class"
+                        )
+                    elif node.attr not in resolved_members[self.stack[-1]]:
+                        errors.append(
+                            f"{rel}:{node.lineno}: {self.stack[-1]}.self.{node.attr} "
+                            "is not defined on the class or a local base"
+                        )
+                self.generic_visit(node)
+
+        Visitor().visit(tree)
+    return errors, accesses, len(files)
+
+
 def facts() -> None:
+    hook_errors, hook_accesses, hook_files = audit_probe_hooks()
+    check(
+        not hook_errors and hook_accesses > 0,
+        f"probe_screen self._probe_* hooks resolve on their class "
+        f"({hook_accesses} accesses in {hook_files} files)"
+        + (f"; unresolved: {hook_errors[:4]}" if hook_errors else ""),
+    )
     base_lock = json.loads((REPO / "releases/spark-ds41f-1214-copy31/upstreams.lock.json").read_text())
     lock = json.loads((EXP / "upstreams.lock.json").read_text())
     src = json.loads((EXP / "source.json").read_text())

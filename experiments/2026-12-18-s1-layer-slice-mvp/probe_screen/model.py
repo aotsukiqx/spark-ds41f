@@ -358,6 +358,21 @@ class DeepseekV4DecoderLayer(nn.Module):
             )
         )
 
+    def _probe_prepare_global_kv(self, *args, **kwargs):
+        """Probe-only timing wrapper on the layer owning ``self.attn``."""
+        if not weave_probe.enabled():
+            return self.attn.prepare_global_kv(*args, **kwargs)
+        start = weave_probe.event()
+        result = self.attn.prepare_global_kv(*args, **kwargs)
+        weave_probe.append(
+            "e3_prepare_global_kv",
+            {
+                "rows": int(args[0].shape[0]) if args else None,
+                "ms": round(weave_probe.event_ms(start), 4),
+            },
+        )
+        return result
+
     def forward(
         self,
         x: torch.Tensor | list[torch.Tensor | None],
@@ -1587,20 +1602,6 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
             first_layer=first_layer,
             last_layer=None,
         )
-
-    def _probe_prepare_global_kv(self, *args, **kwargs):
-        if not weave_probe.enabled():
-            return self.attn.prepare_global_kv(*args, **kwargs)
-        start = weave_probe.event()
-        result = self.attn.prepare_global_kv(*args, **kwargs)
-        weave_probe.append(
-            "e3_prepare_global_kv",
-            {
-                "rows": int(args[0].shape[0]) if args else None,
-                "ms": round(weave_probe.event_ms(start), 4),
-            },
-        )
-        return result
 
     def _prefill_slice_layers(
         self,

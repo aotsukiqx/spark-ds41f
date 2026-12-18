@@ -254,3 +254,56 @@ has no attribute 'weave_enabled'`（2）、`assert None == ((0, 20), (20, 40))`�
 - `.work/`（venvu、shim、prepared canonical tree、applycheck worktree）已删；拷贝的 `config/site.json` 与
   `config/nodes-switched.local.json` 已删；本分支只新增 `experiments/2026-12-18-s1-layer-slice-mvp/`。CPU 测试/咬人/
   brief_check 输出已抄在本 README（原文可复现：重建 `.work` 后按 B/C 节命令）。
+
+## I. probe overlay bug 修复（2026-12-18 第二轮，窗口 D5 之后）
+
+**窗口事实**：探针窗口 Boot A control 通过（boot rc=0、gate ok、driver rc=0、5/5 ok；`long prompt_tokens=15391`，
+所有响应 `content_len=0`、输出全在 reasoning 通道）；Boot B probe 在 CUDA graph capture 阶段启动失败
+（`Worker_TP0`：`AttributeError: 'DeepseekV4DecoderLayer' object has no attribute '_probe_prepare_global_kv'`），
+Boot C 与 report 未跑。已按窗口报告恢复生产，本轮只修离线套件并重 pin。
+
+**根因（class 归属）**：上一版 `probe_screen/model.py` 把 `_probe_prepare_global_kv` 定义在 `DeepseekV4Model`
+（旧 1591 行），但 `DeepseekV4DecoderLayer.forward` 旧 451/457/465 行用 `self._probe_prepare_global_kv(...)` 调用；
+`self` 是 decoder layer，不是 model。旧方法体里还调用 `self.attn.prepare_global_kv`，而 `DeepseekV4Model` 没有
+`attn` 属性，这个包装本来就属于持有 `self.attn` 的 layer。
+
+**修复**：`probe_screen/model.py:361-374` 在 `DeepseekV4DecoderLayer` 定义 `_probe_prepare_global_kv`（`weave_probe`
+关闭时直接走原 `self.attn.prepare_global_kv`；开启时记 `e3_prepare_global_kv` 的 CUDA event ms），调用点在
+`probe_screen/model.py:466/472/480`；删除 `DeepseekV4Model` 上的错位方法。`screen/model.py`、`0883` 补丁、锁、
+`source.json` 均未改。
+
+**静态审计与咬人**：`scripts/brief_check.py:440` 新增 `audit_probe_hooks`（AST）：遍历 `probe_screen/*.py`，按类
+收集方法、类属性与 `self.x =` 写入，解析同文件基类并沿继承链合并，检查每个 `self._probe_*`（正则
+`^_*(?:weave_)?probe_`）是否在所属类或本地基类定义；`brief_check.py:523` 新增一条 check。`probe_screen/*` 相对
+`screen/*` 新增的 `self.*` 只有这一项（`model_runner.py`/`core.py`/`prefill_weave.py` 无新增 `self` 属性），
+没有其他同类 class 归属错误。咬人：把 `git show b93f22b3bd:experiments/.../probe_screen/model.py` 放回临时
+`probe_screen/model.py` 调 `audit_probe_hooks`，得到 3 个错误（451/457/465 行
+`DeepseekV4DecoderLayer.self._probe_prepare_global_kv is not defined on the class or a local base`）；修复后
+`3 accesses in 5 files`、0 错误，`brief_check` 输出 `PASS probe_screen self._probe_* hooks resolve on their class (3 accesses in 5 files)`。
+
+**任务书/驱动小修**：
+
+- a. **长提示词规模 & reasoning 比较**：`scripts/weave_probe_driver.py:37,47` 引入 `CHARS_PER_TOKEN_APPROX=5`
+  （原 `* 3`，窗口实测 15,391 token / 78,000 字符 ≈ 5.068 chars/token）；新 `long_prompt()` 130,128 字符，按实测
+  比例约 25,676 tokens，落在 16000..40000 门内且超过 3 个 8,192 块。`post()`（`weave_probe_driver.py:87-108`）
+  记录 `content` 与 `reasoning`（`reasoning_content` 优先，回退 `reasoning`；非字符串规范化）以及 `content_len/sha256`、
+  `reasoning_len/sha256`，summary 也打印两通道长度/sha。`weave_probe_report.py:78-100` 的 greedy 比较加入
+  `reasoning_sha256`/`reasoning_len`，并拒绝 content/reasoning 都为空的响应；`brief_check` 合成响应加 reasoning
+  字段并新增 mutation 4（仅 reasoning_sha256 变化 → report rc=1）。
+- b. **§1.3 Engram 路径**：`window-brief.md:104` 改为实际路径
+  `~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1/*.packed`；`:127` 期望行注明实际路径（旧
+  `/hub/DeepSeek-V4.1-Flash-1214/*.packed` 恒得 0）。
+- c. **§4.1 计数期望**：`window-brief.md:368-371` 改为 `probe_render_volumes=13`，并说明「13 overlay + cache + /hub」
+  （`grep` 前缀只匹配 experiments 下的 13 条 overlay，cache 与 /hub 不计入）。
+
+**重 pin（18 项）**：仅 3 个脚本 sha256 变化：`H_DRIVER=395f20e2e78d814433a13fff3e6134390dc3ae5a7de6fad0b9d53fcf43db630a`、
+`H_REPORT=340fd19329f57edf014b0ea1302df5e6288d8f1c6c746452bf5bb754a56ebfbe`、
+`H_PROBE_MODEL=6f01a767c654b8ffb9c4a8051b6b01b1878b5b91dce7ecf6ec574f9c81770c07`；其余 15 项不变（包括
+`H_PATCH=a64a775452e35b930f4000c1c7a066ac301d9c640fe6f22f67e1795ebc7b7625`、
+`H_SERIES=646a5086706398d9e49177e4df952d47bdafb04bedea42eeb6be54e93d576527`、
+`H_LOCK=ad4447b2d5fe0c77d4f5630034e2e9c5c5f2d7cbfb13b04edcc2c23beaba7858`）。`window-brief.md:191,192,201` 已更新；
+`brief_check.py` 全部通过：`133 PASS / 0 FAIL`、`all checks passed`、`refusing stubs: 0 calls`。
+
+**未变/未做**：`0883` 补丁哈希、749 补丁序列、`patch_head 9e73a34504bb…` / `expected_tree 4370a150dd92…`、锁、
+`source.json`、12 个 `screen/` 副本均未变；未碰节点/生产/其它目录；Boot B/C 的 GPU 探针与 report 仍需协调员用新
+`WINDOW_SHA` 重跑窗口验证。

@@ -77,6 +77,12 @@ def compare_responses(label: str, left: dict[str, dict], right: dict[str, dict])
             ("content_sha256", a.get("content_sha256"), b.get("content_sha256")),
             ("content_len", a.get("content_len"), b.get("content_len")),
             (
+                "reasoning_sha256",
+                a.get("reasoning_sha256"),
+                b.get("reasoning_sha256"),
+            ),
+            ("reasoning_len", a.get("reasoning_len"), b.get("reasoning_len")),
+            (
                 "prompt_tokens",
                 (a.get("usage") or {}).get("prompt_tokens"),
                 (b.get("usage") or {}).get("prompt_tokens"),
@@ -90,6 +96,8 @@ def compare_responses(label: str, left: dict[str, dict], right: dict[str, dict])
         for name, x, y in fields:
             if x != y:
                 bad.append(f"{key} {name}: {x} != {y}")
+        if not (a.get("content_len") or 0) and not (a.get("reasoning_len") or 0):
+            bad.append(f"{key}: response has neither content nor reasoning text")
     check(not bad, f"{label}: greedy responses identical ({len(keys)} requests)" + (f"; diffs: {bad[:4]}" if bad else ""))
 
 

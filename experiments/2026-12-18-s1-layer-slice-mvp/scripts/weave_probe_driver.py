@@ -7,11 +7,12 @@ Runs on the head node. Sends four concurrent deterministic short decode streams
 (max_tokens=240, temperature 0), waits 1.5 s so they are decoding, then sends one
 deterministic long prompt (target > 2 x 8,192 tokens so at least one woven
 encoder-only chunk and one final chunk are scheduled beside the decoders).
-Records every response (prompt/completion usage, finish reason, content and its
-sha256, elapsed seconds) in OUT.json. The same script is run on the control
-boot and on the weave probe boots; weave_probe_report.py compares the response
-content token-for-token (greedy) and reads the probe JSONL files written to
-$SPARK_DS41F_WEAVE_PROBE_DIR by the probe overlay.
+Records every response (prompt/completion usage, finish reason, content and
+reasoning content with their lengths/sha256, elapsed seconds) in OUT.json. The
+same script is run on the control boot and on the weave probe boots;
+weave_probe_report.py compares content and reasoning token-for-token (greedy)
+and reads the probe JSONL files written to $SPARK_DS41F_WEAVE_PROBE_DIR by the
+probe overlay.
 """
 
 from __future__ import annotations
@@ -30,6 +31,10 @@ DECODERS = 4
 DECODER_TOKENS = 240
 LONG_TOKENS = 4
 LONG_TARGET_TOKENS_APPROX = 26000
+# Measured on the 1214 4-way serve: the earlier 78,000-char prompt tokenized to
+# 15,391 tokens (~5.07 chars/token), so 5 chars/token puts ~26,000 tokens at
+# 130,000 chars, inside the 16,000..40,000 gate and over three 8,192 chunks.
+CHARS_PER_TOKEN_APPROX = 5
 
 
 def long_prompt() -> str:
@@ -39,7 +44,7 @@ def long_prompt() -> str:
         "measures latency throughput and variance across four accelerated nodes"
     ).split()
     lines = []
-    approx_chars = LONG_TARGET_TOKENS_APPROX * 3
+    approx_chars = LONG_TARGET_TOKENS_APPROX * CHARS_PER_TOKEN_APPROX
     size = 0
     index = 0
     while size < approx_chars:
@@ -79,7 +84,14 @@ def post(url: str, model: str, name: str, prompt: str, max_tokens: int) -> dict:
             body = json.loads(response.read().decode("utf-8"))
         choice = (body.get("choices") or [{}])[0]
         message = choice.get("message") or {}
-        content = message.get("content") or ""
+        content = message.get("content")
+        if not isinstance(content, str):
+            content = "" if content is None else json.dumps(content, sort_keys=True)
+        reasoning = message.get("reasoning_content")
+        if reasoning is None:
+            reasoning = message.get("reasoning")
+        if not isinstance(reasoning, str):
+            reasoning = "" if reasoning is None else json.dumps(reasoning, sort_keys=True)
         record.update(
             {
                 "ok": True,
@@ -88,6 +100,11 @@ def post(url: str, model: str, name: str, prompt: str, max_tokens: int) -> dict:
                 "content": content,
                 "content_len": len(content),
                 "content_sha256": hashlib.sha256(content.encode("utf-8")).hexdigest(),
+                "reasoning": reasoning,
+                "reasoning_len": len(reasoning),
+                "reasoning_sha256": hashlib.sha256(
+                    reasoning.encode("utf-8")
+                ).hexdigest(),
             }
         )
     except Exception as error:  # report the failure, the brief treats it as FAIL
@@ -159,7 +176,10 @@ def main(argv: list[str]) -> int:
                 "secs": item["secs"],
                 "prompt_tokens": (item.get("usage") or {}).get("prompt_tokens"),
                 "completion_tokens": (item.get("usage") or {}).get("completion_tokens"),
+                "content_len": item.get("content_len"),
                 "content_sha256": item.get("content_sha256"),
+                "reasoning_len": item.get("reasoning_len"),
+                "reasoning_sha256": item.get("reasoning_sha256"),
                 "error": item.get("error"),
             }
             for item in ordered
