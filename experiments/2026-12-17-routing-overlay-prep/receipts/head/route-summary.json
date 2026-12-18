@@ -1,0 +1,3791 @@
+{
+  "by_layer": {
+    "0": {
+      "band_experts_17_32": {
+        "max": 1.0,
+        "mean": 0.026,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000506,
+      "band_tile_share_pooled": 0.000781,
+      "distinct": {
+        "max": 224.0,
+        "mean": 66.702,
+        "p50": 61.0,
+        "p90": 112.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 96741,
+          "share": 0.726993
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 52,
+          "share": 0.000391
+        },
+        "h2": {
+          "experts": 24096,
+          "share": 0.181078
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 9820,
+          "share": 0.073796
+        },
+        "h5_8": {
+          "experts": 2102,
+          "share": 0.015796
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 259,
+          "share": 0.001946
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 28.0,
+        "mean": 4.766,
+        "p50": 4.0,
+        "p90": 8.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 224.0,
+        "mean": 66.728,
+        "p50": 61.0,
+        "p90": 112.0
+      }
+    },
+    "1": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.031,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000525,
+      "band_tile_share_pooled": 0.001026,
+      "distinct": {
+        "max": 208.0,
+        "mean": 59.561,
+        "p50": 55.0,
+        "p90": 99.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 79745,
+          "share": 0.671119
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 61,
+          "share": 0.000513
+        },
+        "h2": {
+          "experts": 23275,
+          "share": 0.195878
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 11567,
+          "share": 0.097346
+        },
+        "h5_8": {
+          "experts": 3566,
+          "share": 0.030011
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 610,
+          "share": 0.005134
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 30.0,
+        "mean": 5.957,
+        "p50": 5.0,
+        "p90": 10.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 209.0,
+        "mean": 59.591,
+        "p50": 55.0,
+        "p90": 99.0
+      }
+    },
+    "10": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.037,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.00073,
+      "band_tile_share_pooled": 0.001393,
+      "distinct": {
+        "max": 182.0,
+        "mean": 53.233,
+        "p50": 49.0,
+        "p90": 90.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 63675,
+          "share": 0.599582
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 74,
+          "share": 0.000697
+        },
+        "h2": {
+          "experts": 23009,
+          "share": 0.216659
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 14147,
+          "share": 0.133212
+        },
+        "h5_8": {
+          "experts": 4512,
+          "share": 0.042486
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 782,
+          "share": 0.007364
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 30.0,
+        "mean": 6.255,
+        "p50": 5.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 183.0,
+        "mean": 53.27,
+        "p50": 49.0,
+        "p90": 90.0
+      }
+    },
+    "11": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.083,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001753,
+      "band_tile_share_pooled": 0.003185,
+      "distinct": {
+        "max": 181.0,
+        "mean": 52.169,
+        "p50": 48.0,
+        "p90": 88.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 63439,
+          "share": 0.609539
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 166,
+          "share": 0.001595
+        },
+        "h2": {
+          "experts": 21971,
+          "share": 0.211103
+        },
+        "h33_64": {
+          "experts": 2,
+          "share": 1.9e-05
+        },
+        "h3_4": {
+          "experts": 12978,
+          "share": 0.124696
+        },
+        "h5_8": {
+          "experts": 4247,
+          "share": 0.040806
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1274,
+          "share": 0.012241
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 35.0,
+        "mean": 8.555,
+        "p50": 8.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 182.0,
+        "mean": 52.254,
+        "p50": 48.0,
+        "p90": 88.0
+      }
+    },
+    "12": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.022,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000443,
+      "band_tile_share_pooled": 0.000785,
+      "distinct": {
+        "max": 184.0,
+        "mean": 56.182,
+        "p50": 51.0,
+        "p90": 95.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 69150,
+          "share": 0.616954
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 44,
+          "share": 0.000393
+        },
+        "h2": {
+          "experts": 24466,
+          "share": 0.218285
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 14183,
+          "share": 0.12654
+        },
+        "h5_8": {
+          "experts": 3735,
+          "share": 0.033324
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 505,
+          "share": 0.004506
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 28.0,
+        "mean": 5.511,
+        "p50": 5.0,
+        "p90": 9.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 185.0,
+        "mean": 56.204,
+        "p50": 51.0,
+        "p90": 95.0
+      }
+    },
+    "13": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.038,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000716,
+      "band_tile_share_pooled": 0.001287,
+      "distinct": {
+        "max": 202.0,
+        "mean": 58.391,
+        "p50": 53.0,
+        "p90": 98.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 75089,
+          "share": 0.644596
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 75,
+          "share": 0.000644
+        },
+        "h2": {
+          "experts": 24622,
+          "share": 0.211366
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 12784,
+          "share": 0.109743
+        },
+        "h5_8": {
+          "experts": 3433,
+          "share": 0.02947
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 487,
+          "share": 0.004181
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 26.0,
+        "mean": 5.633,
+        "p50": 5.0,
+        "p90": 9.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 203.0,
+        "mean": 58.429,
+        "p50": 53.0,
+        "p90": 98.0
+      }
+    },
+    "14": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.246,
+        "p50": 0.0,
+        "p90": 1.0
+      },
+      "band_tile_share_mean": 0.006053,
+      "band_tile_share_pooled": 0.010071,
+      "distinct": {
+        "max": 178.0,
+        "mean": 48.493,
+        "p50": 45.0,
+        "p90": 82.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 58337,
+          "share": 0.603004
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 490,
+          "share": 0.005065
+        },
+        "h2": {
+          "experts": 20237,
+          "share": 0.209181
+        },
+        "h33_64": {
+          "experts": 35,
+          "share": 0.000362
+        },
+        "h3_4": {
+          "experts": 11974,
+          "share": 0.12377
+        },
+        "h5_8": {
+          "experts": 4150,
+          "share": 0.042897
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1521,
+          "share": 0.015722
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 60.0,
+        "mean": 11.471,
+        "p50": 10.0,
+        "p90": 21.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 183.0,
+        "mean": 48.777,
+        "p50": 45.0,
+        "p90": 83.0
+      }
+    },
+    "15": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.024,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000361,
+      "band_tile_share_pooled": 0.000788,
+      "distinct": {
+        "max": 196.0,
+        "mean": 59.741,
+        "p50": 55.0,
+        "p90": 99.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 80801,
+          "share": 0.677957
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 47,
+          "share": 0.000394
+        },
+        "h2": {
+          "experts": 22632,
+          "share": 0.189893
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 11526,
+          "share": 0.096708
+        },
+        "h5_8": {
+          "experts": 3488,
+          "share": 0.029266
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 689,
+          "share": 0.005781
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 30.0,
+        "mean": 6.072,
+        "p50": 5.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 198.0,
+        "mean": 59.764,
+        "p50": 55.0,
+        "p90": 99.0
+      }
+    },
+    "16": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.051,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000963,
+      "band_tile_share_pooled": 0.001951,
+      "distinct": {
+        "max": 176.0,
+        "mean": 52.352,
+        "p50": 48.0,
+        "p90": 88.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 61867,
+          "share": 0.592352
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 102,
+          "share": 0.000977
+        },
+        "h2": {
+          "experts": 22623,
+          "share": 0.216606
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 14282,
+          "share": 0.136744
+        },
+        "h5_8": {
+          "experts": 4792,
+          "share": 0.045881
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 777,
+          "share": 0.007439
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 30.0,
+        "mean": 6.367,
+        "p50": 5.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 178.0,
+        "mean": 52.404,
+        "p50": 48.0,
+        "p90": 88.0
+      }
+    },
+    "17": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.025,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000478,
+      "band_tile_share_pooled": 0.000879,
+      "distinct": {
+        "max": 188.0,
+        "mean": 55.835,
+        "p50": 51.0,
+        "p90": 95.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 69838,
+          "share": 0.626968
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 49,
+          "share": 0.00044
+        },
+        "h2": {
+          "experts": 23248,
+          "share": 0.208708
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 13481,
+          "share": 0.121025
+        },
+        "h5_8": {
+          "experts": 4107,
+          "share": 0.03687
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 667,
+          "share": 0.005988
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 28.0,
+        "mean": 6.027,
+        "p50": 5.0,
+        "p90": 10.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 189.0,
+        "mean": 55.859,
+        "p50": 51.0,
+        "p90": 95.0
+      }
+    },
+    "18": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.037,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000702,
+      "band_tile_share_pooled": 0.001382,
+      "distinct": {
+        "max": 186.0,
+        "mean": 53.645,
+        "p50": 49.0,
+        "p90": 91.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 64554,
+          "share": 0.60319
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 74,
+          "share": 0.000691
+        },
+        "h2": {
+          "experts": 22910,
+          "share": 0.21407
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 14265,
+          "share": 0.133292
+        },
+        "h5_8": {
+          "experts": 4550,
+          "share": 0.042515
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 668,
+          "share": 0.006242
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 32.0,
+        "mean": 6.147,
+        "p50": 5.0,
+        "p90": 10.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 187.0,
+        "mean": 53.682,
+        "p50": 49.0,
+        "p90": 92.0
+      }
+    },
+    "19": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.008,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 9.9e-05,
+      "band_tile_share_pooled": 0.000244,
+      "distinct": {
+        "max": 207.0,
+        "mean": 65.645,
+        "p50": 61.0,
+        "p90": 109.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 93873,
+          "share": 0.716801
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 16,
+          "share": 0.000122
+        },
+        "h2": {
+          "experts": 24283,
+          "share": 0.185422
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 10161,
+          "share": 0.077588
+        },
+        "h5_8": {
+          "experts": 2270,
+          "share": 0.017333
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 358,
+          "share": 0.002734
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 21.0,
+        "mean": 4.503,
+        "p50": 4.0,
+        "p90": 8.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 207.0,
+        "mean": 65.653,
+        "p50": 61.0,
+        "p90": 109.0
+      }
+    },
+    "2": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.028,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000485,
+      "band_tile_share_pooled": 0.000996,
+      "distinct": {
+        "max": 177.0,
+        "mean": 55.324,
+        "p50": 51.0,
+        "p90": 92.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 69798,
+          "share": 0.632389
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 55,
+          "share": 0.000498
+        },
+        "h2": {
+          "experts": 22522,
+          "share": 0.204055
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 12761,
+          "share": 0.115618
+        },
+        "h5_8": {
+          "experts": 4428,
+          "share": 0.040119
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 808,
+          "share": 0.007321
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 27.0,
+        "mean": 6.394,
+        "p50": 6.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 180.0,
+        "mean": 55.352,
+        "p50": 51.0,
+        "p90": 92.0
+      }
+    },
+    "20": {
+      "band_experts_17_32": {
+        "max": 6.0,
+        "mean": 0.345,
+        "p50": 0.0,
+        "p90": 1.0
+      },
+      "band_tile_share_mean": 0.009427,
+      "band_tile_share_pooled": 0.015216,
+      "distinct": {
+        "max": 147.0,
+        "mean": 45.0,
+        "p50": 42.0,
+        "p90": 74.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 53170,
+          "share": 0.592258
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 689,
+          "share": 0.007675
+        },
+        "h2": {
+          "experts": 17977,
+          "share": 0.200245
+        },
+        "h33_64": {
+          "experts": 47,
+          "share": 0.000524
+        },
+        "h3_4": {
+          "experts": 11222,
+          "share": 0.125001
+        },
+        "h5_8": {
+          "experts": 4850,
+          "share": 0.054024
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1820,
+          "share": 0.020273
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 54.0,
+        "mean": 11.702,
+        "p50": 10.0,
+        "p90": 21.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 153.0,
+        "mean": 45.394,
+        "p50": 42.0,
+        "p90": 75.0
+      }
+    },
+    "21": {
+      "band_experts_17_32": {
+        "max": 8.0,
+        "mean": 0.176,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.004217,
+      "band_tile_share_pooled": 0.007549,
+      "distinct": {
+        "max": 153.0,
+        "mean": 46.549,
+        "p50": 43.0,
+        "p90": 76.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 54480,
+          "share": 0.586652
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 352,
+          "share": 0.00379
+        },
+        "h2": {
+          "experts": 19005,
+          "share": 0.20465
+        },
+        "h33_64": {
+          "experts": 19,
+          "share": 0.000205
+        },
+        "h3_4": {
+          "experts": 11782,
+          "share": 0.126871
+        },
+        "h5_8": {
+          "experts": 5404,
+          "share": 0.058191
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1824,
+          "share": 0.019641
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 42.0,
+        "mean": 9.386,
+        "p50": 8.0,
+        "p90": 17.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 159.0,
+        "mean": 46.745,
+        "p50": 43.0,
+        "p90": 76.0
+      }
+    },
+    "22": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.166,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.004021,
+      "band_tile_share_pooled": 0.007231,
+      "distinct": {
+        "max": 140.0,
+        "mean": 45.716,
+        "p50": 43.0,
+        "p90": 74.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 53517,
+          "share": 0.586783
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 331,
+          "share": 0.003629
+        },
+        "h2": {
+          "experts": 17665,
+          "share": 0.193687
+        },
+        "h33_64": {
+          "experts": 10,
+          "share": 0.00011
+        },
+        "h3_4": {
+          "experts": 11730,
+          "share": 0.128613
+        },
+        "h5_8": {
+          "experts": 6069,
+          "share": 0.066543
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1882,
+          "share": 0.020635
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 48.0,
+        "mean": 8.682,
+        "p50": 7.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 143.0,
+        "mean": 45.892,
+        "p50": 43.0,
+        "p90": 74.0
+      }
+    },
+    "23": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.182,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.003841,
+      "band_tile_share_pooled": 0.006612,
+      "distinct": {
+        "max": 166.0,
+        "mean": 54.831,
+        "p50": 51.0,
+        "p90": 89.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 73872,
+          "share": 0.675327
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 363,
+          "share": 0.003318
+        },
+        "h2": {
+          "experts": 19701,
+          "share": 0.180104
+        },
+        "h33_64": {
+          "experts": 21,
+          "share": 0.000192
+        },
+        "h3_4": {
+          "experts": 10427,
+          "share": 0.095322
+        },
+        "h5_8": {
+          "experts": 3795,
+          "share": 0.034693
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1208,
+          "share": 0.011043
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 52.0,
+        "mean": 7.988,
+        "p50": 6.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 172.0,
+        "mean": 55.034,
+        "p50": 51.0,
+        "p90": 89.0
+      }
+    },
+    "24": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.327,
+        "p50": 0.0,
+        "p90": 1.0
+      },
+      "band_tile_share_mean": 0.009704,
+      "band_tile_share_pooled": 0.01492,
+      "distinct": {
+        "max": 137.0,
+        "mean": 43.484,
+        "p50": 40.0,
+        "p90": 72.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 49361,
+          "share": 0.569003
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 653,
+          "share": 0.007527
+        },
+        "h2": {
+          "experts": 17799,
+          "share": 0.205176
+        },
+        "h33_64": {
+          "experts": 58,
+          "share": 0.000669
+        },
+        "h3_4": {
+          "experts": 11923,
+          "share": 0.137441
+        },
+        "h5_8": {
+          "experts": 5090,
+          "share": 0.058674
+        },
+        "h65_128": {
+          "experts": 1,
+          "share": 1.2e-05
+        },
+        "h9_16": {
+          "experts": 1865,
+          "share": 0.021499
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 68.0,
+        "mean": 13.079,
+        "p50": 11.0,
+        "p90": 24.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 141.0,
+        "mean": 43.875,
+        "p50": 41.0,
+        "p90": 73.0
+      }
+    },
+    "25": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.187,
+        "p50": 0.0,
+        "p90": 1.0
+      },
+      "band_tile_share_mean": 0.005017,
+      "band_tile_share_pooled": 0.008627,
+      "distinct": {
+        "max": 131.0,
+        "mean": 43.133,
+        "p50": 40.0,
+        "p90": 72.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 46870,
+          "share": 0.544677
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 373,
+          "share": 0.004335
+        },
+        "h2": {
+          "experts": 17810,
+          "share": 0.20697
+        },
+        "h33_64": {
+          "experts": 22,
+          "share": 0.000256
+        },
+        "h3_4": {
+          "experts": 13069,
+          "share": 0.151875
+        },
+        "h5_8": {
+          "experts": 5860,
+          "share": 0.068099
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 2047,
+          "share": 0.023788
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 50.0,
+        "mean": 10.451,
+        "p50": 9.0,
+        "p90": 18.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 137.0,
+        "mean": 43.343,
+        "p50": 40.0,
+        "p90": 73.0
+      }
+    },
+    "26": {
+      "band_experts_17_32": {
+        "max": 6.0,
+        "mean": 0.151,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.003543,
+      "band_tile_share_pooled": 0.006831,
+      "distinct": {
+        "max": 139.0,
+        "mean": 44.016,
+        "p50": 41.0,
+        "p90": 72.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 48143,
+          "share": 0.548251
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 301,
+          "share": 0.003428
+        },
+        "h2": {
+          "experts": 18187,
+          "share": 0.207113
+        },
+        "h33_64": {
+          "experts": 6,
+          "share": 6.8e-05
+        },
+        "h3_4": {
+          "experts": 13143,
+          "share": 0.149672
+        },
+        "h5_8": {
+          "experts": 6081,
+          "share": 0.06925
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1951,
+          "share": 0.022218
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 44.0,
+        "mean": 8.753,
+        "p50": 7.0,
+        "p90": 16.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 142.0,
+        "mean": 44.173,
+        "p50": 41.0,
+        "p90": 72.0
+      }
+    },
+    "27": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.062,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001286,
+      "band_tile_share_pooled": 0.002504,
+      "distinct": {
+        "max": 154.0,
+        "mean": 49.188,
+        "p50": 46.0,
+        "p90": 82.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 58876,
+          "share": 0.599974
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 123,
+          "share": 0.001253
+        },
+        "h2": {
+          "experts": 18998,
+          "share": 0.193598
+        },
+        "h33_64": {
+          "experts": 2,
+          "share": 2e-05
+        },
+        "h3_4": {
+          "experts": 12774,
+          "share": 0.130173
+        },
+        "h5_8": {
+          "experts": 5903,
+          "share": 0.060154
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1455,
+          "share": 0.014827
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 35.0,
+        "mean": 7.673,
+        "p50": 7.0,
+        "p90": 13.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 156.0,
+        "mean": 49.252,
+        "p50": 46.0,
+        "p90": 82.0
+      }
+    },
+    "28": {
+      "band_experts_17_32": {
+        "max": 7.0,
+        "mean": 0.148,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.003599,
+      "band_tile_share_pooled": 0.006742,
+      "distinct": {
+        "max": 143.0,
+        "mean": 43.844,
+        "p50": 40.0,
+        "p90": 72.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 48735,
+          "share": 0.557175
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 296,
+          "share": 0.003384
+        },
+        "h2": {
+          "experts": 17362,
+          "share": 0.198495
+        },
+        "h33_64": {
+          "experts": 19,
+          "share": 0.000217
+        },
+        "h3_4": {
+          "experts": 12844,
+          "share": 0.146842
+        },
+        "h5_8": {
+          "experts": 6209,
+          "share": 0.070986
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 2003,
+          "share": 0.0229
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 47.0,
+        "mean": 9.057,
+        "p50": 8.0,
+        "p90": 16.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 151.0,
+        "mean": 44.011,
+        "p50": 40.0,
+        "p90": 73.0
+      }
+    },
+    "29": {
+      "band_experts_17_32": {
+        "max": 8.0,
+        "mean": 0.22,
+        "p50": 0.0,
+        "p90": 1.0
+      },
+      "band_tile_share_mean": 0.0053,
+      "band_tile_share_pooled": 0.009787,
+      "distinct": {
+        "max": 154.0,
+        "mean": 44.746,
+        "p50": 41.0,
+        "p90": 75.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 51650,
+          "share": 0.578595
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 439,
+          "share": 0.004918
+        },
+        "h2": {
+          "experts": 17336,
+          "share": 0.194202
+        },
+        "h33_64": {
+          "experts": 4,
+          "share": 4.5e-05
+        },
+        "h3_4": {
+          "experts": 12135,
+          "share": 0.135939
+        },
+        "h5_8": {
+          "experts": 5712,
+          "share": 0.063987
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1992,
+          "share": 0.022315
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 36.0,
+        "mean": 10.098,
+        "p50": 9.0,
+        "p90": 18.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 161.0,
+        "mean": 44.97,
+        "p50": 41.0,
+        "p90": 75.0
+      }
+    },
+    "3": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.102,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.002093,
+      "band_tile_share_pooled": 0.003783,
+      "distinct": {
+        "max": 172.0,
+        "mean": 53.678,
+        "p50": 50.0,
+        "p90": 88.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 69062,
+          "share": 0.644909
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 203,
+          "share": 0.001896
+        },
+        "h2": {
+          "experts": 20492,
+          "share": 0.191357
+        },
+        "h33_64": {
+          "experts": 12,
+          "share": 0.000112
+        },
+        "h3_4": {
+          "experts": 11687,
+          "share": 0.109135
+        },
+        "h5_8": {
+          "experts": 4470,
+          "share": 0.041741
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1162,
+          "share": 0.010851
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 41.0,
+        "mean": 8.175,
+        "p50": 7.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 176.0,
+        "mean": 53.792,
+        "p50": 50.0,
+        "p90": 88.0
+      }
+    },
+    "30": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.048,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000953,
+      "band_tile_share_pooled": 0.002014,
+      "distinct": {
+        "max": 139.0,
+        "mean": 47.241,
+        "p50": 44.0,
+        "p90": 77.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 53604,
+          "share": 0.568767
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 95,
+          "share": 0.001008
+        },
+        "h2": {
+          "experts": 19300,
+          "share": 0.204783
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 13465,
+          "share": 0.142871
+        },
+        "h5_8": {
+          "experts": 6270,
+          "share": 0.066528
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1512,
+          "share": 0.016043
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 30.0,
+        "mean": 7.278,
+        "p50": 6.0,
+        "p90": 12.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 141.0,
+        "mean": 47.289,
+        "p50": 44.0,
+        "p90": 77.0
+      }
+    },
+    "31": {
+      "band_experts_17_32": {
+        "max": 7.0,
+        "mean": 0.107,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.002234,
+      "band_tile_share_pooled": 0.004491,
+      "distinct": {
+        "max": 152.0,
+        "mean": 47.44,
+        "p50": 44.0,
+        "p90": 79.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 56397,
+          "share": 0.595898
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 213,
+          "share": 0.002251
+        },
+        "h2": {
+          "experts": 18680,
+          "share": 0.197375
+        },
+        "h33_64": {
+          "experts": 2,
+          "share": 2.1e-05
+        },
+        "h3_4": {
+          "experts": 11847,
+          "share": 0.125177
+        },
+        "h5_8": {
+          "experts": 5573,
+          "share": 0.058885
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1930,
+          "share": 0.020393
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 39.0,
+        "mean": 8.751,
+        "p50": 8.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 157.0,
+        "mean": 47.548,
+        "p50": 44.0,
+        "p90": 79.0
+      }
+    },
+    "32": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.121,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.00266,
+      "band_tile_share_pooled": 0.004831,
+      "distinct": {
+        "max": 160.0,
+        "mean": 49.889,
+        "p50": 46.0,
+        "p90": 83.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 60113,
+          "share": 0.603975
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 241,
+          "share": 0.002421
+        },
+        "h2": {
+          "experts": 19927,
+          "share": 0.200213
+        },
+        "h33_64": {
+          "experts": 2,
+          "share": 2e-05
+        },
+        "h3_4": {
+          "experts": 12866,
+          "share": 0.129269
+        },
+        "h5_8": {
+          "experts": 4985,
+          "share": 0.050086
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1395,
+          "share": 0.014016
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 39.0,
+        "mean": 8.604,
+        "p50": 7.0,
+        "p90": 16.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 163.0,
+        "mean": 50.012,
+        "p50": 46.0,
+        "p90": 83.0
+      }
+    },
+    "33": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.119,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.00254,
+      "band_tile_share_pooled": 0.004765,
+      "distinct": {
+        "max": 161.0,
+        "mean": 49.734,
+        "p50": 46.0,
+        "p90": 82.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 59630,
+          "share": 0.600988
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 237,
+          "share": 0.002389
+        },
+        "h2": {
+          "experts": 19811,
+          "share": 0.199667
+        },
+        "h33_64": {
+          "experts": 7,
+          "share": 7.1e-05
+        },
+        "h3_4": {
+          "experts": 12872,
+          "share": 0.129732
+        },
+        "h5_8": {
+          "experts": 5471,
+          "share": 0.05514
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1192,
+          "share": 0.012014
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 36.0,
+        "mean": 7.818,
+        "p50": 6.0,
+        "p90": 14.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 165.0,
+        "mean": 49.86,
+        "p50": 46.0,
+        "p90": 82.0
+      }
+    },
+    "34": {
+      "band_experts_17_32": {
+        "max": 6.0,
+        "mean": 0.125,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.002673,
+      "band_tile_share_pooled": 0.004975,
+      "distinct": {
+        "max": 158.0,
+        "mean": 50.038,
+        "p50": 47.0,
+        "p90": 82.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 60589,
+          "share": 0.606952
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 249,
+          "share": 0.002494
+        },
+        "h2": {
+          "experts": 19791,
+          "share": 0.198257
+        },
+        "h33_64": {
+          "experts": 10,
+          "share": 0.0001
+        },
+        "h3_4": {
+          "experts": 12673,
+          "share": 0.126952
+        },
+        "h5_8": {
+          "experts": 5258,
+          "share": 0.052672
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1255,
+          "share": 0.012572
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 56.0,
+        "mean": 7.634,
+        "p50": 6.0,
+        "p90": 13.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 162.0,
+        "mean": 50.173,
+        "p50": 47.0,
+        "p90": 82.0
+      }
+    },
+    "35": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.092,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001839,
+      "band_tile_share_pooled": 0.003547,
+      "distinct": {
+        "max": 172.0,
+        "mean": 51.904,
+        "p50": 48.0,
+        "p90": 87.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 64631,
+          "share": 0.624159
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 184,
+          "share": 0.001777
+        },
+        "h2": {
+          "experts": 20237,
+          "share": 0.195434
+        },
+        "h33_64": {
+          "experts": 7,
+          "share": 6.8e-05
+        },
+        "h3_4": {
+          "experts": 12418,
+          "share": 0.119924
+        },
+        "h5_8": {
+          "experts": 4786,
+          "share": 0.04622
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1286,
+          "share": 0.012419
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 43.0,
+        "mean": 7.967,
+        "p50": 7.0,
+        "p90": 14.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 175.0,
+        "mean": 52.004,
+        "p50": 48.0,
+        "p90": 87.0
+      }
+    },
+    "36": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.067,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001397,
+      "band_tile_share_pooled": 0.002503,
+      "distinct": {
+        "max": 180.0,
+        "mean": 53.206,
+        "p50": 50.0,
+        "p90": 87.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 66546,
+          "share": 0.626935
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 133,
+          "share": 0.001253
+        },
+        "h2": {
+          "experts": 20919,
+          "share": 0.197079
+        },
+        "h33_64": {
+          "experts": 3,
+          "share": 2.8e-05
+        },
+        "h3_4": {
+          "experts": 12716,
+          "share": 0.119798
+        },
+        "h5_8": {
+          "experts": 4809,
+          "share": 0.045306
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1019,
+          "share": 0.0096
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 38.0,
+        "mean": 6.705,
+        "p50": 6.0,
+        "p90": 12.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 182.0,
+        "mean": 53.275,
+        "p50": 50.0,
+        "p90": 87.0
+      }
+    },
+    "37": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.072,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.00125,
+      "band_tile_share_pooled": 0.00257,
+      "distinct": {
+        "max": 181.0,
+        "mean": 55.71,
+        "p50": 52.0,
+        "p90": 92.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 71010,
+          "share": 0.638918
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 143,
+          "share": 0.001287
+        },
+        "h2": {
+          "experts": 22625,
+          "share": 0.20357
+        },
+        "h33_64": {
+          "experts": 7,
+          "share": 6.3e-05
+        },
+        "h3_4": {
+          "experts": 12640,
+          "share": 0.113729
+        },
+        "h5_8": {
+          "experts": 3980,
+          "share": 0.03581
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 736,
+          "share": 0.006622
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 42.0,
+        "mean": 6.412,
+        "p50": 5.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 185.0,
+        "mean": 55.788,
+        "p50": 52.0,
+        "p90": 92.0
+      }
+    },
+    "38": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.008,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000114,
+      "band_tile_share_pooled": 0.000252,
+      "distinct": {
+        "max": 202.0,
+        "mean": 59.731,
+        "p50": 55.0,
+        "p90": 101.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 78672,
+          "share": 0.660205
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 15,
+          "share": 0.000126
+        },
+        "h2": {
+          "experts": 24225,
+          "share": 0.203293
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 12330,
+          "share": 0.103472
+        },
+        "h5_8": {
+          "experts": 3475,
+          "share": 0.029162
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 446,
+          "share": 0.003743
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 25.0,
+        "mean": 5.279,
+        "p50": 5.0,
+        "p90": 9.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 203.0,
+        "mean": 59.738,
+        "p50": 55.0,
+        "p90": 101.0
+      }
+    },
+    "39": {
+      "band_experts_17_32": {
+        "max": 2.0,
+        "mean": 0.009,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.00013,
+      "band_tile_share_pooled": 0.000285,
+      "distinct": {
+        "max": 200.0,
+        "mean": 59.794,
+        "p50": 55.0,
+        "p90": 100.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 78755,
+          "share": 0.660203
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 17,
+          "share": 0.000143
+        },
+        "h2": {
+          "experts": 24523,
+          "share": 0.205576
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 12113,
+          "share": 0.101543
+        },
+        "h5_8": {
+          "experts": 3415,
+          "share": 0.028628
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 466,
+          "share": 0.003906
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 23.0,
+        "mean": 5.075,
+        "p50": 4.0,
+        "p90": 9.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 200.0,
+        "mean": 59.803,
+        "p50": 55.0,
+        "p90": 100.0
+      }
+    },
+    "4": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.043,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000813,
+      "band_tile_share_pooled": 0.001575,
+      "distinct": {
+        "max": 188.0,
+        "mean": 54.052,
+        "p50": 49.0,
+        "p90": 91.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 66904,
+          "share": 0.620435
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 85,
+          "share": 0.000788
+        },
+        "h2": {
+          "experts": 22533,
+          "share": 0.20896
+        },
+        "h33_64": {
+          "experts": 2,
+          "share": 1.9e-05
+        },
+        "h3_4": {
+          "experts": 12876,
+          "share": 0.119406
+        },
+        "h5_8": {
+          "experts": 4512,
+          "share": 0.041842
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 922,
+          "share": 0.00855
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 40.0,
+        "mean": 7.067,
+        "p50": 6.0,
+        "p90": 12.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 189.0,
+        "mean": 54.097,
+        "p50": 49.0,
+        "p90": 91.0
+      }
+    },
+    "5": {
+      "band_experts_17_32": {
+        "max": 4.0,
+        "mean": 0.03,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000534,
+      "band_tile_share_pooled": 0.001138,
+      "distinct": {
+        "max": 195.0,
+        "mean": 52.804,
+        "p50": 48.0,
+        "p90": 89.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 64038,
+          "share": 0.6079
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 60,
+          "share": 0.00057
+        },
+        "h2": {
+          "experts": 22092,
+          "share": 0.209715
+        },
+        "h33_64": {
+          "experts": 1,
+          "share": 9e-06
+        },
+        "h3_4": {
+          "experts": 13365,
+          "share": 0.126871
+        },
+        "h5_8": {
+          "experts": 4801,
+          "share": 0.045575
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 986,
+          "share": 0.00936
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 33.0,
+        "mean": 6.921,
+        "p50": 6.0,
+        "p90": 12.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 196.0,
+        "mean": 52.835,
+        "p50": 48.0,
+        "p90": 89.0
+      }
+    },
+    "6": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.067,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001213,
+      "band_tile_share_pooled": 0.002703,
+      "distinct": {
+        "max": 176.0,
+        "mean": 49.632,
+        "p50": 46.0,
+        "p90": 83.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 56802,
+          "share": 0.573671
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 134,
+          "share": 0.001353
+        },
+        "h2": {
+          "experts": 21386,
+          "share": 0.215987
+        },
+        "h33_64": {
+          "experts": 1,
+          "share": 1e-05
+        },
+        "h3_4": {
+          "experts": 14306,
+          "share": 0.144483
+        },
+        "h5_8": {
+          "experts": 5334,
+          "share": 0.053871
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1052,
+          "share": 0.010625
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 34.0,
+        "mean": 7.06,
+        "p50": 6.0,
+        "p90": 12.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 179.0,
+        "mean": 49.7,
+        "p50": 46.0,
+        "p90": 83.0
+      }
+    },
+    "7": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.029,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000481,
+      "band_tile_share_pooled": 0.001078,
+      "distinct": {
+        "max": 181.0,
+        "mean": 53.0,
+        "p50": 48.0,
+        "p90": 88.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 62858,
+          "share": 0.594486
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 57,
+          "share": 0.000539
+        },
+        "h2": {
+          "experts": 23237,
+          "share": 0.219766
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 14210,
+          "share": 0.134393
+        },
+        "h5_8": {
+          "experts": 4575,
+          "share": 0.043269
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 798,
+          "share": 0.007547
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 29.0,
+        "mean": 6.386,
+        "p50": 5.0,
+        "p90": 11.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 183.0,
+        "mean": 53.029,
+        "p50": 48.0,
+        "p90": 88.0
+      }
+    },
+    "8": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.023,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.000405,
+      "band_tile_share_pooled": 0.00085,
+      "distinct": {
+        "max": 180.0,
+        "mean": 54.217,
+        "p50": 50.0,
+        "p90": 90.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 65374,
+          "share": 0.604408
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 46,
+          "share": 0.000425
+        },
+        "h2": {
+          "experts": 23810,
+          "share": 0.220133
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 13922,
+          "share": 0.128714
+        },
+        "h5_8": {
+          "experts": 4246,
+          "share": 0.039256
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 764,
+          "share": 0.007063
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 28.0,
+        "mean": 5.913,
+        "p50": 5.0,
+        "p90": 10.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 181.0,
+        "mean": 54.24,
+        "p50": 50.0,
+        "p90": 90.0
+      }
+    },
+    "9": {
+      "band_experts_17_32": {
+        "max": 3.0,
+        "mean": 0.084,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.001778,
+      "band_tile_share_pooled": 0.003262,
+      "distinct": {
+        "max": 182.0,
+        "mean": 51.23,
+        "p50": 47.0,
+        "p90": 85.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 61184,
+          "share": 0.598646
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 167,
+          "share": 0.001634
+        },
+        "h2": {
+          "experts": 21476,
+          "share": 0.210129
+        },
+        "h33_64": {
+          "experts": 12,
+          "share": 0.000117
+        },
+        "h3_4": {
+          "experts": 13404,
+          "share": 0.131149
+        },
+        "h5_8": {
+          "experts": 4915,
+          "share": 0.04809
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 1046,
+          "share": 0.010234
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 16.116,
+        "p50": 13.0,
+        "p90": 31.0
+      },
+      "max_per_expert": {
+        "max": 44.0,
+        "mean": 7.628,
+        "p50": 6.0,
+        "p90": 13.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 96.695,
+        "p50": 78.0,
+        "p90": 186.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 18.413,
+        "p50": 15.0,
+        "p90": 35.0
+      },
+      "samples": 1995,
+      "steps": 1995,
+      "tiles16": {
+        "max": 185.0,
+        "mean": 51.326,
+        "p50": 47.0,
+        "p90": 85.0
+      }
+    }
+  },
+  "by_rows_bucket": {
+    "1-16": {
+      "band_experts_17_32": {
+        "max": 0.0,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.0,
+      "band_tile_share_pooled": 0.0,
+      "distinct": {
+        "max": 81.0,
+        "mean": 34.458,
+        "p50": 34.0,
+        "p90": 53.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 1053850,
+          "share": 0.688201
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h2": {
+          "experts": 291594,
+          "share": 0.190421
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 145896,
+          "share": 0.095275
+        },
+        "h5_8": {
+          "experts": 36423,
+          "share": 0.023786
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 3548,
+          "share": 0.002317
+        }
+      },
+      "live_rows": {
+        "max": 16.0,
+        "mean": 8.86,
+        "p50": 9.0,
+        "p90": 14.0
+      },
+      "max_per_expert": {
+        "max": 16.0,
+        "mean": 4.93,
+        "p50": 5.0,
+        "p90": 8.0
+      },
+      "routes": {
+        "max": 96.0,
+        "mean": 53.163,
+        "p50": 54.0,
+        "p90": 84.0
+      },
+      "rows": {
+        "max": 16.0,
+        "mean": 9.874,
+        "p50": 9.0,
+        "p90": 15.0
+      },
+      "samples": 44440,
+      "steps": 1111,
+      "tiles16": {
+        "max": 81.0,
+        "mean": 34.458,
+        "p50": 34.0,
+        "p90": 53.0
+      }
+    },
+    "17-32": {
+      "band_experts_17_32": {
+        "max": 5.0,
+        "mean": 0.075,
+        "p50": 0.0,
+        "p90": 0.0
+      },
+      "band_tile_share_mean": 0.002329,
+      "band_tile_share_pooled": 0.002247,
+      "distinct": {
+        "max": 139.0,
+        "mean": 66.584,
+        "p50": 66.0,
+        "p90": 87.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 1028390,
+          "share": 0.609995
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 1896,
+          "share": 0.001125
+        },
+        "h2": {
+          "experts": 351157,
+          "share": 0.208291
+        },
+        "h33_64": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h3_4": {
+          "experts": 210442,
+          "share": 0.124825
+        },
+        "h5_8": {
+          "experts": 76307,
+          "share": 0.045262
+        },
+        "h65_128": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h9_16": {
+          "experts": 17708,
+          "share": 0.010504
+        }
+      },
+      "live_rows": {
+        "max": 32.0,
+        "mean": 20.48,
+        "p50": 20.0,
+        "p90": 28.0
+      },
+      "max_per_expert": {
+        "max": 32.0,
+        "mean": 9.176,
+        "p50": 8.0,
+        "p90": 15.0
+      },
+      "routes": {
+        "max": 192.0,
+        "mean": 122.882,
+        "p50": 120.0,
+        "p90": 168.0
+      },
+      "rows": {
+        "max": 32.0,
+        "mean": 22.943,
+        "p50": 22.0,
+        "p90": 30.0
+      },
+      "samples": 25320,
+      "steps": 633,
+      "tiles16": {
+        "max": 139.0,
+        "mean": 66.659,
+        "p50": 66.0,
+        "p90": 87.0
+      }
+    },
+    "33-96": {
+      "band_experts_17_32": {
+        "max": 8.0,
+        "mean": 0.559,
+        "p50": 0.0,
+        "p90": 2.0
+      },
+      "band_tile_share_mean": 0.01139,
+      "band_tile_share_pooled": 0.011674,
+      "distinct": {
+        "max": 224.0,
+        "mean": 95.069,
+        "p50": 92.0,
+        "p90": 136.0
+      },
+      "expert_hist_pooled": {
+        "h1": {
+          "experts": 499510,
+          "share": 0.523328
+        },
+        "h129p": {
+          "experts": 0,
+          "share": 0.0
+        },
+        "h17_32": {
+          "experts": 5608,
+          "share": 0.005875
+        },
+        "h2": {
+          "experts": 204047,
+          "share": 0.213776
+        },
+        "h33_64": {
+          "experts": 311,
+          "share": 0.000326
+        },
+        "h3_4": {
+          "experts": 148350,
+          "share": 0.155424
+        },
+        "h5_8": {
+          "experts": 72498,
+          "share": 0.075955
+        },
+        "h65_128": {
+          "experts": 1,
+          "share": 1e-06
+        },
+        "h9_16": {
+          "experts": 24163,
+          "share": 0.025315
+        }
+      },
+      "live_rows": {
+        "max": 90.0,
+        "mean": 37.223,
+        "p50": 35.0,
+        "p90": 57.0
+      },
+      "max_per_expert": {
+        "max": 68.0,
+        "mean": 14.885,
+        "p50": 13.0,
+        "p90": 25.0
+      },
+      "routes": {
+        "max": 540.0,
+        "mean": 223.339,
+        "p50": 210.0,
+        "p90": 342.0
+      },
+      "rows": {
+        "max": 90.0,
+        "mean": 44.781,
+        "p50": 40.0,
+        "p90": 63.0
+      },
+      "samples": 10040,
+      "steps": 251,
+      "tiles16": {
+        "max": 224.0,
+        "mean": 95.692,
+        "p50": 93.0,
+        "p90": 137.0
+      }
+    }
+  },
+  "overall": {
+    "band_experts_17_32": {
+      "max": 8.0,
+      "mean": 0.094,
+      "p50": 0.0,
+      "p90": 0.0
+    },
+    "band_tile_share_mean": 0.002172,
+    "band_tile_share_pooled": 0.003591,
+    "distinct": {
+      "max": 224.0,
+      "mean": 52.277,
+      "p50": 48.0,
+      "p90": 88.0
+    },
+    "expert_hist_pooled": {
+      "h1": {
+        "experts": 2581750,
+        "share": 0.618873
+      },
+      "h129p": {
+        "experts": 0,
+        "share": 0.0
+      },
+      "h17_32": {
+        "experts": 7504,
+        "share": 0.001799
+      },
+      "h2": {
+        "experts": 846798,
+        "share": 0.202986
+      },
+      "h33_64": {
+        "experts": 311,
+        "share": 7.5e-05
+      },
+      "h3_4": {
+        "experts": 504688,
+        "share": 0.120979
+      },
+      "h5_8": {
+        "experts": 185228,
+        "share": 0.044401
+      },
+      "h65_128": {
+        "experts": 1,
+        "share": 0.0
+      },
+      "h9_16": {
+        "experts": 45419,
+        "share": 0.010887
+      }
+    },
+    "live_rows": {
+      "max": 90.0,
+      "mean": 16.116,
+      "p50": 13.0,
+      "p90": 31.0
+    },
+    "max_per_expert": {
+      "max": 68.0,
+      "mean": 7.53,
+      "p50": 6.0,
+      "p90": 14.0
+    },
+    "routes": {
+      "max": 540.0,
+      "mean": 96.695,
+      "p50": 78.0,
+      "p90": 186.0
+    },
+    "rows": {
+      "max": 90.0,
+      "mean": 18.413,
+      "p50": 15.0,
+      "p90": 35.0
+    },
+    "samples": 79800,
+    "steps": 1995,
+    "tiles16": {
+      "max": 224.0,
+      "mean": 52.379,
+      "p50": 48.0,
+      "p90": 89.0
+    }
+  },
+  "step_count": 1995
+}

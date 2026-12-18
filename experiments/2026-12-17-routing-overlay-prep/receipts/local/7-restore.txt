@@ -1,0 +1,124 @@
+2026-12-17T23:35:03Z
+2026-12-17T23:35:03Z
+stopping what was started from experiments/2026-12-17-routing-overlay-prep/tp4-switched-route-stats.json
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-17-routing-overlay-prep/tp4-switched-route-stats.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+spark-eb1a containers=0 apps=0
+spark-141e containers=0 apps=0
+spark-a89f containers=0 apps=0
+spark-2fe7 containers=0 apps=0
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-17-routing-overlay-prep/tp4-switched-route-stats.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-eb1a: MemAvailable 116.6 GiB after the old engine stopped
+spark-141e: MemAvailable 116.9 GiB after the old engine stopped
+spark-a89f: MemAvailable 116.8 GiB after the old engine stopped
+spark-2fe7: MemAvailable 116.8 GiB after the old engine stopped
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 60623df9b0cd05fc904f1a1432cc82985abe781a6f078e04990b2d65290cbc17 (+6.4s)
+spark-2fe7: launched e4ae48cf293d1a20b7064897c3fab8ba06ff252cc89c97395a64daec08d8c69c (+6.3s)
+spark-141e: launched e6a5f3eecf655de2a39114202f321fa3ec9c85eb800bdeb8ef68dc7145af694f (+6.4s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 15c087d59f61c88b4e3856f49f9f27fc220e14e51d40ba4787d2a374e7565e24 (+7.1s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +81.9s
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+82.2s)
+restore start rc=0
+spark-eb1a sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 running=true image=spark-ds41f:copy31-image-1 id=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json paths=1 is1214=1 dev=0 route=0 overlay=0
+spark-141e sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 running=true image=spark-ds41f:copy31-image-1 id=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json paths=1 is1214=1 dev=0 route=0 overlay=0
+spark-a89f sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 running=true image=spark-ds41f:copy31-image-1 id=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json paths=1 is1214=1 dev=0 route=0 overlay=0
+spark-2fe7 sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0 running=true image=spark-ds41f:copy31-image-1 id=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile=config/cluster.json paths=1 is1214=1 dev=0 route=0 overlay=0
+PASS spark-eb1a HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+PASS spark-eb1a dirty = 0
+PASS spark-eb1a running = true
+PASS spark-eb1a image tag = spark-ds41f:copy31-image-1
+PASS spark-eb1a image id = sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+PASS spark-eb1a profile = config/cluster.json
+PASS spark-eb1a model paths = 1
+PASS spark-eb1a names 1214 = 1
+PASS spark-eb1a dev mode lines = 0
+PASS spark-eb1a route stats env lines = 0
+PASS spark-eb1a overlay mount lines = 0
+PASS spark-141e HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+PASS spark-141e dirty = 0
+PASS spark-141e running = true
+PASS spark-141e image tag = spark-ds41f:copy31-image-1
+PASS spark-141e image id = sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+PASS spark-141e profile = config/cluster.json
+PASS spark-141e model paths = 1
+PASS spark-141e names 1214 = 1
+PASS spark-141e dev mode lines = 0
+PASS spark-141e route stats env lines = 0
+PASS spark-141e overlay mount lines = 0
+PASS spark-a89f HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+PASS spark-a89f dirty = 0
+PASS spark-a89f running = true
+PASS spark-a89f image tag = spark-ds41f:copy31-image-1
+PASS spark-a89f image id = sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+PASS spark-a89f profile = config/cluster.json
+PASS spark-a89f model paths = 1
+PASS spark-a89f names 1214 = 1
+PASS spark-a89f dev mode lines = 0
+PASS spark-a89f route stats env lines = 0
+PASS spark-a89f overlay mount lines = 0
+PASS spark-2fe7 HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+PASS spark-2fe7 dirty = 0
+PASS spark-2fe7 running = true
+PASS spark-2fe7 image tag = spark-ds41f:copy31-image-1
+PASS spark-2fe7 image id = sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+PASS spark-2fe7 profile = config/cluster.json
+PASS spark-2fe7 model paths = 1
+PASS spark-2fe7 names 1214 = 1
+PASS spark-2fe7 dev mode lines = 0
+PASS spark-2fe7 route stats env lines = 0
+PASS spark-2fe7 overlay mount lines = 0
+spark-eb1a: (Worker_TP0 pid=135) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=0 layout=264-v1 bytes=26214780928 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank0.packed
+spark-eb1a: (Worker_TP0 pid=135) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=0 layout=264-v1 bytes=26215489536 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank0.packed
+spark-141e: (Worker_TP3 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=3 layout=264-v1 bytes=26214871040 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank3.packed
+spark-141e: (Worker_TP3 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=3 layout=264-v1 bytes=26215579648 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank3.packed
+spark-a89f: (Worker_TP1 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=1 layout=264-v1 bytes=26214809600 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank1.packed
+spark-a89f: (Worker_TP1 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=1 layout=264-v1 bytes=26215530496 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank1.packed
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+spark-2fe7: (Worker_TP2 pid=1) INFO 12-17 23:37:20 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+PASS reused=True lines = 8
+PASS reused=True with written_bytes=0 = 8
+PASS reused=False lines = 0
+PASS health = 200
+PASS models = 200
+PASS models root = "root":"/hub/DeepSeek-V4.1-Flash-1214"
+WARN: recommend: install 64kb page kernel (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo scripts/install-64k-kernel
+WARN: recommend: install memory-saver (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-memory-saver
+WARN: recommend: management port off wireless (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: sudo nmcli radio wifi off
+WARN: recommend: install fan-control (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/install-fan-control
+WARN: recommend: disable idle desktop services and boot splash (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: scripts/host-recovery apply
+WARN: recommend: defragment model weight shards (spark-eb1a, spark-141e, spark-a89f, spark-2fe7) -> run: bin/spark doctor --fragmentation-commands
+configuration OK; live cluster matches with 6 warnings
+PASS doctor --live rc = 0
+2026-12-17T23:38:01Z
+problems=0
+restore verify ok
+restore rc=0
+2026-12-17T23:38:01Z

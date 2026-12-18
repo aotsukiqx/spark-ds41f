@@ -1,0 +1,8 @@
+2026-12-17T23:34:57Z
+route_lines=79800
+58d9d15f55e2af048c751d866956900ffe5ff1e159ae8c3709b5c9b4be5447bc  /home/colin/rt1217rs/route-window.txt
+4848590bd043bb56e83f2e25ff7b70f06f41cded3c391f0316d002e6a00f03ad  /home/colin/rt1217rs/container.log
+(Worker_TP0 pid=132) INFO 12-17 22:33:10 [model_runner.py:464] [route_stats] step=25 rows=6 live_rows=3 layer=0 distinct=16 routes=18 max=2 tiles16=16 b17_32=0 h1=14 h2=2 h3_4=0 h5_8=0 h9_16=0 h17_32=0 h33_64=0 h65_128=0 h129p=0
+(Worker_TP0 pid=132) INFO 12-17 22:33:10 [model_runner.py:464] [route_stats] step=25 rows=6 live_rows=3 layer=1 distinct=12 routes=18 max=3 tiles16=12 b17_32=0 h1=8 h2=2 h3_4=2 h5_8=0 h9_16=0 h17_32=0 h33_64=0 h65_128=0 h129p=0
+(Worker_TP0 pid=132) INFO 12-17 23:34:57 [model_runner.py:464] [route_stats] step=49875 rows=6 live_rows=6 layer=39 distinct=26 routes=36 max=4 tiles16=26 b17_32=0 h1=20 h2=3 h3_4=3 h5_8=0 h9_16=0 h17_32=0 h33_64=0 h65_128=0 h129p=0
+2026-12-17T23:34:58Z

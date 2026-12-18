@@ -1,0 +1,28 @@
+{
+  "notes": "Routing-sample overlay arm (item 111 routing window): the production recipe tp4-switched-eb1a on spark-ds41f:copy31-image-1 with vllm/v1/worker/gpu/model_runner.py bind-mounted read-only from this experiment's overlay (RouteStatsSampler, env-gated; no image build) and SPARK_DS41F_ROUTE_STATS=1, SPARK_DS41F_ROUTE_STATS_EVERY=25, SPARK_DS41F_ROUTE_STATS_FULL=0 at the top level. With the env unset the overlay is behaviour-neutral; production is restored from config/cluster.json.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "mounts": [
+        [
+          "{checkout}/cache",
+          "/cache",
+          "rw"
+        ],
+        [
+          "{checkout}/experiments/2026-12-17-routing-overlay-prep/overlay/model_runner.py",
+          "/opt/spark-ds41f/candidate/vllm/vllm/v1/worker/gpu/model_runner.py",
+          "ro"
+        ]
+      ]
+    },
+    "environment": {
+      "SPARK_DS41F_ROUTE_STATS": "1",
+      "SPARK_DS41F_ROUTE_STATS_EVERY": "25",
+      "SPARK_DS41F_ROUTE_STATS_FULL": "0"
+    }
+  }
+}

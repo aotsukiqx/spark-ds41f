@@ -1,0 +1,10 @@
+4035837 python3 /home/colin/rt1217rs/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_e33b9eb58122",
+  "since": "2026-12-17T22:27:41Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-17T22:27:41Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the routing-sample overlay window (arm experiments/2026-12-17-routing-overlay-prep/tp4-switched-route-stats.json, model_runner.py overlay, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-17-routing-overlay-prep/window-brief.md; owner opened the window"
+}
