@@ -1,0 +1,41 @@
+{
+  "seed": 20261216,
+  "created": "2026-12-16T21:59:34+0800",
+  "files": {
+    "p1": {
+      "path": "/Users/colin/.orca/bots/bot-2/reports/2026-12-16-burst-latency/replay/p1.txt",
+      "target_tokens": 170000,
+      "chars": 860204,
+      "measured_tokens": 170044,
+      "burst_completed_prompt_tokens": 167501,
+      "ratio_to_burst": 1.0152
+    },
+    "p2": {
+      "path": "/Users/colin/.orca/bots/bot-2/reports/2026-12-16-burst-latency/replay/p2.txt",
+      "target_tokens": 262000,
+      "chars": 1325725,
+      "measured_tokens": 261953,
+      "burst_completed_prompt_tokens": 262394,
+      "ratio_to_burst": 0.9983
+    },
+    "p3": {
+      "path": "/Users/colin/.orca/bots/bot-2/reports/2026-12-16-burst-latency/replay/p3.txt",
+      "target_tokens": 322000,
+      "chars": 1629318,
+      "measured_tokens": 321782,
+      "burst_completed_prompt_tokens": 322135,
+      "ratio_to_burst": 0.9989
+    },
+    "p4": {
+      "path": "/Users/colin/.orca/bots/bot-2/reports/2026-12-16-burst-latency/replay/p4.txt",
+      "target_tokens": 267000,
+      "chars": 1351020,
+      "measured_tokens": 266971,
+      "burst_completed_prompt_tokens": 266730,
+      "ratio_to_burst": 1.0009
+    }
+  },
+  "tokenizer": "production /tokenize, model deepseek-v4.1-flash, 2026-12-16 22:03 CST",
+  "bytes_per_token": 5.06,
+  "total_tokens": 1020750
+}

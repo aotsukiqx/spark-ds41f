@@ -1,0 +1,440 @@
+From 05cbe5fcd0eb8cf6fad32c99978874fc03a226de Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Thu, 17 Dec 2026 08:12:25 +0800
+Subject: [PATCH] sched: prefill chunks beside decode streams paced by a time
+ budget
+
+With --prefill-yield short, runnable decode peers and a time budget
+(SPARK_DS41F_PREFILL_WEAVE_MS), a prefill chunk's token count is held to the
+largest multiple of the 2,048-token grid, at most the decode-paced tier, whose
+cost at the measured rate per token fits the budget. 0873 paced chunks by a
+fixed tier whatever the prompt's depth; this paces them by what a chunk costs.
+
+Why: production 1214-copy31 under the 2026-12-16 burst (four prompts of
+170K-322K tokens within about 130 s) held its decoding streams to 2.9-6.0
+tok/s each against about 100 solo, each 8,192-token chunk holding its decode
+peers for one step of 712-1,153 ms. Three fixed tiers replayed on 2026-12-17
+(run-1217 and its reverse, the same cells twice) trade one against the other:
+at 8,192 the streams read 7.0 tok/s and the longest prompt prefills in 88 s;
+at 2,048, 14.5 and 140 s. The owner asked for a fix that improves both.
+
+The budget measures one chunk's prefill compute at the site's rate, from the
+code's own accounting: the engine log reports 17,008 tokens/s in the 10 s
+window in which the first prompt's 170,087 tokens completed, and the four
+prompts' 1,020,922 tokens took 28.1 + 54.6 + 88.3 + 105.7 s of wall
+(requests.jsonl), about 9,500 tokens/s. A chunk's cost is its tokens times
+that rate; 0751's stall estimator (_PREFILL_STEP_*: fitted on TP3's 6,096-
+token chunks) reads an 8,192-token chunk as 1,833 ms against the 862 measured,
+so it is not the budget's clock. The rate is SPARK_DS41F_PREFILL_S_PER_TOK's
+(1/9500 by default).
+
+The grid stays. A share is a multiple of 2,048, so the smallest is one cell,
+2,048 tokens (about 215 ms): below that the chunk boundaries a cached prefix
+relies on (0063, _aligned_prefill_chunk: a chunk ends at an absolute multiple)
+would move with the budget. The budget's work is between the tier and that
+floor: 1,000 ms leaves the 8,192 tier, 300 ms gives 2,048, 432 ms gives 4,096.
+A budget the site cannot reach in one cell is the site's to measure: the
+window runs 2,048 (the floor) and 4,096 against the 8,192 control.
+
+The last chunk is not split again. The CED decoder replays up to CED_WINDOW
+= 128 rows of a prompt's end (vllm/models/deepseek_v4_1/ced.py, replay_rows);
+before the last chunk every chunk keeps one row. That replay is bounded by
+128 rows whatever the chunk, so the last chunk costs at most its share plus
+128 rows (about 13 ms at the site's rate), inside the budget's own bound.
+
+0751 and 0873 are unchanged. 0751 gated the 2,048 grid to contexts from 256K
+and interleaved K=2 decode steps once the accumulated stall reached 1.0 s;
+0873 took the 256K gate away (the tier at every context below 512K, set by
+SPARK_DS41F_PREFILL_CHUNK_TIER) and admitted shorts under the tier. This
+patch sits after both: it lowers the tier 0873 resolved, on 0873's grid, and
+leaves the stall interleave, the admission of shorts and the yield limit as
+they are. Unset, nothing changes step for step: the threshold is 0873's.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354
+with the spark-ds41f-1214-copy31 series (0001..0876: 0751, 0837, 0873, 0875
+and 0876 included).
+
+Rationale: the burst of 2026-12-16 is the site's worst recorded decode
+slowdown with the acceptance length and verify depth unchanged (2.3-3.3 and
+2.0-3.1, as off-peak), so the loss is between steps, not in them: the chunks.
+A fixed tier cannot serve both a 322K prompt and four decoding streams; a
+time budget names the price a decoding stream pays per chunk, and leaves the
+prefill everything else.
+
+Quality: scheduling only; no kernel, numerics or sampling change. A solo
+request's chunks and outputs are unchanged. Beside decode peers a prompt's
+chunk boundaries stay on the 2,048 grid below 512K, so the temperature-0
+determinism record (which ran beside decode streams in its c8, c16, staggered
+and mixed runs) is expected to hold; the window's determinism gate is the
+check. The variables are read once per Scheduler; an invalid value is a
+warning and no budget, never an error at boot.
+
+Tests: pytest tests/v1/core/test_aligned_prefill_chunks.py
+tests/v1/core/test_prefill_yield.py on CPU (52 passed: the 38 of 0751, 0837
+and 0873 unchanged, and 14 new). The new ones: the threshold is the tier
+without a budget (unset and empty); the share is the largest grid multiple
+within the budget at both costs (1,000 ms -> 8,192, 300 -> 2,048, 431 -> 2,048,
+432 -> 4,096); it never goes below one grid cell (1, 50, 100, 215 and 216 ms
+all give 2,048); it stays on the absolute grid, so a prompt that starts 4,096
+tokens into a cached prefix beside decode peers still ends its chunks at
+multiples of 2,048; a share paces a long prompt beside a decode stream; the
+budget leaves a solo prompt and the option off alone, asked directly with
+decode peers named and through schedule(); from 512K the tier is 2,048
+whatever the budget; the start-up line names the budget and the smallest
+share, and prints with no budget absent; 0, -5, "abc" and "1.5" are no budget
+with one warning each naming the value; an invalid cost (or 0) is no budget
+with a warning; and the resolver reads the budget and cost once, empty reading
+unset. Fifteen mutations of scheduler.py each fail at least one new test: the
+share ignoring the budget, rounding up, dropping below the floor, off the
+grid; the budget applying without decode peers, with the option off, or from
+512K; an invalid budget accepted, or read as 0 ms; an invalid cost not
+warned; the start-up line without the budget or printing without one; an
+empty budget not unset; the cost variable ignored.
+Upstream status: local deployment policy; not submitted.
+---
+ tests/v1/core/test_prefill_yield.py | 199 ++++++++++++++++++++++++++++
+ vllm/v1/core/sched/scheduler.py     |  93 ++++++++++++-
+ 2 files changed, 291 insertions(+), 1 deletion(-)
+
+diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
+index f8b92d86d..86a15e054 100644
+--- a/tests/v1/core/test_prefill_yield.py
++++ b/tests/v1/core/test_prefill_yield.py
+@@ -6,6 +6,7 @@ held first tokens, and keeps its chunk boundaries."""
+ import functools
+ import json
+ import logging
++import os
+ 
+ import pytest
+ 
+@@ -678,3 +679,201 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+             monkeypatch.setenv(TIER_ENV, str(value))
+             assert resolve(16288) == (TIER, str(value))
+     assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
++
++
++# Time-paced shares beside decode streams: SPARK_DS41F_PREFILL_WEAVE_MS bounds a
++# chunk's estimated duration at the measured cost per token, on the 2,048 grid.
++WEAVE_ENV = "SPARK_DS41F_PREFILL_WEAVE_MS"
++COST_ENV = "SPARK_DS41F_PREFILL_S_PER_TOK"
++# 1,000 ms at the site's 9,500 tokens per second: 9,500 tokens, so the share is
++# the tier (8,192) itself; 300 ms: 2,850 tokens, so the share is 2,048; 250 ms
++# at a cost of 1e-4: 2,500 tokens, so 2,048; 100 ms at 1e-4: 1,000 tokens, so
++# still one grid cell, 2,048, the smallest share there is.
++
++
++def _weave_scheduler(
++    monkeypatch, tmp_path, ms=None, cost=None, tier="8192", prefill_yield="short", caching=False
++):
++    """The site's chunking with a time budget; ``ms`` None unsets it."""
++    monkeypatch.delenv(WEAVE_ENV, raising=False)
++    monkeypatch.delenv(COST_ENV, raising=False)
++    if ms is not None:
++        monkeypatch.setenv(WEAVE_ENV, str(ms))
++    if cost is not None:
++        monkeypatch.setenv(COST_ENV, str(cost))
++    return _paced_scheduler(
++        monkeypatch, tmp_path, tier=tier, prefill_yield=prefill_yield, caching=caching, **SITE
++    )
++
++
++def _weave_threshold(scheduler, computed=0):
++    return scheduler._context_aware_chunk_threshold(computed, 7)
++
++
++def test_without_a_budget_the_threshold_is_the_tier_step_for_step(monkeypatch, tmp_path):
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path)
++    assert scheduler._prefill_weave_ms is None
++    assert _weave_threshold(scheduler) == 8192
++    # An empty value reads the same as an unset one.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms="")
++    assert scheduler._prefill_weave_ms is None
++    assert _weave_threshold(scheduler) == 8192
++
++
++def test_the_share_is_the_largest_grid_multiple_within_the_budget(monkeypatch, tmp_path):
++    # 9,500 tokens fit 1,000 ms: the 8,192 tier itself.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=1000)
++    assert _weave_threshold(scheduler) == 8192
++    # 2,850 tokens fit 300 ms: one grid cell below the tier is 2,048.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=300)
++    assert _weave_threshold(scheduler) == 2048
++    # The cost variable moves it: at 1e-4 s/token, 250 ms fits 2,500 tokens.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=250, cost="1e-4")
++    assert _weave_threshold(scheduler) == 2048
++    # 4,096 tokens fit 410 ms at 1e-4: two grid cells.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=410, cost="1e-4")
++    assert _weave_threshold(scheduler) == 4096
++    # At the site cost 4,096 tokens take 431.2 ms: 431 does not fit them, 432 does.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=431)
++    assert _weave_threshold(scheduler) == 2048
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=432)
++    assert _weave_threshold(scheduler) == 4096
++
++
++def test_the_share_never_goes_below_one_grid_cell(monkeypatch, tmp_path):
++    # A budget smaller than one grid cell still yields 2,048, never a share
++    # off the grid: the grid is what keeps a cached prefix's boundaries absolute.
++    for ms in (1, 50, 100, 215, 216):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=ms)
++        assert _weave_threshold(scheduler) == 2048, ms
++
++
++def test_the_share_stays_on_the_absolute_grid_so_a_cached_prefix_keeps_its_boundaries(
++    monkeypatch, tmp_path
++):
++    tier = 8192
++    utils, scheduler = _weave_scheduler(
++        monkeypatch, tmp_path, ms=300, caching=True
++    )
++    _no_interleave(monkeypatch)
++    # A first turn leaves 4,096 tokens cached, two grid cells; the long prompt
++    # then starts 4,096 into a 2,048-share region and its chunks still end at
++    # multiples of 2,048, as a cold prompt's would.
++    scheduler.add_request(_tokens(utils, "turn1", [2] * TIER))
++    assert _steps(scheduler, 1) == [{"turn1": TIER}]
++    scheduler.finish_requests("turn1", RequestStatus.FINISHED_STOPPED)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(
++        _tokens(utils, "long", [2] * TIER + [3] * 20000, max_tokens=10)
++    )
++    chunks = _decode_paced_chunks(scheduler, 4)
++    assert chunks == [2048, 2048, 2048, 2048]
++    computed = TIER
++    for chunk in chunks:
++        computed += chunk
++        assert computed % 2048 == 0
++
++
++def test_a_share_paces_a_long_prompt_beside_a_decode_stream(monkeypatch, tmp_path):
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=300)
++    _no_interleave(monkeypatch)
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _decode_paced_chunks(scheduler, 3) == [2048, 2048, 2048]
++    assert _decode_paced_chunks(scheduler, 7)[-1] == 20000 - 9 * 2048
++
++
++def test_the_budget_leaves_a_solo_prompt_and_a_disabled_option_alone(monkeypatch, tmp_path):
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=1)
++    scheduler.add_request(_long_prompt(utils))
++    # No decode peers: full chunks at every context, the budget notwithstanding.
++    assert _steps(scheduler, 2) == [
++        {"long": SITE["threshold"]},
++        {"long": 20000 - SITE["threshold"]},
++    ]
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=1, prefill_yield="off")
++    # Asked directly, with decode peers named: the option off is the full threshold.
++    assert _weave_threshold(scheduler) == SITE["threshold"]
++    _decode_stream(utils, scheduler)
++    scheduler.add_request(_long_prompt(utils))
++    assert _step_and_advance_decodes(scheduler) == {"dec": 1, "long": SITE["threshold"]}
++
++
++def test_from_512k_the_tier_is_2048_whatever_the_budget(monkeypatch, tmp_path):
++    for ms in (None, 1000, 1):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=ms)
++        assert _weave_threshold(scheduler, 524288) == 2048
++        assert _weave_threshold(scheduler, 655360) == 2048
++    # Below 512K a large budget keeps the tier; from 512K it is 2,048.
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=1000)
++    assert _weave_threshold(scheduler, 520192) == 8192
++    assert _weave_threshold(scheduler, 524288) == 2048
++
++
++def test_the_start_up_line_names_the_budget_and_the_smallest_share(monkeypatch, tmp_path, caplog):
++    with caplog.at_level(logging.INFO):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=300)
++    lines = [
++        record.getMessage()
++        for record in caplog.records
++        if record.levelno == logging.INFO and "prefill weave" in record.getMessage()
++    ]
++    assert len(lines) == 1
++    assert "300-ms budget" in lines[0]
++    assert f"{WEAVE_ENV}=300" in lines[0]
++    assert "the smallest 2048 tokens" in lines[0]
++    # Without a budget there is no such line.
++    caplog.clear()
++    with caplog.at_level(logging.INFO):
++        _weave_scheduler(monkeypatch, tmp_path)
++    assert not [r for r in caplog.records if "prefill weave" in r.getMessage()]
++
++
++@pytest.mark.parametrize("raw", ["0", "-5", "abc", "1.5"])
++def test_an_invalid_budget_is_no_budget_with_one_warning(monkeypatch, tmp_path, caplog, raw):
++    with caplog.at_level(logging.WARNING):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=raw)
++    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
++    assert len(warnings) == 1
++    assert f"{WEAVE_ENV}={raw}" in warnings[0]
++    assert "not paced by time" in warnings[0]
++    assert scheduler._prefill_weave_ms is None
++    assert _weave_threshold(scheduler) == 8192
++
++
++def test_an_invalid_cost_disables_the_budget_with_a_warning(monkeypatch, tmp_path, caplog):
++    with caplog.at_level(logging.WARNING):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=300, cost="abc")
++    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
++    assert len(warnings) == 1
++    assert f"{COST_ENV}=abc" in warnings[0]
++    assert scheduler._prefill_weave_ms is None
++    assert _weave_threshold(scheduler) == 8192
++    with caplog.at_level(logging.WARNING):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, ms=300, cost="0")
++    assert scheduler._prefill_weave_ms is None
++    assert _weave_threshold(scheduler) == 8192
++
++
++def test_the_resolver_reads_the_budget_and_cost_once():
++    resolve = scheduler_module.Scheduler._resolve_prefill_weave
++    saved = {name: os.environ.get(name) for name in (WEAVE_ENV, COST_ENV)}
++    try:
++        for name in (WEAVE_ENV, COST_ENV):
++            os.environ.pop(name, None)
++        default = scheduler_module.Scheduler._PREFILL_WEAVE_S_PER_TOK
++        assert resolve() == (None, default, "unset")
++        os.environ[WEAVE_ENV] = ""
++        assert resolve() == (None, default, "unset")
++        os.environ[WEAVE_ENV] = "300"
++        assert resolve() == (300, default, "300")
++        os.environ[COST_ENV] = "1e-4"
++        assert resolve() == (300, 1e-4, "300")
++        os.environ[COST_ENV] = "  "
++        assert resolve() == (300, default, "300")
++    finally:
++        for name, value in saved.items():
++            if value is None:
++                os.environ.pop(name, None)
++            else:
++                os.environ[name] = value
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index 85ba732fb..aab941cc1 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -183,6 +183,15 @@ class Scheduler(SchedulerInterface):
+     _PREFILL_STEP_MARGINAL_S_PER_TOK: float = 1.969e-4
+     _PREFILL_STEP_ATTN_S_PER_TOK2: float = 2.044e-9
+     _PREFILL_WALL_CLOCK_MIN_S: float = 0.05
++    # Time-paced prefill shares beside decode streams (SPARK_DS41F_PREFILL_WEAVE_MS,
++    # read once at start-up by _resolve_prefill_weave): a chunk beside runnable
++    # decodes is held to a share of the tier whose estimated duration fits the
++    # budget. The share stays on the 2,048-token grid, so the smallest is one
++    # grid cell: on the grid, a cached prefix keeps its absolute boundaries.
++    _PREFILL_WEAVE_MIN_SHARE: int = _DEEP_CONTEXT_CHUNK_GRID
++    # A prefill chunk's marginal cost per token (s) when the environment names none:
++    # the site's 2026-12-16 rate, 9,500 tokens per second.
++    _PREFILL_WEAVE_S_PER_TOK: float = 1.0 / 9500.0
+ 
+     def __init__(
+         self,
+@@ -568,6 +577,23 @@ class Scheduler(SchedulerInterface):
+         # Short prompts admitted under decode-paced chunks whose prefill is still
+         # running: the long chunks keep yielding to them until it ends.
+         self._short_inflight_prefills: set[str] = set()
++        # The time budget of one prefill chunk beside decode streams (ms), and
++        # the chunk's marginal cost per token (s) the budget is spent on: both
++        # fixed here once from the environment; no step reads it.
++        self._prefill_weave_ms, self._prefill_weave_s_per_tok, weave_source = (
++            self._resolve_prefill_weave()
++        )
++        if self._prefill_weave_ms is not None:
++            logger.info(
++                "prefill weave beside decode streams: %d-ms budget at %.3g "
++                "s/token, shares on the %d-token grid, the smallest %d tokens "
++                "(SPARK_DS41F_PREFILL_WEAVE_MS=%s)",
++                self._prefill_weave_ms,
++                self._prefill_weave_s_per_tok,
++                Scheduler._DEEP_CONTEXT_CHUNK_GRID,
++                Scheduler._PREFILL_WEAVE_MIN_SHARE,
++                weave_source,
++            )
+ 
+         self.has_mamba_layers = kv_cache_config.has_mamba_layers
+         self.needs_kv_cache_zeroing = kv_cache_config.needs_kv_cache_zeroing
+@@ -1085,6 +1111,45 @@ class Scheduler(SchedulerInterface):
+         )
+         return default, raw
+ 
++    @staticmethod
++    def _resolve_prefill_weave() -> tuple[int | None, float, str]:
++        """The time budget of a prefill chunk beside decode streams, in ms, and
++        the chunk's marginal cost per token in seconds; read once at start-up
++        from ``SPARK_DS41F_PREFILL_WEAVE_MS`` and ``SPARK_DS41F_PREFILL_S_PER_TOK``.
++
++        The budget is a positive integer of milliseconds; the cost is a
++        positive number of seconds per token. Unset or empty, the budget is
++        ``None`` and nothing is paced by time: the schedule is the one without
++        the variable, step for step. An invalid value is a warning that names
++        it and leaves the budget ``None``, never an error at boot. The cost
++        defaults to the site's measured prefill rate of 2026-12-16 (about 9,500
++        tokens per second over the four long prompts of the burst replay:
++        1,020,922 prompt tokens in 28.1 + 54.6 + 88.3 + 105.7 s of wall).
++        """
++        default_cost = Scheduler._PREFILL_WEAVE_S_PER_TOK
++        raw_cost = os.environ.get("SPARK_DS41F_PREFILL_S_PER_TOK")
++        try:
++            cost = float(raw_cost) if raw_cost and raw_cost.strip() else default_cost
++        except ValueError:
++            cost = 0.0
++        raw = os.environ.get("SPARK_DS41F_PREFILL_WEAVE_MS")
++        if raw is None or not raw.strip():
++            return None, default_cost, "unset"
++        try:
++            budget_ms = int(raw)
++        except ValueError:
++            budget_ms = 0
++        if budget_ms <= 0 or cost <= 0:
++            logger.warning(
++                "SPARK_DS41F_PREFILL_WEAVE_MS=%s (SPARK_DS41F_PREFILL_S_PER_TOK=%s) "
++                "is not a positive integer of milliseconds and a positive cost: "
++                "prefill chunks beside decode streams are not paced by time",
++                raw,
++                raw_cost,
++            )
++            return None, default_cost, raw
++        return budget_ms, cost, raw
++
+     def _context_aware_chunk_threshold(
+         self, num_computed_tokens: int, num_runnable_decodes: int = 0
+     ) -> int:
+@@ -1112,7 +1177,33 @@ class Scheduler(SchedulerInterface):
+         tier = getattr(
+             self, "_decode_paced_chunk_tier", Scheduler._DEEP_CONTEXT_CHUNK_TIER
+         )
+-        return min(threshold, tier)
++        # An owner without the attribute is a stand-in of the tests of the
++        # earlier patches (no budget): it reads the tier as it did.
++        weave = getattr(self, "_weave_share", None)
++        return weave(min(threshold, tier)) if weave else min(threshold, tier)
++
++    def _weave_share(self, tier: int) -> int:
++        """The prefill chunk threshold beside decode streams under the time
++        budget: the largest multiple of the grid, at most ``tier``, whose cost
++        at ``_prefill_weave_s_per_tok`` fits ``_prefill_weave_ms``; one grid
++        cell when none does. Without a budget it is ``tier``.
++
++        The share stays on the grid so a chunk still ends at an absolute
++        multiple of the grid: a prompt that ran under one share continues
++        under another without a transition, and a cached prefix keeps the
++        boundaries it had. The tier's own multiples are grid multiples too,
++        so with a budget at or above the tier's cost nothing changes.
++        """
++        grid = Scheduler._DEEP_CONTEXT_CHUNK_GRID
++        budget_ms = getattr(self, "_prefill_weave_ms", None)
++        if budget_ms is None or tier <= grid:
++            return tier
++        cost_s = getattr(
++            self, "_prefill_weave_s_per_tok", Scheduler._PREFILL_WEAVE_S_PER_TOK
++        )
++        affordable = int(budget_ms / 1000.0 / cost_s) if cost_s > 0 else tier
++        share = min(tier, (affordable // grid) * grid)
++        return max(Scheduler._PREFILL_WEAVE_MIN_SHARE, share)
+ 
+     def _estimate_prefill_step_s(
+         self, prefill_tokens: int, num_computed_tokens: int
+-- 
+2.56.1
+

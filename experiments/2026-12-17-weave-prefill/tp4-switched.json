@@ -1,0 +1,16 @@
+{
+  "notes": "spark-eb1a site arm: the spark-ds41f-1214-copy31 recipe (config/cluster.json, shape tp4-switched-eb1a, the 1214 weights) on a candidate image: copy31-image-1's stack with vLLM 0877 (prefill chunks beside decode streams paced by a time budget, SPARK_DS41F_PREFILL_WEAVE_MS, default off): vLLM 0001..0877 (749 patches) on local-inference-lab/vllm 19f2c20e. The budget is unset here (0873's 8,192 tier, as production): tp4-switched-weave2048.json and tp4-switched-weave4096.json set it.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:weave-prefill-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "f4b945316108bc601f7be3885cf9759305a6832c"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-17-weave-prefill/upstreams.lock.json"
+  }
+}
