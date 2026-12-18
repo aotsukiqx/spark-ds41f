@@ -4934,6 +4934,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             dead_row_cut=getattr(self, "_dead_row_cut", None),
         )
         self.prefill_weave_state = weave
+        if self.sink is not None:
+            weave.capture_sink_decoding(self._sink_decoding, input_batch.num_reqs)
         probe = weave_probe.enabled()
         probe_tag = None
         if probe:
@@ -5149,6 +5151,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
                     "layer_progress": self.layer_progress is not None,
                 },
             )
+        if self.sink is not None:
+            weave.restore_sink_decoding(self._sink_decoding)
         self._restore_engram_hashes(inner, weave.engram_snapshot)
         probe_slice_start = weave_probe.event() if probe else None
         with self._weave_forward_context(weave):
@@ -5229,6 +5233,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         self._pending_post_prefill_cache_flush = (
             weave.pending_post_prefill_cache_flush
         )
+        if self.sink is not None:
+            weave.restore_sink_decoding(self._sink_decoding)
         skip_drafts = (
             weave.dp_sync.skip_drafts
             if weave.dp_sync is not None

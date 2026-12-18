@@ -13,7 +13,7 @@
 | 臂 | 配置文件 | 镜像 | 只差什么 |
 | --- | --- | --- | --- |
 | 同日对照 `control` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1`；无 overlay、无 weave 变量 |
-| 探针 `probe` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1` + 13 个 bind-mount 覆盖文件（`screen/` 8 个 + `probe_screen/` 5 个）+ `SPARK_DS41F_PREFILL_LAYER_SLICES=20` + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`；vLLM 0001..0883（749 补丁，patch head `a202a32d264e3e990f229338506b4296c76b4f3c`，tree `f3528033e66890effe6ca3d220d0acf4ff302835`） |
+| 探针 `probe` | `experiments/2026-12-18-s1-layer-slice-mvp/tp4-switched-s1-weave-probe-dev.json` | `spark-ds41f:copy31-image-1` | 生产配方 + `VLLM_SERVER_DEV_MODE=1` + 13 个 bind-mount 覆盖文件（`screen/` 8 个 + `probe_screen/` 5 个）+ `SPARK_DS41F_PREFILL_LAYER_SLICES=20` + `SPARK_DS41F_WEAVE_PROBE_DIR=/cache/weave-probe`；vLLM 0001..0883（749 补丁，patch head `7608d714a267f37c8e32dcfedde28dd8c4e88bc2`，tree `a904dc0174fdd7330db872731d557cb947db6680`） |
 
 `tp4-switched-s1-weave.json` 是候选镜像臂（`spark-ds41f:s1-weave-1`，挂我们自己的锁），本窗口**不构建、不使用**。
 
@@ -66,9 +66,9 @@ epoch 秒。头节点登录 shell 是 zsh：多行远端命令用 `ssh sparkeb1a
 ## 0.1 派工时给的值（开工前先设，写进回执）
 
 ```sh
-WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/s1-layer-slice-mvp 的 tip}"
-WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-120}"
-HOLD_END="${HOLD_END:?协调员派工时给出：keep（恢复后 hold 保留，改写 rule 与 note）或 remove（恢复后先停心跳再撤除 hold）}"
+export WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/s1-layer-slice-mvp 的 tip}"
+export WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-120}"
+export HOLD_END="${HOLD_END:?协调员派工时给出：keep（恢复后 hold 保留，改写 rule 与 note）或 remove（恢复后先停心跳再撤除 hold）}"
 mkdir -p ~/rt1218s1
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HOLD_END=$HOLD_END"; } | tee ~/rt1218s1/0-dispatch.txt
 ```
@@ -117,7 +117,7 @@ EOF
 
 | 项 | 期望 |
 | --- | --- |
-| `~/spark-hold.json` | 在（由协调员确认）；不在：STOP，问协调员后再按 2.2 新建 |
+| `~/spark-hold.json` | 开工前 hold 不在（看到 `NO HOLD` 属预期）；看到 `NO HOLD` 按 §2.2 新建 |
 | `~/spark-request.json` | 不存在 |
 | 四节点 HEAD | 四个相同、`dirty=0`，且 `5fce41e4bf66caf445c7f8df6b9cca1741c7f53a` 是它的祖先（1.3b 判） |
 | 四节点容器 | `docker ps` 各一行：`spark-ds41f spark-ds41f:copy31-image-1` |
@@ -190,18 +190,18 @@ pack_window_commit() {
   [ "$H_GATE" = 726a6ed7cf4d28b1e7fcc63eb54ca924dd0f3e1594cf1f8d9a67cf5f603d7f9a ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_DRIVER" = 395f20e2e78d814433a13fff3e6134390dc3ae5a7de6fad0b9d53fcf43db630a ] || { echo "weave_probe_driver.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DRIVER)"; return 1; }
   [ "$H_REPORT" = 340fd19329f57edf014b0ea1302df5e6288d8f1c6c746452bf5bb754a56ebfbe ] || { echo "weave_probe_report.py at WINDOW_SHA is not the script this brief checked (sha256 $H_REPORT)"; return 1; }
-  [ "$H_LOCK" = 74eda77bdfb03dec4418fb12efdc74cd95076b54c69263f63c60eb0d9f8812ae ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
-  [ "$H_SRC" = f24db366a661df5dea4f247fd7eabd67d33b907e1cac158b75c92b5c1cd3ad60 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
+  [ "$H_LOCK" = 9f64c1fbc1389e40fedc285719b7d0823d40bd5d80c5451b7deebc777f06789e ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
+  [ "$H_SRC" = 98a93ff8eed0fe7fe4ceea963465c7d83ee86a6f2473d49562fdf40799b82d50 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
   [ "$H_CTRL" = f52f29ece3bafacd445447583f9f1d224774bda9a3dd64a600641593efd733da ] || { echo "control arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CTRL)"; return 1; }
   [ "$H_PROBE" = f40775e6c221b273a5cd3cc68ea9a78abe3d4a89ca6c620608f8339c9512a370 ] || { echo "probe arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_PROBE)"; return 1; }
   [ "$H_OVERLAY" = 36ecd64ff405ba0014f75ac0ac4f9c1553bce54be4c47634d374f7098cdfe979 ] || { echo "weave-dev arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_OVERLAY)"; return 1; }
-  [ "$H_CAND" = 3fa764d676e411081d4ebcd4361ab85a27fc5aef497c9c5dc5d8de41ab49b792 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CAND)"; return 1; }
-  [ "$H_PATCH" = 479c419918a479f71014df47602d82666f9ce30608a3296aa2a0b571a8ce4875 ] || { echo "0883 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
+  [ "$H_CAND" = 348e0a5ce4ec049042a64f147f1f93498ded96750804e5afc51e858b4f73db38 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CAND)"; return 1; }
+  [ "$H_PATCH" = 825c49039a57fe8b07df83aa07a40a71c2e3c9bba483be1bdddeaaef85df9237 ] || { echo "0883 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
   [ "$H_SERIES" = 646a5086706398d9e49177e4df952d47bdafb04bedea42eeb6be54e93d576527 ] || { echo "vllm/series at WINDOW_SHA is not the series this brief checked (sha256 $H_SERIES)"; return 1; }
   [ "$H_PROBE_MODEL" = 6f01a767c654b8ffb9c4a8051b6b01b1878b5b91dce7ecf6ec574f9c81770c07 ] || { echo "probe_screen/model.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_MODEL)"; return 1; }
-  [ "$H_PROBE_RUNNER" = 69207dd8576d5458a9f8e058bbcb65898910293a9549721524c0f1709835db8e ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
+  [ "$H_PROBE_RUNNER" = acad0c69019a8e32ccc37e836cf69845de266b28162f381355de38f94109962f ] || { echo "probe_screen/model_runner.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_RUNNER)"; return 1; }
   [ "$H_PROBE_CORE" = 979783c9f5281155ca7700f2766a7dd91c83af608382ec2807e1336ebf0173ec ] || { echo "probe_screen/core.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_CORE)"; return 1; }
-  [ "$H_PROBE_PREFILL" = 8c0cff7e239035fff4eba21474b5d9c1f6b7a4e280c6f713bd1badbb8d7c990d ] || { echo "probe_screen/prefill_weave.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_PREFILL)"; return 1; }
+  [ "$H_PROBE_PREFILL" = d9129b2448c8dc6ddef95a94b0ace4c3202be1ebc69090f7166b8fb0ef6570b0 ] || { echo "probe_screen/prefill_weave.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_PREFILL)"; return 1; }
   [ "$H_PROBE_WEAVE" = 069d19078fd0cfa8e45ea08968e830085209b4079c987c90eac53877ec35169f ] || { echo "probe_screen/weave_probe.py at WINDOW_SHA is not the probe file this brief checked (sha256 $H_PROBE_WEAVE)"; return 1; }
   [ "$H_SCREEN_SCHED" = 71d86b2349e53583346ed447aed851ecef267512a3df9773b8cdc4d3c6d9fb92 ] || { echo "screen/scheduler.py at WINDOW_SHA is not the overlay file this brief checked (sha256 $H_SCREEN_SCHED)"; return 1; }
   { echo "bundle_head=$bundle_head"; echo "H_BOOT=$H_BOOT"; echo "H_GATE=$H_GATE"; echo "H_DRIVER=$H_DRIVER"; echo "H_REPORT=$H_REPORT"; echo "H_LOCK=$H_LOCK"; echo "H_SRC=$H_SRC"; echo "H_CTRL=$H_CTRL"; echo "H_PROBE=$H_PROBE"; echo "H_OVERLAY=$H_OVERLAY"; echo "H_CAND=$H_CAND"; echo "H_PATCH=$H_PATCH"; echo "H_SERIES=$H_SERIES"; echo "H_PROBE_MODEL=$H_PROBE_MODEL"; echo "H_PROBE_RUNNER=$H_PROBE_RUNNER"; echo "H_PROBE_CORE=$H_PROBE_CORE"; echo "H_PROBE_PREFILL=$H_PROBE_PREFILL"; echo "H_PROBE_WEAVE=$H_PROBE_WEAVE"; echo "H_SCREEN_SCHED=$H_SCREEN_SCHED"; } | tee ~/rt1218s1/1-relay-local.txt
@@ -221,7 +221,7 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 
 ### 2.2 写 hold 与心跳
 
-**执行前由协调员确认 hold 在。** 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
+**开工前 hold 不在（派工预裁定）；看到 `NO HOLD` 属预期，按本节新建 hold。** 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/2-hold.txt
@@ -513,7 +513,10 @@ FULL decode 子步。`report rc` 非 0：走第 6 节恢复并汇报（把 `5-4-
 ## 6. 恢复生产（硬门失败/超线/窗口结束都走这里）
 
 把四节点检出回到 `PROD_SHA`（`~/rt1218s1/prod-sha.txt`），从 `config/cluster.json` 启动，核对四节点一致。窗口臂的
-实验目录在 `PROD_SHA` 里不存在，所以恢复命令全部内联。
+实验目录在 `PROD_SHA` 里不存在，所以恢复命令全部内联。探针输出是容器内 root 写的，宿主 `rm -rf` 对 root 属主文件会
+失败；旧容器已被 `cluster stop` 停掉、又被 `docker rm -f` 删除，`docker exec` 只能打在恢复后正在运行的新容器（同一
+`/cache:rw` 挂载，容器内 root 可删），所以清理固定放在 `cluster start` 与 `doctor --live` 之后：先宿主 `rm -rf`，
+失败则容器内 `rm -rf`，最后校验宿主路径已消失。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s1/6-restore.txt
@@ -536,7 +539,10 @@ done
 curl -s localhost:8000/health -o /dev/null -w "health %{http_code}\n"
 curl -s localhost:8000/v1/models | grep -o '"root":"[^"]*"'
 ./bin/spark --cluster-config config/cluster.json doctor --live </dev/null; echo "doctor-live rc=$?"
-rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe
+if ! rm -rf ~/nvmodels/spark-ds41f/cache/weave-probe; then
+  docker exec spark-ds41f rm -rf /cache/weave-probe
+fi
+test ! -e ~/nvmodels/spark-ds41f/cache/weave-probe && echo "weave-probe removed" || { echo "ABORT: weave-probe remains"; exit 6; }
 EOF
 ```
 
@@ -556,7 +562,7 @@ EOF
 
 - 第 1 节全部只读预检、1.4 打 bundle、2.2 写 hold、3.x 经 git bundle 中继并检出 `WINDOW_SHA`。
 - 4.1 节点上离线doctor/render（只读）；5.1–5.4 三次 `cluster start --replace --apply`、驱动 HTTP 请求、收集探针
-  JSONL；清空/重建 `~/nvmodels/spark-ds41f/cache/weave-probe`；第 6 节恢复生产与清理该探针缓存目录；第 7 节收尾（按 `HOLD_END`）。
+  JSONL；清空/重建 `~/nvmodels/spark-ds41f/cache/weave-probe`；第 6 节恢复生产与清理该探针缓存目录（含在恢复后的运行容器里 `docker exec spark-ds41f rm -rf /cache/weave-probe` 删 root 属主文件，无需逐轮再授权）；第 7 节收尾（按 `HOLD_END`）。
 - 未列出的写操作（改文件、commit、push、sync、删 `.packed`、改配置）都不授权；遇到一律停下问协调员。
 
 ## 9. sudo 表

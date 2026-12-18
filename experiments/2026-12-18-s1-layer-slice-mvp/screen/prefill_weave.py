@@ -53,6 +53,22 @@ class PrefillWeaveState:
     engram_snapshot: torch.Tensor | None = None
     engram_num_tokens: int = 0
     slices_done: int = 0
+    # The v2 runner's per-batch sink decoding mask (``_sink_decoding``, written
+    # by prepare_inputs): a decode substep between slices rewrites its prefix,
+    # so the woven prefill step keeps its own mask and restores it before the
+    # resumed slice and the prefill step's sampling read it.
+    sink_decoding: torch.Tensor | None = None
+
+    def capture_sink_decoding(
+        self, sink_decoding: torch.Tensor | None, num_reqs: int
+    ) -> None:
+        if sink_decoding is not None:
+            self.sink_decoding = sink_decoding[:num_reqs].clone()
+
+    def restore_sink_decoding(self, sink_decoding: torch.Tensor | None) -> None:
+        saved = self.sink_decoding
+        if sink_decoding is not None and saved is not None:
+            sink_decoding[: saved.shape[0]].copy_(saved)
 
 
 def clone_tensor_tree(obj: Any, memo: dict[int, Any] | None = None) -> Any:

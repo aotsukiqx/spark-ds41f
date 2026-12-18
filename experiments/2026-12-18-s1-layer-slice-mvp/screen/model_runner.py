@@ -4904,6 +4904,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
             dead_row_cut=getattr(self, "_dead_row_cut", None),
         )
         self.prefill_weave_state = weave
+        if self.sink is not None:
+            weave.capture_sink_decoding(self._sink_decoding, input_batch.num_reqs)
         self.kv_connector.pre_forward(**connector_kwargs)
         with self._weave_forward_context(weave):
             model_output, slice_state = inner.forward_prefill_slice(
@@ -4944,6 +4946,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         inner = find_slice_model(self.model)
         if inner is None:
             raise RuntimeError("loaded model has no forward_prefill_slice")
+        if self.sink is not None:
+            weave.restore_sink_decoding(self._sink_decoding)
         self._restore_engram_hashes(inner, weave.engram_snapshot)
         model_inputs = weave.model_inputs
         with self._weave_forward_context(weave):
@@ -4997,6 +5001,8 @@ class GPUModelRunner(LoRAModelRunnerMixin):
         self._pending_post_prefill_cache_flush = (
             weave.pending_post_prefill_cache_flush
         )
+        if self.sink is not None:
+            weave.restore_sink_decoding(self._sink_decoding)
         skip_drafts = (
             weave.dp_sync.skip_drafts
             if weave.dp_sync is not None

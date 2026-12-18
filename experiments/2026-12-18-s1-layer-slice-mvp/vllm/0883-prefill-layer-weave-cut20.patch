@@ -1,38 +1,43 @@
-From 1aa64186d2a6f6585cc1c12d4ed6f6b321672739 Mon Sep 17 00:00:00 2001
+From 9205def7b0bbb6d088f259c1dc1700b8e7af1ef8 Mon Sep 17 00:00:00 2001
 From: aotsukiqx <y.aotsuki@gmail.com>
 Date: Fri, 18 Dec 2026 08:18:14 +0800
 Subject: [PATCH] prefill_weave: opt-in per-layer prefill slicing at the CED
  decoder boundary
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
-Add an opt-in prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES, unset/empty/0 off; only the cut 20 at ced_decoder_start is implemented). When enabled and a prefill step has runnable decode peers, the scheduler emits a prefill-only step tagged with slices (0,20),(20,40) and pauses its prefill request ids; the engine core runs slice 0, one normal decode-only substep (schedule_weave_decode) between slices, slice 1, then samples and updates the prefill step once. The v2 model runner clones the prefill step's private inputs, InputBatch, DeepseekV41Metadata (including CED decoder/swa_replay_start/routing_mask) and slot mappings, saves the model's PrefillSliceState (mHC carry, SP plan, positions/input_ids, CED/aux/Engram staging) between slices, and restores the Engram hash plane. DeepseekV4Model.forward_prefill_slice runs setup, layers [start,end), and finalize with the same code as forward; forward itself is unchanged. Shared buffers are isolated by the cut: encoder sources 2/8/14 and Engram 1/14 write/read in slice 0; candidate source 20 and decoder sources 20/24/28/32/36 write/read in slice 1; the 0751 K=2 stall interleave is disabled while weave is enabled. Late admission replies are withheld for weave slices (execute_weave_slice returns None) and decode substeps use the normal execute_model/sample_tokens path. Off keeps the copy31 scheduling and execution paths unchanged.
+Add an opt-in prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES, unset/empty/0 off; only the cut 20 at ced_decoder_start is implemented). When enabled and a prefill step has runnable decode peers, the scheduler emits a prefill-only step tagged with slices (0,20),(20,40) and pauses its prefill request ids; the engine core runs slice 0, one normal decode-only substep (schedule_weave_decode) between slices, slice 1, then samples and updates the prefill step once. The v2 model runner clones the prefill step's private inputs, InputBatch, DeepseekV41Metadata (including CED decoder/swa_replay_start/routing_mask) and slot mappings, saves the model's PrefillSliceState (mHC carry, SP plan, positions/input_ids, CED/aux/Engram staging) between slices, and restore…
+
+The v2 model runner's per-batch sink decoding mask (``_sink_decoding``) is a shared step buffer written by prepare_inputs; the decode substep's prepare_inputs overwrote the woven prefill batch's prefix, so sampling after slice 1 marked the first prompt-completing row as decoding under sink rejection and returned draft-zero + sampled (2 tokens). PrefillWeaveState now snapshots the mask at slice 0 and restores it before the resumed slice and the prefill step's sampling.
 
 Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354 with the spark-ds41f site series through 0876 (copy31), 748 patches; S1's series includes copy31 + this patch only (no 0882).
 Rationale: layer slicing lets the engine insert a decode step between encoder layers (0-19) and decoder layers (20-39) of a long prefill chunk instead of waiting for the whole chunk, with the cut at the CED boundary avoiding cross-slice shared-buffer reuse.
 Quality: default off touches no scheduling or execution path; greedy token outputs are expected lossless, but GPU bitwise equivalence, decode substep interference, layer timings and CUDA graph dispatch are window-only probes (E1-E4). MVP is serial (slice wait, one decode substep, slice, sample), PP=1/text path only, no KV/EC connector/DBO/LoRA; S2 deadline (0882) is not in this series. The runner's runtime preflight rejects a non-NO_OP KV/EC connector instance or a ubatch runner through validate_weave_runtime: NO_OP_KV_CONNECTOR and NO_OP_EC_CONNECTOR are instances, not None, so an `is not None` EC guard would always reject production.
-Tests: tests/v1/core/test_prefill_yield.py adds 8 tests: off-by-default step grid unchanged, env parsing/eligibility, prefill-only step + paused final-chunk request + decode-only substep without waiting admission, S2 deadline env inert, engine weave sequence with a fake executor (slice 0 -> decode -> update -> slice 1 -> sample -> update once), metadata clone isolation, and two validate_weave_runtime preflight tests (no-op KV/EC + no DBO passes; active/dummy EC, active KV or a dummy ubatch runner raises). Suite: 46 passed with test_aligned_prefill_chunks.py under VLLM_PLATFORM=cpu; old `ec_connector is not None` guard bite: 1 failed, 37 passed; revert-scheduler bite: 5 weave tests fail on the copy31 scheduler.
+Tests: tests/v1/core/test_prefill_yield.py adds 10 tests: off-by-default step grid unchanged, env parsing/eligibility, prefill-only step + paused final-chunk request + decode-only substep without waiting admission, S2 deadline env inert, engine weave sequence with a fake executor (slice 0 -> decode -> update -> slice 1 -> sample -> update once), metadata clone isolation, two validate_weave_runtime preflight tests (no-op KV/EC + no DBO passes; active/dummy EC, active KV or a dummy ubatch runner raises), and test_weave_prompt_completing_step_keeps_placeholders_nonnegative (1 and 4 decoding requests, sink rejection on, 3 new 47-token prompts: the old unisolated sink decoding mask makes the real AsyncScheduler raise assert request.num_output_placeholders >= 0; the restored mask passes). Suite: 48 passed with test_aligned_prefill_chunks.py under VLLM_PLATFORM=cpu; old `ec_connector is not None` guard bite: 1 failed, 37 passed; revert-scheduler bite: 5 weave tests fail on the copy31 scheduler.
 Upstream status: local candidate, not submitted.
 ---
- tests/v1/core/test_prefill_yield.py           | 389 +++++++++++
+ tests/v1/core/test_prefill_yield.py           | 574 ++++++++++++++++
  vllm/models/deepseek_v4_1/nvidia/model.py     | 642 ++++++++++++++++++
  .../deepseek_v4_1/nvidia/model_state.py       |  19 +
- vllm/models/deepseek_v4_1/prefill_weave.py    | 189 ++++++
+ vllm/models/deepseek_v4_1/prefill_weave.py    | 205 ++++++
  vllm/v1/core/sched/output.py                  |  11 +
  vllm/v1/core/sched/scheduler.py               | 214 +++++-
  vllm/v1/engine/core.py                        | 154 +++++
  vllm/v1/executor/abstract.py                  |  16 +
  vllm/v1/executor/multiproc_executor.py        |  19 +
  vllm/v1/executor/uniproc_executor.py          |  16 +
- vllm/v1/worker/gpu/model_runner.py            | 290 +++++++-
+ vllm/v1/worker/gpu/model_runner.py            | 296 +++++++-
  vllm/v1/worker/gpu_worker.py                  |  16 +
  vllm/v1/worker/worker_base.py                 |  25 +
- 13 files changed, 1995 insertions(+), 5 deletions(-)
+ 13 files changed, 2202 insertions(+), 5 deletions(-)
  create mode 100644 vllm/models/deepseek_v4_1/prefill_weave.py
 
 diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
-index f8b92d86d..af5ac6932 100644
+index f8b92d86d..dfbad00da 100644
 --- a/tests/v1/core/test_prefill_yield.py
 +++ b/tests/v1/core/test_prefill_yield.py
-@@ -678,3 +678,392 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+@@ -678,3 +678,577 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
              monkeypatch.setenv(TIER_ENV, str(value))
              assert resolve(16288) == (TIER, str(value))
      assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
@@ -61,6 +66,8 @@ index f8b92d86d..af5ac6932 100644
 +    layers=40,
 +    pp=1,
 +    deadline_ms=None,
++    seqs=WEAVE_SEQS,
++    sink_rejection=False,
 +):
 +    utils = pytest.importorskip("tests.v1.core.utils")
 +    monkeypatch.delenv(WEAVE_ENV, raising=False)
@@ -70,9 +77,16 @@ index f8b92d86d..af5ac6932 100644
 +    monkeypatch.delenv("SPARK_DS41F_DECODE_DEADLINE_GUARD_MS", raising=False)
 +    if deadline_ms is not None:
 +        monkeypatch.setenv("SPARK_DS41F_DECODE_DEADLINE_MS", str(deadline_ms))
-+    monkeypatch.setenv("VLLM_SINK_REJECTION", "0")
-+    monkeypatch.delenv("VLLM_SINK_DETECTOR_COLUMN", raising=False)
-+    monkeypatch.delenv("VLLM_SINK_DETECTOR_THRESHOLD", raising=False)
++    if sink_rejection:
++        # OPT has no sink channel; the detector column/threshold turn sink
++        # rejection on for the test's model.
++        monkeypatch.setenv("VLLM_SINK_REJECTION", "1")
++        monkeypatch.setenv("VLLM_SINK_DETECTOR_COLUMN", "2455")
++        monkeypatch.setenv("VLLM_SINK_DETECTOR_THRESHOLD", "85000")
++    else:
++        monkeypatch.setenv("VLLM_SINK_REJECTION", "0")
++        monkeypatch.delenv("VLLM_SINK_DETECTOR_COLUMN", raising=False)
++        monkeypatch.delenv("VLLM_SINK_DETECTOR_THRESHOLD", raising=False)
 +    monkeypatch.setattr(
 +        utils,
 +        "SchedulerConfig",
@@ -88,9 +102,11 @@ index f8b92d86d..af5ac6932 100644
 +    )
 +    return utils, utils.create_scheduler(
 +        model=str(tmp_path),
-+        max_num_seqs=WEAVE_SEQS,
++        max_num_seqs=seqs,
 +        max_num_batched_tokens=WEAVE_BUDGET,
-+        long_prefill_token_threshold=WEAVE_THRESHOLD,
++        long_prefill_token_threshold=(
++            WEAVE_BUDGET - seqs * (1 + WEAVE_SPEC_DRAFTS)
++        ),
 +        max_model_len=8192,
 +        skip_tokenizer_init=True,
 +        device="cpu",
@@ -425,6 +441,180 @@ index f8b92d86d..af5ac6932 100644
 +            RuntimeError, match="requires no KV/EC connector and no DBO"
 +        ):
 +            preflight(**kwargs)
++
++
++@pytest.mark.parametrize("decode_count", [1, 4])
++def test_weave_prompt_completing_step_keeps_placeholders_nonnegative(
++    monkeypatch, tmp_path, decode_count
++):
++    """A woven prefill-only step under sink rejection, with a decode substep
++    between the slices.
++
++    The v2 runner's per-batch sink decoding mask (``_sink_decoding``) is a
++    shared step buffer: the prefill step's prepare_inputs marks its rows as
++    prefilling, the decode substep's prepare_inputs overwrites the prefix with
++    decoding rows, and the woven prefill step must restore its own mask before
++    sampling. If the substep's mask leaks, the sink policy samples the first
++    prompt-completing request as a decoding row (draft zero + sampled token)
++    and AsyncScheduler's placeholder ledger underflows. This drives the real
++    AsyncScheduler through the engine's weave sequence with the mask isolation
++    of PrefillWeaveState.
++    """
++    import torch
++
++    from vllm.models.deepseek_v4_1.prefill_weave import PrefillWeaveState
++    from vllm.v1.outputs import ModelRunnerOutput
++
++    utils, scheduler = _weave_scheduler(
++        monkeypatch,
++        tmp_path,
++        env_value="20",
++        seqs=8,
++        sink_rejection=True,
++    )
++    assert scheduler.sink_rejection and scheduler.weave_enabled
++
++    def sampled(scheduler_output, rows=None):
++        req_ids = list(scheduler_output.num_scheduled_tokens)
++        sampled_rows = []
++        for req_id in req_ids:
++            if rows is not None and req_id in rows:
++                sampled_rows.append(rows[req_id])
++            else:
++                sampled_rows.append(
++                    [7]
++                    * (
++                        len(
++                            scheduler_output.scheduled_spec_decode_tokens.get(
++                                req_id, ()
++                            )
++                        )
++                        + 1
++                    )
++                )
++        return ModelRunnerOutput(
++            req_ids=req_ids,
++            req_id_to_index={req_id: i for i, req_id in enumerate(req_ids)},
++            sampled_token_ids=sampled_rows,
++            logprobs=None,
++            prompt_logprobs_dict={},
++            pooler_output=[],
++        )
++
++    decode_ids = [f"d{i}" for i in range(decode_count)]
++    decodes = utils.create_requests(
++        num_requests=decode_count,
++        num_tokens=20,
++        max_tokens=100,
++        req_ids=decode_ids,
++    )
++    for request in decodes:
++        scheduler.add_request(request)
++    prefill = scheduler.schedule()
++    assert prefill.num_scheduled_tokens == {req_id: 20 for req_id in decode_ids}
++    scheduler.update_from_output(prefill, sampled(prefill))
++    # Sink rejection holds each prompt-completing request's first sampled
++    # token as the provisional token of its next step.
++    assert all(request.sink_provisional == 7 for request in decodes)
++    assert all(request.num_output_placeholders == 0 for request in decodes)
++
++    # One decode stride in flight, then 3 new 47-token prompts arrive and the
++    # weave prefill-only step is scheduled (as step_with_batch_queue schedules
++    # it before draining the in-flight batch).
++    decode_step = scheduler.schedule()
++    assert decode_step.weave_slices is None
++    assert decode_step.num_scheduled_tokens == {req_id: 6 for req_id in decode_ids}
++    assert decode_step.sink_draft_zero_req_ids == set(decode_ids)
++    assert decode_step.num_spec_tokens_to_schedule == WEAVE_SPEC_DRAFTS
++    new_reqs = utils.create_requests(
++        num_requests=3, num_tokens=47, max_tokens=240, req_ids=["n0", "n1", "n2"]
++    )
++    for request in new_reqs:
++        scheduler.add_request(request)
++    prefill_out = scheduler.schedule()
++    assert prefill_out.weave_slices == ((0, 20), (20, 40))
++    assert prefill_out.weave_paused_req_ids == frozenset({"n0", "n1", "n2"})
++    assert prefill_out.num_scheduled_tokens == {"n0": 47, "n1": 47, "n2": 47}
++    assert prefill_out.scheduled_spec_decode_tokens == {}
++    assert prefill_out.sink_draft_zero_req_ids == set()
++    assert prefill_out.weave_decode_only is False
++
++    # Drain the in-flight decode step (engine's _drain_batch_queue_for_weave).
++    # A decoding row under sink rejection is [draft zero, verified drafts...,
++    # sampled]; its first token must be the request's provisional token.
++    decode_rows = {req_id: [7, 11, 12, 13, 14] for req_id in decode_ids}
++    scheduler.update_from_output(decode_step, sampled(decode_step, decode_rows))
++    assert all(request.num_output_placeholders == 0 for request in decodes)
++    assert all(request.num_output_tokens == 4 for request in decodes)
++
++    # A prefill chunk that completes the prompt has is_prefill_chunk False,
++    # 0 output placeholders and 47 computed tokens; its sampled first token is
++    # still in flight and held back.
++    for request in new_reqs:
++        assert request.num_output_placeholders == 0
++        assert request.is_prefill_chunk is False
++        assert request.num_computed_tokens == 47
++        assert request.num_in_flight_tokens == 47
++
++    # Slice 0's prepare_inputs marks the prefill batch as prefilling.
++    sink_decoding = torch.zeros(8, dtype=torch.int8)
++    weave_state = PrefillWeaveState(
++        model_inputs={},
++        input_batch=None,
++        attn_metadata=None,
++        slot_mappings_by_layer=None,
++        slot_mappings=None,
++        is_padding=None,
++        num_tokens_after_padding=0,
++        batch_descriptor=None,
++        dp_sync=None,
++        skip_compiled=False,
++        moe_prefill_metadata=None,
++        scheduler_output=prefill_out,
++        finished_req_ids=set(),
++        ec_connector_output=None,
++        cudagraph_stats=None,
++        last_batch_cg_mode=None,
++        pending_post_prefill_cache_flush=False,
++        step_draft_steps=None,
++        dead_row_cut=None,
++    )
++    capture = getattr(weave_state, "capture_sink_decoding", None)
++    if capture is not None:
++        capture(sink_decoding, len(prefill_out.num_scheduled_tokens))
++
++    assert scheduler.has_runnable_decodes(excluding=prefill_out.weave_paused_req_ids)
++    decode_out = scheduler.schedule_weave_decode(prefill_out.weave_paused_req_ids)
++    assert decode_out.weave_decode_only is True
++    assert decode_out.num_scheduled_tokens == {req_id: 6 for req_id in decode_ids}
++    assert decode_out.sink_draft_zero_req_ids == set(decode_ids)
++    # The decode substep's prepare_inputs rewrites the shared mask's prefix.
++    sink_decoding[:decode_count] = 1
++    decode_rows = {req_id: [14, 21, 22, 23, 24] for req_id in decode_ids}
++    scheduler.update_from_output(decode_out, sampled(decode_out, decode_rows))
++    assert all(request.num_output_placeholders == 0 for request in decodes)
++
++    # The resumed slice restores the woven prefill step's mask before the
++    # prefill step's sampling.
++    restore = getattr(weave_state, "restore_sink_decoding", None)
++    if restore is not None:
++        restore(sink_decoding)
++
++    prefill_rows = {}
++    for index, req_id in enumerate(prefill_out.num_scheduled_tokens):
++        # A decoding row yields draft zero + sampled (2 tokens); a prompt row
++        # yields only the sampled token (held back as the provisional token).
++        prefill_rows[req_id] = [47, 7] if sink_decoding[index] else [7]
++    scheduler.update_from_output(prefill_out, sampled(prefill_out, prefill_rows))
++
++    for request in new_reqs:
++        assert request.num_output_placeholders == 0
++        assert request.num_output_tokens == 0
++        assert request.sink_provisional == 7
++        assert request.num_in_flight_tokens == 0
++        assert request.num_computed_tokens == 47
++        assert request.is_prefill_chunk is False
++    assert scheduler._weave_paused_req_ids == set()
 diff --git a/vllm/models/deepseek_v4_1/nvidia/model.py b/vllm/models/deepseek_v4_1/nvidia/model.py
 index 219ae4341..85085ce91 100644
 --- a/vllm/models/deepseek_v4_1/nvidia/model.py
@@ -1124,10 +1314,10 @@ index cd05fe7d6..ada9af49c 100644
          an ``InputBatch``, or the runner's request state before dispatch (the same
 diff --git a/vllm/models/deepseek_v4_1/prefill_weave.py b/vllm/models/deepseek_v4_1/prefill_weave.py
 new file mode 100644
-index 000000000..26f4bde3b
+index 000000000..ec42ac04b
 --- /dev/null
 +++ b/vllm/models/deepseek_v4_1/prefill_weave.py
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,205 @@
 +# SPDX-License-Identifier: Apache-2.0
 +# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 +"""State isolation helpers for the opt-in prefill layer weave (S1 MVP).
@@ -1183,6 +1373,22 @@ index 000000000..26f4bde3b
 +    engram_snapshot: torch.Tensor | None = None
 +    engram_num_tokens: int = 0
 +    slices_done: int = 0
++    # The v2 runner's per-batch sink decoding mask (``_sink_decoding``, written
++    # by prepare_inputs): a decode substep between slices rewrites its prefix,
++    # so the woven prefill step keeps its own mask and restores it before the
++    # resumed slice and the prefill step's sampling read it.
++    sink_decoding: torch.Tensor | None = None
++
++    def capture_sink_decoding(
++        self, sink_decoding: torch.Tensor | None, num_reqs: int
++    ) -> None:
++        if sink_decoding is not None:
++            self.sink_decoding = sink_decoding[:num_reqs].clone()
++
++    def restore_sink_decoding(self, sink_decoding: torch.Tensor | None) -> None:
++        saved = self.sink_decoding
++        if sink_decoding is not None and saved is not None:
++            sink_decoding[: saved.shape[0]].copy_(saved)
 +
 +
 +def clone_tensor_tree(obj: Any, memo: dict[int, Any] | None = None) -> Any:
@@ -1926,7 +2132,7 @@ index da1f2c588..df15cb596 100644
          return self.collective_rpc("take_draft_token_ids", single_value=True)
  
 diff --git a/vllm/v1/worker/gpu/model_runner.py b/vllm/v1/worker/gpu/model_runner.py
-index 508da3d86..283f409db 100644
+index 508da3d86..cd6d33a6a 100644
 --- a/vllm/v1/worker/gpu/model_runner.py
 +++ b/vllm/v1/worker/gpu/model_runner.py
 @@ -51,6 +51,14 @@ from vllm.forward_context import (
@@ -1990,7 +2196,7 @@ index 508da3d86..283f409db 100644
          # Run model.
          if batch_desc.cg_mode == CUDAGraphMode.FULL:
              # Use explicit cudagraph replay for FULL mode.
-@@ -4750,6 +4780,264 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+@@ -4750,6 +4780,270 @@ class GPUModelRunner(LoRAModelRunnerMixin):
              return self.layer_progress.reply()
          return None
  
@@ -2118,6 +2324,8 @@ index 508da3d86..283f409db 100644
 +            dead_row_cut=getattr(self, "_dead_row_cut", None),
 +        )
 +        self.prefill_weave_state = weave
++        if self.sink is not None:
++            weave.capture_sink_decoding(self._sink_decoding, input_batch.num_reqs)
 +        self.kv_connector.pre_forward(**connector_kwargs)
 +        with self._weave_forward_context(weave):
 +            model_output, slice_state = inner.forward_prefill_slice(
@@ -2158,6 +2366,8 @@ index 508da3d86..283f409db 100644
 +        inner = find_slice_model(self.model)
 +        if inner is None:
 +            raise RuntimeError("loaded model has no forward_prefill_slice")
++        if self.sink is not None:
++            weave.restore_sink_decoding(self._sink_decoding)
 +        self._restore_engram_hashes(inner, weave.engram_snapshot)
 +        model_inputs = weave.model_inputs
 +        with self._weave_forward_context(weave):
@@ -2211,6 +2421,8 @@ index 508da3d86..283f409db 100644
 +        self._pending_post_prefill_cache_flush = (
 +            weave.pending_post_prefill_cache_flush
 +        )
++        if self.sink is not None:
++            weave.restore_sink_decoding(self._sink_decoding)
 +        skip_drafts = (
 +            weave.dp_sync.skip_drafts
 +            if weave.dp_sync is not None
