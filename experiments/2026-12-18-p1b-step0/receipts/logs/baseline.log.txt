@@ -1,0 +1,16 @@
+gpu attrs: {'MAX_THREADS_PER_BLOCK': {'rc': 0, 'value': 1024}, 'MAX_SHARED_MEMORY_PER_BLOCK': {'rc': 0, 'value': 49152}, 'MULTIPROCESSOR_COUNT': {'rc': 0, 'value': 48}, 'L2_CACHE_SIZE': {'rc': 0, 'value': 25165824}, 'MAX_PERSISTING_L2_CACHE_SIZE': {'rc': 0, 'value': 18874368}, 'MAX_THREADS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 1536}, 'MAX_SHARED_MEMORY_PER_MULTIPROCESSOR': {'rc': 0, 'value': 102400}, 'MAX_REGISTERS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 65536}, 'MAX_BLOCKS_PER_MULTIPROCESSOR': {'rc': 0, 'value': 24}}
+routing stats: {'rows': 16288, 'routes': 97728, 'distinct': 251, 'min_per_expert': 0, 'mean_per_expert': 254.5, 'max_per_expert': 5506, 'p50_per_expert': 7.0, 'active_expert_hist': {'h1': 0.06374501992031872, 'h2': 0.043824701195219126, 'h3_4': 0.07171314741035857, 'h5_8': 0.08366533864541832, 'h9_16': 0.06772908366533864, 'h17_32': 0.04780876494023904, 'h33p': 0.6215139442231076}}
+plan kernels keys: ['gate_up', 'down', 'swiglu', 'late_gate_up', 'late_down', 'mid_gate_up', 'mid_down', 'mid_swiglu', 'prefill_gate_up', 'prefill_down']
+weights generated
+down weights prepared: [((61440, 128, 64), 'torch.int8'), ((15360, 128, 32), 'torch.uint8'), ((77000, 64), 'torch.uint16'), ((77000, 128), 'torch.uint8'), ((384,), 'torch.uint16'), ((384, 5120), 'torch.uint8')]
+dispatch kernels bound
+layout: layout_rows 122304 tiles 1911 live tiles 1683
+down input (122304, 576) torch.float8_e4m3fn (122304, 5) torch.uint32
+prefill_down call: JITImpl (384, 5120, 576, 6, False, 64) {'num_stages': 3, 'block_N': 128, 'coded_scales': True, 'narrow_codes': True, 'swizzle_panel': 4, 'trigger_after_loop': True}
+down compiled
+fold call: JITImpl (5120, 6, True, False) {'out_dtype': dtype('bfloat16')}
+combine kernels compiled
+finite: True live y finite: True out absmax: 4.53125
+saved /work/out/baseline.pt
+wrote /work/out/baseline.json
+DONE baseline elapsed_s 8.585668563842773

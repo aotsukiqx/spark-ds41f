@@ -1,0 +1,8 @@
+loaded baseline out (16288, 5120) b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1
+regenerated weights/inputs
+tiled weights (61440, 128, 64) (15360, 128, 32)
+slot layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398]
+candidate kernel compiled
+band 0 torch.equal: True
+wrote /work/out/gate_candidate.json
+GATE_DONE full_equal True mismatches 0

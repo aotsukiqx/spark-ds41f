@@ -1,0 +1,13 @@
+2026-12-18 06:22:41  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:22:42  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:22:43  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:22:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:22:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:22:44  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:22:45  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:22:46  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+2026-12-18 06:22:46  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:22:46  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+wrote /work/out/probe_a.json
+PROBE_A_DONE
+{'band_only_rw_total_and_band': (0.9725751408228711, None), 'band_only_read_total_and_band': (0.764872554665734, None), 'band_stream_rw_total_and_band': (1.092299793987619, 1.6842359708219519), 'band_stream_read_total_and_band': (1.148810537023164, 2.4146458253633662)}

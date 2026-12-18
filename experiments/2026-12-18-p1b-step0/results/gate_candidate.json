@@ -1,0 +1,32 @@
+{
+  "band": 128,
+  "band0_mismatch": null,
+  "band_times_us": {
+    "count": 40,
+    "max": 1067.3919916152954,
+    "mean": 751.8088012933731,
+    "median": 723.7440049648285,
+    "min": 714.0799760818481,
+    "sum": 30072.352051734924
+  },
+  "bands": 40,
+  "bands_equal": true,
+  "baseline_out_sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+  "candidate_out_sha256": "b5d84e6df0adf9cefc764796106e2dabce36222c30f51b0579f8fce30d31ced1",
+  "elapsed_s": 4.157528638839722,
+  "full_torch_equal": true,
+  "gpu_peak_mib": 1460.21533203125,
+  "hidden": 5120,
+  "mismatches": [],
+  "rows": 16288,
+  "seed": 20261218,
+  "tiles_per_phase": [
+    392,
+    398,
+    391,
+    403,
+    391,
+    398
+  ],
+  "total_tiles": 2373
+}

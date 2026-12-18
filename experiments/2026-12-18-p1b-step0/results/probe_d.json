@@ -1,0 +1,50 @@
+{
+  "band_bytes": 8339456,
+  "device_source_excerpt": [
+    "__device__ __forceinline__ void p1b_discard_l2(float* ptr) {",
+    "      \"discard.global.L2 [g], 128;\\n\\t\"",
+    "      p1b_discard_l2((&(Band[(((i * 786432) + (((int)blockIdx.x) * 16384)) + (((int)threadIdx.x) * 32))])));"
+  ],
+  "discard_preserves_values": true,
+  "grid": 48,
+  "line_bytes": 128,
+  "lines": 65152,
+  "post_discard_finite": true,
+  "ptx_export": {
+    "has_discard": true,
+    "has_fence_sys": false,
+    "has_ld_acquire_sys": false,
+    "has_st_release_sys": false,
+    "path": "/work/out/probe_d.ptx"
+  },
+  "ptx_export_sys": {
+    "has_fence_sys": true,
+    "has_ld_acquire_sys": true,
+    "has_st_release_sys": true
+  },
+  "read_timing_us": {
+    "cold_gbps": 129.46249628875904,
+    "cold_mean": 65.69866618762414,
+    "cold_median": 64.41599875688553,
+    "cold_over_warm": 1.5244225550919759,
+    "warm_gbps": 197.3555493810955,
+    "warm_mean": 43.53066657980283,
+    "warm_median": 42.25599952042103
+  },
+  "sys_handshake": {
+    "data": 305419896,
+    "flag": 1,
+    "ok": true,
+    "out": [
+      1,
+      305419896
+    ]
+  },
+  "sys_source_has_helpers": [
+    "__device__ __forceinline__ void p1b_sys_publish(int* flag, int* data, int value) {",
+    "__device__ __forceinline__ int p1b_sys_wait_read(const int* flag, const int* data) {",
+    "      p1b_sys_publish((&(Flag[0])), (&(Data[0])), 305419896);",
+    "      int v = p1b_sys_wait_read((&(Flag[0])), (&(Data[0])));"
+  ],
+  "threads": 512
+}

@@ -1,0 +1,24 @@
+===probe_d.ptx===
+50:	discard.global.L2 [g], 128;
+67:	discard.global.L2 [g], 128;
+84:	discard.global.L2 [g], 128;
+===probe_d_sys.ptx===
+52:	fence.acq_rel.sys;
+59:	st.release.sys.global.u32 [%rd4], %r68;
+68:	ld.acquire.sys.global.u32 %r4, [%rd4];
+77:	ld.acquire.sys.global.u32 %r5, [%rd4];
+86:	ld.acquire.sys.global.u32 %r6, [%rd4];
+95:	ld.acquire.sys.global.u32 %r7, [%rd4];
+104:	ld.acquire.sys.global.u32 %r8, [%rd4];
+113:	ld.acquire.sys.global.u32 %r9, [%rd4];
+122:	ld.acquire.sys.global.u32 %r10, [%rd4];
+131:	ld.acquire.sys.global.u32 %r11, [%rd4];
+140:	ld.acquire.sys.global.u32 %r12, [%rd4];
+149:	ld.acquire.sys.global.u32 %r13, [%rd4];
+158:	ld.acquire.sys.global.u32 %r14, [%rd4];
+167:	ld.acquire.sys.global.u32 %r15, [%rd4];
+176:	ld.acquire.sys.global.u32 %r16, [%rd4];
+counts:
+      1 fence.acq_rel.sys
+     64 ld.acquire.sys.global.u32
+      1 st.release.sys.global.u32

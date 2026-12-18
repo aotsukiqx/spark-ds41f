@@ -1,0 +1,5 @@
+cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0
+cuLaunchCooperativeKernel grid=46,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0
+cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=0 stream=(nil) blocks_per_sm=3 sms=48 max_coop_grid=144 occ_rc=0
+cuLaunchCooperativeKernel grid=48,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0
+cuLaunchCooperativeKernel grid=49,1,1 block=512,1,1 sharedMem=74000 stream=(nil) blocks_per_sm=1 sms=48 max_coop_grid=48 occ_rc=0

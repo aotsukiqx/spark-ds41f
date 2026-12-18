@@ -1,0 +1,112 @@
+{
+  "band_cols": 128,
+  "large_global_slot_tickets": {
+    "tickets_done": 16288,
+    "tickets_min": 6,
+    "timed_out": false,
+    "timing": {
+      "iters": 10,
+      "max_us": 4099.103927612305,
+      "mean_us": 3980.91197013855,
+      "median_us": 3963.6800289154053,
+      "min_us": 3957.43989944458,
+      "routes_per_s": 24655875.168294456,
+      "tokens_per_s": 4109312.528049076
+    },
+    "verify_elapsed_s": 0.19749164581298828,
+    "verify_ok": true
+  },
+  "large_layout": {
+    "layout_rows": 122304,
+    "rows": 16288,
+    "tiles": 1911,
+    "used_tiles": 1683
+  },
+  "large_slot_ascending_tickets": {
+    "tickets_done": 0,
+    "timed_out": true,
+    "two_pass_warmup_elapsed_s": 0.3152954578399658,
+    "verify_ok": false
+  },
+  "large_slot_histogram_routes": [
+    16288,
+    16288,
+    16288,
+    16288,
+    16288,
+    16288
+  ],
+  "large_slot_phase_gridsync": {
+    "guarantee": "6 phases; T.sync_grid() after each slot phase; expert tiles are slot-major so no cross-CTA wait inside a phase",
+    "timing": {
+      "iters": 10,
+      "max_us": 924.0000247955322,
+      "mean_us": 913.6512041091919,
+      "median_us": 911.3759994506836,
+      "min_us": 910.5600118637085,
+      "routes_per_s": 107231263.56070809,
+      "tokens_per_s": 17871877.260118015
+    },
+    "verify_ok": true
+  },
+  "large_stored_order_tickets": {
+    "elapsed_s": 0.3128476142883301,
+    "tickets_done": 0,
+    "tickets_min": 0,
+    "timed_out": true
+  },
+  "large_unordered_atomic": {
+    "timing": {
+      "iters": 10,
+      "max_us": 132.47999548912048,
+      "mean_us": 130.05439937114716,
+      "median_us": 129.91999834775925,
+      "min_us": 127.23200023174286,
+      "routes_per_s": 752216758.334692,
+      "tokens_per_s": 125369459.72244868
+    },
+    "verify_ok": true
+  },
+  "max_polls": {
+    "large": 500000,
+    "small": 2000000
+  },
+  "phase_layout": {
+    "tiles_per_phase": [
+      392,
+      398,
+      391,
+      403,
+      391,
+      398
+    ],
+    "total_tiles": 2373
+  },
+  "small_64rows_8cta_ascending": {
+    "band_all_6": true,
+    "tickets_all_6": true,
+    "timed_out": false
+  },
+  "small_cyclic_slot_ascending": {
+    "band_all_two": true,
+    "elapsed_s": 0.20316791534423828,
+    "tickets": [
+      2,
+      2
+    ],
+    "timed_out": false
+  },
+  "small_cyclic_stored_order": {
+    "band_row_sums": [
+      0.0,
+      0.0
+    ],
+    "elapsed_s": 0.643430233001709,
+    "tickets": [
+      0,
+      0
+    ],
+    "timed_out": true
+  },
+  "threads": 128
+}

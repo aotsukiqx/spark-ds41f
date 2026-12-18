@@ -1,0 +1,12 @@
+cuCtxSetLimit limit=6 value=8339456
+cuStreamSetAttribute stream=(nil) attr=ACCESS_POLICY_WINDOW base=0x32ee00000 num_bytes=8339456 hitRatio=1.000000 hitProp=2 missProp=1
+cuLaunchKernel grid=48,1,1 block=256,1,1 sharedMem=0 stream=(nil)
+cuStreamSetAttribute stream=(nil) attr=ACCESS_POLICY_WINDOW base=(nil) num_bytes=0 hitRatio=0.000000 hitProp=0 missProp=0
+cuCtxResetPersistingL2Cache
+cuCtxSetLimit limit=6 value=4718592
+cuCtxSetLimit limit=6 value=8339456
+cuStreamSetAttribute stream=(nil) attr=ACCESS_POLICY_WINDOW base=0x32ee00000 num_bytes=8339456 hitRatio=1.000000 hitProp=2 missProp=1
+cuLaunchKernel grid=48,1,1 block=256,1,1 sharedMem=0 stream=0x1a118fd0
+cuStreamSetAttribute stream=(nil) attr=ACCESS_POLICY_WINDOW base=(nil) num_bytes=0 hitRatio=0.000000 hitProp=0 missProp=0
+cuCtxResetPersistingL2Cache
+cuCtxSetLimit limit=6 value=4718592
