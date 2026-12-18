@@ -1,0 +1,2234 @@
+From ca84a2d79823d6667e99102e550d3ce4762d34ef Mon Sep 17 00:00:00 2001
+From: aotsukiqx <y.aotsuki@gmail.com>
+Date: Fri, 18 Dec 2026 08:18:14 +0800
+Subject: [PATCH] prefill_weave: opt-in per-layer prefill slicing at the CED
+ decoder boundary
+
+Add an opt-in prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES, unset/empty/0 off; only the cut 20 at ced_decoder_start is implemented). When enabled and a prefill step has runnable decode peers, the scheduler emits a prefill-only step tagged with slices (0,20),(20,40) and pauses its prefill request ids; the engine core runs slice 0, one normal decode-only substep (schedule_weave_decode) between slices, slice 1, then samples and updates the prefill step once. The v2 model runner clones the prefill step's private inputs, InputBatch, DeepseekV41Metadata (including CED decoder/swa_replay_start/routing_mask) and slot mappings, saves the model's PrefillSliceState (mHC carry, SP plan, positions/input_ids, CED/aux/Engram staging) between slices, and restores the Engram hash plane. DeepseekV4Model.forward_prefill_slice runs setup, layers [start,end), and finalize with the same code as forward; forward itself is unchanged. Shared buffers are isolated by the cut: encoder sources 2/8/14 and Engram 1/14 write/read in slice 0; candidate source 20 and decoder sources 20/24/28/32/36 write/read in slice 1; the 0751 K=2 stall interleave is disabled while weave is enabled. Late admission replies are withheld for weave slices (execute_weave_slice returns None) and decode substeps use the normal execute_model/sample_tokens path. Off keeps the copy31 scheduling and execution paths unchanged.
+
+Upstream base: local-inference-lab/vllm@19f2c20ed4d64ae22bd009ceacadd85e2a81e354 with the spark-ds41f site series through 0876 (copy31), 748 patches; S1's series includes copy31 + this patch only (no 0882).
+Rationale: layer slicing lets the engine insert a decode step between encoder layers (0-19) and decoder layers (20-39) of a long prefill chunk instead of waiting for the whole chunk, with the cut at the CED boundary avoiding cross-slice shared-buffer reuse.
+Quality: default off touches no scheduling or execution path; greedy token outputs are expected lossless, but GPU bitwise equivalence, decode substep interference, layer timings and CUDA graph dispatch are window-only probes (E1-E4) and not yet run. MVP is serial (slice wait, one decode substep, slice, sample), PP=1/text path only, no KV/EC connector/DBO/LoRA; S2 deadline (0882) is not in this series.
+Tests: tests/v1/core/test_prefill_yield.py adds 6 tests: off-by-default step grid unchanged, env parsing/eligibility, prefill-only step + paused final-chunk request + decode-only substep without waiting admission, S2 deadline env inert, engine weave sequence with a fake executor (slice 0 -> decode -> update -> slice 1 -> sample -> update once) and metadata clone isolation. Suite: 44 passed with test_aligned_prefill_chunks.py under VLLM_PLATFORM=cpu; revert-scheduler bite: 5 weave tests fail on the copy31 scheduler.
+Upstream status: local candidate, not submitted.
+---
+ tests/v1/core/test_prefill_yield.py           | 333 +++++++++
+ vllm/models/deepseek_v4_1/nvidia/model.py     | 642 ++++++++++++++++++
+ .../deepseek_v4_1/nvidia/model_state.py       |  19 +
+ vllm/models/deepseek_v4_1/prefill_weave.py    | 158 +++++
+ vllm/v1/core/sched/output.py                  |  11 +
+ vllm/v1/core/sched/scheduler.py               | 214 +++++-
+ vllm/v1/engine/core.py                        | 154 +++++
+ vllm/v1/executor/abstract.py                  |  16 +
+ vllm/v1/executor/multiproc_executor.py        |  19 +
+ vllm/v1/executor/uniproc_executor.py          |  16 +
+ vllm/v1/worker/gpu/model_runner.py            | 288 ++++++++
+ vllm/v1/worker/gpu_worker.py                  |  16 +
+ vllm/v1/worker/worker_base.py                 |  25 +
+ 13 files changed, 1907 insertions(+), 4 deletions(-)
+ create mode 100644 vllm/models/deepseek_v4_1/prefill_weave.py
+
+diff --git a/tests/v1/core/test_prefill_yield.py b/tests/v1/core/test_prefill_yield.py
+index f8b92d86..d53c992d 100644
+--- a/tests/v1/core/test_prefill_yield.py
++++ b/tests/v1/core/test_prefill_yield.py
+@@ -678,3 +678,336 @@ def test_the_environment_tier_takes_every_grid_multiple_up_to_the_threshold(
+             monkeypatch.setenv(TIER_ENV, str(value))
+             assert resolve(16288) == (TIER, str(value))
+     assert len([r for r in caplog.records if r.levelno == logging.WARNING]) == 4
++
++
++# Prefill layer weave (S1 MVP): SPARK_DS41F_PREFILL_LAYER_SLICES=20 splits a
++# prefill step at the CED decoder boundary into prefill-only slices with normal
++# decode-only substeps between them. Off (the default) leaves schedule() as it
++# was.
++
++WEAVE_ENV = "SPARK_DS41F_PREFILL_LAYER_SLICES"
++WEAVE_SPEC_DRAFTS = 5
++WEAVE_BUDGET = 2048
++WEAVE_SEQS = 4
++WEAVE_THRESHOLD = WEAVE_BUDGET - WEAVE_SEQS * (1 + WEAVE_SPEC_DRAFTS)
++_OPT_CONFIG_40 = dict(_OPT_CONFIG, num_hidden_layers=40)
++
++
++def _weave_scheduler(
++    monkeypatch,
++    tmp_path,
++    *,
++    env_value=None,
++    async_scheduling=True,
++    use_v2=True,
++    layers=40,
++    pp=1,
++    deadline_ms=None,
++):
++    utils = pytest.importorskip("tests.v1.core.utils")
++    monkeypatch.delenv(WEAVE_ENV, raising=False)
++    if env_value is not None:
++        monkeypatch.setenv(WEAVE_ENV, env_value)
++    monkeypatch.delenv("SPARK_DS41F_DECODE_DEADLINE_MS", raising=False)
++    monkeypatch.delenv("SPARK_DS41F_DECODE_DEADLINE_GUARD_MS", raising=False)
++    if deadline_ms is not None:
++        monkeypatch.setenv("SPARK_DS41F_DECODE_DEADLINE_MS", str(deadline_ms))
++    monkeypatch.setenv("VLLM_SINK_REJECTION", "0")
++    monkeypatch.delenv("VLLM_SINK_DETECTOR_COLUMN", raising=False)
++    monkeypatch.delenv("VLLM_SINK_DETECTOR_THRESHOLD", raising=False)
++    monkeypatch.setattr(
++        utils,
++        "SchedulerConfig",
++        functools.partial(
++            utils.SchedulerConfig,
++            align_prefill_chunks=True,
++            prefill_yield="off",
++            prefill_yield_limit_s=10.0,
++        ),
++    )
++    (tmp_path / "config.json").write_text(
++        json.dumps(dict(_OPT_CONFIG_40, num_hidden_layers=layers))
++    )
++    return utils, utils.create_scheduler(
++        model=str(tmp_path),
++        max_num_seqs=WEAVE_SEQS,
++        max_num_batched_tokens=WEAVE_BUDGET,
++        long_prefill_token_threshold=WEAVE_THRESHOLD,
++        max_model_len=8192,
++        skip_tokenizer_init=True,
++        device="cpu",
++        num_speculative_tokens=WEAVE_SPEC_DRAFTS,
++        speculative_method="ngram_gpu" if async_scheduling else "ngram",
++        async_scheduling=async_scheduling,
++        use_v2_model_runner=use_v2,
++        pipeline_parallel_size=pp,
++    )
++
++
++def _weave_sampled_output(scheduler_output):
++    from vllm.v1.outputs import ModelRunnerOutput
++
++    req_ids = list(scheduler_output.num_scheduled_tokens)
++    return ModelRunnerOutput(
++        req_ids=req_ids,
++        req_id_to_index={req_id: i for i, req_id in enumerate(req_ids)},
++        sampled_token_ids=[
++            [7] * (len(scheduler_output.scheduled_spec_decode_tokens.get(req_id, ())) + 1)
++            for req_id in req_ids
++        ],
++        logprobs=None,
++        prompt_logprobs_dict={},
++        pooler_output=[],
++    )
++
++
++def _weave_running_decode(utils, scheduler):
++    (dec,) = utils.create_requests(
++        num_requests=1, num_tokens=20, max_tokens=100, req_ids=["dec"]
++    )
++    scheduler.add_request(dec)
++    prefill = scheduler.schedule()
++    assert prefill.num_scheduled_tokens == {"dec": 20}
++    scheduler.update_from_output(prefill, _weave_sampled_output(prefill))
++    return dec
++
++
++def test_prefill_weave_off_by_default_keeps_the_step_grid_unchanged(
++    monkeypatch, tmp_path
++):
++    for raw in (None, "", "0", " "):
++        utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, env_value=raw)
++        assert not scheduler.weave_enabled
++        assert scheduler._weave_slices == ()
++        dec = _weave_running_decode(utils, scheduler)
++        (long,) = utils.create_requests(
++            num_requests=1, num_tokens=100, max_tokens=100, req_ids=["long"]
++        )
++        scheduler.add_request(long)
++        out = scheduler.schedule()
++        # Off: the same mixed step copy31 schedules (decode + admitted prefill).
++        assert out.num_scheduled_tokens == {"dec": 6, "long": 100}
++        assert out.weave_slices is None
++        assert out.weave_paused_req_ids is None
++        assert out.weave_decode_only is False
++        scheduler.update_from_output(out, _weave_sampled_output(out))
++        assert dec.num_output_tokens > 0 and long.num_output_tokens == 1
++
++
++def test_prefill_weave_env_values_and_eligibility(monkeypatch, tmp_path, caplog):
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, env_value="20")
++    assert scheduler.weave_enabled
++    assert scheduler._weave_slices == ((0, 20), (20, 40))
++    # Only the CED boundary cut 20 is implemented; other values warn and stay off.
++    with caplog.at_level(logging.WARNING):
++        for raw in ("10", "20,30", "abc"):
++            caplog.clear()
++            _, bad = _weave_scheduler(monkeypatch, tmp_path, env_value=raw)
++            assert not bad.weave_enabled
++            assert [r for r in caplog.records if r.levelno == logging.WARNING]
++    # A cut outside the model's layer stack and PP>1 disable the weave at
++    # start-up; the v1 model runner disables its scheduling path.
++    for kwargs in (
++        {"env_value": "20", "layers": 12},
++        {"env_value": "20", "pp": 2},
++    ):
++        with caplog.at_level(logging.WARNING):
++            caplog.clear()
++            _, bad = _weave_scheduler(monkeypatch, tmp_path, **kwargs)
++            assert not bad.weave_enabled
++            assert [r for r in caplog.records if r.levelno == logging.WARNING]
++    with caplog.at_level(logging.WARNING):
++        caplog.clear()
++        _, v1 = _weave_scheduler(monkeypatch, tmp_path, env_value="20", use_v2=False)
++        assert not v1.weave_pending_split()
++
++
++def test_weave_prefill_step_is_prefill_only_and_pauses_its_request(
++    monkeypatch, tmp_path
++):
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, env_value="20")
++    dec = _weave_running_decode(utils, scheduler)
++    (long,) = utils.create_requests(
++        num_requests=1, num_tokens=100, max_tokens=100, req_ids=["long"]
++    )
++    (other,) = utils.create_requests(
++        num_requests=1, num_tokens=30, max_tokens=100, req_ids=["other"]
++    )
++    scheduler.add_request(long)
++    scheduler.add_request(other)
++    prefill = scheduler.schedule()
++    assert prefill.weave_slices == ((0, 20), (20, 40))
++    assert prefill.weave_paused_req_ids == frozenset({"long", "other"})
++    assert prefill.num_scheduled_tokens == {"long": 100, "other": 30}
++    assert prefill.weave_decode_only is False
++    # The chunks finished both prompts; their sampled tokens are still in
++    # flight, so a decode substep must schedule neither and admit no new
++    # waiting request.
++    (later,) = utils.create_requests(
++        num_requests=1, num_tokens=30, max_tokens=100, req_ids=["later"]
++    )
++    scheduler.add_request(later)
++    assert not scheduler._request_is_runnable_decode(long)
++    decode = scheduler.schedule_weave_decode(prefill.weave_paused_req_ids)
++    assert decode.weave_decode_only is True
++    assert decode.weave_slices is None
++    assert decode.num_scheduled_tokens == {"dec": 6}
++    assert "long" not in decode.num_scheduled_tokens
++    assert "other" not in decode.num_scheduled_tokens
++    assert "later" not in decode.num_scheduled_tokens
++    assert len(decode.scheduled_spec_decode_tokens["dec"]) == WEAVE_SPEC_DRAFTS
++    # A decode substep updates only its decode request; the prefill step's
++    # output updates the prefills exactly once, after which they are schedulable.
++    scheduler.update_from_output(decode, _weave_sampled_output(decode))
++    assert dec.num_output_placeholders == 0 and dec.num_in_flight_tokens == 0
++    assert long.num_output_tokens == 0 and other.num_output_tokens == 0
++    scheduler.update_from_output(prefill, _weave_sampled_output(prefill))
++    assert long.num_output_tokens == 1 and other.num_output_tokens == 1
++    assert long.num_output_placeholders == 0 and long.num_in_flight_tokens == 0
++    assert other.num_output_placeholders == 0 and other.num_in_flight_tokens == 0
++    assert scheduler._weave_paused_req_ids == set()
++    assert scheduler._request_is_runnable_decode(long)
++
++
++def test_weave_decode_substep_keeps_the_s2_deadline_env_inert(
++    monkeypatch, tmp_path
++):
++    # S1's series does not carry S2's 0882: setting the deadline variable must
++    # not change the weave substep grid or add decode_enqueued_at.
++    utils, with_env = _weave_scheduler(
++        monkeypatch, tmp_path, env_value="20", deadline_ms=96
++    )
++    dec = _weave_running_decode(utils, with_env)
++    (long,) = utils.create_requests(
++        num_requests=1, num_tokens=100, max_tokens=100, req_ids=["long"]
++    )
++    with_env.add_request(long)
++    prefill = with_env.schedule()
++    decode = with_env.schedule_weave_decode(prefill.weave_paused_req_ids)
++    assert decode.num_scheduled_tokens == {"dec": 6}
++    assert decode.num_spec_tokens_to_schedule == WEAVE_SPEC_DRAFTS
++    assert not hasattr(dec, "decode_enqueued_at")
++
++
++def test_weave_engine_drives_slice_decode_slice_sample_then_updates(
++    monkeypatch, tmp_path
++):
++    import queue
++
++    from vllm.v1.engine.core import EngineCore
++
++    utils, scheduler = _weave_scheduler(monkeypatch, tmp_path, env_value="20")
++    dec = _weave_running_decode(utils, scheduler)
++    (long,) = utils.create_requests(
++        num_requests=1, num_tokens=100, max_tokens=100, req_ids=["long"]
++    )
++    scheduler.add_request(long)
++    prefill = scheduler.schedule()
++    assert prefill.weave_slices == ((0, 20), (20, 40))
++
++    timeline = []
++
++    class _Done:
++        def __init__(self, value=None):
++            self.value = value
++
++        def result(self):
++            return self.value
++
++    class _FakeExecutor:
++        def __init__(self):
++            self.pending = None
++
++        def execute_weave_slice(self, sched, start, end, index, last):
++            timeline.append(
++                ("slice", start, end, index, last, tuple(sorted(sched.num_scheduled_tokens)))
++            )
++            if last:
++                self.pending = sched
++            return None
++
++        def execute_model(self, sched, non_block=False):
++            assert non_block
++            timeline.append(
++                (
++                    "execute",
++                    tuple(sorted(sched.num_scheduled_tokens)),
++                    sched.weave_decode_only,
++                )
++            )
++            self.pending = sched
++            return _Done(None)
++
++        def sample_tokens(self, grammar=None, non_block=False):
++            timeline.append(("sample", tuple(sorted(self.pending.num_scheduled_tokens))))
++            return _weave_sampled_output(self.pending)
++
++    original_update = scheduler.update_from_output
++
++    def spy_update(sched_out, model_out):
++        timeline.append(
++            (
++                "update",
++                tuple(sorted(sched_out.num_scheduled_tokens)),
++                sched_out.weave_decode_only,
++                sched_out.weave_slices is not None,
++            )
++        )
++        return original_update(sched_out, model_out)
++
++    scheduler.update_from_output = spy_update
++
++    core = object.__new__(EngineCore)
++    core.scheduler = scheduler
++    core.model_executor = _FakeExecutor()
++    core.aborts_queue = queue.Queue()
++
++    merged, executed = EngineCore._run_weave_step(core, prefill)
++    assert executed is True
++    assert timeline == [
++        ("slice", 0, 20, 0, False, ("long",)),
++        ("execute", ("dec",), True),
++        ("sample", ("dec",)),
++        ("update", ("dec",), True, False),
++        ("slice", 20, 40, 1, True, ("long",)),
++        ("sample", ("long",)),
++        ("update", ("long",), False, True),
++    ]
++    # Prefill updated once after the last slice, decode substep updated in order,
++    # and both async placeholder ledgers balance out afterwards.
++    assert dec.num_output_tokens == 7 and dec.num_output_placeholders == 0
++    assert long.num_output_tokens == 1
++    assert long.num_output_placeholders == 0 and long.num_in_flight_tokens == 0
++    assert scheduler._weave_paused_req_ids == set()
++    assert scheduler.has_runnable_decodes()
++    assert merged
++    next_step = scheduler.schedule()
++    assert next_step.weave_slices is None
++    assert "long" in next_step.num_scheduled_tokens or "dec" in next_step.num_scheduled_tokens
++
++
++def test_weave_metadata_clone_is_private_and_keeps_shared_references():
++    from dataclasses import dataclass
++
++    import torch
++
++    from vllm.models.deepseek_v4_1.prefill_weave import clone_tensor_tree
++
++    @dataclass
++    class _Meta:
++        positions: torch.Tensor
++        decoder: "_Meta | None" = None
++        is_decode: bool = False
++
++    positions = torch.arange(8, dtype=torch.int32)
++    first = _Meta(positions=positions)
++    second = _Meta(positions=positions, decoder=first, is_decode=True)
++    root = {"a": first, "b": first, "c": second}
++    cloned = clone_tensor_tree(root)
++    assert cloned["a"] is cloned["b"]
++    assert cloned["c"].decoder is cloned["a"]
++    assert cloned["a"].positions is cloned["c"].positions
++    assert cloned["a"].positions.data_ptr() != positions.data_ptr()
++    cloned["a"].positions.fill_(-1)
++    assert positions.tolist() == list(range(8))
++    assert cloned["c"].is_decode is True
+diff --git a/vllm/models/deepseek_v4_1/nvidia/model.py b/vllm/models/deepseek_v4_1/nvidia/model.py
+index 219ae434..85085ce9 100644
+--- a/vllm/models/deepseek_v4_1/nvidia/model.py
++++ b/vllm/models/deepseek_v4_1/nvidia/model.py
+@@ -5,6 +5,7 @@ import json
+ import os
+ import typing
+ from collections.abc import Callable, Iterable
++from dataclasses import dataclass
+ from itertools import islice
+ from pathlib import Path
+ from types import SimpleNamespace
+@@ -70,6 +71,38 @@ if typing.TYPE_CHECKING:
+ logger = init_logger(__name__)
+ 
+ 
++@dataclass
++class PrefillSliceState:
++    """Carried state between the layer slices of one woven prefill forward.
++
++    Created by ``DeepseekV4Model.forward_prefill_slice`` on slice 0 and resumed
++    on the later slices. The default single-call ``forward`` never uses it.
++    """
++
++    hidden_states: torch.Tensor | None
++    residual: torch.Tensor | None
++    post_mix: torch.Tensor | None
++    res_mix: torch.Tensor | None
++    pre_mix: torch.Tensor | None
++    sp: object | None
++    positions: torch.Tensor
++    input_ids: torch.Tensor | None
++    steer_rows: torch.Tensor | None
++    decoder_compacted: bool
++    engram_hashes: torch.Tensor | None
++    engram_mask: torch.Tensor | None
++    aux_hidden_states: list[torch.Tensor]
++    final_aux_recon: torch.Tensor | None
++    pending_aux_out: torch.Tensor | None
++    pending_engram_stage: Callable | None
++    pending_engram_prefetch: Callable | None
++    full_num_tokens: int
++    use_async_sinkhorn: bool
++    encoder_only: bool
++    first_layer: nn.Module | None
++    last_layer: nn.Module | None
++
++
+ def _select_dsv4_attn_cls(vllm_config):
+     if vllm_config.attention_config.backend not in (
+         None,
+@@ -1392,6 +1425,615 @@ class DeepseekV4Model(nn.Module, EagleModelMixin):
+             return hidden_states, aux_hidden_states
+         return hidden_states
+ 
++    # ------------------------------------------------------------------
++    # Opt-in prefill layer weave (S1 MVP, SPARK_DS41F_PREFILL_LAYER_SLICES).
++    # Split at the CED decoder boundary (layer 20) ONLY: encoder layers 0-19
++    # write/read topk_indices_buffer, _candidates and Engram 1/14 inside slice
++    # 0; candidate source layer 20 and decoder sources 20/24/28/32/36 write and
++    # read them inside slice 1. A decode substep between the slices therefore
++    # cannot corrupt a later prefill read. Other cuts raise.
++    # ------------------------------------------------------------------
++
++    def _prefill_slice_setup(
++        self,
++        input_ids: torch.Tensor | None,
++        positions: torch.Tensor,
++        intermediate_tensors: IntermediateTensors | None,
++        inputs_embeds: torch.Tensor | None,
++        lookback_token_ids: torch.Tensor | None,
++        ced_indices: torch.Tensor | None,
++    ) -> PrefillSliceState:
++        sp = None
++        sp_layers_available = ced_indices is None or (
++            self.ced_decoder_start is not None
++            and self.start_layer < self.ced_decoder_start
++        )
++        if self.prefill_sp_min_rows and sp_layers_available:
++            sp = sp_prefill.plan_rows(
++                positions.shape[0],
++                self.prefill_sp_min_rows,
++                get_tensor_model_parallel_world_size(),
++                get_tensor_model_parallel_rank(),
++                unreduced=self.prefill_sp_unreduced,
++            )
++        if get_pp_group().is_first_rank:
++            if inputs_embeds is not None:
++                hidden_states = (
++                    inputs_embeds if sp is None else sp.local_slice(inputs_embeds)
++                )
++            elif sp is not None:
++                hidden_states = self.embed_tokens.forward_reduce_scatter(
++                    input_ids, sp.padded_rows
++                )
++            else:
++                hidden_states = self.embed_input_ids(input_ids)
++        else:
++            assert intermediate_tensors is not None
++            hidden_states = intermediate_tensors["hidden_states"]
++            if sp is not None:
++                hidden_states = sp.local_slice(hidden_states)
++
++        engram_hashes: torch.Tensor | None = None
++        engram_mask: torch.Tensor | None = None
++        if self.disk_engram and input_ids is not None:
++            engram_hashes = self.prepared_engram_hashes[: input_ids.shape[0]]
++            engram_mask = input_ids
++        elif self.engram_hash is not None and input_ids is not None:
++            attn_metadata = (
++                get_forward_context().attn_metadata
++                if is_forward_context_available()
++                else None
++            )
++            if isinstance(attn_metadata, list):
++                attn_metadata = attn_metadata[dbo_current_ubatch_id()]
++            if isinstance(attn_metadata, dict):
++                swa_metadata = attn_metadata[self.engram_swa_prefix]
++                query_start_loc = swa_metadata.query_start_loc
++                if lookback_token_ids is None:
++                    raise ValueError(
++                        "V4.1 Engram requires accepted-only lookback_token_ids"
++                    )
++            else:
++                query_start_loc = torch.zeros(
++                    2, dtype=torch.int32, device=input_ids.device
++                )
++                query_start_loc[1] = input_ids.shape[0]
++                lookback_token_ids = input_ids.new_full((1, 3), -1)
++            engram_mask = input_ids
++            engram_hashes = self.prepared_engram_hashes[: input_ids.shape[0]]
++            self.engram_hash.run_native(
++                input_ids,
++                query_start_loc,
++                lookback_token_ids,
++                engram_hashes,
++            )
++            for layer in islice(self.layers, self.start_layer, self.end_layer):
++                engram = getattr(layer, "engram", None)
++                if engram is not None:
++                    engram.prepare_embeddings(engram_hashes[:, engram.layer_hash_index])
++
++        full_num_tokens = positions.shape[0]
++        steer_rows: torch.Tensor | None = None
++        if self.glp is not None:
++            steer_rows = self.glp.step_rows(full_num_tokens)
++            if sp is not None:
++                steer_rows = sp.local_slice(steer_rows)
++
++        residual, post_mix, res_mix = None, None, None
++        pre_mix: torch.Tensor | None = None
++        if not get_pp_group().is_first_rank:
++            assert intermediate_tensors is not None
++            pre_mix = intermediate_tensors["pre_mix"]
++            if sp is not None:
++                pre_mix = sp.local_slice(pre_mix)
++        decoder_compacted = False
++        if (
++            ced_indices is not None
++            and self.ced_decoder_start is not None
++            and self.start_layer > self.ced_decoder_start
++        ):
++            hidden_states = gather_rows(hidden_states, ced_indices)
++            pre_mix = gather_rows(pre_mix, ced_indices)
++            positions = gather_rows(positions, ced_indices)
++            if input_ids is not None:
++                input_ids = gather_rows(input_ids, ced_indices)
++            if steer_rows is not None:
++                steer_rows = gather_rows(
++                    self.glp.step_rows(full_num_tokens), ced_indices
++                )
++            decoder_compacted = True
++        aux_hidden_states: list[torch.Tensor] = []
++        final_aux_recon: torch.Tensor | None = None
++        pending_aux_out: torch.Tensor | None = None
++        if l2_prefetch.ENABLED and not self._l2pf_ready:
++            self._build_l2_prefetch()
++        encoder_only = (
++            getattr(self, "_ced_encoder_only", False)
++            and get_pp_group().is_last_rank
++            and not torch.cuda.is_current_stream_capturing()
++        )
++        first_layer = (
++            self.layers[self.start_layer] if self.start_layer < self.end_layer else None
++        )
++        use_async_sinkhorn = bool(
++            first_layer is not None
++            and getattr(
++                getattr(first_layer, "mhc", None), "supports_async_sinkhorn", False
++            )
++        )
++        return PrefillSliceState(
++            hidden_states=hidden_states,
++            residual=residual,
++            post_mix=post_mix,
++            res_mix=res_mix,
++            pre_mix=pre_mix,
++            sp=sp,
++            positions=positions,
++            input_ids=input_ids,
++            steer_rows=steer_rows,
++            decoder_compacted=decoder_compacted,
++            engram_hashes=engram_hashes,
++            engram_mask=engram_mask,
++            aux_hidden_states=aux_hidden_states,
++            final_aux_recon=final_aux_recon,
++            pending_aux_out=pending_aux_out,
++            # The runner's prepare_inputs prepares Engram rows before forward;
++            # the callback attributes live on the model between setup and use.
++            pending_engram_stage=self._pending_engram_stage,
++            pending_engram_prefetch=self._pending_engram_prefetch,
++            full_num_tokens=full_num_tokens,
++            use_async_sinkhorn=use_async_sinkhorn,
++            encoder_only=encoder_only,
++            first_layer=first_layer,
++            last_layer=None,
++        )
++
++    def _prefill_slice_layers(
++        self,
++        state: PrefillSliceState,
++        slice_start: int,
++        slice_end: int,
++        ced_indices: torch.Tensor | None,
++    ) -> torch.Tensor | IntermediateTensors | None:
++        """Run layers [slice_start, slice_end); early encoder-only result or None."""
++        hidden_states = state.hidden_states
++        residual = state.residual
++        post_mix = state.post_mix
++        res_mix = state.res_mix
++        pre_mix = state.pre_mix
++        sp = state.sp
++        positions = state.positions
++        input_ids = state.input_ids
++        steer_rows = state.steer_rows
++        decoder_compacted = state.decoder_compacted
++        engram_hashes = state.engram_hashes
++        engram_mask = state.engram_mask
++        aux_hidden_states = state.aux_hidden_states
++        final_aux_recon = state.final_aux_recon
++        pending_aux_out = state.pending_aux_out
++        full_num_tokens = state.full_num_tokens
++        encoder_only = state.encoder_only
++        self._pending_engram_stage = state.pending_engram_stage
++        self._pending_engram_prefetch = state.pending_engram_prefetch
++        with kernels.async_sinkhorn(state.use_async_sinkhorn):
++            for idx, layer in enumerate(
++                islice(self.layers, slice_start, slice_end), start=slice_start
++            ):
++                boundary_indices = ced_indices if idx == self.ced_decoder_start else None
++                boundary_encoder_only = boundary_indices is not None and encoder_only
++                if (
++                    sp is not None
++                    and boundary_indices is not None
++                    and not boundary_encoder_only
++                    and not layer.attn.ced_sp_saves_bytes(
++                        sp, boundary_indices.numel(), layer.hc_mult
++                    )
++                ):
++                    if residual is not None and residual.is_cuda:
++                        kernels.wait_sinkhorn(residual.device)
++                    hidden_states, residual, post_mix, res_mix, pre_mix = (
++                        None if t is None else sp.gather(t)
++                        for t in (hidden_states, residual, post_mix, res_mix, pre_mix)
++                    )
++                    sp = None
++                ced_positions = (
++                    gather_rows(positions, boundary_indices)
++                    if boundary_indices is not None and not boundary_encoder_only
++                    else None
++                )
++                ced_input_ids = (
++                    gather_rows(input_ids, boundary_indices)
++                    if boundary_indices is not None
++                    and not boundary_encoder_only
++                    and input_ids is not None
++                    else None
++                )
++                if boundary_indices is not None and steer_rows is not None:
++                    steer_rows = gather_rows(
++                        self.glp.step_rows(full_num_tokens), boundary_indices
++                    )
++                carry = [residual, res_mix, post_mix, pre_mix, hidden_states]
++                hidden_states = pre_mix = post_mix = res_mix = residual = None
++                hidden_states, residual, post_mix, res_mix, pre_mix = layer(
++                    carry,
++                    positions,
++                    input_ids,
++                    None,
++                    None,
++                    None,
++                    None,
++                    engram_hashes,
++                    engram_mask,
++                    ced_indices=boundary_indices,
++                    sp_rows=sp,
++                    ced_positions=ced_positions,
++                    ced_input_ids=ced_input_ids,
++                    aux_out=pending_aux_out,
++                    glp=self.glp,
++                    layer_idx=idx,
++                    steer_rows=steer_rows,
++                    encoder_only=boundary_encoder_only,
++                )
++                if getattr(layer, "engram", None) is not None:
++                    if self._pending_engram_stage is not None:
++                        stage_fn = self._pending_engram_stage
++                        self._pending_engram_stage = None
++                        stage_fn()
++                    elif (
++                        getattr(layer.engram, "layer_hash_index", 0) == 1
++                        and self._pending_engram_prefetch is not None
++                    ):
++                        prefetch_fn = self._pending_engram_prefetch
++                        self._pending_engram_prefetch = None
++                        prefetch_fn()
++                if boundary_indices is not None:
++                    sp = None
++                if pending_aux_out is not None:
++                    aux_hidden_state = pending_aux_out
++                    pending_aux_out = None
++                    if sp is not None:
++                        aux_hidden_state = sp.gather(aux_hidden_state)
++                    if decoder_compacted:
++                        aux_hidden_state = scatter_rows(
++                            aux_hidden_state, ced_indices, full_num_tokens
++                        )
++                    aux_hidden_states.append(aux_hidden_state)
++                if boundary_encoder_only:
++                    l2_prefetch.join()
++                    if self._sink_columns is not None:
++                        from ..tilelang import columns as columns_mod
++
++                        columns_mod.zero_(self._sink_columns[:full_num_tokens])
++                    zeros = getattr(self, "_encoder_only_zeros", None)
++                    if (
++                        zeros is None
++                        or zeros.shape[0] < full_num_tokens
++                        or zeros.device != positions.device
++                    ):
++                        cap = max(
++                            full_num_tokens,
++                            getattr(self, "_max_num_batched_tokens", full_num_tokens),
++                        )
++                        zeros = torch.zeros(
++                            (cap, self.config.hidden_size),
++                            dtype=layer.attn_norm.weight.dtype,
++                            device=positions.device,
++                        )
++                        self._encoder_only_zeros = zeros
++                    out_hidden = zeros[:full_num_tokens]
++                    state.pending_engram_stage = None
++                    state.pending_engram_prefetch = None
++                    self._pending_engram_stage = None
++                    self._pending_engram_prefetch = None
++                    state.last_layer = layer
++                    if len(self.aux_hidden_state_layers) > 0:
++                        return out_hidden, [
++                            out_hidden for _ in self.aux_hidden_state_layers
++                        ]
++                    return out_hidden
++                if boundary_indices is not None:
++                    assert ced_positions is not None
++                    positions = ced_positions
++                    input_ids = ced_input_ids
++                    decoder_compacted = True
++                if self.glp is not None:
++                    if residual is not None and residual.is_cuda:
++                        kernels.wait_sinkhorn(residual.device)
++                    self.glp.steer(
++                        idx, hidden_states, residual, post_mix, res_mix, steer_rows
++                    )
++                if idx + 1 in self.aux_hidden_state_layers:
++                    aux_out = (
++                        self._graph_out(
++                            getattr(self, "_aux_slot_base_cached", 0)
++                            + len(aux_hidden_states),
++                            full_num_tokens,
++                        )
++                        if sp is None and not decoder_compacted
++                        else None
++                    )
++                    next_layer = (
++                        self.layers[idx + 1] if idx + 1 < self.end_layer else None
++                    )
++                    can_fuse_into_next_pre = (
++                        next_layer is not None
++                        and getattr(next_layer.mhc, "supports_fused_aux", False)
++                        and (
++                            getattr(next_layer, "engram", None) is None
++                            or engram_hashes is None
++                        )
++                        and (
++                            ced_indices is None
++                            or idx + 1 != self.ced_decoder_start
++                        )
++                    )
++                    if can_fuse_into_next_pre:
++                        if aux_out is None:
++                            aux_out = torch.empty(
++                                (residual.shape[0], self.config.hidden_size),
++                                dtype=residual.dtype,
++                                device=residual.device,
++                            )
++                        pending_aux_out = aux_out
++                    else:
++                        if idx + 1 != self.end_layer and callable(
++                            getattr(layer.mhc, "post_collapse", None)
++                        ):
++                            aux_hidden_state = layer.mhc.post_collapse(
++                                hidden_states, residual, post_mix, res_mix, out=aux_out
++                            )
++                        else:
++                            aux_recon = layer.mhc.post(
++                                hidden_states, residual, post_mix, res_mix
++                            )
++                            aux_hidden_state = (
++                                layer.mhc.collapse(aux_recon)
++                                if aux_out is None
++                                else layer.mhc.collapse(aux_recon, out=aux_out)
++                            )
++                            if idx + 1 == self.end_layer:
++                                final_aux_recon = aux_recon
++                            del aux_recon
++                        if sp is not None:
++                            aux_hidden_state = sp.gather(aux_hidden_state)
++                        if decoder_compacted:
++                            aux_hidden_state = scatter_rows(
++                                aux_hidden_state, ced_indices, full_num_tokens
++                            )
++                        aux_hidden_states.append(aux_hidden_state)
++                state.hidden_states = hidden_states
++                state.residual = residual
++                state.post_mix = post_mix
++                state.res_mix = res_mix
++                state.pre_mix = pre_mix
++                state.sp = sp
++                state.positions = positions
++                state.input_ids = input_ids
++                state.steer_rows = steer_rows
++                state.decoder_compacted = decoder_compacted
++                state.aux_hidden_states = aux_hidden_states
++                state.final_aux_recon = final_aux_recon
++                state.pending_aux_out = pending_aux_out
++                state.last_layer = layer
++        state.pending_engram_stage = self._pending_engram_stage
++        state.pending_engram_prefetch = self._pending_engram_prefetch
++        return None
++
++    def _prefill_slice_finalize(
++        self,
++        state: PrefillSliceState,
++        ced_indices: torch.Tensor | None,
++    ) -> torch.Tensor | IntermediateTensors:
++        hidden_states = state.hidden_states
++        residual = state.residual
++        post_mix = state.post_mix
++        res_mix = state.res_mix
++        pre_mix = state.pre_mix
++        sp = state.sp
++        decoder_compacted = state.decoder_compacted
++        aux_hidden_states = state.aux_hidden_states
++        final_aux_recon = state.final_aux_recon
++        full_num_tokens = state.full_num_tokens
++        layer = state.last_layer
++        self._pending_engram_stage = None
++        self._pending_engram_prefetch = None
++        l2_prefetch.join()
++        last_rank = get_pp_group().is_last_rank
++        rows_here = sp is None and not decoder_compacted
++        columns: torch.Tensor | None = None
++        if last_rank and self._sink_columns is not None:
++            local_tokens = (
++                residual.shape[0]
++                if residual is not None
++                else hidden_states.shape[0]
++            )
++            columns = (
++                self._sink_columns[:full_num_tokens]
++                if rows_here
++                else torch.empty(
++                    (local_tokens, self.hc_mult),
++                    dtype=torch.float32,
++                    device=residual.device
++                    if residual is not None
++                    else hidden_states.device,
++                )
++            )
++        fused_final_collapse_norm = (
++            layer is not None
++            and last_rank
++            and self.end_layer not in self.aux_hidden_state_layers
++            and callable(getattr(layer.mhc, "post_collapse_norm", None))
++        )
++        fused_final_collapse = (
++            not fused_final_collapse_norm
++            and layer is not None
++            and last_rank
++            and self.end_layer not in self.aux_hidden_state_layers
++            and self._sink_columns is None
++            and callable(getattr(layer.mhc, "post_collapse", None))
++        )
++        out = self._graph_out(None, full_num_tokens) if last_rank and rows_here else None
++        if fused_final_collapse_norm:
++            hidden_states = layer.mhc.post_collapse_norm(
++                hidden_states,
++                residual,
++                post_mix,
++                res_mix,
++                pre_mix,
++                self.norm.weight,
++                self.rms_norm_eps,
++                columns=columns,
++                column=self._sink_column,
++                out=out,
++            )
++            del final_aux_recon, residual, post_mix, res_mix, pre_mix
++        elif fused_final_collapse:
++            hidden_states = layer.mhc.post_collapse(
++                hidden_states, residual, post_mix, res_mix, pre_mix
++            )
++            del final_aux_recon, residual, post_mix, res_mix, pre_mix
++        elif layer is not None:
++            if self.end_layer in self.aux_hidden_state_layers:
++                hidden_states = final_aux_recon
++            else:
++                hidden_states = layer.mhc.post(
++                    hidden_states, residual, post_mix, res_mix
++                )
++            del final_aux_recon, residual, post_mix, res_mix
++
++        if not last_rank:
++            if sp is not None:
++                hidden_states, pre_mix = sp.gather_many(hidden_states, pre_mix)
++            if decoder_compacted:
++                hidden_states = scatter_rows(
++                    hidden_states, ced_indices, full_num_tokens
++                )
++                pre_mix = scatter_rows(pre_mix, ced_indices, full_num_tokens)
++            tensors = {"hidden_states": hidden_states, "pre_mix": pre_mix}
++            tensors.update(self.pack_local_aux_hidden_states(aux_hidden_states))
++            return IntermediateTensors(tensors)
++
++        if not fused_final_collapse_norm and not fused_final_collapse:
++            hidden_states = (
++                layer.mhc.collapse(hidden_states, pre_mix)
++                if columns is None
++                else layer.mhc.collapse(
++                    hidden_states, pre_mix, columns=columns, column=self._sink_column
++                )
++            )
++        if columns is not None and not rows_here:
++            if sp is not None:
++                columns = sp.gather(columns)
++            if decoder_compacted:
++                columns = scatter_rows(columns, ced_indices, full_num_tokens)
++            self._sink_columns[:full_num_tokens].copy_(columns)
++        if not fused_final_collapse_norm:
++            hidden_states = (
++                self.norm(hidden_states)
++                if out is None
++                else self.norm(hidden_states, out)
++            )
++        if sp is not None:
++            hidden_states = sp.gather(hidden_states)
++        if decoder_compacted:
++            hidden_states = scatter_rows(hidden_states, ced_indices, full_num_tokens)
++        # PP=1 is enforced in forward_prefill_slice: this rank is both first and
++        # last, so there are no remote aux hidden states to collect.
++        if len(aux_hidden_states) > 0:
++            return hidden_states, aux_hidden_states
++        return hidden_states
++
++    def forward_prefill_slice(
++        self,
++        input_ids: torch.Tensor | None,
++        positions: torch.Tensor,
++        intermediate_tensors: IntermediateTensors | None = None,
++        inputs_embeds: torch.Tensor | None = None,
++        lookback_token_ids: torch.Tensor | None = None,
++        ced_indices: torch.Tensor | None = None,
++        *,
++        slice_start: int,
++        slice_end: int,
++        state: PrefillSliceState | None = None,
++        is_last: bool = False,
++    ) -> tuple[torch.Tensor | IntermediateTensors | None, PrefillSliceState | None]:
++        """Run layers [slice_start, slice_end) of one prefill forward.
++
++        Slice 0 (``state=None``) runs the normal setup (embedding/SP/Engram/aux
++        preparation) and returns ``(None, state)`` unless it is also the last
++        slice. A resumed slice restores the carry and CED state from ``state``;
++        the final slice also runs the normal finalize. ``encoder_only`` early
++        return happens only on the slice containing the CED boundary (layer
++        20), which is the second slice for the MVP cut.
++
++        The MVP supports only the cut at ``ced_decoder_start`` (layer 20): the
++        boundaries guarantee the shared buffers reused across layers
++        (topk_indices_buffer, _candidates/_candidate_lens, Engram 1/14) are
++        written and read within one slice, never across the decode substep.
++        """
++        if not (
++            get_pp_group().is_first_rank
++            and get_pp_group().is_last_rank
++            and self.start_layer == 0
++            and self.end_layer == self.config.num_hidden_layers
++        ):
++            raise RuntimeError(
++                "prefill layer weave requires PP=1 and a full layer stack"
++            )
++        cut = self.ced_decoder_start
++        if slice_start == 0:
++            if state is not None:
++                raise RuntimeError("prefill slice 0 cannot resume a state")
++            if cut is not None and slice_end == cut:
++                pass
++            elif cut is None and slice_end == self.end_layer:
++                pass
++            else:
++                raise RuntimeError(
++                    "prefill layer weave supports only the cut at the CED "
++                    f"decoder boundary ({cut}), got slice 0-{slice_end}"
++                )
++            state = self._prefill_slice_setup(
++                input_ids,
++                positions,
++                intermediate_tensors,
++                inputs_embeds,
++                lookback_token_ids,
++                ced_indices,
++            )
++        else:
++            if state is None:
++                raise RuntimeError(f"prefill slice {slice_start} has no state")
++            if cut is None or slice_start != cut:
++                raise RuntimeError(
++                    "prefill layer weave supports only the cut at the CED "
++                    f"decoder boundary ({cut}), got resume at layer {slice_start}"
++                )
++        if slice_end > self.end_layer or slice_start >= slice_end:
++            raise RuntimeError(
++                f"invalid prefill slice layers {slice_start}-{slice_end} "
++                f"for {self.end_layer} layers"
++            )
++        early = self._prefill_slice_layers(state, slice_start, slice_end, ced_indices)
++        if early is not None:
++            self._pending_engram_stage = None
++            self._pending_engram_prefetch = None
++            state.pending_engram_stage = None
++            state.pending_engram_prefetch = None
++            return early, None
++        # Slice boundary: serialize the side streams that could race a decode
++        # substep, and hand the Engram callbacks back as private state.
++        if state.residual is not None and state.residual.is_cuda:
++            kernels.wait_sinkhorn(state.residual.device)
++        l2_prefetch.join()
++        state.pending_engram_stage = self._pending_engram_stage
++        state.pending_engram_prefetch = self._pending_engram_prefetch
++        self._pending_engram_stage = None
++        self._pending_engram_prefetch = None
++        if not is_last:
++            return None, state
++        return self._prefill_slice_finalize(state, ced_indices), state
++
+     def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:
+         stacked_params_mapping = [
+             # (param_name, shard_name, shard_id)
+diff --git a/vllm/models/deepseek_v4_1/nvidia/model_state.py b/vllm/models/deepseek_v4_1/nvidia/model_state.py
+index cd05fe7d..ada9af49 100644
+--- a/vllm/models/deepseek_v4_1/nvidia/model_state.py
++++ b/vllm/models/deepseek_v4_1/nvidia/model_state.py
+@@ -316,6 +316,25 @@ class DeepseekV41ModelState(DefaultModelState):
+     def get_ced_indices(self) -> torch.Tensor | None:
+         return None if self.ced_state is None else self.ced_state.get_indices()
+ 
++    def clone_metadata_for_weave(
++        self,
++        metadata: dict[str, Any] | None,
++        slot_mappings_by_layer: dict[str, torch.Tensor] | None,
++        memo: dict[int, Any],
++    ) -> tuple[dict[str, Any] | None, dict[str, torch.Tensor] | None]:
++        """Private copies of a woven prefill step's attention metadata and slot
++        mappings (S1). A decode substep between two slices rewrites the
++        builders' persistent staging arrays and the shared slot-mapping
++        buffer; the cloned DeepseekV41Metadata (including ``decoder``,
++        ``swa_replay_start`` and ``routing_mask``) and CED index tensor are what
++        the later slice reads. ``memo`` keeps shared tensors and metadata
++        objects shared in the clone."""
++        from vllm.models.deepseek_v4_1.prefill_weave import clone_tensor_tree
++
++        cloned_metadata = clone_tensor_tree(metadata, memo)
++        cloned_slots = clone_tensor_tree(slot_mappings_by_layer, memo)
++        return cloned_metadata, cloned_slots
++
+     def _ced_rows(self, batch) -> tuple[list[bool], list[int], list[int]]:
+         """``keep_full`` and ``replay_rows``' floors and limits of a batch's requests:
+         an ``InputBatch``, or the runner's request state before dispatch (the same
+diff --git a/vllm/models/deepseek_v4_1/prefill_weave.py b/vllm/models/deepseek_v4_1/prefill_weave.py
+new file mode 100644
+index 00000000..2a439979
+--- /dev/null
++++ b/vllm/models/deepseek_v4_1/prefill_weave.py
+@@ -0,0 +1,158 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""State isolation helpers for the opt-in prefill layer weave (S1 MVP).
++
++A woven prefill step splits one prefill forward at the CED decoder boundary
++(layer 20) and lets the engine run normal decode-only substeps between the two
++slices. A decode substep rewrites the v2 runner's shared per-step buffers
++(InputBuffers, the attention builders' metadata arrays, block-table slot
++mappings), so the woven prefill step owns private clones of everything its
++second slice reads. Nothing here runs unless SPARK_DS41F_PREFILL_LAYER_SLICES
++enabled the weave at scheduler start-up.
++"""
++
++from __future__ import annotations
++
++import copy
++import dataclasses
++from dataclasses import dataclass
++from typing import Any
++
++import torch
++
++
++@dataclass
++class PrefillWeaveState:
++    """What one woven prefill step carries across its slices and decode substeps."""
++
++    # Private clones of the prefill step's inputs, metadata and slot mappings.
++    model_inputs: dict[str, Any]
++    input_batch: Any
++    attn_metadata: dict[str, Any] | None
++    slot_mappings_by_layer: dict[str, torch.Tensor] | None
++    slot_mappings: torch.Tensor | None
++    is_padding: torch.Tensor | None
++    num_tokens_after_padding: int
++    batch_descriptor: Any
++    dp_sync: Any
++    skip_compiled: bool
++    moe_prefill_metadata: Any
++    # Runner bookkeeping deferred from execute_model to the last slice.
++    scheduler_output: Any
++    finished_req_ids: set[str]
++    ec_connector_output: Any
++    cudagraph_stats: Any
++    last_batch_cg_mode: Any
++    pending_post_prefill_cache_flush: bool
++    step_draft_steps: int | None
++    dead_row_cut: Any
++    # The model-side slice state between two slices.
++    slice_state: Any = None
++    # Engram hash plane rows (prefill tokens) snapshotted after slice 0 and
++    # restored before a later slice; decode prepare_inputs rewrites this plane.
++    engram_snapshot: torch.Tensor | None = None
++    engram_num_tokens: int = 0
++    slices_done: int = 0
++
++
++def clone_tensor_tree(obj: Any, memo: dict[int, Any] | None = None) -> Any:
++    """Deep-copy the tensors reachable from a metadata/input structure.
++
++    Shared references stay shared in the copy (a builder's metadata object or
++    slot-mapping tensor is cloned once), and non-tensor values are reused.
++    Dataclasses are rebuilt with ``dataclasses.replace`` on their init fields.
++    """
++    if memo is None:
++        memo = {}
++    if isinstance(obj, torch.Tensor):
++        key = id(obj)
++        cloned = memo.get(key)
++        if cloned is None:
++            cloned = obj.clone()
++            memo[key] = cloned
++        return cloned
++    if obj is None or isinstance(obj, (str, bytes, int, float, bool)):
++        return obj
++    key = id(obj)
++    if key in memo:
++        return memo[key]
++    if isinstance(obj, dict):
++        result = {k: clone_tensor_tree(v, memo) for k, v in obj.items()}
++        memo[key] = result
++        return result
++    if isinstance(obj, list):
++        result = [clone_tensor_tree(v, memo) for v in obj]
++        memo[key] = result
++        return result
++    if isinstance(obj, tuple):
++        result = tuple(clone_tensor_tree(v, memo) for v in obj)
++        memo[key] = result
++        return result
++    if dataclasses.is_dataclass(obj) and not isinstance(obj, type):
++        changes = {}
++        for field in dataclasses.fields(obj):
++            if not field.init:
++                continue
++            value = getattr(obj, field.name)
++            cloned = clone_tensor_tree(value, memo)
++            if cloned is not value:
++                changes[field.name] = cloned
++        if not changes:
++            return obj
++        result = dataclasses.replace(obj, **changes)
++        memo[key] = result
++        return result
++    return obj
++
++
++def clone_input_batch(input_batch: Any, memo: dict[int, Any] | None = None) -> Any:
++    """Clone an InputBatch's tensor views and host arrays for a private copy."""
++    if memo is None:
++        memo = {}
++    cloned = copy.copy(input_batch)
++    for field in dataclasses.fields(input_batch):
++        if not field.init:
++            continue
++        value = getattr(input_batch, field.name)
++        if isinstance(value, torch.Tensor):
++            setattr(cloned, field.name, clone_tensor_tree(value, memo))
++        elif hasattr(value, "copy") and callable(value.copy) and not isinstance(
++            value, (str, bytes, dict)
++        ):
++            setattr(cloned, field.name, value.copy())
++        elif isinstance(value, list):
++            setattr(cloned, field.name, list(value))
++        elif isinstance(value, dict):
++            setattr(cloned, field.name, dict(value))
++    # The cached logits-row views point into the original shared buffers.
++    cloned._logits_rows = None
++    return cloned
++
++
++def clone_prefill_private(model_inputs: dict[str, Any], memo: dict[int, Any]) -> dict:
++    """Clone the model inputs a later slice can still read.
++
++    ``inputs_embeds`` is consumed in slice 0's setup (embedding) and is not
++    read by a resumed slice, so it stays the shared buffer (avoids an 80 MiB
++    copy per 8,192-row chunk).
++    """
++    private = dict(model_inputs)
++    for key in ("input_ids", "positions", "lookback_token_ids", "ced_indices"):
++        value = model_inputs.get(key)
++        if isinstance(value, torch.Tensor):
++            private[key] = clone_tensor_tree(value, memo)
++    return private
++
++
++def find_slice_model(model: Any) -> Any:
++    """The DeepseekV4Model that implements forward_prefill_slice, if any."""
++    candidates = (
++        model,
++        getattr(model, "language_model", None),
++        getattr(model, "model", None),
++        getattr(getattr(model, "language_model", None), "model", None),
++    )
++    for candidate in candidates:
++        if candidate is not None and hasattr(candidate, "forward_prefill_slice"):
++            return candidate
++    return None
+diff --git a/vllm/v1/core/sched/output.py b/vllm/v1/core/sched/output.py
+index 3c9be405..9b1be025 100644
+--- a/vllm/v1/core/sched/output.py
++++ b/vllm/v1/core/sched/output.py
+@@ -569,6 +569,17 @@ class SchedulerOutput:
+     compute_contention: bool = False
+     compute_service_tokens: int = 0
+ 
++    # Prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES): on a woven
++    # prefill-only step, the target model's layer slices ((start, end), ...);
++    # the engine runs a slice, then a decode-only substep, then the next slice.
++    # None when weave is off or the step is not a woven prefill step.
++    weave_slices: tuple[tuple[int, int], ...] | None = None
++    # Request ids scheduled by the woven prefill step: paused (not schedulable
++    # as decode) until the prefill step's output is processed.
++    weave_paused_req_ids: frozenset[str] | None = None
++    # True on a decode-only substep scheduled inside a woven prefill step.
++    weave_decode_only: bool = False
++
+     @classmethod
+     def make_empty(cls) -> "SchedulerOutput":
+         return cls(
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index 85ba732f..c8223725 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -183,6 +183,15 @@ class Scheduler(SchedulerInterface):
+     _PREFILL_STEP_MARGINAL_S_PER_TOK: float = 1.969e-4
+     _PREFILL_STEP_ATTN_S_PER_TOK2: float = 2.044e-9
+     _PREFILL_WALL_CLOCK_MIN_S: float = 0.05
++    # Prefill layer weave (SPARK_DS41F_PREFILL_LAYER_SLICES): an opt-in,
++    # default-off split of a prefill forward into layer slices with normal
++    # decode-only substeps between them. The MVP supports the single cut at
++    # the CED decoder boundary (20), so each slice writes and reads its own
++    # shared buffers (topk_indices_buffer, _candidates, Engram layers 1/14 and
++    # index sources 2/8/14 in slice 0; candidate source 20 and sources
++    # 20/24/28/32/36 in slice 1).
++    _PREFILL_LAYER_SLICES_ENV: str = "SPARK_DS41F_PREFILL_LAYER_SLICES"
++    _PREFILL_LAYER_WEAVE_CUT: int = 20
+ 
+     def __init__(
+         self,
+@@ -568,6 +577,55 @@ class Scheduler(SchedulerInterface):
+         # Short prompts admitted under decode-paced chunks whose prefill is still
+         # running: the long chunks keep yielding to them until it ends.
+         self._short_inflight_prefills: set[str] = set()
++        # Prefill layer weave: cuts read once at start-up; off leaves every
++        # scheduling path unchanged. A woven prefill step pauses its scheduled
++        # request ids until update_from_output processes that step.
++        self._weave_cuts, self._weave_requested = self._resolve_prefill_layer_cuts()
++        self._weave_paused_req_ids: set[str] = set()
++        self._weave_enabled = False
++        self._weave_slices: tuple[tuple[int, int], ...] = ()
++        if self._weave_cuts:
++            weave_reasons = []
++            num_layers = int(
++                getattr(vllm_config.model_config.hf_config, "num_hidden_layers", 0)
++                or 0
++            )
++            if not 0 < self._weave_cuts[0] < num_layers:
++                weave_reasons.append(
++                    f"cut {self._weave_cuts[0]} outside 0..{num_layers}"
++                )
++            if self.use_pp:
++                weave_reasons.append("pipeline parallelism")
++            if self.lora_config is not None:
++                weave_reasons.append("LoRA")
++            if getattr(self.parallel_config, "data_parallel_size", 1) > 1:
++                weave_reasons.append("data parallelism")
++            if getattr(self.parallel_config, "use_ubatching", False):
++                weave_reasons.append("ubatching/DBO")
++            if self.connector is not None or self.ec_connector is not None:
++                weave_reasons.append("KV/EC connector")
++            if self.is_encoder_decoder:
++                weave_reasons.append("encoder-decoder model")
++            if weave_reasons:
++                logger.warning(
++                    "prefill layer weave disabled (%s=%s): %s",
++                    self._PREFILL_LAYER_SLICES_ENV,
++                    self._weave_requested,
++                    ", ".join(weave_reasons),
++                )
++            else:
++                cut = self._weave_cuts[0]
++                self._weave_slices = ((0, cut), (cut, num_layers))
++                self._weave_enabled = True
++                logger.info(
++                    "prefill layer weave: cuts=%s slices=%s "
++                    "(%s=%s); prefill steps run prefill-only and the engine "
++                    "inserts decode substeps between slices",
++                    cut,
++                    ",".join(f"{a}-{b}" for a, b in self._weave_slices),
++                    self._PREFILL_LAYER_SLICES_ENV,
++                    self._weave_requested,
++                )
+ 
+         self.has_mamba_layers = kv_cache_config.has_mamba_layers
+         self.needs_kv_cache_zeroing = kv_cache_config.needs_kv_cache_zeroing
+@@ -920,6 +978,79 @@ class Scheduler(SchedulerInterface):
+             and request.num_computed_tokens < request.num_tokens - 1
+         )
+ 
++    @staticmethod
++    def _resolve_prefill_layer_cuts() -> tuple[tuple[int, ...], str | None]:
++        """Read SPARK_DS41F_PREFILL_LAYER_SLICES once at start-up.
++
++        Empty, unset or "0" disables the weave silently. The MVP implements
++        only the single cut 20 (the CED decoder boundary); any other value
++        warns and leaves the weave off.
++        """
++        raw = os.environ.get(Scheduler._PREFILL_LAYER_SLICES_ENV)
++        if raw is None or not raw.strip() or raw.strip() == "0":
++            return (), raw
++        try:
++            cuts = tuple(int(part) for part in raw.split(",") if part.strip())
++        except ValueError:
++            logger.warning(
++                "%s=%s is not a comma-separated list of layer cuts: "
++                "prefill layer weave off",
++                Scheduler._PREFILL_LAYER_SLICES_ENV,
++                raw,
++            )
++            return (), raw
++        if cuts != (Scheduler._PREFILL_LAYER_WEAVE_CUT,):
++            logger.warning(
++                "%s=%s: the MVP supports only the single cut at layer %d "
++                "(the CED decoder boundary): prefill layer weave off",
++                Scheduler._PREFILL_LAYER_SLICES_ENV,
++                raw,
++                Scheduler._PREFILL_LAYER_WEAVE_CUT,
++            )
++            return (), raw
++        return cuts, raw
++
++    @property
++    def weave_enabled(self) -> bool:
++        return self._weave_enabled
++
++    def _request_is_prefill(self, request: Request) -> bool:
++        return request.is_prefill_chunk or (
++            request.num_computed_tokens < request.num_prompt_tokens
++        )
++
++    def has_runnable_decodes(self, excluding: Iterable[str] = ()) -> bool:
++        """Whether any running request can take the next decode step."""
++        excluded = self._weave_paused_req_ids | set(excluding)
++        return any(
++            self._request_is_runnable_decode(
++                request, scheduling_step=self.current_step + 1
++            )
++            and request.request_id not in excluded
++            for request in self.running
++        )
++
++    def weave_pending_split(self) -> bool:
++        """Whether the next schedule() would produce a woven prefill step."""
++        if not self._weave_enabled or not self.use_v2_model_runner:
++            return False
++        if not self.has_runnable_decodes():
++            return False
++        if any(self._request_is_prefill(request) for request in self.running):
++            return True
++        admission_open = (
++            self._pause_state == PauseState.UNPAUSED
++            and len(self.running) + self.num_waiting_for_streaming_input
++            < self.max_num_running_reqs
++        )
++        if not admission_open:
++            return False
++        return any(
++            request.status in (RequestStatus.WAITING, RequestStatus.PREEMPTED)
++            for queue in (self.skipped_waiting, self.waiting)
++            for request in queue
++        )
++
+     def _request_is_runnable_decode(
+         self, request: Request, *, scheduling_step: int | None = None
+     ) -> bool:
+@@ -936,7 +1067,8 @@ class Scheduler(SchedulerInterface):
+             self.current_step if scheduling_step is None else scheduling_step
+         )
+         return (
+-            request.num_computed_tokens >= request.num_prompt_tokens
++            request.request_id not in self._weave_paused_req_ids
++            and request.num_computed_tokens >= request.num_prompt_tokens
+             and request not in self._inflight_prefills
+             and scheduling_step >= request.next_decode_eligible_step
+         )
+@@ -1308,6 +1440,35 @@ class Scheduler(SchedulerInterface):
+         return rows
+ 
+     def schedule(self, throttle_prefills: bool = False) -> SchedulerOutput:
++        # Prefill layer weave: a step that can carry a prefill chunk beside
++        # runnable decodes is scheduled prefill-only; the engine then drives
++        # the layer slices and the decode-only substeps between them.
++        if not throttle_prefills and self.weave_pending_split():
++            return self._schedule_impl(throttle_prefills, weave_prefill_only=True)
++        return self._schedule_impl(throttle_prefills)
++
++    def schedule_weave_decode(
++        self, paused_prefill: Iterable[str] = ()
++    ) -> SchedulerOutput:
++        """Schedule a decode-only substep inside a woven prefill step.
++
++        ``paused_prefill`` ids are the requests of the woven prefill step; they
++        stay unschedulable until that step's output is processed, even when the
++        scheduled chunk finished their prompt (``is_prefill_chunk`` is then
++        False but their sampled token is still in flight).
++        """
++        if not self._weave_enabled:
++            return self._schedule_impl()
++        self._weave_paused_req_ids = set(paused_prefill)
++        return self._schedule_impl(weave_decode_only=True)
++
++    def _schedule_impl(
++        self,
++        throttle_prefills: bool = False,
++        *,
++        weave_prefill_only: bool = False,
++        weave_decode_only: bool = False,
++    ) -> SchedulerOutput:
+         self.current_step += 1
+         # NOTE(woosuk) on the scheduling algorithm:
+         # There's no "decoding phase" nor "prefill phase" in the scheduler.
+@@ -1427,7 +1588,11 @@ class Scheduler(SchedulerInterface):
+             self._last_prefill_step_at = None
+             self._last_prefill_step_est_s = 0.0
+             self._last_prefill_output_id = None
+-            if self._prefill_stall_accum_s >= self._PREFILL_DECODE_STALL_THRESHOLD_S:
++            if (
++                not self._weave_enabled
++                and self._prefill_stall_accum_s
++                >= self._PREFILL_DECODE_STALL_THRESHOLD_S
++            ):
+                 self._prefill_decode_interleave_remaining = (
+                     self._PREFILL_DECODE_INTERLEAVE_STEPS
+                 )
+@@ -1441,6 +1606,7 @@ class Scheduler(SchedulerInterface):
+             self._last_prefill_output_id = None
+         interleave_decode_due = (
+             self.prefill_yield
++            and not self._weave_enabled
+             and has_eligible_decode
+             and has_inflight_multi_chunk_prefill
+             and self._prefill_decode_interleave_remaining > 0
+@@ -1609,6 +1775,20 @@ class Scheduler(SchedulerInterface):
+                 ):
+                     req_index += 1
+                     continue
++                if weave_decode_only and (
++                    request.request_id in self._weave_paused_req_ids
++                    or self._request_is_prefill(request)
++                ):
++                    # A woven prefill substep schedules only decodes, never a
++                    # prefill and never a paused request whose sampled token is
++                    # still in flight.
++                    req_index += 1
++                    continue
++                if weave_prefill_only and not self._request_is_prefill(request):
++                    # A woven prefill step is prefill-only: decode rows are
++                    # the substeps the engine schedules between slices.
++                    req_index += 1
++                    continue
+                 if service_class is not None and (
+                     ("prefill" if request.is_prefill_chunk else "decode")
+                     != service_class
+@@ -2009,7 +2189,9 @@ class Scheduler(SchedulerInterface):
+         # A full recurrent-cache hit cannot share a model step with forwards.
+         # Its cache lookup in the waiting pass records that requirement. Give
+         # it an isolated admission step instead of waiting for decodes to end.
+-        boundary_logits_request = self._waiting_boundary_logits_request()
++        boundary_logits_request = (
++            None if weave_decode_only else self._waiting_boundary_logits_request()
++        )
+         reserve_boundary_logits_step = boundary_logits_request is not None
+         boundary_logits_taken = False
+         if not reserve_boundary_logits_step:
+@@ -2026,7 +2208,11 @@ class Scheduler(SchedulerInterface):
+             assert len(scheduled_loras) <= self.lora_config.max_loras
+ 
+         # Next, schedule the WAITING requests.
+-        if not preempted_reqs and self._pause_state == PauseState.UNPAUSED:
++        if (
++            not preempted_reqs
++            and self._pause_state == PauseState.UNPAUSED
++            and not weave_decode_only
++        ):
+             step_skipped_waiting = create_request_queue(self.policy)
+             external_admission = (
+                 self.connector is not None
+@@ -2728,6 +2914,13 @@ class Scheduler(SchedulerInterface):
+             if not defer_prefills:
+                 self.prefill_capacity_bound = bool(self.waiting)
+ 
++        if weave_prefill_only and not scheduled_prefill_req_ids:
++            # Nothing prefilled this step (a waiting admission was refused or
++            # no prefill was eligible): let the normal decode path take it
++            # rather than returning an empty step forever.
++            weave_prefill_only = False
++            schedule_running_requests(allow_preemption=True)
++
+         if (
+             deferred_long
+             and not first_decode_due
+@@ -2985,6 +3178,13 @@ class Scheduler(SchedulerInterface):
+             compute_contention=compute_contention,
+             compute_service_tokens=compute_service_tokens,
+         )
++        if weave_prefill_only and scheduled_prefill_req_ids:
++            paused = frozenset(num_scheduled_tokens)
++            scheduler_output.weave_slices = self._weave_slices
++            scheduler_output.weave_paused_req_ids = paused
++            self._weave_paused_req_ids = set(paused)
++        elif weave_decode_only:
++            scheduler_output.weave_decode_only = True
+ 
+         # NOTE(Kuntai): this function is designed for multiple purposes:
+         # 1. Plan the KV cache store
+@@ -3220,6 +3420,7 @@ class Scheduler(SchedulerInterface):
+         self._inflight_prefills.discard(request)
+         self._short_inflight_prefills.discard(request.request_id)
+         self._first_decode_due.discard(request.request_id)
++        self._weave_paused_req_ids.discard(request.request_id)
+         request.status = RequestStatus.PREEMPTED
+         request.num_computed_tokens = 0
+         if request.spec_token_ids:
+@@ -4326,6 +4527,10 @@ class Scheduler(SchedulerInterface):
+                 engine_core_outputs[0] = eco = EngineCoreOutputs()
+             eco.scheduler_stats = stats
+ 
++        if scheduler_output.weave_slices is not None:
++            # The woven prefill step's output is processed: its paused
++            # requests are schedulable again.
++            self._weave_paused_req_ids.clear()
+         return engine_core_outputs
+ 
+     def _ec_transfer_pending(self, request: Request, num_computed_tokens: int) -> bool:
+@@ -4736,6 +4941,7 @@ class Scheduler(SchedulerInterface):
+         self.prefill_interleave_controller.forget(request.request_id)
+         self._first_decode_due.discard(request.request_id)
+         self._yielding_since.pop(request.request_id, None)
++        self._weave_paused_req_ids.discard(request.request_id)
+         connector_delay_free_blocks, kv_xfer_params = self._connector_finished(request)
+ 
+         # EC Connector: mirror the KV hook. The contract requires firing
+diff --git a/vllm/v1/engine/core.py b/vllm/v1/engine/core.py
+index b4ae855e..28d36665 100644
+--- a/vllm/v1/engine/core.py
++++ b/vllm/v1/engine/core.py
+@@ -778,6 +778,16 @@ class EngineCore:
+         if not self.scheduler.has_requests():
+             return {}, False
+         scheduler_output = self.scheduler.schedule(self._should_throttle_prefills())
++        if scheduler_output.weave_slices is not None:
++            with (
++                self.capture_iteration_details(scheduler_output) as iteration_details,
++                self.log_error_detail(scheduler_output),
++            ):
++                engine_core_outputs, model_executed = self._run_weave_step(
++                    scheduler_output
++                )
++            self._attach_iteration_details(engine_core_outputs, iteration_details)
++            return engine_core_outputs, model_executed
+         future, execution_timing = self._execute_model(scheduler_output)
+         grammar_output = self.scheduler.get_grammar_bitmask(scheduler_output)
+         with (
+@@ -800,6 +810,136 @@ class EngineCore:
+ 
+         return engine_core_outputs, scheduler_output.total_num_scheduled_tokens > 0
+ 
++    def _merge_engine_outputs(
++        self,
++        merged: dict[int, EngineCoreOutputs],
++        outputs: dict[int, EngineCoreOutputs] | None,
++    ) -> dict[int, EngineCoreOutputs]:
++        """Append one substep's engine outputs to a weave step's merged dict."""
++        if not outputs:
++            return merged
++        for engine_index, eco in outputs.items():
++            existing = merged.get(engine_index)
++            if existing is None:
++                merged[engine_index] = eco
++                continue
++            existing.outputs.extend(eco.outputs)
++            if eco.scheduler_stats is not None:
++                existing.scheduler_stats = eco.scheduler_stats
++            if eco.finished_requests:
++                existing.finished_requests = (
++                    set(existing.finished_requests) | set(eco.finished_requests)
++                    if existing.finished_requests
++                    else set(eco.finished_requests)
++                )
++            if eco.timestamp:
++                existing.timestamp = eco.timestamp
++        return merged
++
++    def _execute_step_sync(
++        self, scheduler_output: SchedulerOutput
++    ) -> dict[int, EngineCoreOutputs]:
++        """One fully synchronous step (execute, sample, update) inside a weave."""
++        future, execution_timing = self._execute_model(scheduler_output)
++        grammar_output = self.scheduler.get_grammar_bitmask(scheduler_output)
++        model_output = future.result()
++        if model_output is None:
++            model_output = self.model_executor.sample_tokens(grammar_output)
++        if hasattr(model_output, "result"):
++            model_output = model_output.result()
++        self._record_compute_time(scheduler_output, execution_timing)
++        return self.scheduler.update_from_output(scheduler_output, model_output)
++
++    def _run_weave_slice(
++        self,
++        prefill_output: SchedulerOutput,
++        slices: tuple[tuple[int, int], ...],
++        index: int,
++    ) -> None:
++        start, end = slices[index]
++        result = self.model_executor.execute_weave_slice(
++            prefill_output,
++            start,
++            end,
++            index,
++            index == len(slices) - 1,
++        )
++        if hasattr(result, "result"):
++            result.result()
++
++    def _run_weave_step(
++        self, prefill_output: SchedulerOutput
++    ) -> tuple[dict[int, EngineCoreOutputs], bool]:
++        """Drive a woven prefill step: slice 0, decode substep before each later
++        slice, then the prefill step's own sampling and update.
++
++        The whole sequence is serial: each slice and each decode substep is
++        waited before the next one (MVP correctness before async overlap), so
++        the scheduler's update_from_output order is exactly the execution order
++        and no decode substep overlaps the paused prefill request.
++        """
++        slices = prefill_output.weave_slices
++        assert slices
++        paused = set(
++            prefill_output.weave_paused_req_ids
++            if prefill_output.weave_paused_req_ids is not None
++            else prefill_output.num_scheduled_tokens
++        )
++        merged: dict[int, EngineCoreOutputs] = {}
++        self._run_weave_slice(prefill_output, slices, 0)
++        for index in range(1, len(slices)):
++            # One normal decode-only substep between consecutive slices (the
++            # design's weave: slice 0, decode, slice 1, ...).
++            if self.scheduler.has_runnable_decodes(excluding=paused):
++                decode_output = self.scheduler.schedule_weave_decode(paused)
++                if decode_output.total_num_scheduled_tokens > 0:
++                    decode_results = self._execute_step_sync(decode_output)
++                    merged = self._merge_engine_outputs(merged, decode_results)
++            self._run_weave_slice(prefill_output, slices, index)
++        grammar_output = self.scheduler.get_grammar_bitmask(prefill_output)
++        model_output = self.model_executor.sample_tokens(grammar_output)
++        if hasattr(model_output, "result"):
++            model_output = model_output.result()
++        self._wait_for_boundary_checkpoint_copies(model_output)
++        self._process_aborts_queue()
++        prefill_results = self.scheduler.update_from_output(
++            prefill_output, model_output
++        )
++        merged = self._merge_engine_outputs(merged, prefill_results)
++        return merged, prefill_output.total_num_scheduled_tokens > 0
++
++    def _drain_batch_queue_for_weave(
++        self,
++    ) -> tuple[dict[int, EngineCoreOutputs], bool]:
++        """Wait every queued async batch before a woven prefill step executes."""
++        assert self.batch_queue is not None
++        merged: dict[int, EngineCoreOutputs] = {}
++        executed = False
++        while self.batch_queue:
++            future, scheduler_output, exec_future, execution_timing = (
++                self.batch_queue.pop()
++            )
++            with (
++                self.capture_iteration_details(scheduler_output) as iteration_details,
++                self.log_error_detail(scheduler_output),
++            ):
++                model_output = future.result()
++                if execution_timing is None:
++                    self._last_model_completion_time = time.perf_counter()
++                self._record_compute_time(scheduler_output, execution_timing)
++                if model_output is None:
++                    exec_future.result()
++                    raise RuntimeError("unexpected error")
++                self._wait_for_boundary_checkpoint_copies(model_output)
++                self._process_aborts_queue()
++                outputs = self.scheduler.update_from_output(
++                    scheduler_output, model_output
++                )
++                self._attach_iteration_details(outputs, iteration_details)
++            merged = self._merge_engine_outputs(merged, outputs)
++            executed = True
++        return merged, executed
++
+     def post_step(self, model_executed: bool) -> None:
+         # When using async scheduling we can't get draft token ids in advance,
+         # so we update draft token ids in the worker process and don't
+@@ -865,6 +1005,20 @@ class EngineCore:
+                 batch_queue[0][2].result()
+                 self._admit_arrivals()
+             scheduler_output = self.scheduler.schedule(self._should_throttle_prefills())
++            if scheduler_output.weave_slices is not None:
++                merged, queued_executed = self._drain_batch_queue_for_weave()
++                with (
++                    self.capture_iteration_details(
++                        scheduler_output
++                    ) as iteration_details,
++                    self.log_error_detail(scheduler_output),
++                ):
++                    weave_outputs, weave_executed = self._run_weave_step(
++                        scheduler_output
++                    )
++                merged = self._merge_engine_outputs(merged, weave_outputs)
++                self._attach_iteration_details(merged, iteration_details)
++                return merged, weave_executed or queued_executed
+             with self.log_error_detail(scheduler_output):
+                 exec_future, execution_timing = self._execute_model(scheduler_output)
+             if self.is_ec_consumer:
+diff --git a/vllm/v1/executor/abstract.py b/vllm/v1/executor/abstract.py
+index 31cce0cd..07545f86 100644
+--- a/vllm/v1/executor/abstract.py
++++ b/vllm/v1/executor/abstract.py
+@@ -505,6 +505,22 @@ class Executor(ABC):
+         )
+         return output[0]
+ 
++    def execute_weave_slice(
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++        non_block: bool = False,
++    ) -> None | Future[None]:
++        output = self.collective_rpc(  # type: ignore[call-overload]
++            "execute_weave_slice",
++            args=(scheduler_output, layer_start, layer_end, slice_index, last),
++            non_block=non_block,
++        )
++        return output[0]
++
+     @overload
+     def sample_tokens(
+         self, grammar_output: GrammarOutput | None, non_block: Literal[False] = False
+diff --git a/vllm/v1/executor/multiproc_executor.py b/vllm/v1/executor/multiproc_executor.py
+index 3ec9ec7b..ec943770 100644
+--- a/vllm/v1/executor/multiproc_executor.py
++++ b/vllm/v1/executor/multiproc_executor.py
+@@ -546,6 +546,25 @@ class MultiprocExecutor(Executor):
+             ec_output_aggregator=self.ec_output_aggregator,
+         )
+ 
++    def execute_weave_slice(  # type: ignore[override]
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++        non_block: bool = False,
++    ) -> None | Future[None]:
++        return self.collective_rpc(
++            "execute_weave_slice",
++            args=(scheduler_output, layer_start, layer_end, slice_index, last),
++            unique_reply_rank=self.output_rank,
++            non_block=non_block,
++            timeout=envs.VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS,
++            kv_output_aggregator=self.kv_output_aggregator,
++            ec_output_aggregator=self.ec_output_aggregator,
++        )
++
+     def execute_dummy_batch(self) -> None:
+         self.collective_rpc("execute_dummy_batch", unique_reply_rank=self.output_rank)
+ 
+diff --git a/vllm/v1/executor/uniproc_executor.py b/vllm/v1/executor/uniproc_executor.py
+index da1f2c58..df15cb59 100644
+--- a/vllm/v1/executor/uniproc_executor.py
++++ b/vllm/v1/executor/uniproc_executor.py
+@@ -141,6 +141,22 @@ class UniProcExecutor(Executor):
+             single_value=True,
+         )
+ 
++    def execute_weave_slice(  # type: ignore[override]
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++        non_block: bool = False,
++    ) -> None | Future[None]:
++        return self.collective_rpc(
++            "execute_weave_slice",
++            args=(scheduler_output, layer_start, layer_end, slice_index, last),
++            non_block=non_block,
++            single_value=True,
++        )
++
+     def take_draft_token_ids(self) -> DraftTokenIds | None:
+         return self.collective_rpc("take_draft_token_ids", single_value=True)
+ 
+diff --git a/vllm/v1/worker/gpu/model_runner.py b/vllm/v1/worker/gpu/model_runner.py
+index 508da3d8..becf0172 100644
+--- a/vllm/v1/worker/gpu/model_runner.py
++++ b/vllm/v1/worker/gpu/model_runner.py
+@@ -51,6 +51,13 @@ from vllm.forward_context import (
+ )
+ from vllm.logger import init_logger
+ from vllm.model_executor.layers.fused_moe.all2all_utils import get_ep_all2all_manager
++from vllm.models.deepseek_v4_1.prefill_weave import (
++    PrefillWeaveState,
++    clone_input_batch,
++    clone_prefill_private,
++    clone_tensor_tree,
++    find_slice_model,
++)
+ from vllm.model_executor.layers.fused_moe.routed_experts_capturer import (
+     RoutedExpertsCapturer,
+     bind_routed_experts_capturer,
+@@ -4184,7 +4191,10 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+         valid_dummy_state_slots: bool = False,
+         profile_all_kv_cache_groups: bool = False,
+         real_dummy_rows: bool = False,
++        weave_slice: tuple[int, int, int, bool] | None = None,
+     ) -> ModelRunnerOutput | IntermediateTensors | None:
++        if weave_slice is not None and weave_slice[2] > 0:
++            return self._resume_weave_slice(scheduler_output, weave_slice)
+         if not dummy_run:
+             # Update the request states.
+             self.update_pp_decode_requests()
+@@ -4620,6 +4630,25 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+             num_tokens=input_batch.num_tokens,
+         )
+ 
++        if weave_slice is not None:
++            assert not dummy_run
++            return self._start_weave_slice(
++                scheduler_output=scheduler_output,
++                weave_slice=weave_slice,
++                connector_kwargs=connector_kwargs,
++                input_batch=input_batch,
++                attn_metadata=attn_metadata,
++                slot_mappings_by_layer=slot_mappings_by_layer,
++                slot_mappings=slot_mappings,
++                model_inputs=model_inputs,
++                batch_desc=batch_desc,
++                dp_sync=dp_sync,
++                finished_req_ids=scheduler_output.finished_req_ids,
++                ec_connector_output=ec_connector_output,
++                cudagraph_stats=cudagraph_stats,
++                skip_compiled=skip_compiled,
++            )
++
+         # Run model.
+         if batch_desc.cg_mode == CUDAGraphMode.FULL:
+             # Use explicit cudagraph replay for FULL mode.
+@@ -4750,6 +4779,265 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+             return self.layer_progress.reply()
+         return None
+ 
++    def _weave_forward_context(self, weave: PrefillWeaveState):
++        """Build the forward context of one woven prefill slice from its clones."""
++        return set_forward_context(
++            weave.attn_metadata,
++            self.vllm_config,
++            num_tokens=weave.num_tokens_after_padding,
++            cudagraph_runtime_mode=CUDAGraphMode.NONE,
++            num_tokens_across_dp=(
++                weave.dp_sync.num_tokens_across_dp
++                if weave.dp_sync is not None
++                else None
++            ),
++            batch_descriptor=weave.batch_descriptor,
++            ubatch_slices=None,
++            slot_mapping=weave.slot_mappings_by_layer,
++            skip_compiled=weave.skip_compiled,
++            is_padding=weave.is_padding,
++            moe_prefill_metadata=weave.moe_prefill_metadata,
++        )
++
++    def _snapshot_engram_hashes(self, inner) -> torch.Tensor | None:
++        hashes = getattr(inner, "prepared_engram_hashes", None)
++        if hashes is None or getattr(inner, "engram_hash", None) is None:
++            return None
++        return hashes.clone()
++
++    def _restore_engram_hashes(self, inner, snapshot: torch.Tensor | None) -> None:
++        hashes = getattr(inner, "prepared_engram_hashes", None)
++        if snapshot is not None and hashes is not None:
++            hashes[: snapshot.shape[0]].copy_(snapshot)
++
++    def _start_weave_slice(
++        self,
++        *,
++        scheduler_output: SchedulerOutput,
++        weave_slice: tuple[int, int, int, bool],
++        connector_kwargs: dict[str, Any],
++        input_batch: InputBatch,
++        attn_metadata: dict[str, Any] | None,
++        slot_mappings_by_layer: dict[str, torch.Tensor] | None,
++        slot_mappings: torch.Tensor | None,
++        model_inputs: dict[str, Any],
++        batch_desc: BatchExecutionDescriptor,
++        dp_sync: DPSyncState | None,
++        finished_req_ids: set[str],
++        ec_connector_output: Any,
++        cudagraph_stats: CUDAGraphStat | None,
++        skip_compiled: bool,
++    ) -> None:
++        start, end, index, last = weave_slice
++        assert index == 0
++        inner = find_slice_model(self.model)
++        if inner is None:
++            raise RuntimeError(
++                "SPARK_DS41F_PREFILL_LAYER_SLICES is enabled but the loaded "
++                "model has no forward_prefill_slice (DeepSeek V4.1 only)"
++            )
++        if batch_desc.cg_mode != CUDAGraphMode.NONE:
++            raise RuntimeError(
++                "prefill layer weave requires eager prefill (FULL_DECODE_ONLY); "
++                f"got cudagraph mode {batch_desc.cg_mode}"
++            )
++        if (
++            self.kv_connector is not NO_OP_KV_CONNECTOR
++            or self.ec_connector is not None
++            or self.ubatch_runner is not None
++        ):
++            raise RuntimeError(
++                "prefill layer weave requires no KV/EC connector and no DBO"
++            )
++        if self.execute_model_state is not None or getattr(
++            self, "prefill_weave_state", None
++        ) is not None:
++            raise RuntimeError("a previous weave prefill step is still open")
++        memo: dict[int, Any] = {}
++        private_model_inputs = clone_prefill_private(model_inputs, memo)
++        private_input_batch = clone_input_batch(input_batch, memo)
++        clone_metadata = getattr(self.model_state, "clone_metadata_for_weave", None)
++        if callable(clone_metadata):
++            private_attn_metadata, private_slot_mappings_by_layer = clone_metadata(
++                attn_metadata, slot_mappings_by_layer, memo
++            )
++        else:
++            private_attn_metadata = clone_tensor_tree(attn_metadata, memo)
++            private_slot_mappings_by_layer = clone_tensor_tree(
++                slot_mappings_by_layer, memo
++            )
++        private_slot_mappings = clone_tensor_tree(slot_mappings, memo)
++        batch_descriptor = BatchDescriptor(
++            num_tokens=input_batch.num_tokens_after_padding,
++            num_reqs=(
++                batch_desc.num_reqs
++                if batch_desc.num_tokens
++                == self.model_state.single_request_prefill_cudagraph_tokens
++                else None
++            ),
++            has_lora=self.lora_config is not None,
++            num_active_loras=batch_desc.num_active_loras,
++        )
++        weave = PrefillWeaveState(
++            model_inputs=private_model_inputs,
++            input_batch=private_input_batch,
++            attn_metadata=private_attn_metadata,
++            slot_mappings_by_layer=private_slot_mappings_by_layer,
++            slot_mappings=private_slot_mappings,
++            is_padding=private_input_batch.is_padding,
++            num_tokens_after_padding=input_batch.num_tokens_after_padding,
++            batch_descriptor=batch_descriptor,
++            dp_sync=dp_sync,
++            skip_compiled=skip_compiled,
++            moe_prefill_metadata=(
++                self._build_moe_prefill_metadata(private_input_batch)
++                if self._b12x_a4_prefill_enabled
++                else None
++            ),
++            scheduler_output=scheduler_output,
++            finished_req_ids=set(finished_req_ids),
++            ec_connector_output=ec_connector_output,
++            cudagraph_stats=cudagraph_stats,
++            last_batch_cg_mode=self._last_batch_cg_mode,
++            pending_post_prefill_cache_flush=self._pending_post_prefill_cache_flush,
++            step_draft_steps=getattr(self, "_step_draft_steps", None),
++            dead_row_cut=getattr(self, "_dead_row_cut", None),
++        )
++        self.prefill_weave_state = weave
++        self.kv_connector.pre_forward(**connector_kwargs)
++        with self._weave_forward_context(weave):
++            model_output, slice_state = inner.forward_prefill_slice(
++                input_ids=private_model_inputs.get("input_ids"),
++                positions=private_model_inputs.get("positions"),
++                intermediate_tensors=private_model_inputs.get("intermediate_tensors"),
++                inputs_embeds=private_model_inputs.get("inputs_embeds"),
++                lookback_token_ids=private_model_inputs.get("lookback_token_ids"),
++                ced_indices=private_model_inputs.get("ced_indices"),
++                slice_start=start,
++                slice_end=end,
++                state=None,
++                is_last=last,
++            )
++        weave.slice_state = slice_state
++        weave.slices_done = 1
++        weave.engram_snapshot = self._snapshot_engram_hashes(inner)
++        if not last:
++            if self.device.type == "cuda":
++                torch.cuda.current_stream().synchronize()
++            return None
++        self.kv_connector.finish_forward()
++        return self._finish_weave_prefill(inner, weave, model_output, scheduler_output)
++
++    def _resume_weave_slice(
++        self,
++        scheduler_output: SchedulerOutput,
++        weave_slice: tuple[int, int, int, bool],
++    ) -> None:
++        start, end, index, last = weave_slice
++        weave = getattr(self, "prefill_weave_state", None)
++        if weave is None:
++            raise RuntimeError("prefill weave slice has no open weave state")
++        if index != weave.slices_done:
++            raise RuntimeError(
++                f"prefill weave slice {index} out of order (expected {weave.slices_done})"
++            )
++        inner = find_slice_model(self.model)
++        if inner is None:
++            raise RuntimeError("loaded model has no forward_prefill_slice")
++        self._restore_engram_hashes(inner, weave.engram_snapshot)
++        model_inputs = weave.model_inputs
++        with self._weave_forward_context(weave):
++            model_output, slice_state = inner.forward_prefill_slice(
++                input_ids=model_inputs.get("input_ids"),
++                positions=model_inputs.get("positions"),
++                intermediate_tensors=model_inputs.get("intermediate_tensors"),
++                inputs_embeds=model_inputs.get("inputs_embeds"),
++                lookback_token_ids=model_inputs.get("lookback_token_ids"),
++                ced_indices=model_inputs.get("ced_indices"),
++                slice_start=start,
++                slice_end=end,
++                state=weave.slice_state,
++                is_last=last,
++            )
++        weave.slice_state = slice_state
++        weave.slices_done += 1
++        if not last:
++            if self.device.type == "cuda":
++                torch.cuda.current_stream().synchronize()
++            return None
++        self.kv_connector.finish_forward()
++        return self._finish_weave_prefill(inner, weave, model_output, scheduler_output)
++
++    def _finish_weave_prefill(
++        self,
++        inner,
++        weave: PrefillWeaveState,
++        model_output: Any,
++        scheduler_output: SchedulerOutput,
++    ) -> None:
++        if not self.is_last_pp_rank:
++            raise RuntimeError("prefill layer weave requires PP=1")
++        if self.use_aux_hidden_state_outputs:
++            assert isinstance(model_output, tuple)
++            hidden_states, aux_hidden_states = model_output
++        else:
++            assert isinstance(model_output, torch.Tensor)
++            hidden_states = model_output
++            aux_hidden_states = None
++        routed_experts = None
++        if (capturer := self.routed_experts_capturer) is not None:
++            assert weave.slot_mappings is not None
++            routed_experts = capturer.get_routed_experts(
++                weave.slot_mappings, weave.input_batch.num_tokens
++            )
++        if weave.step_draft_steps is not None:
++            self._step_draft_steps = weave.step_draft_steps
++        self._dead_row_cut = weave.dead_row_cut
++        self._last_batch_cg_mode = weave.last_batch_cg_mode
++        self._pending_post_prefill_cache_flush = (
++            weave.pending_post_prefill_cache_flush
++        )
++        skip_drafts = (
++            weave.dp_sync.skip_drafts
++            if weave.dp_sync is not None
++            else getattr(scheduler_output, "skip_drafts", False)
++        )
++        self.execute_model_state = ExecuteModelState(
++            input_batch=weave.input_batch,
++            attn_metadata=weave.attn_metadata,
++            slot_mappings_by_layer=weave.slot_mappings_by_layer,
++            hidden_states=hidden_states,
++            aux_hidden_states=aux_hidden_states,
++            dp_sync=weave.dp_sync,
++            finished_req_ids=weave.finished_req_ids,
++            ec_connector_output=weave.ec_connector_output,
++            routed_experts=routed_experts,
++            cudagraph_stats=weave.cudagraph_stats,
++            num_spec_tokens_to_schedule=(
++                0
++                if skip_drafts
++                else scheduler_output.resolve_num_spec_tokens_to_schedule(
++                    self.num_draft_steps
++                )
++            ),
++        )
++        self.prefill_weave_state = None
++        return None
++
++    @torch.inference_mode()
++    def execute_weave_slice(
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++    ) -> None:
++        return self.execute_model(
++            scheduler_output,
++            weave_slice=(layer_start, layer_end, slice_index, last),
++        )
++
+     @torch.inference_mode()
+     @step_eplb_after()
+     def sample_tokens(
+diff --git a/vllm/v1/worker/gpu_worker.py b/vllm/v1/worker/gpu_worker.py
+index 9fcbb989..24c8d49c 100644
+--- a/vllm/v1/worker/gpu_worker.py
++++ b/vllm/v1/worker/gpu_worker.py
+@@ -2075,6 +2075,22 @@ class Worker(WorkerBase):
+             )
+         return self.profiler.annotate_context_manager(annotation)
+ 
++    @torch.inference_mode()
++    @with_gpu_sync_check
++    def execute_weave_slice(
++        self,
++        scheduler_output: "SchedulerOutput",
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++    ) -> ModelRunnerOutput | AsyncModelRunnerOutput | None:
++        with _collective_cause(self._roce_failure):
++            output = self.model_runner.execute_weave_slice(
++                scheduler_output, layer_start, layer_end, slice_index, last
++            )
++        return self._roce_guarded(output)
++
+     @torch.inference_mode()
+     @with_gpu_sync_check
+     def sample_tokens(
+diff --git a/vllm/v1/worker/worker_base.py b/vllm/v1/worker/worker_base.py
+index 9d3b9b86..6fa97fa4 100644
+--- a/vllm/v1/worker/worker_base.py
++++ b/vllm/v1/worker/worker_base.py
+@@ -244,6 +244,17 @@ class WorkerBase:
+         """Load model onto target device."""
+         raise NotImplementedError
+ 
++    def execute_weave_slice(
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++    ) -> ModelRunnerOutput | AsyncModelRunnerOutput | None:
++        """Run one layer slice of a woven prefill step (default: unsupported)."""
++        raise NotImplementedError
++
+     def execute_model(
+         self, scheduler_output: SchedulerOutput
+     ) -> ModelRunnerOutput | AsyncModelRunnerOutput | None:
+@@ -455,6 +466,20 @@ class WorkerWrapperBase:
+ 
+         return self.worker.execute_model(scheduler_output)
+ 
++    def execute_weave_slice(
++        self,
++        scheduler_output: SchedulerOutput,
++        layer_start: int,
++        layer_end: int,
++        slice_index: int,
++        last: bool,
++    ) -> ModelRunnerOutput | AsyncModelRunnerOutput | None:
++        if slice_index == 0:
++            self._apply_mm_cache(scheduler_output)
++        return self.worker.execute_weave_slice(
++            scheduler_output, layer_start, layer_end, slice_index, last
++        )
++
+     def reset_mm_cache(self) -> None:
+         mm_receiver_cache = self.mm_receiver_cache
+         if mm_receiver_cache is not None:
+-- 
+2.56.1
+

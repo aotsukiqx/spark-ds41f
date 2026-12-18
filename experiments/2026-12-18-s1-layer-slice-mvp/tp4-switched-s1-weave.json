@@ -1,0 +1,23 @@
+{
+  "notes": "S1 prefill-layer-weave candidate image arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, 1214 weights, seven copy31 switches) on candidate image spark-ds41f:s1-weave-1, which adds vLLM 0883 (opt-in prefill layer weave: prefill-only steps split at the CED boundary 20 with decode substeps between slices; SPARK_DS41F_PREFILL_LAYER_SLICES=20) on top of 0876. vLLM 0001..0883 (749 patches, patch head 9e73a34504bbd9e55870b4d625c52d3b11190322, tree 4370a150dd922e51344be48c50899251287672ea). Not built for the probe window (which uses tp4-switched-s1-weave-dev.json's bind-mount overlay); kept for the later candidate window.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:s1-weave-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "4370a150dd922e51344be48c50899251287672ea",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+        "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-18-s1-layer-slice-mvp/upstreams.lock.json",
+    "environment": {
+      "SPARK_DS41F_PREFILL_LAYER_SLICES": "20"
+    }
+  }
+}
