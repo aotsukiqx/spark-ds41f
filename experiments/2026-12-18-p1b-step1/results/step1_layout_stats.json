@@ -1,0 +1,236 @@
+{
+  "block_m_128": {
+    "block_m": 128,
+    "capacity_rows": 217088,
+    "dispatch_layout_live_capacity": 119680,
+    "dispatch_layout_live_tiles": 935,
+    "dispatch_layout_padding_frac": 0.1834,
+    "padding_frac_vs_capacity": 0.5498,
+    "phases": [
+      {
+        "active_expert_pairs": 211,
+        "capacity_rows": 35840,
+        "live_routes": 16288,
+        "max_routes_one_expert": 1073,
+        "max_tiles_one_expert": 9,
+        "padding_frac": 0.5455,
+        "padding_rows": 19552,
+        "phase": 0,
+        "tile_live_rows": {
+          "full": 69,
+          "le16": 91,
+          "le32": 128,
+          "le48": 143
+        },
+        "tiles": 280
+      },
+      {
+        "active_expert_pairs": 217,
+        "capacity_rows": 36864,
+        "live_routes": 16288,
+        "max_routes_one_expert": 1006,
+        "max_tiles_one_expert": 8,
+        "padding_frac": 0.5582,
+        "padding_rows": 20576,
+        "phase": 1,
+        "tile_live_rows": {
+          "full": 71,
+          "le16": 101,
+          "le32": 130,
+          "le48": 153
+        },
+        "tiles": 288
+      },
+      {
+        "active_expert_pairs": 210,
+        "capacity_rows": 35584,
+        "live_routes": 16288,
+        "max_routes_one_expert": 950,
+        "max_tiles_one_expert": 8,
+        "padding_frac": 0.5423,
+        "padding_rows": 19296,
+        "phase": 2,
+        "tile_live_rows": {
+          "full": 68,
+          "le16": 92,
+          "le32": 123,
+          "le48": 142
+        },
+        "tiles": 278
+      },
+      {
+        "active_expert_pairs": 220,
+        "capacity_rows": 37376,
+        "live_routes": 16288,
+        "max_routes_one_expert": 856,
+        "max_tiles_one_expert": 7,
+        "padding_frac": 0.5642,
+        "padding_rows": 21088,
+        "phase": 3,
+        "tile_live_rows": {
+          "full": 72,
+          "le16": 106,
+          "le32": 141,
+          "le48": 157
+        },
+        "tiles": 292
+      },
+      {
+        "active_expert_pairs": 209,
+        "capacity_rows": 35584,
+        "live_routes": 16288,
+        "max_routes_one_expert": 829,
+        "max_tiles_one_expert": 7,
+        "padding_frac": 0.5423,
+        "padding_rows": 19296,
+        "phase": 4,
+        "tile_live_rows": {
+          "full": 69,
+          "le16": 95,
+          "le32": 126,
+          "le48": 142
+        },
+        "tiles": 278
+      },
+      {
+        "active_expert_pairs": 210,
+        "capacity_rows": 35840,
+        "live_routes": 16288,
+        "max_routes_one_expert": 792,
+        "max_tiles_one_expert": 7,
+        "padding_frac": 0.5455,
+        "padding_rows": 19552,
+        "phase": 5,
+        "tile_live_rows": {
+          "full": 71,
+          "le16": 96,
+          "le32": 126,
+          "le48": 145
+        },
+        "tiles": 280
+      }
+    ],
+    "slot_vs_dispatch_tile_ratio": 1.8139,
+    "total_active_expert_pairs": 1277,
+    "total_live_routes": 97728,
+    "total_tiles": 1696,
+    "uniform_expert_x_topk_pairs": 2304
+  },
+  "block_m_64": {
+    "block_m": 64,
+    "capacity_rows": 151872,
+    "dispatch_layout_live_capacity": 107712,
+    "dispatch_layout_live_tiles": 1683,
+    "dispatch_layout_padding_frac": 0.0927,
+    "padding_frac_vs_capacity": 0.3565,
+    "phases": [
+      {
+        "active_expert_pairs": 211,
+        "capacity_rows": 25088,
+        "live_routes": 16288,
+        "max_routes_one_expert": 1073,
+        "max_tiles_one_expert": 17,
+        "padding_frac": 0.3508,
+        "padding_rows": 8800,
+        "phase": 0,
+        "tile_live_rows": {
+          "full": 181,
+          "le16": 105,
+          "le32": 149,
+          "le48": 173
+        },
+        "tiles": 392
+      },
+      {
+        "active_expert_pairs": 217,
+        "capacity_rows": 25472,
+        "live_routes": 16288,
+        "max_routes_one_expert": 1006,
+        "max_tiles_one_expert": 16,
+        "padding_frac": 0.3606,
+        "padding_rows": 9184,
+        "phase": 1,
+        "tile_live_rows": {
+          "full": 184,
+          "le16": 112,
+          "le32": 151,
+          "le48": 180
+        },
+        "tiles": 398
+      },
+      {
+        "active_expert_pairs": 210,
+        "capacity_rows": 25024,
+        "live_routes": 16288,
+        "max_routes_one_expert": 950,
+        "max_tiles_one_expert": 15,
+        "padding_frac": 0.3491,
+        "padding_rows": 8736,
+        "phase": 2,
+        "tile_live_rows": {
+          "full": 184,
+          "le16": 106,
+          "le32": 145,
+          "le48": 173
+        },
+        "tiles": 391
+      },
+      {
+        "active_expert_pairs": 220,
+        "capacity_rows": 25792,
+        "live_routes": 16288,
+        "max_routes_one_expert": 856,
+        "max_tiles_one_expert": 14,
+        "padding_frac": 0.3685,
+        "padding_rows": 9504,
+        "phase": 3,
+        "tile_live_rows": {
+          "full": 185,
+          "le16": 117,
+          "le32": 162,
+          "le48": 187
+        },
+        "tiles": 403
+      },
+      {
+        "active_expert_pairs": 209,
+        "capacity_rows": 25024,
+        "live_routes": 16288,
+        "max_routes_one_expert": 829,
+        "max_tiles_one_expert": 13,
+        "padding_frac": 0.3491,
+        "padding_rows": 8736,
+        "phase": 4,
+        "tile_live_rows": {
+          "full": 183,
+          "le16": 107,
+          "le32": 150,
+          "le48": 175
+        },
+        "tiles": 391
+      },
+      {
+        "active_expert_pairs": 210,
+        "capacity_rows": 25472,
+        "live_routes": 16288,
+        "max_routes_one_expert": 792,
+        "max_tiles_one_expert": 13,
+        "padding_frac": 0.3606,
+        "padding_rows": 9184,
+        "phase": 5,
+        "tile_live_rows": {
+          "full": 191,
+          "le16": 113,
+          "le32": 154,
+          "le48": 181
+        },
+        "tiles": 398
+      }
+    ],
+    "slot_vs_dispatch_tile_ratio": 1.41,
+    "total_active_expert_pairs": 1277,
+    "total_live_routes": 97728,
+    "total_tiles": 2373,
+    "uniform_expert_x_topk_pairs": 2304
+  }
+}

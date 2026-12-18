@@ -1,0 +1,9 @@
+layout total_tiles 2373 tiles_per_phase [392, 398, 391, 403, 391, 398] live_rows 97728 capacity_rows 151872 padding_frac 0.3565
+inputs built in 2.24s
+2026-12-18 06:54:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 06:54:30  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+kernel compiled a1_diag_epi_split_evict_t256
+MISMATCH {'row': 0, 'col': 0, 'candidate_bits_hex': '0x3dfb', 'reference_bits_hex': '0x3f70', 'candidate_value': 0.12255859375, 'reference_value': 0.9375, 'mismatch_count': 83370801}
+check equal False sha_match False fa0075ad8f53648bd571673e205f886052edad38e837799194118fa283706a9d
+wrote /work/out/step1_a1_diag_epi_split_evict_t256.json
+RESULT a1_diag_epi_split_evict_t256 median_us 4093.35994720459 ratio 0.26436062691840545 equal False

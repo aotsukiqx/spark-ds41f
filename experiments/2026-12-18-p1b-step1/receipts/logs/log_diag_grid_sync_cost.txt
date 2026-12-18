@@ -1,0 +1,8 @@
+2026-12-18 07:02:20  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 07:02:23  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+n_sync 100 median_us 91.2800021469593
+2026-12-18 07:02:23  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:142): TileLang begins to compile kernel `main` with `out_idx=None`
+2026-12-18 07:02:25  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:150): TileLang completes to compile kernel `main`
+n_sync 1100 median_us 776.0800123214722
+per_sync_us 0.6848000101745129 x240 164.3520024418831
+wrote /work/out/step1_diag_grid_sync_cost.json

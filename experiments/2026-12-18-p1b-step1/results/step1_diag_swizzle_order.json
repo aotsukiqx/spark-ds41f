@@ -1,0 +1,157 @@
+{
+  "a1_first_8": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      2,
+      2
+    ],
+    [
+      0,
+      3,
+      3
+    ],
+    [
+      0,
+      4,
+      4
+    ],
+    [
+      0,
+      5,
+      5
+    ],
+    [
+      0,
+      6,
+      6
+    ],
+    [
+      0,
+      7,
+      7
+    ]
+  ],
+  "a1_grid_x_1_identity": true,
+  "baseline_distinct_first_16": 16,
+  "baseline_first_16_block_to_(band,tile)": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "slot_layout_panels_of_4": [
+    {
+      "panels_all_same_expert": 21,
+      "panels_of_4": 98,
+      "phase": 0,
+      "same_expert_panel_frac": 0.2143,
+      "tiles": 392
+    },
+    {
+      "panels_all_same_expert": 22,
+      "panels_of_4": 100,
+      "phase": 1,
+      "same_expert_panel_frac": 0.22,
+      "tiles": 398
+    },
+    {
+      "panels_all_same_expert": 20,
+      "panels_of_4": 98,
+      "phase": 2,
+      "same_expert_panel_frac": 0.2041,
+      "tiles": 391
+    },
+    {
+      "panels_all_same_expert": 21,
+      "panels_of_4": 101,
+      "phase": 3,
+      "same_expert_panel_frac": 0.2079,
+      "tiles": 403
+    },
+    {
+      "panels_all_same_expert": 20,
+      "panels_of_4": 98,
+      "phase": 4,
+      "same_expert_panel_frac": 0.2041,
+      "tiles": 391
+    },
+    {
+      "panels_all_same_expert": 24,
+      "panels_of_4": 100,
+      "phase": 5,
+      "same_expert_panel_frac": 0.24,
+      "tiles": 398
+    }
+  ],
+  "slot_layout_same_expert_panel_frac_overall": 0.2151
+}

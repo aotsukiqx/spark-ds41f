@@ -1,0 +1,15 @@
+block_m 64 active_pairs 1277 tiles 2373 capacity 151872 pad_frac 0.3565 dispatch_tiles 1683 ratio 1.41
+ phase 0 pairs 211 tiles 392 live 16288 pad 0.3508 tile_lives {'le16': 105, 'le32': 149, 'le48': 173, 'full': 181}
+ phase 1 pairs 217 tiles 398 live 16288 pad 0.3606 tile_lives {'le16': 112, 'le32': 151, 'le48': 180, 'full': 184}
+ phase 2 pairs 210 tiles 391 live 16288 pad 0.3491 tile_lives {'le16': 106, 'le32': 145, 'le48': 173, 'full': 184}
+ phase 3 pairs 220 tiles 403 live 16288 pad 0.3685 tile_lives {'le16': 117, 'le32': 162, 'le48': 187, 'full': 185}
+ phase 4 pairs 209 tiles 391 live 16288 pad 0.3491 tile_lives {'le16': 107, 'le32': 150, 'le48': 175, 'full': 183}
+ phase 5 pairs 210 tiles 398 live 16288 pad 0.3606 tile_lives {'le16': 113, 'le32': 154, 'le48': 181, 'full': 191}
+block_m 128 active_pairs 1277 tiles 1696 capacity 217088 pad_frac 0.5498 dispatch_tiles 935 ratio 1.8139
+ phase 0 pairs 211 tiles 280 live 16288 pad 0.5455 tile_lives {'le16': 91, 'le32': 128, 'le48': 143, 'full': 69}
+ phase 1 pairs 217 tiles 288 live 16288 pad 0.5582 tile_lives {'le16': 101, 'le32': 130, 'le48': 153, 'full': 71}
+ phase 2 pairs 210 tiles 278 live 16288 pad 0.5423 tile_lives {'le16': 92, 'le32': 123, 'le48': 142, 'full': 68}
+ phase 3 pairs 220 tiles 292 live 16288 pad 0.5642 tile_lives {'le16': 106, 'le32': 141, 'le48': 157, 'full': 72}
+ phase 4 pairs 209 tiles 278 live 16288 pad 0.5423 tile_lives {'le16': 95, 'le32': 126, 'le48': 142, 'full': 69}
+ phase 5 pairs 210 tiles 280 live 16288 pad 0.5455 tile_lives {'le16': 96, 'le32': 126, 'le48': 145, 'full': 71}
+wrote /work/out/step1_layout_stats.json
