@@ -11,7 +11,7 @@
 | 臂 | 配置文件 | 镜像 | 与谁只差什么 |
 | --- | --- | --- | --- |
 | 同日对照 `control` | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1` | 此刻生产 + `VLLM_SERVER_DEV_MODE=1`；无 deadline 变量 |
-| S2 DecodeDeadline | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json` | `spark-ds41f:s2-deadline-1` | 对对照只差新镜像和两个环境变量：vLLM 0882（调度器可选 DecodeDeadline：最老可运行解码请求的 slack ≤ 0 时把该 step 的投机草稿行压到零），vLLM 0001..0882，749 补丁，patch head `861056c184576651ea07ff891c601b0dbd17cca0`，tree `d4aa5244fe16418fae9a6d3b208a80f850c67014`；`SPARK_DS41F_DECODE_DEADLINE_MS=96`、`SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6` |
+| S2 DecodeDeadline | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json` | `spark-ds41f:s2-deadline-2` | 对对照只差新镜像和两个环境变量：vLLM 0882（调度器可选 DecodeDeadline：最老可运行解码请求的 slack ≤ 0 时把该 step 的投机草稿行压到零；2026-12-18 修复：裁行改为新建列表 `request.spec_token_ids = request.spec_token_ids[:1]`、不原地改异步共享的占位列表，补 `test_decode_deadline_trim_does_not_rewrite_a_pending_sink_step`），vLLM 0001..0882，749 补丁，patch head `8061a5eecb925457b7ca5fa2c76ba3f58ed5bd96`，tree `fa01b1313804423a701174874db129ac28449f89`；`SPARK_DS41F_DECODE_DEADLINE_MS=96`、`SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6` |
 
 **突发负载**：`scripts/burst_make_replay.py` 生成四条长提示词（170k / 262k / 322k / 267k token 目标，2026-12-16/17
 窗口同形）；`scripts/burst_replay.py` 在头节点对 `127.0.0.1:8000` 起四路解码（每路 `max_tokens=6000`，temperature 0），
@@ -216,12 +216,12 @@ pack_window_commit() {
   [ "$H_BURSTMAKE" = d694345739d4ba15372155d56bda864df73136a193ba2d6434ffb9cea2aeff68 ] || { echo "burst_make_replay.py at WINDOW_SHA is not the script this brief checked (sha256 $H_BURSTMAKE)"; return 1; }
   [ "$H_BURSTREPLAY" = b90f5b854d0fb26300a1f557dad70826077b5b363bc3c93119553b746a719b73 ] || { echo "burst_replay.py at WINDOW_SHA is not the script this brief checked (sha256 $H_BURSTREPLAY)"; return 1; }
   [ "$H_STEP" = 8f300f45c10063e630fa041189e328821bccced3a36a8cee13bdb4c27f7e0329 ] || { echo "run-step.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_STEP)"; return 1; }
-  [ "$H_LOCK" = 46b297c4460e9e1a7a109a2f59d4eff68bd4e38a500a102fd391e9dda2a723b6 ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
+  [ "$H_LOCK" = 74b6e05fb4b57e5772aadcb226290c9a952047daa2f84b41a5cbb7bf1fa2384a ] || { echo "upstreams.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCK)"; return 1; }
   [ "$H_CTRL" = ee012cd041f3ed09a13484ef5009f483c9e088a81d8e3550f2818a294cb80914 ] || { echo "control arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_CTRL)"; return 1; }
   [ "$H_ARM" = ea78620c82f1e67763599e19f6c36246c185c30d120ead787ce58782fb627018 ] || { echo "candidate dev arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM)"; return 1; }
-  [ "$H_ARM0" = b3db70aca9c5d6c5b1dc8595b42a9db2766785e4a68a28d2ae1a87c5b887de41 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM0)"; return 1; }
-  [ "$H_SRC" = e027427ab86c6f7bba3b5eac18f36eb196e311d8b8a6232518087156733b7d77 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
-  [ "$H_PATCH" = 87762020c412da88aa86bf513c5933b8841c8a66f5af5d13de1530e29b5f7092 ] || { echo "0882 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
+  [ "$H_ARM0" = 7bea5438acee2c37f56a34f72b20810b54294ceace7bc3e73a5aa821edb69643 ] || { echo "candidate arm at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARM0)"; return 1; }
+  [ "$H_SRC" = 72484f98ae53507c6835ec64d558124c1ea510f988827a889030d9c15d6ecc07 ] || { echo "source.json at WINDOW_SHA is not the manifest this brief checked (sha256 $H_SRC)"; return 1; }
+  [ "$H_PATCH" = a9e0f67d6e8f3e716cce4e8a3402c8d513b51110cb92930cc945a9695ed23bfb ] || { echo "0882 patch at WINDOW_SHA is not the patch this brief checked (sha256 $H_PATCH)"; return 1; }
   [ "$H_SERIES" = 66321d2d255153aac4afd7fd033bb098014b825a0a4c9bac5c1660c2f992309b ] || { echo "vllm/series at WINDOW_SHA is not the series this brief checked (sha256 $H_SERIES)"; return 1; }
   { echo "bundle_head=$bundle_head"; echo "H_BOOT=$H_BOOT"; echo "H_GATE=$H_GATE"; echo "H_DETSAME=$H_DETSAME"; echo "H_BURSTGATE=$H_BURSTGATE"; echo "H_BURSTMAKE=$H_BURSTMAKE"; echo "H_BURSTREPLAY=$H_BURSTREPLAY"; echo "H_STEP=$H_STEP"; echo "H_LOCK=$H_LOCK"; echo "H_CTRL=$H_CTRL"; echo "H_ARM=$H_ARM"; echo "H_ARM0=$H_ARM0"; echo "H_SRC=$H_SRC"; echo "H_PATCH=$H_PATCH"; echo "H_SERIES=$H_SERIES"; } | tee ~/rt1218s2/1-relay-local.txt
 }
@@ -255,7 +255,7 @@ hold = json.loads(path.read_text())
 if not hold.get("holder", "").startswith("大都督"):
     raise SystemExit("existing hold is not the coordinator's: leaving it unchanged")
 hold["holder"] = "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>"
-hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S2 DecodeDeadline screening window (image spark-ds41f:s2-deadline-1, config arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json, 1214 weights); the holder restores production before closing."
+hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S2 DecodeDeadline screening window (image spark-ds41f:s2-deadline-2, config arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json, 1214 weights); the holder restores production before closing."
 hold["note"] = "experiments/2026-12-18-s2-decode-deadline/window-brief.md; owner opened the window"
 hold["heartbeat"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 path.write_text(json.dumps(hold, indent=2) + "\n")
@@ -269,7 +269,7 @@ cat > ~/spark-hold.json <<JSON
   "since": "$(date -u +%FT%TZ)",
   "expected_end": null,
   "heartbeat": "$(date -u +%FT%TZ)",
-  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S2 DecodeDeadline screening window (image spark-ds41f:s2-deadline-1, config arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json, 1214 weights); the holder restores production before closing.",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the S2 DecodeDeadline screening window (image spark-ds41f:s2-deadline-2, config arm experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json, 1214 weights); the holder restores production before closing.",
   "production_config": "config/cluster.json",
   "note": "experiments/2026-12-18-s2-decode-deadline/window-brief.md; owner opened the window"
 }
@@ -398,16 +398,16 @@ grep -q '^rc=0 ' $R/rc/prepare.txt || { echo "ABORT: build prepare --lock did no
 D=$(git status --porcelain </dev/null | wc -l | tr -d ' ')
 [ "$D" = 0 ] || { echo "ABORT: prepare rewrote committed files (dirty=$D); a lock commit is not planned"; git status --porcelain </dev/null; exit 4; }
 TREE=""
-for t in .work/build/vllm-19f2c20ed4d6-*/src/vllm; do [ "$(git -C $t rev-parse 'HEAD^{tree}' </dev/null 2>/dev/null)" = d4aa5244fe16418fae9a6d3b208a80f850c67014 ] && TREE=$t; done
-[ -n "$TREE" ] || { echo "ABORT: no prepared vLLM tree has the expected tree d4aa5244fe16"; exit 5; }
+for t in .work/build/vllm-19f2c20ed4d6-*/src/vllm; do [ "$(git -C $t rev-parse 'HEAD^{tree}' </dev/null 2>/dev/null)" = fa01b1313804423a701174874db129ac28449f89 ] && TREE=$t; done
+[ -n "$TREE" ] || { echo "ABORT: no prepared vLLM tree has the expected tree fa01b1313804"; exit 5; }
 echo "prepared tree $TREE head $(git -C $TREE rev-parse HEAD </dev/null) tree $(git -C $TREE rev-parse 'HEAD^{tree}' </dev/null)"
 echo "$TREE" > ~/rt1218s2/vllm-tree.txt
 echo "prepare gate ok"
 EOF
 ```
 
-期望：rc 行 `rc=0 start=… end=…`；日志末尾有 `vllm: prepared 861056c18457 (tree d4aa5244fe16)` 与
-`build inputs ready`；`dirty=0`；`prepared tree … tree d4aa5244fe16418fae9a6d3b208a80f850c67014`；`prepare gate ok`。
+期望：rc 行 `rc=0 start=… end=…`；日志末尾有 `vllm: prepared 8061a5eecb92 (tree fa01b1313804)` 与
+`build inputs ready`；`dirty=0`；`prepared tree … tree fa01b1313804423a701174874db129ac28449f89`；`prepare gate ok`。
 退出 3/4/5：都走第 6 节。
 
 ### 4.2 `build image --apply`（T+18 到 T+30，预计 12 分钟，超时线 25 分钟）
@@ -466,22 +466,22 @@ EOF
 
 ### 4.4 镜像门（T+37 到 T+38，预计 1 分钟）
 
-四节点都要有 `spark-ds41f:s2-deadline-1`，同一个镜像 ID，vLLM 树标签是新的 `d4aa5244fe16`。
+四节点都要有 `spark-ds41f:s2-deadline-2`，同一个镜像 ID，vLLM 树标签是新的 `fa01b1313804`。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s2/4-4-image-labels.txt
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n 'echo "$(hostname) $(docker image inspect spark-ds41f:s2-deadline-1 --format "{{index .Config.Labels \"local.spark-ds41f.vllm.tree\"}} {{.Id}}")"' </dev/null
+  ssh -n $n 'echo "$(hostname) $(docker image inspect spark-ds41f:s2-deadline-2 --format "{{index .Config.Labels \"local.spark-ds41f.vllm.tree\"}} {{.Id}}")"' </dev/null
 done | tee ~/rt1218s2/image-labels.txt
 TREE=$(awk '{print $2}' ~/rt1218s2/image-labels.txt | sort -u)
 ID=$(awk '{print $3}' ~/rt1218s2/image-labels.txt | sort -u)
-N=$(grep -c ' d4aa5244fe16418fae9a6d3b208a80f850c67014 sha256:' ~/rt1218s2/image-labels.txt)
+N=$(grep -c ' fa01b1313804423a701174874db129ac28449f89 sha256:' ~/rt1218s2/image-labels.txt)
 echo "nodes_with_tree=$N tree=$TREE image_id=$ID"
-[ "$N" = 4 ] && [ "$(printf '%s\n' "$ID" | wc -l | tr -d ' ')" = 1 ] && echo "image labels gate ok" || { echo "ABORT: image spark-ds41f:s2-deadline-1 is not the same build with tree d4aa5244fe16 on all four nodes"; exit 3; }
+[ "$N" = 4 ] && [ "$(printf '%s\n' "$ID" | wc -l | tr -d ' ')" = 1 ] && echo "image labels gate ok" || { echo "ABORT: image spark-ds41f:s2-deadline-2 is not the same build with tree fa01b1313804 on all four nodes"; exit 3; }
 EOF
 ```
 
-期望：四行 `<hostname> d4aa5244fe16418fae9a6d3b208a80f850c67014 sha256:…`，ID 四行相同，`nodes_with_tree=4`，
+期望：四行 `<hostname> fa01b1313804423a701174874db129ac28449f89 sha256:…`，ID 四行相同，`nodes_with_tree=4`，
 `image labels gate ok`。
 
 ## 5. 两个臂各两次启动（T+38 到 T+126，预计 88 分钟）
@@ -491,7 +491,7 @@ EOF
 | 臂 | 配置文件 | 镜像 | 启动门参数 `(ARM NAME IMAGE SWITCHES THRESHOLD DEV DEADLINE GUARD)` |
 | --- | --- | --- | --- |
 | 对照 | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-control-dev.json` | `spark-ds41f:copy31-image-1` | `…tp4-switched-control-dev.json control-b1 spark-ds41f:copy31-image-1 7 16288 1 none none` |
-| S2 DecodeDeadline | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json` | `spark-ds41f:s2-deadline-1` | `…tp4-switched-s2-deadline-dev.json s2deadline-b1 spark-ds41f:s2-deadline-1 7 16288 1 96 6` |
+| S2 DecodeDeadline | `experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json` | `spark-ds41f:s2-deadline-2` | `…tp4-switched-s2-deadline-dev.json s2deadline-b1 spark-ds41f:s2-deadline-2 7 16288 1 96 6` |
 
 **每次启动的固定流程**：`boot-arm.sh`（启动门，约 3 分钟）→ 六次确定性（11 分钟）→ 一次突发重放（约 4-5 分钟）。
 第一次启动（5.1）先在本机/头节点生成一次重放提示词（5 秒）。突发重放命令：
@@ -590,7 +590,7 @@ EOF
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s2/5-4-s2deadline-b1-boot.txt
-bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s2-decode-deadline/scripts/boot-arm.sh experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json s2deadline-b1 spark-ds41f:s2-deadline-1 7 16288 1 96 6 </dev/null; echo "boot rc=$?"
+bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s2-decode-deadline/scripts/boot-arm.sh experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json s2deadline-b1 spark-ds41f:s2-deadline-2 7 16288 1 96 6 </dev/null; echo "boot rc=$?"
 EOF
 ```
 
@@ -628,7 +628,7 @@ deadline_env=96 x4 guard_env=6 x4`；`burst rc=0`，`decoders ok: 4/4`，`long p
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1218s2/5-5-s2deadline-b2-boot.txt
-bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s2-decode-deadline/scripts/boot-arm.sh experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json s2deadline-b2 spark-ds41f:s2-deadline-1 7 16288 1 96 6 </dev/null; echo "boot rc=$?"
+bash ~/nvmodels/spark-ds41f/experiments/2026-12-18-s2-decode-deadline/scripts/boot-arm.sh experiments/2026-12-18-s2-decode-deadline/tp4-switched-s2-deadline-dev.json s2deadline-b2 spark-ds41f:s2-deadline-2 7 16288 1 96 6 </dev/null; echo "boot rc=$?"
 EOF
 ```
 
@@ -753,7 +753,7 @@ EOF
 
 ## 11. 只有窗口能答
 
-- 749 补丁在节点上的 `build prepare --lock` 是否复现 `patch_head 861056c18457` / `tree d4aa5244fe16`；镜像构建是否通过。
+- 749 补丁在节点上的 `build prepare --lock` 是否复现 `patch_head 8061a5eecb92` / `tree fa01b1313804`；镜像构建是否通过。
 - `Request.decode_enqueued_at` 的最老解码请求追踪在真实异步调度下是否按预期更新/清理，`_trim_decode_drafts` 在 sink rejection 下只留 draft zero。
 - `SPARK_DS41F_DECODE_DEADLINE_MS=96` / guard 6 在真实负载下是否按契约触发：挤占期间每路出字是否提升（≥ +20%）、
   最长长提示词耗时是否不差于 +10%、全程平均是否不差于 −2%；还是像离线预测的那样因为每步都过期而把草稿全部压零。

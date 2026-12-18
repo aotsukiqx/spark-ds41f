@@ -1,14 +1,14 @@
 {
-  "notes": "S2 DecodeDeadline candidate arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, 1214 weights, seven copy31 switches) on candidate image spark-ds41f:s2-deadline-1, which adds vLLM 0882 (opt-in scheduler decode deadline: cap the step's speculative draft rows to zero when the oldest decode request's slack <= 0) on top of 0876. Candidate deadline variables: SPARK_DS41F_DECODE_DEADLINE_MS=96, SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6. vLLM 0001..0882 (749 patches).",
+  "notes": "S2 DecodeDeadline candidate arm: the production recipe (config/cluster.json, shape tp4-switched-eb1a, 1214 weights, seven copy31 switches) on candidate image spark-ds41f:s2-deadline-2 (rebuilt after the 2026-12-18 crash fix: the deadline trim assigns a new list instead of mutating the async-shared placeholder list), which adds vLLM 0882 (opt-in scheduler decode deadline: cap the step's speculative draft rows to zero when the oldest decode request's slack <= 0) on top of 0876. Candidate deadline variables: SPARK_DS41F_DECODE_DEADLINE_MS=96, SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6. vLLM 0001..0882 (749 patches).",
   "extends": {
     "config": "config/cluster.json",
     "shape": "tp4-switched-eb1a"
   },
   "set": {
     "container": {
-      "image": "spark-ds41f:s2-deadline-1",
+      "image": "spark-ds41f:s2-deadline-2",
       "expected_labels": {
-        "local.spark-ds41f.vllm.tree": "d4aa5244fe16418fae9a6d3b208a80f850c67014",
+        "local.spark-ds41f.vllm.tree": "fa01b1313804423a701174874db129ac28449f89",
         "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
         "local.spark-ds41f.tilelang.tree": "16c9ce75cead3b893572b9432f2c39b662391de8",
         "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",

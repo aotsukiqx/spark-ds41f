@@ -167,8 +167,10 @@ def static(text: str) -> None:
           + (f"; others: {strangers}" if strangers else ""))
     for needle in ("只筛不升", "不做 promotion", "--tokens 192 --long-lines 700 --wide", "burst_gate.py",
                    "burst_replay.py", "只有窗口能答", "det-same-b1 rc", "burst gate: PASS", "HOLD_END",
-                   "不跑发布测试门", "decode_enqueued_at", "d4aa5244fe16418fae9a6d3b208a80f850c67014",
-                   "861056c184576651ea07ff891c601b0dbd17cca0", PACK_BASE):
+                   "不跑发布测试门", "decode_enqueued_at",
+                   "test_decode_deadline_trim_does_not_rewrite_a_pending_sink_step",
+                   "request.spec_token_ids[:1]", "fa01b1313804423a701174874db129ac28449f89",
+                   "8061a5eecb925457b7ca5fa2c76ba3f58ed5bd96", PACK_BASE):
         check(needle in text, f"the brief carries: {needle}")
     check("@@" not in text, "no unreplaced @@ placeholder remains")
     for key, rel in HASHED.items():
@@ -253,7 +255,7 @@ def boot_facts(arm: str, image: str, *, reused_false: bool = False, image_overri
 
 def simulate_boot_gate() -> None:
     arm = f"experiments/{NAME}/tp4-switched-s2-deadline-dev.json"
-    image = "spark-ds41f:s2-deadline-1"
+    image = "spark-ds41f:s2-deadline-2"
     cases = [
         ("good_candidate", arm, image, "1", "96", "6", boot_facts(arm, image), 0, True),
         ("good_control", f"experiments/{NAME}/tp4-switched-control-dev.json", "spark-ds41f:copy31-image-1",
@@ -351,8 +353,8 @@ def facts() -> None:
     check(lock["source_manifest"] == f"experiments/{NAME}/source.json", "lock source_manifest names this record")
     check(lock["sources"]["vllm"]["patch_series"] == f"experiments/{NAME}/vllm/series", "lock patch_series names this series")
     check(lock["sources"]["vllm"]["patch_count"] == 749, "lock patch_count 749")
-    check(lock["sources"]["vllm"]["patch_head"] == "861056c184576651ea07ff891c601b0dbd17cca0", "lock patch_head 861056c18457")
-    check(lock["sources"]["vllm"]["expected_tree"] == "d4aa5244fe16418fae9a6d3b208a80f850c67014", "lock expected_tree d4aa5244fe16")
+    check(lock["sources"]["vllm"]["patch_head"] == "8061a5eecb925457b7ca5fa2c76ba3f58ed5bd96", "lock patch_head 8061a5eecb92")
+    check(lock["sources"]["vllm"]["expected_tree"] == "fa01b1313804423a701174874db129ac28449f89", "lock expected_tree fa01b1313804")
     sys.path.insert(0, str(REPO))
     from spark_ds41f.build import patchset_sha256, read_series
     check(patchset_sha256(lock["sources"]["vllm"]) == src["vllm"]["patchset_sha256"], "source patchset_sha256 == patchset_sha256(lock)")
@@ -366,8 +368,10 @@ def facts() -> None:
     patch = (EXP / "vllm/0882-decode-deadline-cap-draft-rows.patch").read_text()
     check("decode_enqueued_at" in patch and "SPARK_DS41F_DECODE_DEADLINE_MS" in patch
           and "test_decode_deadline_expired_caps_draft_rows_to_zero_and_recovers" in patch
+          and "test_decode_deadline_trim_does_not_rewrite_a_pending_sink_step" in patch
+          and "request.spec_token_ids = request.spec_token_ids[:1]" in patch
           and "_trim_decode_drafts" in patch,
-          "0882 patch adds the scheduler deadline, trim and tests")
+          "0882 patch adds the scheduler deadline, trim and tests (with the in-place trim fix)")
     rt = json.loads((REPO / "config/release-tests.json").read_text())
     gate = rt["gate"]
     check(len(gate) == 175 and "tests/v1/core/test_prefill_yield.py" in gate,
@@ -383,7 +387,7 @@ def facts() -> None:
         cand = f"experiments/{NAME}/tp4-switched-s2-deadline-dev.json"
         a, b = render(ctrl), render(cand)
         diff = (b - a) + (a - b)
-        allowed = {"spark-ds41f:copy31-image-1", "spark-ds41f:s2-deadline-1", "--env",
+        allowed = {"spark-ds41f:copy31-image-1", "spark-ds41f:s2-deadline-2", "--env",
                    "SPARK_DS41F_DECODE_DEADLINE_MS=96", "SPARK_DS41F_DECODE_DEADLINE_GUARD_MS=6"}
         check(set(diff) <= allowed and "--env" in diff and "SPARK_DS41F_DECODE_DEADLINE_MS=96" in diff,
               f"render token difference only image + deadline env: {sorted(diff)}")
