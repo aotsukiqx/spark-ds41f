@@ -17,7 +17,7 @@ N=1 两档是校准锚：32K≈3.5 s、131K≈13.4 s（本站实录），锚 ±3
 max_ttft 按 N 堆叠、skew≤6.2 ms、污染场景正确标 in_band=False、丢槽如实报 failed_slots）。第一轮的
 `suites/concurrent-prefill.json` **不在本窗口执行**（它在，作废原因见上；不删文件——它是被否掉的备件记录）。
 
-**窗口形态**：一次测量启动（dev 臂，拓扑身份与第一轮任务书同款：cand=`config/tp4-switched-eb1a-dev.local.json`——
+**窗口形态**：一次测量启动（dev 臂，拓扑身份与第一轮任务书同款：cand=`experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json`——
 `extends config/cluster.json` shape `tp4-switched-eb1a`，唯一改动 `set.environment.VLLM_SERVER_DEV_MODE=1`；
 `/reset_prefix_cache` 是 dev 路由，生产臂没有，12-19 实跑首个 reset 即 404，裁定 C 终止；`copy31-image-1`
 `sha256:b159c80f…bcd1`、1214 权重、阈值 16,288）、驱动跑矩阵、核对、收尾。
@@ -27,7 +27,7 @@ max_ttft 按 N 堆叠、skew≤6.2 ms、污染场景正确标 in_band=False、�
 
 **判法**（写死，窗口不现定）：
 1. 启动门（4.1c）：四节点 `running true`、`image spark-ds41f:copy31-image-1`、同 image id（上串）、
-   `profile config/tp4-switched-eb1a-dev.local.json`、模型路径 `/hub/DeepSeek-V4.1-Flash-1214`、`dev=1`；Engram 八行 `reused=True` 且
+   `profile experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json`、模型路径 `/hub/DeepSeek-V4.1-Flash-1214`、`dev=1`；Engram 八行 `reused=True` 且
    `written_bytes=0`，零行 `reused=False`。任何一条不过：即停并恢复（5.2），报协调员。
 2. 驱动门（4.2c）：`driver rc=0` 且 `driver-summary.json` 落盘；`reset_ok` 全 `True`；校准两点 `in_band=True`。
    `in_band=False`：**停在那一步等裁定**（escalation），服务不动，不重跑（12 月 19 日 mock 实证：污染会让 c1 翻倍、
@@ -326,31 +326,24 @@ E=experiments/2026-12-19-concurrent-prefill
 
 ### 4.1 dev 臂启动 cand（T+5 到 T+7，预计 2 分钟，超时线 8 分钟）
 
-**4.1a 写 dev 臂本地文件与启动脚本**（写进头节点 `~/rt1219/cand-boot.sh`；恢复不用它——5.2.0 另产生产脚本）：
+**4.1a 写启动脚本**（写进头节点 `~/rt1219/cand-boot.sh`；恢复不用它——5.2.0 另产生产脚本。dev 臂已随本提交入库：`experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json`，bin/spark 的部署机制会把已提交文件带到全部四个节点，不再在节点上手写）：
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-1-boot-write.txt
 mkdir -p ~/nvmodels/spark-ds41f/config
-cat > ~/nvmodels/spark-ds41f/config/tp4-switched-eb1a-dev.local.json <<'ARM'
-{
-  "extends": {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"},
-  "set": {"environment": {"VLLM_SERVER_DEV_MODE": "1"}},
-  "notes": "the concurrent cold-prefill measurement arm: the production tp4-switched-eb1a shape with the dev-mode routes mounted (VLLM_SERVER_DEV_MODE=1) so /reset_prefix_cache exists; nothing else differs. Not a release arm; never promoted."
-}
-ARM
-sha256sum ~/nvmodels/spark-ds41f/config/tp4-switched-eb1a-dev.local.json
+sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json
 cat > ~/rt1219/cand-boot.sh <<'BOOT'
 #!/bin/bash
-# cand boot: the dev arm (config/tp4-switched-eb1a-dev.local.json) with --replace, then per-node facts and the boot gate.
+# cand boot: the dev arm (experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json) with --replace, then per-node facts and the boot gate.
 # Exit: 97 outside the checkout, the start's own rc when it is not 0, 3 when the gate fails.
 cd ~/nvmodels/spark-ds41f || exit 97
 F=~/rt1219/boot-cand.txt
 date -u +%FT%TZ
-./bin/spark --cluster-config config/tp4-switched-eb1a-dev.local.json cluster start --replace --apply </dev/null; src=$?
+./bin/spark --cluster-config experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json cluster start --replace --apply </dev/null; src=$?
 echo "start rc=$src"
 date -u +%FT%TZ
 [ "$src" = 0 ] || exit "$src"
-echo "config/tp4-switched-eb1a-dev.local.json" > ~/rt1219/active-arm.txt
+echo "experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" > ~/rt1219/active-arm.txt
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "docker inspect spark-ds41f --format 'running {{.State.Running}} image {{.Config.Image}} id {{.Image}} profile {{index .Config.Labels \"spark.cluster-config\"}}'; docker inspect spark-ds41f --format '{{json .Config.Cmd}}' | grep -o '/hub/DeepSeek-V4.1-Flash-[0-9]*' | sort -u; docker inspect spark-ds41f --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -c '^VLLM_SERVER_DEV_MODE=1$' | sed 's/^/dev=/'; docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'" </dev/null
 done > "$F"
@@ -359,7 +352,7 @@ echo "reused_true=$(grep -c 'reused=True' "$F") written_zero=$(grep 'reused=True
 G=0
 [ "$(grep -c 'running true' "$F")" = 4 ] && [ "$(grep -c 'image spark-ds41f:copy31-image-1' "$F")" = 4 ] \
   && [ "$(grep -c 'id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1' "$F")" = 4 ] \
-  && [ "$(grep -c 'profile config/tp4-switched-eb1a-dev.local.json' "$F")" = 4 ] \
+  && [ "$(grep -c 'profile experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json' "$F")" = 4 ] \
   && [ "$(grep -c '/hub/DeepSeek-V4.1-Flash-1214' "$F")" = 4 ] && [ "$(grep -c '^dev=1$' "$F")" = 4 ] \
   && [ "$(grep -c 'reused=True' "$F")" = 8 ] && [ "$(grep 'reused=True' "$F" | grep -c 'written_bytes=0 ')" = 8 ] \
   && [ "$(grep -c 'reused=False' "$F")" = 0 ] && G=1
@@ -655,7 +648,7 @@ ls ~/rt1219/head
 - 生产在 2.3 之前已停：不排空、不停产（2.3 的 `RUNNING != true` 分支自己处理），报告后继续。
 - 4.2a 的解释器行按头节点实际 python 改写（4.2b 的说明；仅此一处编辑）。
 - 驱动个别槽 failed、个别重复 TTFT 缺：不停车，`analyze2.py` 照实打，汇报单列。
-- dev 臂本地文件 `config/tp4-switched-eb1a-dev.local.json` 按 4.1a heredoc 原样落盘（`*.local.json` 是
+- dev 臂本地文件 `experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json` 按 4.1a heredoc 原样落盘（`*.local.json` 是
   git-ignored，不脏节点检出）；dev 模式只为挂 dev 路由，引擎参数、权重、镜像与生产完全一致。
 - 4.1d 探测非 200：停下问，不自行 best-effort，不自行跳过，不重跑驱动。
 - 时间不够：只按第 0 节硬线规则（测量步骤 left<25 不发；恢复不受限），跳过的点在汇报里单列。

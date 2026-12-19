@@ -222,6 +222,7 @@ def main():
 
     # --- 3b. driver and analyze2: the brief's sha256 pins and the cache_salt pin
     driver_src = DRIVER.read_text()
+    arm_src = (BRIEF.parent.parent.parent / "experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json").read_text(encoding="utf-8")
     analyze2_src = ANALYZE2.read_text()
     check("brief pins the driver and analyze2 digests", DRIVER_SHA in text and ANALYZE2_SHA in text)
     check("working-tree cold_driver.py digest equals the pinned one",
@@ -260,28 +261,30 @@ def main():
     # reset-route structure pin (ruling d, 2026-12-19): the production route table has no
     # /reset_prefix_cache (the 12-19 window died on the first 404), so the brief's 4.1 must boot
     # the dev arm and prove the route before the driver runs. Four halves, all required:
-    # the 4.1a arm JSON carries "VLLM_SERVER_DEV_MODE": "1", the boot gate expects dev=1 at least
-    # twice (判法 item 1 + the gate's grep), the brief carries the 4.1d probe step
-    # (4-1-devprobe receipt, reset_probe= line), and the driver still calls /reset_prefix_cache.
-    def structure_ok(t: str, driver: str) -> bool:
-        return (len(re.findall(r'"VLLM_SERVER_DEV_MODE":\s*"1"', t)) >= 1
+    # the committed arm file carries "VLLM_SERVER_DEV_MODE": "1" (a file since round 6: the arm
+    # ships in the checkout and cluster.py distributes it to all four nodes), the boot gate
+    # expects dev=1 at least twice, the brief carries the 4.1d probe step (4-1-devprobe receipt,
+    # reset_probe= line), and the driver still calls /reset_prefix_cache.
+    def structure_ok(t: str, driver: str, arm: str) -> bool:
+        return (len(re.findall(r'"VLLM_SERVER_DEV_MODE":\s*"1"', arm)) >= 1
                 and t.count("dev=1") >= 2 and "4-1-devprobe" in t and "reset_probe=" in t
                 and "reset_prefix_cache" in driver)
     env_hits = len(re.findall(r'"VLLM_SERVER_DEV_MODE":\s*"1"', text))
     dev1_hits = text.count("dev=1")
     has_probe = "4-1-devprobe" in text and "reset_probe=" in text
     check("reset-route structure pin: dev arm env + dev=1 gate + 4.1d probe + driver reset",
-          structure_ok(text, driver_src),
+          structure_ok(text, driver_src, arm_src),
           f'env={env_hits} dev1={dev1_hits} probe={has_probe} driver={driver_src.count("reset_prefix_cache")}')
     check("structure pin bites: brief arm env value flipped",
-          not structure_ok(text.replace('"VLLM_SERVER_DEV_MODE": "1"', '"VLLM_SERVER_DEV_MODE": "0"'), driver_src))
+          not structure_ok(text, driver_src,
+                           arm_src.replace('"VLLM_SERVER_DEV_MODE": "1"', '"VLLM_SERVER_DEV_MODE": "0"')))
     check("structure pin bites: probe step removed",
           not structure_ok(text.replace("4-1-devprobe", "4-1-probe-x").replace("reset_probe=", "reset_probe_x="),
-                           driver_src))
+                           driver_src, arm_src))
     check("structure pin bites: dev=1 reverted to dev=0",
-          not structure_ok(text.replace("dev=1", "dev=0"), driver_src))
+          not structure_ok(text.replace("dev=1", "dev=0"), driver_src, arm_src))
     check("structure pin bites: driver reset call removed",
-          not structure_ok(text, driver_src.replace("reset_prefix_cache", "reset_prefix_routes_x")))
+          not structure_ok(text, driver_src.replace("reset_prefix_cache", "reset_prefix_routes_x"), arm_src))
     flat = driver_src.replace(" ", "")
     check("driver calibration anchors 3.5/13.4 pinned",
           "(1,32768):3.5" in flat and "(1,131072):13.4" in flat)
@@ -307,6 +310,33 @@ def main():
           not re.findall(r"<[a-z][\w -]*id>", text) or all(
               t in ("<你的 dispatch id>",) for t in re.findall(r"<[a-z][\w -]*id>", text)),
           str(re.findall(r"<[a-z][\w -]*id>", text)))
+
+    # arm-committed pin (2026-12-19, third window abort root cause): the dev arm must be a
+    # committed, distributed file. An ignored *.local.json profile stays on its host only
+    # (spark_ds41f/cluster.py:61-90), so cluster start refuses the plan on the worker nodes.
+    arm_rel = "experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json"
+    arm_file = BRIEF.parent.parent.parent / arm_rel
+    ls = run_checked(["git", "ls-files", "--error-unmatch", arm_rel], cwd=str(arm_file.parents[2]))
+    check("dev arm is a committed file visible to git ls-files",
+          ls.returncode == 0, ls.stderr.strip()[:200] or "tracked")
+    check("dev arm is the brief's arm and carries dev-mode",
+          text.count(arm_rel) >= 2
+          and "VLLM_SERVER_DEV_MODE" in arm_file.read_text(encoding="utf-8"),
+          f"brief refs={text.count(arm_rel)}")
+    check("no ignored *.local.json arm remains in the brief",
+          "tp4-switched-eb1a-dev.local" not in text and "arm0-dev.local" not in text,
+          "stale local-arm reference present")
+    # coordinator's mutation (must bite): renaming the arm to an ignored *.local.json, with the
+    # brief updated to match, removes the committed file and must fail the ls-files pin.
+    mutated = text.replace("tp4-switched-arm0-dev.json", "tp4-switched-arm0-dev.local.json")
+    ls_renamed = run_checked(["git", "ls-files", "--error-unmatch",
+                              arm_rel.replace("arm0-dev.json", "arm0-dev.local.json")],
+                             cwd=str(arm_file.parents[2]))
+    check("arm-rename mutation bites",
+          mutated != text
+          and ls_renamed.returncode != 0
+          and text.count(arm_rel) >= 2,
+          f"mutated_refs={mutated.count('tp4-switched-arm0-dev.local.json')}")
 
     # stub log: everything the checks did was refused and logged
     STUB_LOG.touch()

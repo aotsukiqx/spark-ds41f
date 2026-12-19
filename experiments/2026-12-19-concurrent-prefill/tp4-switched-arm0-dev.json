@@ -1,0 +1,5 @@
+{
+  "extends": {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"},
+  "set": {"environment": {"VLLM_SERVER_DEV_MODE": "1"}},
+  "notes": "the concurrent cold-prefill measurement arm: the production tp4-switched-eb1a shape with the dev-mode routes mounted (VLLM_SERVER_DEV_MODE=1) so /reset_prefix_cache exists; nothing else differs. Not a release arm; never promoted."
+}
