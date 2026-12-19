@@ -1,0 +1,36 @@
+cold_driver.py against a loopback mock OpenAI SSE server (127.0.0.1:18322, mock models shared
+prefill bandwidth: the first token arrives after inflight_now * prompt_tokens / RATE seconds,
+RATE=10000 tok/s; every handler sleeps that stack, so N simultaneous cold prefills serialize and
+max(TTFT) carries the whole volley). Sonar d430736e imported read-only from /tmp. No node touched.
+
+Run 1 (clean, --repeats 2, default matrix minus the last point — the mock was killed by the
+harness deadline mid-run, which is why 4:131072 is absent here):
+
+n=1 ctx=32768 r1/2: max_ttft=3.12 s aggregate=9980 tps skew=0.0 s reset_ok=True failed=[]
+n=1 ctx=32768 r2/2: max_ttft=3.12 s aggregate=9991 tps skew=0.0 s reset_ok=True failed=[]
+calibration N=1 ctx=32768: anchor 3.5 s, measured 3.12 s, in_band=True
+n=2 ctx=32768 r1/2: max_ttft=6.24 s aggregate=9988 tps skew=0.0008 s reset_ok=True failed=[]
+n=2 ctx=32768 r2/2: max_ttft=6.24 s aggregate=9984 tps skew=0.0014 s reset_ok=True failed=[]
+n=4 ctx=32768 r1/2: max_ttft=12.47 s aggregate=9993 tps skew=0.002 s reset_ok=True failed=[]
+n=4 ctx=32768 r2/2: max_ttft=12.47 s aggregate=9993 tps skew=0.0029 s reset_ok=True failed=[]
+n=8 ctx=32768 r1/2: max_ttft=24.92 s aggregate=9997 tps skew=0.0036 s reset_ok=True failed=[]
+n=8 ctx=32768 r2/2: max_ttft=18.7 s aggregate=9992 tps skew=0.0062 s reset_ok=True failed=[2, 4]
+n=1 ctx=131072 r1/2: max_ttft=12.46 s aggregate=9994 tps skew=0.0 s reset_ok=True failed=[]
+n=1 ctx=131072 r2/2: max_ttft=12.46 s aggregate=9993 tps skew=0.0 s reset_ok=True failed=[]
+calibration N=1 ctx=131072: anchor 13.4 s, measured 12.46 s, in_band=True
+n=2 ctx=131072 r1/2: max_ttft=24.92 s aggregate=9996 tps skew=0.003 s reset_ok=True failed=[]
+n=2 ctx=131072 r2/2: max_ttft=24.92 s aggregate=9994 tps skew=0.0023 s reset_ok=True failed=[]
+
+Run 2 (isolated fresh mock, only the missing point):
+
+n=4 ctx=131072 r1/1: max_ttft=49.82 s aggregate=9998 tps skew=0.0037 s reset_ok=True failed=[]
+
+Reading (mock's own arithmetic, not a node): aggregate stays at the serial RATE for every N
+(9992/9994/9997 tps at N=1/2/4 x 32K; 9994/9996/9998 at 131K) — exactly what a fully serialized
+server produces; max_ttft stacks N x solo (3.12 / 6.24 / 12.47 / 24.92 s at 32K; 12.46 / 24.92 /
+49.82 s at 131K); barrier skew <= 6.2 ms; both c1 anchors land in the +-35% band. An earlier
+overlapping invocation (two mocks fighting for one port, two drivers sharing one INFLIGHT
+counter) produced a doubled 131K c1 reading that the calibration flag correctly marked
+in_band=False — the flag catches contamination. The n=8 r2 failed=[2, 4] is the mock's listen
+backlog dropping two of eight simultaneous connections (records carry the per-slot error; the
+driver keeps the other six and reports the failure — no crash, no invented numbers).

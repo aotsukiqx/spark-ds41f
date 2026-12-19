@@ -4,15 +4,18 @@
 usage: python3 experiments/2026-12-19-concurrent-prefill/brief_check.py [BRIEF]
 
 1. Every ```sh block and every heredoc body passes bash -n; every PY heredoc compiles; no extracted body
-   keeps its `ssh ... 'bash -s'` opener; every stdin-reading command line ends with </dev/null.
-2. Every `--apply` line is one of the four whitelisted ones; sudo command lines are 0; every `tee` target
-   is in the brief's own receipt list (section 11); the staged `--change-shape`/sudo/rsync mutations bite
-   (each mutation's exact new line must be absent from the clean brief and make the checker exit non-zero).
-3. Suite facts: the brief pins the suite's digest dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f
-   and analyze.py's 2c0958cf8d0d53888b4907fd5f3380dc0177dbcd784d9d659049e8f247282afc, and both match the
-   working tree files; the suite JSON parses, carries warmup 0 on every step, thinking:false extra_body on
-   every step, ids N-unique with N and context; the brief's metered-sum sentence (1800 s) equals the sum of
-   the suite's durations; the timetable sums to 55 and hard line to 81 (40.5 x 2).
+   keeps its `ssh ... 'bash -s'` opener; every stdin-reading command line carries </dev/null.
+2. Every `--apply` line is whitelisted; sudo command lines are 0; every `tee` target is in the brief's own
+   receipt list (section 11); the staged `--change-shape`/sudo/rsync/tee mutations bite on a mutated copy.
+3. Driver facts (round 2): the brief pins cold_driver.py's b1fe03c98d43a214f23e1d4e22ccd108cfc38d5de2d3ea383a5dbaaceea518e5
+   and analyze2.py's 189f5f9ec67302f385d3c205417f37ded4ad4de5842ee1c9e003f3f5b2027f39 in both the 1.4 and 3.1
+   blocks and both match the working tree; THE cache_salt pin: every payload() call in the driver passes
+   salt=None so sonar mints a fresh uuid per request (sonar/load.py:66) — the stored-salt mutation of the
+   driver source trips the same pin (a reused salt would make every repeat hit the prefix cache and the
+   matrix would silently read ~0 prefill); barrier + /reset_prefix_cache present; calibration anchors
+   3.5/13.4; default matrix N{1,2,4,8}x32K + N{1,2,4}x131K; timetable 19 min / hard line 38.
+4. The retired round-1 suite stays byte-identical to what round 1 shipped (dd3847…496f, warmup 0,
+   thinking:false, six-step matrix) and the brief retires it explicitly with the load.py line numbers.
 A refusing ssh, scp, sftp and rsync are first on PATH throughout; every call they refused is listed.
 Exit 0 when every check holds.
 """
@@ -31,6 +34,8 @@ BRIEF = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else EXP / "window-brie
 REPO = HERE.parents[1]
 SUITE = EXP / "suites" / "concurrent-prefill.json"
 ANALYZE = EXP / "analyze.py"
+DRIVER = EXP / "cold_driver.py"
+ANALYZE2 = EXP / "analyze2.py"
 STUBS = ("ssh", "scp", "sftp", "rsync")
 FAILED = []
 REFUSED = []
@@ -38,8 +43,10 @@ STUB_DIR = Path(tempfile.mkdtemp(prefix="conc-prefill-stubs-"))
 STUB_LOG = STUB_DIR / "refused.log"
 SUITE_SHA = "dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f"
 ANALYZE_SHA = "2c0958cf8d0d53888b4907fd5f3380dc0177dbcd784d9d659049e8f247282afc"
-EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-STDIN_READERS = re.compile(r"(\./bin/spark |python3 |ssh -n |ssh sparkeb1a |scp |bash ~/nvmodels|bash experiments/)")
+DRIVER_SHA = "b1fe03c98d43a214f23e1d4e22ccd108cfc38d5de2d3ea383a5dbaaceea518e5"
+ANALYZE2_SHA = "189f5f9ec67302f385d3c205417f37ded4ad4de5842ee1c9e003f3f5b2027f39"
+DEFAULT_MATRIX_RE = re.compile(r"\(\d, \d{5}\)")
+STDIN_READERS = re.compile(r"(\./bin/spark |python3 |ssh -n |ssh sparkeb1a |scp |bash ~/nvmodels|bash experiments/|bash ~/rt1219)")
 OUTWARD = re.compile(r"^\s*(ssh|scp|sftp|rsync) ")
 APPLY_WHITELIST = [
     "cluster stop --apply --parallel </dev/null; echo \"stop rc=$?\"",
@@ -107,10 +114,12 @@ def main():
     print(f"-- bash -n blocks: {n_blocks}, heredoc bodies: {n_bodies}, PY compiled: {n_py}")
 
     # stdin readers carry </dev/null; heredoc feeders (`... <<'EOF'`, `cat > x <<'BOOT'`, `python3 - <<'PY'`)
-    # are excluded by their own marker — never strip bodies before this scan, stripping erases the marker
+    # are excluded by their own marker — never strip bodies before this scan, stripping erases the marker.
+    # Backslash continuations are joined first: a launcher's `</dev/null &` sits on its last line.
     bad = []
     for i, block in enumerate(blocks):
-        for line in block.splitlines():
+        joined = re.sub(r"\\\n", " ", block)
+        for line in joined.splitlines():
             if STDIN_READERS.search(line) and "<<'" not in line and "</dev/null" not in line:
                 bad.append(f"block {i + 1}: {line.strip()[:90]}")
     check("every stdin reader carries </dev/null", not bad, "; ".join(bad[:6]))
@@ -150,8 +159,8 @@ def main():
          "./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel --change-shape </dev/null; echo \"stop rc=$?\""),
         ("add sudo to a doctor line", "./bin/spark --cluster-config config/cluster.json doctor --live </dev/null",
          "sudo ./bin/spark --cluster-config config/cluster.json doctor --live </dev/null"),
-        ("rsync the kit instead of scp", "scp $E/suites/concurrent-prefill.json $E/analyze.py sparkeb1a:rt1219/",
-         "rsync $E/suites/concurrent-prefill.json $E/analyze.py sparkeb1a:rt1219/"),
+        ("rsync the kit instead of scp", "scp $E/cold_driver.py $E/analyze2.py $E/cold-driver-mock-run.txt sparkeb1a:rt1219/",
+         "rsync $E/cold_driver.py $E/analyze2.py $E/cold-driver-mock-run.txt sparkeb1a:rt1219/"),
         ("drop a tee target from the manifest", "| tee ~/rt1219/3-relay-local.txt",
          "| tee ~/rt1219/RELAY-LOCAL.txt"),
     ]
@@ -182,26 +191,80 @@ def main():
         check(f"mutation bites: {label}", proc.returncode != 0, f"rc={proc.returncode}")
     print(f"-- mutations: {len(mutations)} attempted on a copy, survivors: {survivor}")
 
-    # --- 3. suite and analyzer facts
+    # --- 3a. retired round-1 suite: still on disk, byte-identical to what round 1 shipped, not executed
     suite = json.loads(SUITE.read_text())
     ids = [s["id"] for s in suite["steps"]]
-    check("suite ids unique and carry N and context",
+    check("retired suite ids unique and carry N and context",
           len(set(ids)) == len(ids) and all(re.fullmatch(r"c[1248]-ctx-(32768|131072)", i) for i in ids), str(ids))
-    check("every step warmup 0", all(s["args"].get("warmup") == 0 for s in suite["steps"]))
-    check("every step thinking:false",
+    check("retired suite every step warmup 0", all(s["args"].get("warmup") == 0 for s in suite["steps"]))
+    check("retired suite every step thinking:false",
           all(s["args"]["extra_body"]["chat_template_kwargs"]["thinking"] is False for s in suite["steps"]))
-    check("matrix N{1,2,4,8}x32768 + N{2,4}x131072",
+    check("retired suite matrix unchanged",
           sorted((s["args"]["concurrency"], s["args"]["context"]) for s in suite["steps"]) ==
           [(1, 32768), (2, 32768), (2, 131072), (4, 32768), (4, 131072), (8, 32768)])
-    total = sum(s["args"]["duration"] for s in suite["steps"])
-    check("brief pins the metered sum 1800", total == 1800 and "计量 1800 秒" in text, f"sum={total}")
-    check("brief pins the suite digest", SUITE_SHA in text and ANALYZE_SHA in text)
-    h = hashlib.sha256(SUITE.read_bytes()).hexdigest()
-    a = hashlib.sha256(ANALYZE.read_bytes()).hexdigest()
-    check("working-tree suite digest equals the pinned one", h == SUITE_SHA, h)
-    check("working-tree analyze.py digest equals the pinned one", a == ANALYZE_SHA, a)
-    check("timetable sums to 55 and hard line 81",
-          "全程预计 **55 分钟**" in text and "WINDOW_HARD_MIN＝40.5×2 取整" in text and "T+81" in text)
+    check("retired suite digest still dd3847…496f",
+          hashlib.sha256(SUITE.read_bytes()).hexdigest() == SUITE_SHA)
+    check("brief retires the suite explicitly", "第一轮的" in text and "不在本窗口执行" in text
+          and "load.py:131-141" in text and "load.py:66" in text)
+
+    # --- 3b. driver and analyze2: the brief's sha256 pins and the cache_salt pin
+    driver_src = DRIVER.read_text()
+    analyze2_src = ANALYZE2.read_text()
+    check("brief pins the driver and analyze2 digests", DRIVER_SHA in text and ANALYZE2_SHA in text)
+    check("working-tree cold_driver.py digest equals the pinned one",
+          hashlib.sha256(DRIVER.read_bytes()).hexdigest() == DRIVER_SHA)
+    check("working-tree analyze2.py digest equals the pinned one",
+          hashlib.sha256(ANALYZE2.read_bytes()).hexdigest() == ANALYZE2_SHA)
+    check("brief carries both pins in its 1.4 and 3.1 blocks",
+          text.count(DRIVER_SHA) >= 2 and text.count(ANALYZE2_SHA) >= 2,
+          f"driver {text.count(DRIVER_SHA)}x, analyze2 {text.count(ANALYZE2_SHA)}x")
+
+    # THE cache_salt pin: every payload( call in the driver passes salt=None, so sonar generates a
+    # fresh uuid per request (sonar/load.py:66) and no request can hit a stored document salt. A
+    # stored-salt reuse would make every repeat hit the prefix cache, the whole matrix would read
+    # ~0 prefill time, and nothing would error — the silent failure this pin exists to prevent.
+    # Parsed with ast: f-string call sites defeat regex pairing of parens.
+    import ast
+
+    def salt_pin(source: str) -> list[str]:
+        bad = []
+        for node in ast.walk(ast.parse(source)):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "payload":
+                salt = next((kw.value for kw in node.keywords if kw.arg == "salt"), "MISSING")
+                rendered = "None" if (isinstance(salt, ast.Constant) and salt.value is None) \
+                    else ast.dump(salt)[:60]
+                if rendered != "None":
+                    bad.append(f"line {node.lineno}: salt={rendered}")
+        return bad
+
+    clean_violations = salt_pin(driver_src)
+    check("driver: every payload() call passes salt=None", not clean_violations, str(clean_violations))
+    check("driver imports sonar's own client/load", "from sonar import client" in driver_src
+          and "from sonar.load import Load, payload, documents" in driver_src)
+    check("driver barrier + reset present",
+          "threading.Barrier" in driver_src and "reset_prefix_cache" in driver_src
+          and "barrier.wait()" in driver_src)
+    flat = driver_src.replace(" ", "")
+    check("driver calibration anchors 3.5/13.4 pinned",
+          "(1,32768):3.5" in flat and "(1,131072):13.4" in flat)
+    matrix_node = next(node for node in ast.walk(ast.parse(driver_src))
+                       if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "DEFAULT_MATRIX")
+    matrix_pairs = [tuple(el.value for el in tup.elts) for tup in matrix_node.value.elts]
+    check("driver default matrix covers N{1,2,4,8}x32K + N{1,2,4}x131K",
+          sorted(matrix_pairs) == [(1, 32768), (1, 131072), (2, 32768), (2, 131072),
+                                   (4, 32768), (4, 131072), (8, 32768)], str(matrix_pairs))
+    check("brief pins the salt rule in prose", "绝不传" in text and "uuid.uuid4().hex" in text
+          and "cache_salt" in text)
+    check("brief dry-run evidence listed", "cold-driver-dryrun.json" in text and "dry-run" in text.lower()
+          and "cold-driver-mock-run.txt" in text)
+    # bite proof: the stored-salt mutation of the driver source must trip the same pin
+    mutated_driver = driver_src.replace("document=docs[slot][\"text\"], salt=None",
+                                        "document=docs[slot][\"text\"], salt=docs[slot][\"salt\"]")
+    check("cache_salt mutation bites: stored-salt reuse trips the pin",
+          mutated_driver != driver_src and len(salt_pin(mutated_driver)) == 1,
+          str(salt_pin(mutated_driver)))
+    check("timetable: 19-minute estimate and hard line 38",
+          "≈ **19 分钟**" in text and "T+38" in text and "19×2 取整" in text)
     check("no placeholder angle tokens remain",
           not re.findall(r"<[a-z][\w -]*id>", text) or all(
               t in ("<你的 dispatch id>",) for t in re.findall(r"<[a-z][\w -]*id>", text)),

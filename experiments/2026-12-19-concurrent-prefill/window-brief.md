@@ -1,81 +1,78 @@
-# 窗口任务书：并发预填测量（concurrent-prefill 套件；spark-eb1a；只测不升）
+# 窗口任务书：并发冷预填测量（cold_driver；spark-eb1a；只测不升）
 
 给一次性 worker 的自足任务书，不需要此前的对话。实验目录 `experiments/2026-12-19-concurrent-prefill/`。模型行：
-`--agent omp --model local1api/glm-5.3-flash --effort high`。结构照 `experiments/2026-12-17-prefill-p1a-p2-prep/window-brief.md`
-（下称 12-17 任务书）：hold、只读预检、scp 套件都在停产之前；集群侧规则见仓库 `AGENTS.md`「Shared cluster windows」。
+`--agent omp --model local1api/glm-5.3-flash --effort high`。结构照 2026-12-17-prefill-p1a-p2-prep 骨架（hold、只读预检、
+scp 套件都在停产之前）。**第二轮改写**：第一轮的 `bench --suite` 套件测不到并发冷预填——Sonar 的 closed+context run 在
+volley 阶段（`sonar/load.py:131-141`）逐个串行预填文档，send 阶段复用每文档一个 salt（`sonar/load.py:66`），前缀缓存命中
+跳过预填；Sonar 的 cold `prefill` 子命令（`sonar/__main__.py:412-419`）没有并发参数。本窗口跑本目录的独立驱动
+`cold_driver.py`（协调员已裁 (a)：写独立驱动）：N 路线程一个 Barrier 同时发、每请求新 `cache_salt`（sonar
+`load.py:66` 的默认路径，`payload(salt=None)` → 函数内 `uuid.uuid4().hex`，**绝不传** `documents()` 存的 salt）、
+`max_tokens 1`、点间 `POST /reset_prefix_cache`（`sonar/engine.py:87` 同款端点）。收 per-stream TTFT 与
+`usage.prompt_tokens`，aggregate = Σprompt_tokens / max(TTFT)。`analyze2.py` 只报量到的（per-stream TTFT、aggregate、
+相对本档 c1 的膨胀比），不推演打包预填收益。
 
-**跑什么**：`experiments/2026-12-19-concurrent-prefill/suites/concurrent-prefill.json`（六步 run，全部 closed + context，
-warmup 0，约 40.5 分钟计量）：N=1/2/4/8 各带自己的缓存 ~32,768 token 文档，N=2/4 各带 ~131,072 token 文档。动机是
-inspiration 清单外的 `NVIDIA/hyperflare-inference` `docs/packed-prefill-design.md` 第 24-28 行的表（GB10、DSv4.1-Flash layer 3
-TP4：64 行 3,947 µs/层＝61.7 µs/token，512 行 6,619 µs/层＝12.9 µs/token，1,024 行 7,625 µs/层＝7.45 µs/token——每层 FFN
-在 ≤512-1,024 token 是读专家权重主导，packed 并发预填宣称 8.3× 的每层收益）；本站自己的 c1 预填是 32K=9,322 t/s
-（3.5 s/次）、131K=9,789 t/s（13.4 s/次），两文档并发冷预填的实测答案只能来自本站。该文件本仓库 `docs/inspiration.md`
-**没有条目**（已报协调员；本窗口不改 docs/）。对照对象是 `config/suites/release-eb1a-context.json` 内嵌的
-`c8-context-131k` 步（warmup 60，12-01 实录 aggregate 183.68 tok/s、per-user p50 23.71 tok/s）与本站 c1 预填率。
-`analyze.py`（同目录）把六个回执按写死的口径读出（口径与缺字段见该文件头注释，不改现场判断）。
+**跑什么**：矩阵 N∈{1,2,4,8}×32K + N∈{1,2,4}×131K，每点 3 次重复（驱动默认；`--points` 可缩，缩短是偏离要记录）。
+N=1 两档是校准锚：32K≈3.5 s、131K≈13.4 s（本站实录），锚 ±35% 带外先查口径再继续（驱动自己打 in_band 标志）。
+驱动本身的行为已在本机 mock SSE 服务器上全链路验证（`cold-driver-mock-run.txt`：序列化服务器上 aggregate 对 N 不变、
+max_ttft 按 N 堆叠、skew≤6.2 ms、污染场景正确标 in_band=False、丢槽如实报 failed_slots）。第一轮的
+`suites/concurrent-prefill.json` **不在本窗口执行**（它在，作废原因见上；不删文件——它是被否掉的备件记录）。
 
-**窗口形态**：一次启动、一次套件、核对、收尾。套件是纯 `run` 步（`needs_dev_rpc=False`，Sonar `suite.py` 实证：六步都是
-`run`），**不需要 dev 臂**——cand 直接从生产配置 `config/cluster.json` 启动（生产镜像 `spark-ds41f:copy31-image-1`，
-`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`，1214 权重，阈值 16,288）。唯一启动就是生产配置，
-所以**成功路径的恢复＝核对，不重启**（4.1 的启动就是生产启动；第 5 节核对它）。失败路径才有第 5.2 节的
-stop → `--replace` 重启。不构建任何镜像，不改补丁，不碰权重，**不切节点检出**（节点 checkout 全程停在原提交）。
+**窗口形态**：一次启动（生产配置，与第一轮任务书同款：cand=生产 `config/cluster.json`，`copy31-image-1`
+`sha256:b159c80f…bcd1`、1214 权重、阈值 16,288；`needs_dev_rpc` 不适用——驱动不需要 dev RPC）、驱动跑矩阵、核对、收尾。
+**不构建、不改补丁、不碰权重、不切节点检出**。成功路径恢复=第 5.1 节核对（4.1 的启动就是生产启动）；失败路径 5.2
+stop → `--replace` 重启。**一次启动，不做第二次测量启动**：每点 3 重复自带离散度；第二次启动不增加可判量，省下的
+时间给硬线余量。若协调员要第二次启动，另派一轮同命令换 `--label`。
 
-**一次启动，不做第二次测量启动**：套件六步各自带 ≥10 个 batch 的 ci95（`summary.output_tps.ci95`，10 batches），
-逐点区间自带；第二次启动的 boot 间方差对 0 求和的 warmup-0 矩阵不增加可判的量（判断口径是 volley 分离与逐点 ci95，
-不是跨 boot 均值），省下的 30 分钟是硬线余量。若协调员要第二次启动，另派一轮，同套件同命令只换 `--label`。
-
-**判法**（窗口不现定，全部写死）：
-1. 启动门（4.1c）：四节点 `running true`、`image spark-ds41f:copy31-image-1`、同一 image id（上面那串 sha256）、
+**判法**（写死，窗口不现定）：
+1. 启动门（4.1c）：四节点 `running true`、`image spark-ds41f:copy31-image-1`、同 image id（上串）、
    `profile config/cluster.json`、模型路径 `/hub/DeepSeek-V4.1-Flash-1214`、`dev=0`；Engram 八行 `reused=True` 且
-   `written_bytes=0`，零行 `reused=False`。任何一条不过：即停并恢复（第 5.2 节），报协调员。
-2. 套件门（4.2c）：`rc=0`；六步 `<id>.json` + `suite.json` + `conditions.json` 落盘。`HALT:` 行（热保护中止）：
-   **停在那一步等裁定**，不重跑、不加参数。`rc≠0` 无 `HALT:`：先 4.4 抓四节点容器日志尾部，再第 5.2 节恢复。
-3. 读数口径（4.3 `analyze.py`）：volley（每槽首条在窗请求）分离开 concurrent 冷预填与稳态；`rc=2` 的缺清单**原样汇报**，
-   不是停车条件（缺字段是记录，不是故障）。
+   `written_bytes=0`，零行 `reused=False`。任何一条不过：即停并恢复（5.2），报协调员。
+2. 驱动门（4.2c）：`driver rc=0` 且 `driver-summary.json` 落盘；`reset_ok` 全 `True`；校准两点 `in_band=True`。
+   `in_band=False`：**停在那一步等裁定**（escalation），服务不动，不重跑（12 月 19 日 mock 实证：污染会让 c1 翻倍、
+   标志会咬）。`reset_ok=False`：同一处理（读数暖污染，不可冷判）。个别槽 failed：**不停车**，`analyze2.py` 照实打
+   （failed_slots 与 None 进表），汇报里单列。
+3. 读数（4.3 `analyze2.py`）：per-stream TTFT、aggregate、每点相对本档 c1 的膨胀比；`rc=2` 的缺清单原样汇报。
 
 **派工前提**（给协调员读；缺一条就不派工）：分支 `aotsukiqx/concurrent-prefill-measure` 已推 fork，`WINDOW_SHA` 是它的
-完整 40 位；执行前由协调员确认 hold 在（沿用分支，见 2.2）；业主给定 `WINDOW_HARD_MIN`（本窗口默认 81＝套件 40.5 分钟×2
-取整）与 `HOLD_END=remove`（派工已定）。**本窗口没有 sudo**（第 8 节）。
+完整 40 位；执行前由协调员确认 hold 在（沿用分支，见 2.2）；业主给定 `WINDOW_HARD_MIN`（本任务书默认 38＝驱动墙钟
+估 19 分钟×2 取整）与 `HOLD_END=remove`（派工已定）。**本窗口没有 sudo**（第 8 节）。
 
-**节点与别名**。本机 ssh 配置里的四个 Host：`sparkeb1a`（头节点，hostname `spark-eb1a`，rank 0）、`sparka89f`（hostname
-`spark-a89f`）、`spark2fe7`（hostname `spark-2fe7`）、`spark141e`（hostname `spark-141e`）。本机片段一律
-`ssh sparkeb1a 'bash -s' <<'EOF'`。头节点登录 shell 是 zsh：多行远端命令用 `ssh sparkeb1a 'bash -s' <<'EOF'`，外层 ssh
-**不加 `-n`**（`-n` 把 stdin 指到 /dev/null，heredoc 送不过去，远端什么都没跑）；远端循环里的 ssh 加 `-n` 并以
-`</dev/null` 结尾。**heredoc 三坑**（12 月实测过三次的）：`-n` 吃掉正文；`</dev/null` 放在结尾定界符 `EOF` 之后等于先把
-stdin 关了（正文送不过去）——它只放在**正文里**每条读 stdin 的命令后面；嵌套 heredoc（`python3 - <<'PY'` 在外层
-`<<'EOF'` 里）的定界符必须不同名，且 Python 正文不得在行首出现外层定界符。`bash -s` 片段的 stdin 就是脚本本身：片段里
-每条 `./bin/spark …`、每条 `python3 …`、每条远端 `ssh -n` 都以 `</dev/null` 结尾。`pgrep`/`pkill` 一律方括号写法。
-**判断一步是否结束只看它的 `rc=` 行**：4.1/4.2 都是 `run-step.sh` 包着 `nohup setsid` 起的同步命令，等它的 rc 文件
-（本机 `wait_rc`），**不看 `pgrep`**。
+**节点与别名**。本机 ssh 配置里的四个 Host：`sparkeb1a`（头节点，hostname `spark-eb1a`，rank 0）、`sparka89f`、
+`spark2fe7`、`spark141e`。本机片段一律 `ssh sparkeb1a 'bash -s' <<'EOF'`。头节点登录 shell 是 zsh：多行远端命令用
+`ssh sparkeb1a 'bash -s' <<'EOF'`，外层 ssh **不加 `-n`**；远端循环里的 ssh 加 `-n` 并以 `</dev/null` 结尾。**heredoc
+三坑**：`-n` 吃掉正文；`</dev/null` 放在结尾定界符 `EOF` 之后等于先关 stdin（正文送不过去）——只放在正文里读 stdin 的
+命令后；嵌套 heredoc（`python3 - <<'PY'` 在外层 `<<'EOF'` 里）定界符必须不同名，Python 正文行首不得出现外层定界符。
+`bash -s` 片段的 stdin 就是脚本本身：片段里每条 `./bin/spark …`、每条 `python3 …`、每条远端 `ssh -n` 都以 `</dev/null`
+结尾。`pgrep`/`pkill` 一律方括号写法。**判断一步是否结束只看它的 `rc=` 行**（4.1/4.2 都用 `run-step.sh` 包
+`nohup setsid` 起，等 rc 文件，本机 `wait_rc`，不看 `pgrep`）。
 
-**留痕**分两处，同名不同机：本机 `~/rt1219/`（新目录）：每个 `ssh … | tee ~/rt1219/N-名字.txt` 的输出，`tee` 在本机执行。
-头节点的 `~/rt1219/`：`cand-boot.sh`、`boot-cand.txt`、`logs/`、`rc/`、`suites/cand/`、`prod-sha.txt`、`nodes-head.txt`、
-`hb.log`，都在检出之外。每一步记下起止时间（片段自带 `date -u`）。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的
-epoch 秒，之后用 `echo "T+$(( ($(date +%s) - T0) / 60 ))m"` 报进度。
+**留痕**分两处，同名不同机：本机 `~/rt1219/`：每个 `ssh … | tee ~/rt1219/N-名字.txt` 的输出。头节点 `~/rt1219/`：
+`cold_driver.py`、`analyze2.py`、`dryrun.txt`、`boot-cand.txt`、`logs/`、`rc/`、`cold/`（驱动逐点 JSON）、
+`prod-sha.txt`、`nodes-head.txt`、`hb.log`，都在检出之外。每一步记起止时间。T+0 是开始第 1 步的时刻；`T0` 是第 1 步记
+下的 epoch 秒，之后 `echo "T+$(( ($(date +%s) - T0) / 60 ))m"`。
 
 ## 0. 硬规则
 
 - 不改仓库里的任何文件、节点上不 `git commit`、不向 `origin` 或 `fork` push、不 `cluster sync`、不 `--change-shape`、
-  不用 rsync 推任何树、不删任何 `.packed`、不直接 `docker build`（本窗口根本不构建）。
-- **绝不探测 `POST /collective_rpc`**（会让 EngineCore 致命退出）；存活检查只用 `/health` 和 `/v1/models`。
-- 向生产发任何请求之前先读 `~/spark-hold.json`；不是你的 hold 就停。套件自己的请求在 hold 建立并核对启动门之后才发。
-- **即停并恢复**（任一条成立：跳到第 5.2 节恢复生产，然后汇报）：
+  不用 rsync 推任何树、不删任何 `.packed`、不直接 `docker build`（本窗口不构建）。
+- **绝不探测 `POST /collective_rpc`**；存活检查只用 `/health` 和 `/v1/models`。驱动只打 `/reset_prefix_cache`、
+  `/v1/models`、`/v1/chat/completions` 三个端点（`sonar/engine.py:87` 与 `sonar/client.py:47` 的同款路径）。
+- 向生产发任何请求之前先读 `~/spark-hold.json`；不是你的 hold 就停。驱动的请求在 hold 建立并核对启动门之后才发。
+- **即停并恢复**（任一条成立：跳到 5.2，然后汇报）：
   1. 预检任何一项与预期不符（先问协调员，不自行修复）；
   2. 启动门（4.1c）任何一条不过，或启动日志出现 `KernelNotPreparedError`；
-  3. 套件 `rc≠0` 且无 `HALT:` 行（先做 4.4 抓日志，再恢复）；
+  3. 驱动 `rc` 不是 0 且不是校准/重置的已知非零情形（4.2c 的两种 escalation 情形之外）；
   4. 任何一步超过第 9 节表里的超时线；
   5. 硬线：到 T+`WINDOW_HARD_MIN` 仍未开始第 5 节，就跳到第 5 节；任何**测量**步骤（4.1/4.2）开始前
-     `left = WINDOW_HARD_MIN - 已用分钟 < 40` 就不再发它，跳到第 5 节（**恢复不受此限：任何时候恢复优先**——这是对
-     12-17 任务书该条的有意偏离，原因：本窗口恢复可能只是一次核对，不能被硬线挡在停着的服务前面）。跳过的步骤在汇报里单列。
-- **停在那一步等裁定**（不发新请求，不恢复；用 `escalation` 报协调员）：套件被热保护中止（`HALT:` 行）；在途门非零退出
-  （2.3）；预检不符。协调员裁定后继续或恢复。
+     `left = WINDOW_HARD_MIN - 已用分钟 < 40` 不再发它，跳到第 5 节（**恢复不受此限**）。跳过的步骤在汇报里单列。
+- **停在那一步等裁定**（不发新请求，不恢复；escalation 报协调员）：校准 `in_band=False`；`reset_ok=False`；预检不符。
 - 配额码 1310 / 1308：立即停，不重试，报告重置时间和已经做完的步骤。
 
 ## 0.1 派工时给的值（开工前先设，写进回执）
 
 ```sh
 WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/concurrent-prefill-measure 的 tip}"
-WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-81}"
+WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-38}"
 HOLD_END="${HOLD_END:-remove}"
 mkdir -p ~/rt1219
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HOLD_END=$HOLD_END"; } | tee ~/rt1219/0-dispatch.txt
@@ -83,8 +80,7 @@ wait_rc() { for i in $(seq 1 "$2"); do out=$(ssh -n sparkeb1a "cat $3 2>/dev/nul
   [ -n "$out" ] && { printf '%s\n' "$out"; return 0; }; sleep 10; done; echo "TIMEOUT: no rc line in $3 after $2 polls"; return 1; }
 ```
 
-`wait_rc 名字 轮次数 头节点文件`：每 10 秒读一次头节点上的 rc 文件，读到就打印并返回 0；轮询用完打印 `TIMEOUT` 并返回 1
-（算超线，走第 5.2 节）。`HOLD_END` 本窗口按派工为 `remove`；若协调员改口 `keep`，按第 6.2 节的 keep 分支执行。
+`HOLD_END` 本窗口按派工为 `remove`；若协调员改口 `keep`，按 6.2 的 keep 分支执行。
 
 ## 1. 准备与只读预检（T+0 到 T+3，预计 3 分钟）
 
@@ -103,7 +99,7 @@ for pair in sparkeb1a:spark-eb1a spark141e:spark-141e sparka89f:spark-a89f spark
 done | tee ~/rt1219/1-aliases.txt
 ```
 
-期望：四行都是 `OK`。任何一行 `MISMATCH` 或打不通：停，问协调员，不往下走。
+期望：四行 `OK`。任何 `MISMATCH`：停，问协调员。
 
 ### 1.3 头节点上的只读预检
 
@@ -122,9 +118,13 @@ curl -s localhost:8000/v1/models | grep -o '"root":"[^"]*"'
 curl -sf --max-time 10 localhost:8000/metrics | grep -E "^vllm:num_requests_(running|waiting)[{ ]" || echo "metrics unreadable"
 systemctl --user is-active dsv41-watchdog.service 2>&1 || true
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'pgrep -af "[s]onar|[b]in/spark|[s]cripts/lab.py|[h]old.py" || echo "$(hostname) no probe process"' </dev/null; done
+ssh -n spark-eb1a 'test -f ~/nvmodels/spark-ds41f/experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh && echo "run-step present" || echo "run-step ABSENT"' </dev/null
 df -h ~ | tail -1
 EOF
 ```
+
+期望：四节点 `run-step present`（4.1b/4.2a/5.2 的 `nohup setsid` 包裹依赖它；`ABSENT`：停，问协调员——
+说明节点检出停在比 12-17 更早的提交，需要协调员决定中继方案）。
 
 逐项对期望值：
 
@@ -132,17 +132,17 @@ EOF
 | --- | --- |
 | `~/spark-hold.json` | 在（沿用分支，由协调员确认）；不在：问协调员后再按 2.2 新建 |
 | `~/spark-request.json` | 不存在 |
-| 四节点 HEAD（完整 40 位） | 四个相同、`dirty=0`（1.3b 判是否 79bcacbfc 的后代） |
-| 四节点容器 | `docker ps` 各一行：`spark-ds41f spark-ds41f:copy31-image-1`，`running true` |
-| 镜像 tag 与 ID | `spark-ds41f:copy31-image-1`，`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`（不符：停，问协调员——可能是别的窗口换了生产，本任务书的门全按这个 ID 写死） |
-| 容器的 profile 标签 | `config/cluster.json` |
-| 绑定 | 只有 `/home/colin/nvmodels:/hub:ro` 和 `/home/colin/nvmodels/spark-ds41f/cache:/cache:rw` |
-| 命令行里的模型路径 | `/hub/DeepSeek-V4.1-Flash-1214`（只有这一行） |
-| 1214 权重 | 四节点都 `1214 weights present` |
+| 四节点 HEAD（完整 40 位） | 四个相同、`dirty=0`（1.3b 判后代） |
+| 四节点容器 | `spark-ds41f spark-ds41f:copy31-image-1`，`running true` |
+| 镜像 tag 与 ID | `spark-ds41f:copy31-image-1`，`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`（不符：停，问协调员） |
+| profile 标签 | `config/cluster.json` |
+| 绑定 | 只有 `/home/colin/nvmodels:/hub:ro` 与 `/home/colin/nvmodels/spark-ds41f/cache:/cache:rw` |
+| 模型路径 | `/hub/DeepSeek-V4.1-Flash-1214`（只有这一行） |
+| 1214 权重 | 四节点 `1214 weights present` |
 | `/health`、`/v1/models` | `200`、`200`；`root` 是 `/hub/DeepSeek-V4.1-Flash-1214` |
-| 在途 | `vllm:num_requests_running` 与 `waiting` 都是 `0`（或 `0.0`）。不为 0：不停产，见 2.3 |
-| `dsv41-watchdog.service` | 记下状态：`active` 则 2.1 停止；`inactive` / `not-found` 跳过 |
-| 探针进程 | 没有 `sonar`、`bin/spark`、`scripts/lab.py`；`hold.py` 只允许是从前窗口留下的那一个 |
+| 在途 | `running` 与 `waiting` 都是 0。不为 0：不停产，见 2.3 |
+| `dsv41-watchdog.service` | `active` 则 2.1 停止；否则跳过 |
+| 探针进程 | 无 `sonar`/`bin/spark`/`scripts/lab.py`；`hold.py` 只允许旧窗口那一个 |
 
 任何一项不符：停下问协调员，不即兴处理。
 
@@ -166,20 +166,16 @@ PROD_SHA=$(ssh -n sparkeb1a 'cat ~/rt1219/prod-sha.txt' </dev/null); echo "PROD_
 [ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA is not 40 characters"; }
 ```
 
-期望：`prod_sha=<40 位>`，本机回显 `PROD_SHA=<40 位>`。退出 3/4/5 或长度不是 40：停，问协调员。
-
-### 1.4 本机：套件与分析器的 sha256（scp 之前核对工作树）
+### 1.4 本机：驱动与分析器的 sha256（scp 之前核对工作树）
 
 ```sh
 E=experiments/2026-12-19-concurrent-prefill
-H=$(shasum -a 256 $E/suites/concurrent-prefill.json | cut -c1-64)
-A=$(shasum -a 256 $E/analyze.py | cut -c1-64)
-echo "H_SUITE=$H"; echo "H_ANALYZE=$A" | tee ~/rt1219/1-kit-sha.txt
-[ "$H" = dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f ] || { echo "ABORT: suite in the working tree is not the one this brief checked (sha256 $H)"; }
-[ "$A" = 2c0958cf8d0d53888b4907fd5f3380dc0177dbcd784d9d659049e8f247282afc ] || { echo "ABORT: analyze.py in the working tree is not the one this brief checked (sha256 $A)"; }
+D=$(shasum -a 256 $E/cold_driver.py | cut -c1-64)
+A=$(shasum -a 256 $E/analyze2.py | cut -c1-64)
+echo "H_DRIVER=$D"; echo "H_ANALYZE2=$A" | tee ~/rt1219/1-kit-sha.txt
+[ "$D" = b1fe03c98d43a214f23e1d4e22ccd108cfc38d5de2d3ea383a5dbaaceea518e5 ] || { echo "ABORT: cold_driver.py in the working tree is not the one this brief checked (sha256 $D)"; }
+[ "$A" = 189f5f9ec67302f385d3c205417f37ded4ad4de5842ee1c9e003f3f5b2027f39 ] || { echo "ABORT: analyze2.py in the working tree is not the one this brief checked (sha256 $A)"; }
 ```
-
-期望：两行都是上面写死的值。不是：停，问协调员（工作树不是窗口提交的内容）。
 
 ## 2. hold 与停产（T+3 到 T+4，预计 1 分钟）
 
@@ -206,7 +202,7 @@ hold = json.loads(path.read_text())
 if not hold.get("holder", "").startswith("大都督"):
     raise SystemExit("existing hold is not the coordinator's: leaving it unchanged")
 hold["holder"] = "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>"
-hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the concurrent-prefill measurement window (suite concurrent-prefill.json, one boot from config/cluster.json as cand, copy31-image-1, 1214 weights); the holder restores production before closing."
+hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the concurrent cold-prefill measurement window (cold_driver.py matrix, one boot from config/cluster.json as cand, copy31-image-1, 1214 weights); the holder restores production before closing."
 hold["note"] = "experiments/2026-12-19-concurrent-prefill/window-brief.md; owner opened the window"
 hold["heartbeat"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 path.write_text(json.dumps(hold, indent=2) + "\n")
@@ -220,7 +216,7 @@ cat > ~/spark-hold.json <<JSON
   "since": "$(date -u +%FT%TZ)",
   "expected_end": null,
   "heartbeat": "$(date -u +%FT%TZ)",
-  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the concurrent-prefill measurement window (suite concurrent-prefill.json, one boot from config/cluster.json as cand, copy31-image-1, 1214 weights); the holder restores production before closing.",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the concurrent cold-prefill measurement window (cold_driver.py matrix, one boot from config/cluster.json as cand, copy31-image-1, 1214 weights); the holder restores production before closing.",
   "production_config": "config/cluster.json",
   "note": "experiments/2026-12-19-concurrent-prefill/window-brief.md; owner opened the window"
 }
@@ -246,9 +242,8 @@ EOF
 
 ### 2.3 在途门，然后停产
 
-在途门每 10 秒读一次 `/metrics`：`running` 与 `waiting` 两行都在且之和为 0 才继续；读不到指标、或缺任何一行，都按
-`unknown` 处理，最多等 2 分钟（120 秒，12 次），仍不是 0 就以非零退出，**不停产**，立即回报（`escalation` 停下问）。
-只有排空到 0 才执行 `cluster stop`。`cluster stop` 可重入。
+在途门每 10 秒读一次 `/metrics`：`running` 与 `waiting` 两行都在且之和为 0 才继续；读不到或缺行按 `unknown`，最多 120 秒
+（12 次），仍不是 0 就非零退出、**不停产**、立即回报。只有排空到 0 才 `cluster stop`。可重入。
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/2-stop.txt
@@ -280,49 +275,57 @@ done
 EOF
 ```
 
-期望：`poll 1: in_flight=0`（或几轮后到 0），`stop rc=0`；`cluster stop` 的第一行是
-`live: running: 4 nodes, TP4, context 716,800, KV … image spark-ds41f:copy31-image-1, started from config/cluster.json`；四节点
-`containers=0 apps=0`。在途门以非零退出（`in_flight` 不是 0，或是 `unknown`）：**不停产**，用 `escalation` 问大都督；
-等待的时间不计入下面各步的超时线。
+期望：`in_flight=0` 后 `stop rc=0`、四节点 `containers=0 apps=0`。在途门非零退出：不停产，escalation。
 
-## 3. 中继套件与分析器到头节点（T+4 到 T+5，预计 1 分钟）
+## 3. 中继驱动、分析器与 dry-run 证据到头节点（T+4 到 T+5，预计 1 分钟）
 
-本机对外只有 3.1 里那一条 `scp`（两个文件到头节点 `~/rt1219/`，检出之外；节点检出与 worker 节点什么都不需要——客户端
-只在头节点跑）。
+本机对外只有 3.1 的那条 `scp`（三个文件到头节点 `~/rt1219/`；头节点不需要 Sonar 检出——驱动自带 `--sonar-path`，指向
+节点检出里现成的 `.work/sonar/<revision>/`，只 import，不执行、不 checkout）。
 
 ### 3.1 本机到头节点
 
 ```sh
 relay_kit() {
   E=experiments/2026-12-19-concurrent-prefill
-  H=$(shasum -a 256 $E/suites/concurrent-prefill.json | cut -c1-64)
-  A=$(shasum -a 256 $E/analyze.py | cut -c1-64)
-  [ "$H" = dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f ] || { echo "suite is not the file this brief checked (sha256 $H)"; return 1; }
-  [ "$A" = 2c0958cf8d0d53888b4907fd5f3380dc0177dbcd784d9d659049e8f247282afc ] || { echo "analyze.py is not the file this brief checked (sha256 $A)"; return 1; }
-  echo "H_SUITE=$H"; echo "H_ANALYZE=$A" | tee ~/rt1219/3-relay-local.txt
-  scp $E/suites/concurrent-prefill.json $E/analyze.py sparkeb1a:rt1219/ </dev/null || { echo "scp of the kit failed"; return 1; }
+  D=$(shasum -a 256 $E/cold_driver.py | cut -c1-64)
+  A=$(shasum -a 256 $E/analyze2.py | cut -c1-64)
+  [ "$D" = b1fe03c98d43a214f23e1d4e22ccd108cfc38d5de2d3ea383a5dbaaceea518e5 ] || { echo "cold_driver.py is not the file this brief checked (sha256 $D)"; return 1; }
+  [ "$A" = 189f5f9ec67302f385d3c205417f37ded4ad4de5842ee1c9e003f3f5b2027f39 ] || { echo "analyze2.py is not the file this brief checked (sha256 $A)"; return 1; }
+  echo "H_DRIVER=$D"; echo "H_ANALYZE2=$A" | tee ~/rt1219/3-relay-local.txt
+  scp $E/cold_driver.py $E/analyze2.py $E/cold-driver-mock-run.txt sparkeb1a:rt1219/ </dev/null || { echo "scp of the kit failed"; return 1; }
 }
 relay_kit
 ```
 
-期望：scp 没有输出，`3-relay-local.txt` 两行。函数打印原因、返回 1：停，问协调员，不要往下走（生产已停，hold 保持）。
+期望：scp 无输出，`3-relay-local.txt` 两行。返回 1：停，问协调员（生产已停，hold 保持）。
 
-### 3.2 头节点核对
+### 3.2 头节点核对与本机 dry-run 对照
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/3-relay.txt
-sha256sum ~/rt1219/concurrent-prefill.json ~/rt1219/analyze.py
+sha256sum ~/rt1219/cold_driver.py ~/rt1219/analyze2.py
+ls ~/nvmodels/spark-ds41f/.work/sonar/
 EOF
 ```
 
-期望：两行 `dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f  /Users placeholder`——即
-`concurrent-prefill.json` 的 sha256 是 `dd3847…496f`、`analyze.py` 的是 `2c0958…2afc`。对不上：停，问协调员。
+期望：`cold_driver.py` 的 sha256 是 `b1fe03c9…818e5`、`analyze2.py` 是 `189f5f9e…7f39`；`.work/sonar/` 下有
+`d430736ed3af6821bf131b711add441b155a8d68`（`config/sonar.json` 钉的 revision；若没有：停，问协调员——不自行 checkout）。
+接着本机 dry-run 存证：
 
-## 4. 测量启动与套件（T+5 到 T+49，预计 44 分钟）
+```sh
+E=experiments/2026-12-19-concurrent-prefill
+/opt/homebrew/bin/python3.12 $E/cold_driver.py http://127.0.0.1:8000 --sonar-path /tmp/sonar-d430 \
+  --output /tmp/cold-dryrun --label cand --dry-run | tee ~/rt1219/3-dryrun.txt
+```
+
+期望：`rc=0`，`no request was sent`；每点打印 fresh salt（每点内各不相同）与 body 摘要；`/tmp/spark-deny/log` 里没有
+新行（驱动没碰网络出口——本机 dry-run 也不许有）。把 `/tmp/cold-dryrun/cold-driver-dryrun.json` 的 sha256 抄进汇报。
+
+## 4. 测量启动与驱动矩阵（T+5 到 T+25，预计 20 分钟）
 
 ### 4.1 生产配置启动 cand（T+5 到 T+7，预计 2 分钟，超时线 8 分钟）
 
-**4.1a 写启动脚本**（写到头节点 `~/rt1219/cand-boot.sh`，检出之外；5.2 的恢复复用同一脚本）：
+**4.1a 写启动脚本**（与第一轮任务书同款，写进头节点 `~/rt1219/cand-boot.sh`；5.2 复用）：
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-1-boot-write.txt
@@ -356,8 +359,6 @@ sha256sum ~/rt1219/cand-boot.sh
 EOF
 ```
 
-期望：一行 sha256（值记进汇报； brief_check 不钉它，因为它在节点上生成）。
-
 **4.1b 启动（detached）与等待**：
 
 ```sh
@@ -387,56 +388,63 @@ grep -q '^rc=0 ' $R/rc/cand-boot.txt && grep -q 'boot gate ok (cand)' $R/logs/ca
 EOF
 ```
 
-期望：rc 行 `rc=0 start=… end=…`；日志里有 `boot gate ok (cand)`、`reused_true=8 written_zero=8 written_positive=0
-reused_false=0`、`dev=0`×4、四个节点同 image id。退出 3：即停并恢复（第 5.2 节），报协调员。
+退出 3：即停并恢复（5.2），报协调员。
 
-### 4.2 套件（T+7 到 T+48，预计 41 分钟，超时线 63 分钟）
+### 4.2 驱动矩阵（T+7 到 T+24，预计 17 分钟，超时线 25 分钟）
 
-**4.2a 启动（detached）**：
+**4.2a 启动（detached）**（`SONARPATH` 是 3.2 核对过的节点内 Sonar 检出；驱动只 import 它）：
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-2-suite-launch.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-2-driver-launch.txt
 cd ~/nvmodels/spark-ds41f
 R=~/rt1219
-[ -e $R/rc/cand-suite.txt ] && { echo "ABORT: $R/rc/cand-suite.txt already exists"; exit 2; }
+[ -e $R/rc/cand-driver.txt ] && { echo "ABORT: $R/rc/cand-driver.txt already exists"; exit 2; }
+SONARPATH=$(ls -d ~/nvmodels/spark-ds41f/.work/sonar/d430736ed3af6821bf131b711add441b155a8d68 2>/dev/null | head -1)
+[ -d "$SONARPATH" ] || { echo "ABORT: no Sonar checkout at the pinned revision"; exit 2; }
+echo "SONARPATH=$SONARPATH"
 date -u +%FT%TZ
-nohup setsid bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh $R cand-suite ./bin/spark --cluster-config config/cluster.json bench --suite ~/rt1219/concurrent-prefill.json --compare none --allow-mismatch --cool-below 60 --cool-timeout 900 --label cand --output ~/rt1219/suites/cand >/dev/null 2>&1 </dev/null &
+nohup setsid bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh $R cand-driver \
+  /opt/homebrew/bin/python3.12 ~/rt1219/cold_driver.py http://127.0.0.1:8000 --sonar-path "$SONARPATH" \
+  --output ~/rt1219/cold --label cand --repeats 3 >/dev/null 2>&1 </dev/null &
 sleep 3; echo "launched $(date -u +%FT%TZ)"
 EOF
 ```
 
 ```sh
-wait_rc cand-suite 380 '~/rt1219/rc/cand-suite.txt' | tee ~/rt1219/4-2-suite-wait.txt
+wait_rc cand-driver 150 '~/rt1219/rc/cand-driver.txt' | tee ~/rt1219/4-2-driver-wait.txt
 ```
 
-**4.2b 套件门**：
+**4.2b 驱动门**：
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-2-suite-gate.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-2-driver-gate.txt
 R=~/rt1219
-cat $R/rc/cand-suite.txt 2>/dev/null || { echo "ABORT: no rc line for cand-suite"; exit 3; }
-tail -8 $R/logs/cand-suite.log | cut -c1-300
-grep -m3 'HALT:' $R/logs/cand-suite.log 2>/dev/null || echo "no HALT line"
-grep -q '^rc=0 ' $R/rc/cand-suite.txt && echo "suite gate ok" || { echo "ABORT: the suite did not end with rc=0"; exit 3; }
-ls ~/rt1219/suites/cand
+cat $R/rc/cand-driver.txt 2>/dev/null || { echo "ABORT: no rc line for cand-driver"; exit 3; }
+tail -12 $R/logs/cand-driver.log | cut -c1-300
+grep -q '^rc=0 ' $R/rc/cand-driver.txt && echo "driver gate ok" || { echo "ABORT: the driver did not end with rc=0"; exit 3; }
+ls ~/rt1219/cold
 EOF
 ```
 
-期望：rc 行 `rc=0 …`；`no HALT line`；`suite gate ok`；`ls` 列出 `c1-ctx-32768.json`、`c2-ctx-32768.json`、
-`c4-ctx-32768.json`、`c8-ctx-32768.json`、`c2-ctx-131072.json`、`c4-ctx-131072.json`、`suite.json`、`conditions.json`。
-`HALT:` 行：**停在那一步等裁定**（escalation），服务保持不动，不重跑。`rc≠0` 无 `HALT:`：先 4.4，再 5.2。
+期望：rc 行 `rc=0`；`driver gate ok`；`ls ~/rt1219/cold` 列出 21 个 `cold-n*-ctx*-r*.json` + `driver-summary.json`。
+日志里校准两点 `in_band=False` 或任何点 `reset_ok=False`：**停在那一步等裁定**（escalation），服务不动，不重跑。
+个别 `failed=[...]`：不停车，4.3 照跑，汇报单列。
 
-### 4.3 analyze（T+48 到 T+49，预计 1 分钟，超时线 3 分钟）
+**SONARPATH 与 python 的说明**：驱动 import 的只有 `sonar.client`、`sonar.load`、`sonar.prompts`（纯客户端，无网络
+外发）。头节点 python3 需 ≥3.10（sonar 目标）；`/opt/homebrew/bin/python3.12` 是 Mac 路径，头节点上用
+`python3`（预检 1.3 记下版本；低于 3.10：停，问协调员）。4.2a 里的解释器行照头节点实际改写成 `python3` 或
+`python3.11`——这一处**允许且只允许**这一处编辑，改完重发前重跑 4.2a 的 `[ -f … ]` 行。
+
+### 4.3 analyze（T+24 到 T+25，预计 1 分钟，超时线 3 分钟）
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-3-analyze.txt
 cd ~/nvmodels/spark-ds41f
-python3 ~/rt1219/analyze.py ~/rt1219/suites/cand </dev/null; echo "analyze rc=$?"
+python3 ~/rt1219/analyze2.py ~/rt1219/cold --calibration </dev/null; echo "analyze rc=$?"
 EOF
 ```
 
-期望：`analyze rc=0`（口径读全）或 `rc=2` + `缺` 清单（**不停车**，把缺清单原样抄进汇报——它说明回执缺什么字段，
-是给协调员的记录）。`python3` 崩 traceback：记下，报协调员，不现场改 analyze.py。
+期望：`rc=0` 每点一行 + 两条校准行；`rc=2` 缺清单原样汇报（不停车）。traceback：记下，报协调员，不现场改 analyze2。
 
 ### 4.4 失败时先抓证据（只在 4.1/4.2 失败后、任何恢复之前执行一次）
 
@@ -451,12 +459,9 @@ grep -m5 -i 'error\|fatal\|KernelNotPrepared' ~/rt1219/failure/*.log 2>/dev/null
 EOF
 ```
 
-期望：四行 `log_lines=`。这一步自身失败只记录，不追加操作（恢复优先）。
+## 5. 核对与恢复（T+25 到 T+28，预计 3 分钟；任何即停条件成立时也是这一节）
 
-## 5. 核对与恢复（T+49 到 T+52，预计 3 分钟；任何即停条件成立时也是这一节）
-
-成功路径：4.1 的启动**就是**生产配置启动，第 5.1 节核对它即可，**不重启**（service 已在生产状态）。失败路径：先 5.2
-（stop → `--replace` 重启）→ 重跑 5.1。**不删任何 `.packed`**：权重没换，启动必须看到 8 行 `reused=True`。
+成功路径：4.1 的启动就是生产启动，5.1 核对即可，**不重启**。失败路径：5.2 → 重跑 5.1。**不删任何 `.packed`**。
 
 ### 5.1 核对当前运行是生产身份
 
@@ -500,11 +505,9 @@ echo "restore verify ok"
 EOF
 ```
 
-期望：每行 `PASS`，`problems=0`，`restore verify ok`，`doctor --live` 通过（`configuration OK` 与本站固定建议）。任何
-`FAIL` 行或退出 6：**先 5.2**（stop → cand-restore 重启）→ 重跑本节；第二次核对这个检查仍不过、或 5.2 自己失败：
-`escalation`，不重试超过一次，不自己反复重启。
+任何 FAIL 或退出 6：先 5.2 → 重跑本节；第二次仍不过：escalation，不重试超过一次。
 
-### 5.2 失败路径的恢复（只在 5.1 核对不过或服务没起来时）
+### 5.2 失败路径的恢复（只在 5.1 不过或服务没起来时）
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/5-2-stop.txt
@@ -533,19 +536,17 @@ EOF
 wait_rc cand-restore 40 '~/rt1219/rc/cand-restore.txt' | tee ~/rt1219/5-2-boot-wait.txt
 ```
 
-期望：`stop rc=0`、四节点 `containers=0 apps=0`、cand-restore 的 rc 行 `rc=0` 且日志 `boot gate ok (cand)`。然后回到 5.1。
-5.2 的 stop 退出 3 或 cand-restore rc≠0：`escalation`，什么都不再启动（服务已停，hold 保持）。
+期望：`rc=0` 且日志 `boot gate ok (cand)`，然后回 5.1。5.2 stop 退出 3 或 cand-restore rc≠0：escalation。
 
-## 6. 收尾（T+52 到 T+55，预计 3 分钟）
+## 6. 收尾（T+28 到 T+31，预计 3 分钟）
 
-1. 2.1 停过 `dsv41-watchdog.service` 的话，现在恢复：
+1. 2.1 停过 watchdog 的话恢复：
 
 ```sh
 ssh -n sparkeb1a 'systemctl --user start dsv41-watchdog.service' </dev/null | tee ~/rt1219/6-watchdog.txt
 ```
 
-2. hold 按 `HOLD_END`（本窗口派工为 `remove`：**先停心跳进程、等它退出，再删文件**，顺序不能反；`keep` 改写 rule 与
-   note、保留 `holder` 与 `since`，心跳继续）：
+2. hold 按 `HOLD_END`（remove：**先停心跳、等它退出，再删文件**；keep 改写 rule/note、心跳继续）：
 
 ```sh
 ssh sparkeb1a "HOLD_END=$HOLD_END bash -s" <<'EOF' | tee ~/rt1219/6-hold.txt
@@ -556,7 +557,7 @@ import datetime, json, pathlib
 path = pathlib.Path.home() / "spark-hold.json"
 hold = json.loads(path.read_text())
 hold["rule"] = "Maintenance: production serves the 1214 weights from config/cluster.json but takes no traffic until the owner says otherwise; no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder."
-hold["note"] = "experiments/2026-12-19-concurrent-prefill/window-brief.md; production restored at " + datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + " after the concurrent-prefill measurement window; hold kept on the owner's instruction"
+hold["note"] = "experiments/2026-12-19-concurrent-prefill/window-brief.md; production restored at " + datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") + " after the concurrent cold-prefill measurement window; hold kept on the owner's instruction"
 path.write_text(json.dumps(hold, indent=2) + "\n")
 print(hold["note"])
 PY
@@ -581,75 +582,71 @@ esac
 EOF
 ```
 
-（对 12-17 任务书 remove 分支的偏离：它 `pkill; sleep 2` 就删文件——心跳循环 60 秒一拍，2 秒后可能还活着。这里按
-12-17 派工的裁定改为最多 70 秒的等待，再 `-9` 兜底，最后才删。）
-
-3. 取回证据（本机到头节点只读取；失败只记录，不是即停条件）：
+3. 取回证据（失败只记录，不是即停条件）：
 
 ```sh
 mkdir -p ~/rt1219/head
-scp -r -q sparkeb1a:rt1219/suites sparkeb1a:rt1219/logs sparkeb1a:rt1219/rc sparkeb1a:rt1219/boot-cand.txt sparkeb1a:rt1219/active-arm.txt sparkeb1a:rt1219/cand-boot.sh sparkeb1a:rt1219/nodes-head.txt sparkeb1a:rt1219/prod-sha.txt ~/rt1219/head/ </dev/null || echo "fetch receipts: not everything was copied"
+scp -r -q sparkeb1a:rt1219/cold sparkeb1a:rt1219/logs sparkeb1a:rt1219/rc sparkeb1a:rt1219/boot-cand.txt sparkeb1a:rt1219/dryrun.txt sparkeb1a:rt1219/active-arm.txt sparkeb1a:rt1219/cand-boot.sh sparkeb1a:rt1219/nodes-head.txt sparkeb1a:rt1219/prod-sha.txt ~/rt1219/head/ </dev/null || echo "fetch receipts: not everything was copied"
 ls ~/rt1219/head
 [ -d ~/rt1219/head/failure ] || scp -r -q sparkeb1a:rt1219/failure ~/rt1219/head/ </dev/null 2>/dev/null || true
 ```
 
-没全拷到：抄那一行，汇报里写明缺了什么，不重试超过一次，不往下追。
-
 ## 7. 预先授权的偏离（之外一律停下问）
 
-- 一次瞬时错误（ssh 断、一次 docker 启动失败、一次 `scp` 失败）可以重跑同一步一次；连续两次失败即停。
-- 生产在 2.3 之前已经停了：不排空、不停产（2.3 的 `RUNNING != true` 分支自己处理），报告后继续。
-- 套件被热保护中止：记未测、不重跑、不加参数，按第 0 节停在那一步等裁定。
-- 时间不够：只按第 0 节硬线规则（测量步骤 left<40 不发；恢复不受限），跳过的步骤在汇报里单列。
-- 不允许：改任何仓库文件；`--change-shape`；`cluster sync`；rsync；在节点上 `git commit`；删 `.packed`；直接
-  `docker build`；重跑失败的启动或套件超过一次；给套件加 4.2a 之外的任何参数；省掉第 5.1 节核对；先删 hold 文件再停
-  `hold.py`；探测 `POST /collective_rpc`。
+- 一次瞬时错误（ssh 断、一次 docker 启动失败、一次 `scp` 失败）可重跑同一步一次；连续两次失败即停。
+- 生产在 2.3 之前已停：不排空、不停产（2.3 的 `RUNNING != true` 分支自己处理），报告后继续。
+- 4.2a 的解释器行按头节点实际 python 改写（4.2b 的说明；仅此一处编辑）。
+- 驱动个别槽 failed、个别重复 TTFT 缺：不停车，`analyze2.py` 照实打，汇报单列。
+- 时间不够：只按第 0 节硬线规则（测量步骤 left<40 不发；恢复不受限），跳过的点在汇报里单列。
+- 不允许：改任何仓库文件；`--change-shape`；`cluster sync`；rsync；节点上 `git commit`；删 `.packed`；改驱动或
+  analyze2 的任何一行（sha256 门会咬）；重跑失败的启动或驱动超过一次；给驱动加 4.2a 之外的任何参数；省掉 5.1；
+  先删 hold 文件再停 `hold.py`；探测 `POST /collective_rpc`。
 
 ## 8. sudo 事实表
 
-**本窗口没有 sudo。** 不删 `.packed`（权重不换），容器由用户 `colin` 起，`doctor` 在用户目录运行。任何一步若看起来绕不开
-sudo：停下问协调员，不自己加。`grep -n 'sudo'` 在本任务书正文里命中的行都是说明（本节与硬规则），**命令行 0 条**；
-离线检查器 `brief_check.py` 逐块断言这个数。
+**本窗口没有 sudo。** 任何一步看起来绕不开 sudo：停下问协调员。`grep -n 'sudo'` 命中的都是说明行，命令行 0 条；
+`brief_check.py` 逐块断言。
 
 ## 9. 时间表（T+0 是开始第 1 步的时刻）
 
 | 步 | 起止 | 预计 | 超时线 | 时长的出处 |
 | --- | --- | --- | --- | --- |
-| 1 预检（别名、只读预检、记生产提交、套件 sha256） | T+0 到 T+3 | 3 min | 8 min | 12-17 实测约 4 分钟，本窗口少了取分支打 bundle |
-| 2 hold 与停产 | T+3 到 T+4 | 1 min | 3 min | 12-17 实测：hold 3 秒，在途门排空后停产约 10 秒 |
-| 3 中继两个文件 | T+4 到 T+5 | 1 min | 3 min | 两个小文件的 scp，秒级 |
-| 4.1 生产配置启动 cand | T+5 到 T+7 | 2 min | 8 min | 12-13 实测启动约 80 秒（Engram 复用）+ 门读数 |
-| 4.2 套件六步 | T+7 到 T+48 | 41 min | 63 min | 计量 1800 秒（6×180 + 2×540）+ 服务器计量开销与冷却 |
-| 4.3 analyze | T+48 到 T+49 | 1 min | 3 min | 纯读六份 JSON |
-| 5 核对（或 5.2 恢复+核对） | T+49 到 T+52 | 3 min | 8 min | 12-13 实测核对 16 秒；5.2 含一次 stop + 启动 80 秒，留余量 |
-| 6 收尾 | T+52 到 T+55 | 3 min | 5 min | hold remove（心跳等待至多 70 秒）与取回证据 |
+| 1 预检 | T+0 到 T+3 | 3 min | 8 min | 与第一轮同（无 bundle 打包） |
+| 2 hold 与停产 | T+3 到 T+4 | 1 min | 3 min | 12-17 实测 hold 3 秒、排空后停产约 10 秒 |
+| 3 中继三个文件 + dry-run 存证 | T+4 到 T+5 | 1 min | 3 min | 三个小文件 scp；dry-run 是纯本地计算 |
+| 4.1 生产配置启动 cand | T+5 到 T+7 | 2 min | 8 min | 12-13 实测启动约 80 秒（Engram 复用） |
+| 4.2 驱动矩阵 7 点×3 重复 | T+7 到 T+24 | 17 min | 25 min | 算式见下 |
+| 4.3 analyze2 | T+24 到 T+25 | 1 min | 3 min | 纯读 JSON |
+| 5 核对（或 5.2 恢复+核对） | T+25 到 T+28 | 3 min | 8 min | 核对 16 秒实测；5.2 含 stop+启动 80 秒，留余量 |
+| 6 收尾 | T+28 到 T+31 | 3 min | 5 min | hold remove（心跳等待至多 70 秒）与取回证据 |
 
-全程预计 **55 分钟**，套件计量部分 **1800 秒（30 分钟）**；硬线默认 **T+81（WINDOW_HARD_MIN＝40.5×2 取整）**：到线仍未
-开始第 5 节就跳到第 5 节；测量步骤开始前 `left < 40` 不发新测量步骤（恢复不受限）。
+**驱动墙钟算式**：文档构建 7 点约 4 s（节点本地 source_text，50 万字符×8 槽最大点）+ 每次重复 = 该点 N×c1TTFT
+（32K: 3.5/7/14/28 s；131K: 13.4/26.8/53.6 s）+ reset 往返约 2 s。全矩阵 ≈ 3×(3.5+7+14+28) + 3×(13.4+26.8+53.6)
+≈ 158 + 281 ≈ 439 s ≈ 7.3 分钟 + 文档 4 s + 前后开销（/v1/models、reset 首次、ssh 内开销）约 2 分钟 ≈ **19 分钟**；
+校准锚带外即停的情形另算（不停在跑点上）。硬线默认 **T+38（19×2 取整）**；派工给定的 WINDOW_HARD_MIN 覆盖它。
+测量步骤 left<40 不发新测量；恢复不受限。
 
 ## 10. 只有窗口能答的清单
 
-- warmup-0 的并发冷预填实测：六个 N×context 点的 aggregate `output_tps.mean` 与 ci95、volley 分离出的 per-stream 与
-  aggregate 并发预填 tok/s、稳态（volley 除外）ttft/tpot/per-user——以及它们与本站 c1 预填率（32K=9,322 t/s、
-  131K=9,789 t/s）和 warmup-60 的 c8-context-131k（183.68 tok/s aggregate、per-user p50 23.71）的关系。
-- warm 缓存跨步复用是否如 `analyze.py` 口径 4 预期：c2/c4/c8-ctx-32768 与 c4-ctx-131072 的 volley 行是否真的近似命中
-  （`first - sent` 小），有无文档被逐出（16 文档 × 131K ≈ 2.1M token > KV 余量的可能）。
-- 套件在四节点上的热与内存表现（`conditions.json`：冷却秒数、热降频、有无 `HALT:`）。
-- hyperflare packed-prefill 的 8.3× 每层 FFN 主张在本站 stacked-vLLM 路径上是否方向成立（本窗口只测基线行为，不测
-  packed 实现；结论供下一轮对照）。
+- 并发冷预填实测：七个点的 per-stream TTFT、max(TTFT)、aggregate、相对本档 c1 的膨胀比（3 重复 + 驱动逐点 JSON）。
+- 两档校准是否落在锚带内（32K 3.5 s / 131K 13.4 s）；带外时口径差在哪（驱动把 measured/anchor/in_band 写进
+  driver-summary.json）。
+- 32K 与 131K 的并发衰减形状差（aggregate 对 N 的曲线），与本站 c1 记录 9,322 / 9,789 t/s 的关系。
+- 驱动请求对 Engram/前缀缓存的影响：点间 reset 之后各点读数是否稳定（3 重复的离散度）。
+- hyperflare packed-prefill 主张的基线读数（本窗口只测串行服务器的并发冷预填基线，不测 packed 实现）。
 
 ## 11. 回执落盘与带回证据
 
 - 本机 `~/rt1219/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-nodes-head`、`1-prod-sha`、`1-kit-sha`、
-  `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay-local`、`3-relay`、`4-1-boot-write`、`4-1-boot-launch`、
-  `4-1-boot-wait`、`4-1-boot-gate`、`4-2-suite-launch`、`4-2-suite-wait`、`4-2-suite-gate`、`4-3-analyze`、
-  `4-4-failure-logs`（仅失败时）、`5-verify`、`5-2-stop`、`5-2-boot-launch`、`5-2-boot-wait`（仅失败时）、`6-watchdog`、
-  `6-hold`；`head/`（取回的回执）。
-- 头节点 `~/rt1219/`：`cand-boot.sh`、`boot-cand.txt`、`active-arm.txt`、`nodes-head.txt`、`prod-sha.txt`、`logs/`、
-  `rc/`（`cand-boot.txt`、`cand-suite.txt`，失败另有 `cand-restore.txt`）、`suites/cand/`（六步 + `suite.json` +
-  `conditions.json`）、`restore-engram.txt`、`restore-stopped.txt`、`verify-nodes.txt`、`failure/`（仅失败时）、
-  `hb.log`（新建心跳时）。
-- 汇报里照抄：四节点别名核对；预检表每项的实际值；1.3b 的 `prod_sha=`；停产前后四节点 `containers=` 与在途读数；
-  3.2 的两行 sha256；4.1 的 `reused_true=…` 行与 `boot gate ok`；4.2 的 rc 行、HALT 有无与 `ls` 清单；4.3 的整段输出
-  （含 `缺` 清单）；5.1 的全部 `PASS/FAIL` 行与 `restore verify ok`；hold 的最终文本；每一步的起止时间与 rc；偏离、
-  跳过和没做的步骤。
+  `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay-local`、`3-relay`、`3-dryrun`、`4-1-boot-write`、
+  `4-1-boot-launch`、`4-1-boot-wait`、`4-1-boot-gate`、`4-2-driver-launch`、`4-2-driver-wait`、`4-2-driver-gate`、
+  `4-3-analyze`、`4-4-failure-logs`（仅失败时）、`5-verify`、`5-2-stop`、`5-2-boot-launch`、`5-2-boot-wait`（仅失败时）、
+  `6-watchdog`、`6-hold`；`head/`（取回的回执）。
+- 头节点 `~/rt1219/`：`cold_driver.py`、`analyze2.py`、`cold-driver-mock-run.txt`、`dryrun.txt`、`boot-cand.txt`、
+  `active-arm.txt`、`nodes-head.txt`、`prod-sha.txt`、`logs/`、`rc/`（`cand-boot.txt`、`cand-driver.txt`，失败另有
+  `cand-restore.txt`）、`cold/`（21 个逐点 JSON + `driver-summary.json`）、`restore-engram.txt`、
+  `restore-stopped.txt`、`verify-nodes.txt`、`failure/`（仅失败时）、`hb.log`（新建心跳时）。
+- 汇报里照抄：四节点别名核对；预检表每项实际值；1.3b 的 `prod_sha=`；停产前后四节点 `containers=` 与在途读数；
+  3.2 的两行 sha256 与 dry-run 的 salt 头清单；4.1 的 `reused_true=…` 与 `boot gate ok`；4.2 的 rc 行、两条校准行、
+  每个 `failed=` 出现；4.3 的整段输出；5.1 的全部 PASS/FAIL 行与 `restore verify ok`；hold 最终文本；每步起止与 rc；
+  偏离、跳过和没做的步骤。

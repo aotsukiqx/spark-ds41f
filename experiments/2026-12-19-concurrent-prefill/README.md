@@ -1,7 +1,8 @@
-# 并发预填测量的离线备件（2026-12-19，item 129 第一段）
+# 并发预填测量的离线备件（2026-12-19，item 129；第二轮起为并发冷预填驱动版）
 
-不碰节点的备件包：一个可直接被 `bin/spark bench --suite` 吃掉的套件、它的窗口任务书、任务书离线检查器、
-回执分析器。测量本身只能在一个窗口里做；这里证明套件能吃、任务书能离线检查、分析器按真实回执字段写。
+不碰节点的备件包。**第一轮**（suite 版）证明了一个能被 `bin/spark bench --suite` 吃掉的套件，但那个套件
+**测不到并发冷预填**——为什么见下节。**第二轮**（驱动版）换成独立驱动 `cold_driver.py`，窗口任务书与离线检查器
+同步改写。测量本身只能在窗口里做；这里证明驱动行为正确（本机 mock 全链路）、任务书能离线检查、分析器只报量到的。
 
 灵感来源：`NVIDIA/hyperflare-inference` `docs/packed-prefill-design.md`（本仓库 `docs/inspiration.md` **没有**该条目；
 已报协调员，本轮不改 docs/）。引用行号（`--depth 50` 克隆，HEAD `e6ec8ebc0601c218cd01148a430903c5cbec4835`）：
@@ -11,129 +12,158 @@
   512 行 6,619.4（12.9）、1,024 行 7,625.4（7.45）。
 - 第 29-35 行：结论（16×64-token 串行 63.2 ms/层 vs 打包 7.63 ms/层＝8.3×；TTFT p95/p99 估计膨胀 3-6×）。
 
-本站自己的锚：c1 预填 32K=9,322 t/s（3.5 s/次）、131K=9,789 t/s（13.4 s/次）；warmup-60 的 c8-context-131k
+本站自己的锚：c1 预填 32K=9,322 t/s（TTFT≈3.5 s/次）、131K=9,789 t/s（TTFT≈13.4 s/次）；warmup-60 的 c8-context-131k
 （12-01 实录，`experiments/2026-12-01-sched-yield-qual/receipts/suites/sched-yield-qual-context-step/cand-context/c8-context-131k.json`）
 aggregate 183.68 tok/s、per-user p50 23.71 tok/s。两文档并发冷预填的实测答案只能来自本站窗口。
 
+## 第一轮的套件为什么不进窗口（协调员核的事实，本轮实读确认）
+
+Sonar `d430736e`（`config/sonar.json` 钉的外部依赖，本轮只读临时克隆逐行核对后即删）：
+
+1. **volley 阶段串行**：closed+context 的 `run` 在发送前逐个预填每份文档（`sonar/load.py:131-141`：`for doc in docs:`
+   一次一个，`extra_body | {"max_tokens": 1, "min_tokens": 1}`）——每份文档的预填在时间轴上**不重叠**，矩阵测的
+   `duration` 窗口里只有已缓存文档的解码。
+2. **salt 复用**：`documents()` 给每份文档生成**一个** salt（`sonar/load.py:109` `uuid.uuid4().hex`，存进 doc 字典），
+   send 阶段每条请求复用它（`sonar/load.py:66` 的调用侧传 `salt=doc["salt"]`）→ 前缀缓存命中，预填被跳过。
+3. **cold 子命令无并发**：`sonar prefill`（`sonar/__main__.py:412-419`）只有 `--sizes/--repeats`，没有并发参数。
+
+所以「N 路同时发冷预填」这件事在任何现成 Sonar 入口里都不存在——协调员裁 (a)：写独立驱动。
+
 ## 文件
 
-- `suites/concurrent-prefill.json` — 六步 run 套件（sha256 `dd38470166fd592a929d20c449e8a36ffe0cd650967e42ff2739fe600eaf496f`）。
-- `window-brief.md` — 一次性 worker 的窗口任务书（照 2026-12-17-prefill-p1a-p2-prep 骨架）。
-- `brief_check.py` — 任务书离线检查器。
-- `analyze.py` — 回执分析器（口径与缺字段写死在文件头注释）。
-- `bench-suite-help.txt` — 渲染实证的输出（`bench --suite <本套件> --help`，105 行）。
+- `cold_driver.py` — **第二轮的主角**：N 路线程一个 Barrier 同时发冷预填请求（sha256
+  `b1fe03c98d43a214f23e1d4e22ccd108cfc38d5de2d3ea383a5dbaaceea518e5`）。设计要点：
+  - **每请求新 `cache_salt`**：调 Sonar 自己的 `payload()`（`load.py:66` 默认路径）但**从不传** `salt`——
+    `salt=None` 让函数内部每次 `uuid.uuid4().hex`；`documents()` 存的 salt 被有意忽略。前缀缓存必然 miss，
+    预填必然发生。`brief_check.py` 用 AST 钉死这一点：驱动里每个 `payload(` 调用的 `salt=` 必须是 `None`，
+    改成 `docs[slot]["salt"]` 的变异会让钉子咬人（mock 实证：salt 复用时整轮 aggregate≈串行率的 N 倍假象、
+    无任何报错——这是静默失败，钉子就是为它存在的）。
+  - **同一时刻起跑**：`threading.Barrier(n)`，8 路实测 skew ≤6.2 ms（本机 mock）。
+  - **max_tokens 1**：`ignore_eos/min_tokens` 同设（`payload` 的 fixed_length 路径），首 token 即止。
+  - **点间与重复间 `POST /reset_prefix_cache`**（`sonar/engine.py:87` 同端点）；reset 失败记 `reset_ok=false`，
+    该读数标暖污染，绝不静默当冷读数。
+  - **c1 校准**：N=1 两档是锚（32K≈3.5 s、131K≈13.4 s，本站实录），锚 ±35% 带外打 `in_band=False`；
+    mock 实证污染会让 c1 翻倍、标志会咬。带外是「停在那一步等裁定」，不自动重跑。
+  - **每点落盘**：`cold-n<N>-ctx<C>-r<R>.json`（per-slot TTFT、salt 头、error、aggregate）+
+    `driver-summary.json`（校准、reset、repeats）。`--dry-run` 发零请求，打印每点 barrier 计划、文档字符数、
+    每槽 fresh salt 头与 body 摘要，存 `cold-driver-dryrun.json`。
+- `analyze2.py` — 只报量到的：per-stream TTFT、max(TTFT)、aggregate（= Σprompt_tokens / max(TTFT)）、
+  重复离散度、相对**本档 c1** 的膨胀比（唯一允许的比值）、failed_slots、reset 污染警告；不推演打包预填收益。
+- `cold-driver-mock-run.txt` — 本机 mock OpenAI SSE 服务器上的全链路证据（见下）。
+- `suites/concurrent-prefill.json` — **第一轮的套件，已废**（sha256 仍是 `dd384701…496f`，字节不变，留作被否记录；
+  本窗口不执行）。
+- `analyze.py` / `bench-suite-help.txt` — 第一轮的回执分析器与渲染实证（保留，未改）。
+- `window-brief.md` — 一次性 worker 的窗口任务书（**第二轮驱动版**；照 2026-12-17 骨架，测量节换成驱动）。
+- `brief_check.py` — 任务书离线检查器（驱动版钉子见下）。
 
-## 矩阵与算式
+## 驱动矩阵与墙钟算式
 
-| id | N | context | warmup | duration | 计量 |
-| --- | --- | --- | --- | --- | --- |
-| c1-ctx-32768 | 1 | 32768 | 0 | 180 | 180 s |
-| c2-ctx-32768 | 2 | 32768 | 0 | 180 | 180 s |
-| c4-ctx-32768 | 4 | 32768 | 0 | 180 | 180 s |
-| c8-ctx-32768 | 8 | 32768 | 0 | 180 | 180 s |
-| c2-ctx-131072 | 2 | 131072 | 0 | 540 | 540 s |
-| c4-ctx-131072 | 4 | 131072 | 0 | 540 | 540 s |
+| N | 32K | 131K |
+| --- | --- | --- |
+| 1 | 校准锚（≈3.5 s/次） | 校准锚（≈13.4 s/次） |
+| 2 | ✓ | ✓ |
+| 4 | ✓ | ✓ |
+| 8 | ✓ | — |
 
-全部 closed + `extra_body {"chat_template_kwargs":{"thinking":false}}`，id 唯一且含 N 和 context。
-计量合计 **1800 秒（30 分钟）**。
+每点 **3 次重复**（驱动默认 `--repeats 3`），每次重复与每个点之间 `/reset_prefix_cache`。
+**墙钟算式（写死）**：每次重复 ≈ N × c1TTFT（32K: 3.5/7/14/28 s；131K: 13.4/26.8/53.6 s）+ reset 往返 ~2 s；
+全矩阵 3×(3.5+7+14+28) + 3×(13.4+26.8+53.6) ≈ 439 s ≈ 7.3 min；加文档构建 ~4 s、/v1/models、首次 reset、
+ssh 开销 ~2 min ≈ **19 分钟**。任务书时间表 31 分钟（含启动/核对/收尾）；**WINDOW_HARD_MIN 默认 38＝19×2 取整**，
+派工给定值覆盖它；测量步骤 left<40 不发新测量，恢复不受限。
 
-**每点 duration 算式（写死）**：`duration ≥ 3 × 该点冷预填最坏估时`，最坏估时按 volley 全串行、c1 实录率算：
-32K 点 3 × (8 × 3.5 s) = 84 s ≤ 180 s；131K 点 3 × (4 × 13.4 s) = 160.8 s ≤ 540 s。180/540 各留 ≥9 个不沾 volley 的
-完整 batch（sonar `run` 默认 10 batches，12-15 回执 `summary.output_tps.n=10`）。
-**WINDOW_HARD_MIN 算式**：套件墙钟估 41 min（计量 30 + 启动 ~2 + 门/analyze ~1 + 冷却与开销 ~7.5）× 2 取整 = **81**；
-硬线行为见任务书第 0 节（测量步骤 left<40 不发新测量；恢复不受限）。
+## 驱动的实证（全部本机、零节点接触）
 
-**warmup: 0 的口径代价（写死，analyze.py 口径 1/3/4）**：计量窗内含并发冷预填 volley，`summary.output_tps.mean` 与
-warmup-60 的同名数字不可直接比；可比的是 volley 分离后的稳态行（analyze.py 从 `request_table.rows` 逐请求重算）与
-volley 本身的 per-stream/aggregate 预填率。文档身份按 `sonar/load.py documents()`（seed = seed*1000 + slot，
-`(context_tokens, slot)` 定内容）：同一 context 档内六步共用同八份/同四份文档，只有每档第一步（c1-ctx-32768、
-c2-ctx-131072）是真冷 volley——口径 4 把这一点写死，后几步的 volley 行若仍大，说明文档被逐出，读数照打印不隐藏。
-
-## 套件能吃的实证（全部本机、零节点接触）
-
-1. `python3 json.load` — OK（6 steps）。
-2. Sonar `suite.load()`（`config/sonar.json` 钉的 revision `d430736e`，本机只读克隆到 /tmp 校对后即删）— OK，
-   `check()` problems 为空；`needs_dev_rpc=False`（六步全 `run`，不需要 dev 臂）；`arguments()` 逐行展开见
-   下（`warmup: 0` 保留为 `--warmup 0`，`extra_body` 展开为 `--extra-body '{"chat_template_kwargs": {"thinking": false}}'`）：
-
-   ```
-   run http://127.0.0.1:8000 --output /tmp/out --label lbl-c1-ctx-32768 --mode closed --concurrency 1 --context 32768 --warmup 0 --duration 180 --extra-body '{"chat_template_kwargs": {"thinking": false}}'
-   ...（六步同形，见 suites 文件；全部六行的展开在会话回执里）
-   ```
-
-3. 渲染检查（不执行 bench）：`git worktree add --detach /tmp/cp-render HEAD` + 从 site-on-main 拷入
-   `config/nodes-switched.local.json`（用完 `git worktree remove --force` + 删目录），然后
+1. **dry-run**（`--dry-run`，发零请求，`/tmp/spark-deny/log` 复位后无新行）：
 
    ```
-   env -i HOME=$HOME PATH=/tmp/spark-deny:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin \
-     /opt/homebrew/bin/python3.12 bin/spark --cluster-config config/cluster.json \
-     bench --suite experiments/2026-12-19-concurrent-prefill/suites/concurrent-prefill.json --help
+   DRY-RUN dryproof: url=http://127.0.0.1:8000 model=dry-run-model repeats=3 max_tokens=1 resets_planned=21
+   point N=1 ctx=32768: 1 threads on one Barrier, request timeout max(900, 32768/500)=900 s, docs chars=[124530]
+     fresh salt per request (first 8 hex, 1 distinct: True): ['ccaf3714']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+     body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=124577
+   point N=4 ctx=32768: 4 threads on one Barrier, ...
+     fresh salt per request (first 8 hex, 4 distinct: True): ['d5d85198', 'bee831be', '9341349f', '1b4a37e0']  ...
+   ...（七个点全打，rc=0；全文在会话回执）
    ```
 
-   rc=0，usage 正常打印（`--suite` 一节认 JSON 文件路径），全文 105 行存 `bench-suite-help.txt`。
-   `config/site.json` 同样拷入（渲染要读站点形状）。
+   每点的 salt 头互不相同 → 每请求新 salt；`resets_planned=21` = 7 点 × 3 重复。
+2. **mock 全链路**（loopback SSE 服务器，`RATE=10000 tps` 共享带宽模型：第 i 个到的请求在 i×tokens/RATE 后出
+   首 token → N 路同时发时 max(TTFT) 背上整轮；原文 `cold-driver-mock-run.txt`）：
 
-## brief_check 结果
+   ```
+   n=1 ctx=32768  r1: max_ttft=3.12 s aggregate=9980 tps skew=0.0    s  （c1 锚 3.5 s, in_band=True）
+   n=2 ctx=32768  r1: max_ttft=6.24 s aggregate=9988 tps skew=0.0008 s
+   n=4 ctx=32768  r1: max_ttft=12.47 s aggregate=9993 tps skew=0.002 s
+   n=8 ctx=32768  r1: max_ttft=24.92 s aggregate=9997 tps skew=0.0036 s
+   n=1 ctx=131072 r1: max_ttft=12.46 s aggregate=9994 tps skew=0.0    s （c1 锚 13.4 s, in_band=True）
+   n=2 ctx=131072 r1: max_ttft=24.92 s aggregate=9996 tps skew=0.003 s
+   n=4 ctx=131072  ： max_ttft=49.82 s aggregate=9998 tps skew=0.0037 s（单独一次干净复测）
+   ```
+
+   **读法（mock 自己的算术，不是节点）**：全串行服务器上 aggregate 对 N 不变（~9990 tps）、max(TTFT) 按 N 堆叠——
+   驱动的数学（Σtokens/max(TTFT)、barrier、reset）如实还原了它；两个 c1 锚 in_band；8 路时 mock 的 listen backlog
+   丢过 2 条连接，驱动照实报 `failed=[…]` 并保留其余 6 路，不崩不编数。**污染对照**：一次两驱动共用一个 mock 的
+   重叠调用读出翻倍的 131K c1，校准标志正确打 `in_band=False`——标志会咬。
+3. **第一轮套件的实证**（历史记录，保留）：json.load、Sonar `suite.load()` 零问题、`needs_dev_rpc=False`、
+   `warmup: 0` 保留为 `--warmup 0`、`bench --suite <路径> --help` 在临时检出（拷入 site node table，用完即删）
+   渲染 rc=0（全文 `bench-suite-help.txt`，105 行）。
+
+## brief_check 结果（驱动版）
 
 ```
 $ /opt/homebrew/bin/python3.12 experiments/2026-12-19-concurrent-prefill/brief_check.py
--- blocks: 28
--- bash -n blocks: 28, heredoc bodies: 16, PY compiled: 3
-... 83 行 PASS ...
--- --apply lines: 3, tee targets: 31, distinct: 31
+-- blocks: 29
+-- bash -n blocks: 29, heredoc bodies: 16, PY compiled: 3
+... 94 行 PASS ...
+-- --apply lines: 3, tee targets: 32, distinct: 32
 -- mutations: 4 attempted on a copy, survivors: 0
 -- stub refusals logged:
 (none)
 ALL CHECKS PASS        # exit 0
 ```
 
-覆盖：每个 ```sh 块与每段 heredoc 正文 `bash -n`（PY 段另过 `py_compile`）；抽出的正文不带 `ssh … 'bash -s'` 头行；
-每条读 stdin 的命令带 `</dev/null`（`<<'EOF'` 型 feeder 靠自身标记排除）；`--apply` 三行全在白名单（stop 两处同形、
-start 一处 `--replace`）；sudo 命令行 0；31 个 `tee` 目标的 stem 全部在任务书第 11 节的回执清单里；四个咬人变异
-（stop 行加 `--change-shape`、doctor 行加 sudo、scp 换 rsync、一个 tee 目标改名出清单）各自在变异副本上让检查器
-非零退出，干净树不受影响（变异跑在 `BRIEF_CHECK_NESTED=1` 子进程里，不递归）；套件六事实（id 形状、warmup 0、
-thinking:false、矩阵形状、计量和 1800、两个 sha256 与工作树文件逐字节一致）；时间表 55/81 与算式句在文。
-变异目标计数按任务书实际钉（stop 行全文出现 2 次：2.3 与 5.2，变异只动第一处并在计数表里写明）。
+覆盖（在前一轮基础上加）：`--apply` 三行仍全在白名单（stop×2 同形 + start `--replace`）；sudo 命令行 0；
+32 个 `tee` 目标的 stem 全在第 11 节清单；4 个咬人变异（`--change-shape`、sudo、rsync、tee 改名出清单）在变异副本上
+各自非零退出；**新增钉子**：AST 解析驱动源码，每个 `payload(` 调用的 `salt=` 必须是 `None`，把 `salt=None` 改成
+`docs[slot]["salt"]` 的变异被同一钉子咬住（防前缀缓存命中让整轮归零且不报错的静默失败）；驱动 sha256
+`b1fe03c9…818e5` 与 `analyze2.py` `189f5f9e…7f39` 在任务书 1.4 与 3.1 两处出现并与工作树逐字节一致；
+barrier/reset/校准锚 3.5/13.4/默认矩阵 7 点/19 分钟与 T+38 各自成钉；废 suite 仍 `dd3847…496f` 字节不变且
+任务书写明「第一轮的…不在本窗口执行」并引 `load.py:131-141`、`load.py:66`。
 
-## 回执字段清单（全部实读，出处见括号）
+## 回执字段清单（驱动版，全部实读）
 
-`<step>.json`（sonar-run/1，12-15 `1214-b1/c8.json` 与 12-01 `cand-context/c8-context-131k.json`）：
-`schema, tool{name,version}, started_utc, label, server{url,model,adapter}, workload{mode, concurrency, rate,
-warmup_s, duration_s, batches, max_tokens, fixed_length, seed, max_inflight, context_tokens, prompts, prompt_count,
-prompts_sha256, extra_body}, summary{requests{sent,failed,rejected,approximate_token_times,foreign,started_in_window},
-output_tps{n,mean,sd,min,max,ci95,ci95_pct,batches[10]}, server{accepted_per_draft,…}, server_batches, inflight_mean,
-requests_per_s, latency{ttft_s, tpot_ms, per_user_tps, e2e_s（各 n/mean/p50/p90/p99）}}, request_table{columns[12],
-window, rows[每请求 12 列：index, prompt, slot, sent, first, last, end, prompt_tokens, completion_tokens, first_tokens,
-chunks, error]}`；context 步另有 `documents`（每 slot 的 tokens/prime_s/prime_error）。
+`cold-n<N>-ctx<C>-r<R>.json`（驱动逐点）：`label, point{n,context}, repeat, started_utc, model, max_tokens_cap,
+barrier_skew_s, max_ttft_s, sum_prompt_tokens, aggregate_tps, per_stream_ttft_s[], per_stream_salt_head[],
+failed_slots[], calibration_anchor_s, records[{slot, salt, ttft_s, prompt_tokens, completion_tokens, error,
+sent, first}]`。TTFT＝`first − sent`（sonar `client.stream_chat` 的单调钟读数）；prompt_tokens 取自流末尾的
+`usage`（`stream_options.include_usage`）。
 
-`suite.json`（sonar-suite/1）：`schema, suite{name,version,description,steps}, suite_sha256, label, corpus, started_utc,
-steps[{id,command,output,exit,seconds}], metadata{identity…}, finished_utc`。
-`conditions.json`：`cooling[{node,start_c,cooled,seconds,final_c,fan_floor,restored}], fan_curve, fan_stop_failures,
-thermal, memory, halted`。`prefill.json`（sonar-prefill/1，参考用）：`workload{sizes,repeats,skipped,extra_body,question},
-`prefill[{size,prompt_tokens,tps{n,mean,sd,min,max,ci95,ci95_pct},samples,failed}], samples`。
+`driver-summary.json`：`label, url, dry_run, started_utc, repeats, matrix, points[{n, context, doc_tokens[],
+reset_ok[], repeats[…], aggregate_tps[], calibration{anchor_s, measured_s, in_band}}], finished_utc`。
 
-**analyze.py 的口径**（编号 1-5，全文在文件头）：1 窗口聚合含 volley、不可比 warmup-60；2 volley＝每槽首条在窗请求，
-per-stream 率＝prompt_tokens/(first−sent)，aggregate＝Σtokens/(max(first)−min(sent))；3 稳态＝rows−volley，
-ttft/tpot/per-user 逐请求重算；4 文档身份与冷档判定；5 参考数从 `--reference`（默认上面那份 12-01 回执）读，不硬编码。
+**口径（analyze2.py 只报这些，不推演）**：per-stream TTFT、max(TTFT)、aggregate＝Σprompt_tokens/max(TTFT)、
+重复离散度、相对**本档 c1**（N=1 同 context 实测均值）的膨胀比 xN、failed_slots、reset 污染警告、校准 in_band。
+膨胀比是本文件唯一允许的比值；「packing 会带来多少收益」这类推演不写。
 
-**缺（回执不携带、分析器只报不编）**：1 无服务器侧预填观测（无 /metrics 快照、无引擎批构成）——packed 行为读不到，
-要引擎日志或 dev-mode engine grid 步（两者都不是 suite args 可表达的）；2 无逐请求缓存命中数（命中只能从
-first−sent 推断）；3 无显式 volley 边界字段（口径 2 推导；某槽首条失败即从 volley 剔除并打印）。
+**第一轮回执字段清单**（analyze.py 用的 sonar-run/1 与 suite/conditions/prefill 字段）保留在 git 历史
+（分支第一轮提交 5637f080d 的 README），此处不重复；驱动版窗口不产那些回执。
 
 ## 没做、没核清单
 
-- 没碰任何节点：ssh/scp/sftp/rsync 四个拒绝桩从会话开始就排在 PATH 最前，全程只执行了解析、克隆、JSON 与 `--help`
-  渲染；桩日志自取证复位后到收工保持为空（原文见下）。`rsync`/`env` 是本 harness 的内建、会话壳里 PATH 打不过它，
-  桩从子进程取证（四命令各 rc=97）。
-- 套件没有对活服务器执行过；`--suite` 认路径与 `run` 参数映射是 CLI/源码级证明，不是端到端执行。
-- `docs/inspiration.md` 没加 hyperflare 条目（硬门禁改 docs/；已口头报协调员，条目内容建议见上）。
-- duration 算式与 WINDOW_HARD_MIN 的 41 min 墙钟估含未实测的冷却/开销余量（~7.5 min）；
-  `WINDOW_HARD_MIN` 默认 81 是本任务书的默认值，派工时以协调员给定为准。
-- 参考数（183.68/23.71、c1 两档）出自 12-01 与站点记录，不是当前生产的重测；对比时要记日期差。
-- analyze.py 的 volley 假设（窗口从 0 起、每槽一条 volley、固定长度请求）没有真实 warmup-0 回执可验——
-  这正是窗口要产出的第一份数据；`analyze rc=2` 的缺清单按任务书 4.3 原样上报。
-- 热保护可在套件中途 HALT（本站无风扇控制的节点的既有行为）；任务书把它定为「停在那一步等裁定」，
-  没有预先授权的重跑。
+- 没碰任何节点：ssh/scp/sftp/rsync 四个拒绝桩从会话开始就排在 PATH 最前，全程只执行了解析、克隆、JSON、
+  dry-run 与本机 mock 往返；桩日志自取证复位后到收工保持为空（原文见下）。`rsync`/`env` 是本 harness 的内建、
+  会话壳里 PATH 打不过它，桩从子进程取证（四命令各 rc=97）。
+- **驱动没有对任何真实 vLLM 端点发过请求**：全部证据来自本机 loopback mock（`127.0.0.1`）。真实端点的
+  `/reset_prefix_cache`、连续 `usage`、TTFT 形状只有窗口能验；mock 的 listen backlog 丢连接行为（8 路时丢 2 条）
+  与真实服务器的拒绝行为不同，窗口读 `failed_slots` 时要先分辨是服务器满载还是网络层丢弃。
+- mock 的共享带宽模型（第 i 个到的请求等 i×tokens/RATE）是**串行服务器**的理想化：真机上并发冷预填的衰减
+  可能远好于/差于 N×堆叠，这正是测量要回答的问题；mock 数字不是预期值，只证明驱动数学正确。
+- 校准锚 3.5/13.4 s 是站点记录（日期早），±35% 带是写死的判定；锚过时要协调员给新锚，不改驱动常量。
+- `WINDOW_HARD_MIN` 默认 38 是本任务书的默认值（19 分钟估含未实测的 ssh/reset 开销），派工以协调员给定为准。
+- `docs/inspiration.md` 没加 hyperflare 条目（硬门禁改 docs/；已报协调员，条目内容建议见上）。
+- 驱动的请求不带 `thinking:false` extra_body（max_tokens 1 的冷预填不需要；如协调员要统一口径，加在 4.2a 的
+  参数里是一行偏离，不改驱动）。
+- 热保护层（bench 的 `--cool-below` 等）不在驱动路径上；驱动直打 API，冷却靠点间 reset 的自然间隙与
+  32K/131K 交替。套件被热 HALT 的情形本窗口不存在（没有 bench 进程）。
 
 ## ssh 桩日志（收工原文，空）
 
