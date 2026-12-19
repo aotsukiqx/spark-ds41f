@@ -202,6 +202,12 @@ def main():
     check("retired suite matrix unchanged",
           sorted((s["args"]["concurrency"], s["args"]["context"]) for s in suite["steps"]) ==
           [(1, 32768), (2, 32768), (2, 131072), (4, 32768), (4, 131072), (8, 32768)])
+    # (c) effective-default pin: the shell assignment WINDOW_HARD_MIN:-45 must appear exactly once and be 45.
+    # This is the value the window actually runs with; the prose T+45 pin does not guard it.
+    _hl = re.findall(r'WINDOW_HARD_MIN:-\s*(\d+)\s*\}', text)
+    check("hard-line default: WINDOW_HARD_MIN:- assignment equals 45 (exactly one)",
+          len(_hl) == 1 and _hl[0] == "45",
+          f"WINDOW_HARD_MIN:- matches={_hl}")
     # (b) gate threshold pin: every "<NN" in the brief must be 25, and there must be >=3 of them
     # (line 66 uses the assignment form `left = WINDOW_HARD_MIN - 已用分钟 < 25`, 599/626 use `left<25`;
     #  the bare `left<` regex would silently miss the assignment form).
