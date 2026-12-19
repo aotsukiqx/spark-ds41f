@@ -17,15 +17,17 @@ N=1 两档是校准锚：32K≈3.5 s、131K≈13.4 s（本站实录），锚 ±3
 max_ttft 按 N 堆叠、skew≤6.2 ms、污染场景正确标 in_band=False、丢槽如实报 failed_slots）。第一轮的
 `suites/concurrent-prefill.json` **不在本窗口执行**（它在，作废原因见上；不删文件——它是被否掉的备件记录）。
 
-**窗口形态**：一次启动（生产配置，与第一轮任务书同款：cand=生产 `config/cluster.json`，`copy31-image-1`
-`sha256:b159c80f…bcd1`、1214 权重、阈值 16,288；`needs_dev_rpc` 不适用——驱动不需要 dev RPC）、驱动跑矩阵、核对、收尾。
-**不构建、不改补丁、不碰权重、不切节点检出**。成功路径恢复=第 5.1 节核对（4.1 的启动就是生产启动）；失败路径 5.2
-stop → `--replace` 重启。**一次启动，不做第二次测量启动**：每点 3 重复自带离散度；第二次启动不增加可判量，省下的
-时间给硬线余量。若协调员要第二次启动，另派一轮同命令换 `--label`。
+**窗口形态**：一次测量启动（dev 臂，拓扑身份与第一轮任务书同款：cand=`config/tp4-switched-eb1a-dev.local.json`——
+`extends config/cluster.json` shape `tp4-switched-eb1a`，唯一改动 `set.environment.VLLM_SERVER_DEV_MODE=1`；
+`/reset_prefix_cache` 是 dev 路由，生产臂没有，12-19 实跑首个 reset 即 404，裁定 C 终止；`copy31-image-1`
+`sha256:b159c80f…bcd1`、1214 权重、阈值 16,288）、驱动跑矩阵、核对、收尾。
+**不构建、不改补丁、不碰权重、不切节点检出**。4.1 的启动是测量臂（dev）：窗口结束前必须经 5.2 回生产
+（5.2 起的是 `config/cluster.json`，dev=0），再 5.1 核对。**一次测量启动，不做第二次测量启动**：每点 3 重复自带
+离散度；第二次启动不增加可判量，省下的时间给硬线余量。若协调员要第二次启动，另派一轮同命令换 `--label`。
 
 **判法**（写死，窗口不现定）：
 1. 启动门（4.1c）：四节点 `running true`、`image spark-ds41f:copy31-image-1`、同 image id（上串）、
-   `profile config/cluster.json`、模型路径 `/hub/DeepSeek-V4.1-Flash-1214`、`dev=0`；Engram 八行 `reused=True` 且
+   `profile config/tp4-switched-eb1a-dev.local.json`、模型路径 `/hub/DeepSeek-V4.1-Flash-1214`、`dev=1`；Engram 八行 `reused=True` 且
    `written_bytes=0`，零行 `reused=False`。任何一条不过：即停并恢复（5.2），报协调员。
 2. 驱动门（4.2c）：`driver rc=0` 且 `driver-summary.json` 落盘；`reset_ok` 全 `True`；校准两点 `in_band=True`。
    `in_band=False`：**停在那一步等裁定**（escalation），服务不动，不重跑（12 月 19 日 mock 实证：污染会让 c1 翻倍、
@@ -322,24 +324,33 @@ E=experiments/2026-12-19-concurrent-prefill
 
 ## 4. 测量启动与驱动矩阵（T+5 到 T+25，预计 20 分钟）
 
-### 4.1 生产配置启动 cand（T+5 到 T+7，预计 2 分钟，超时线 8 分钟）
+### 4.1 dev 臂启动 cand（T+5 到 T+7，预计 2 分钟，超时线 8 分钟）
 
-**4.1a 写启动脚本**（与第一轮任务书同款，写进头节点 `~/rt1219/cand-boot.sh`；5.2 复用）：
+**4.1a 写 dev 臂本地文件与启动脚本**（写进头节点 `~/rt1219/cand-boot.sh`；恢复不用它——5.2.0 另产生产脚本）：
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-1-boot-write.txt
+mkdir -p ~/nvmodels/spark-ds41f/config
+cat > ~/nvmodels/spark-ds41f/config/tp4-switched-eb1a-dev.local.json <<'ARM'
+{
+  "extends": {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"},
+  "set": {"environment": {"VLLM_SERVER_DEV_MODE": "1"}},
+  "notes": "the concurrent cold-prefill measurement arm: the production tp4-switched-eb1a shape with the dev-mode routes mounted (VLLM_SERVER_DEV_MODE=1) so /reset_prefix_cache exists; nothing else differs. Not a release arm; never promoted."
+}
+ARM
+sha256sum ~/nvmodels/spark-ds41f/config/tp4-switched-eb1a-dev.local.json
 cat > ~/rt1219/cand-boot.sh <<'BOOT'
 #!/bin/bash
-# cand boot: production config with --replace, then per-node facts and the boot gate.
+# cand boot: the dev arm (config/tp4-switched-eb1a-dev.local.json) with --replace, then per-node facts and the boot gate.
 # Exit: 97 outside the checkout, the start's own rc when it is not 0, 3 when the gate fails.
 cd ~/nvmodels/spark-ds41f || exit 97
 F=~/rt1219/boot-cand.txt
 date -u +%FT%TZ
-./bin/spark --cluster-config config/cluster.json cluster start --replace --apply </dev/null; src=$?
+./bin/spark --cluster-config config/tp4-switched-eb1a-dev.local.json cluster start --replace --apply </dev/null; src=$?
 echo "start rc=$src"
 date -u +%FT%TZ
 [ "$src" = 0 ] || exit "$src"
-echo "config/cluster.json" > ~/rt1219/active-arm.txt
+echo "config/tp4-switched-eb1a-dev.local.json" > ~/rt1219/active-arm.txt
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "docker inspect spark-ds41f --format 'running {{.State.Running}} image {{.Config.Image}} id {{.Image}} profile {{index .Config.Labels \"spark.cluster-config\"}}'; docker inspect spark-ds41f --format '{{json .Config.Cmd}}' | grep -o '/hub/DeepSeek-V4.1-Flash-[0-9]*' | sort -u; docker inspect spark-ds41f --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -c '^VLLM_SERVER_DEV_MODE=1$' | sed 's/^/dev=/'; docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'" </dev/null
 done > "$F"
@@ -348,8 +359,8 @@ echo "reused_true=$(grep -c 'reused=True' "$F") written_zero=$(grep 'reused=True
 G=0
 [ "$(grep -c 'running true' "$F")" = 4 ] && [ "$(grep -c 'image spark-ds41f:copy31-image-1' "$F")" = 4 ] \
   && [ "$(grep -c 'id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1' "$F")" = 4 ] \
-  && [ "$(grep -c 'profile config/cluster.json' "$F")" = 4 ] \
-  && [ "$(grep -c '/hub/DeepSeek-V4.1-Flash-1214' "$F")" = 4 ] && [ "$(grep -c '^dev=0$' "$F")" = 4 ] \
+  && [ "$(grep -c 'profile config/tp4-switched-eb1a-dev.local.json' "$F")" = 4 ] \
+  && [ "$(grep -c '/hub/DeepSeek-V4.1-Flash-1214' "$F")" = 4 ] && [ "$(grep -c '^dev=1$' "$F")" = 4 ] \
   && [ "$(grep -c 'reused=True' "$F")" = 8 ] && [ "$(grep 'reused=True' "$F" | grep -c 'written_bytes=0 ')" = 8 ] \
   && [ "$(grep -c 'reused=False' "$F")" = 0 ] && G=1
 [ "$G" = 1 ] && echo "boot gate ok (cand)" || { echo "ABORT: boot gate failed"; exit 3; }
@@ -388,6 +399,19 @@ EOF
 ```
 
 退出 3：即停并恢复（5.2），报协调员。
+
+**4.1d reset 路由探测**（本窗口用 dev 臂的全部理由：生产臂没有该路由，12-19 实跑即 404；探测必须 200 才进 4.2）：
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/4-1-devprobe.txt
+date -u +%FT%TZ
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8000/reset_prefix_cache </dev/null); echo "reset_probe=$CODE"
+[ "$CODE" = "200" ] || { echo "ABORT: /reset_prefix_cache returned $CODE (期望 200)；停下问协调员，不自行 best-effort，不自行跳过"; exit 3; }
+echo "reset probe ok"
+EOF
+```
+
+期望：`reset_probe=200`、`reset probe ok`。退出 3：停下问（escalation），服务不动，不重跑。
 
 ### 4.2 驱动矩阵（T+7 到 T+24，预计 17 分钟，超时线 25 分钟）
 
@@ -460,7 +484,8 @@ EOF
 
 ## 5. 核对与恢复（T+25 到 T+28，预计 3 分钟；任何即停条件成立时也是这一节）
 
-成功路径：4.1 的启动就是生产启动，5.1 核对即可，**不重启**。失败路径：5.2 → 重跑 5.1。**不删任何 `.packed`**。
+成功路径：4.1 起的是 dev 臂（测量臂），窗口结束前必须经 5.2 回生产（5.2 起生产 `config/cluster.json`），再 5.1 核对；
+失败路径同样 5.2（先停，再起生产）。**不删任何 `.packed`**。
 
 ### 5.1 核对当前运行是生产身份
 
@@ -506,7 +531,41 @@ EOF
 
 任何 FAIL 或退出 6：先 5.2 → 重跑本节；第二次仍不过：escalation，不重试超过一次。
 
-### 5.2 失败路径的恢复（只在 5.1 不过或服务没起来时）
+### 5.2 恢复生产（成功与失败路径都走：先停，再以生产脚本起回）
+
+### 5.2.0 写生产启动脚本（起 config/cluster.json，不携带 dev；门期望 dev=0 与 4.1 的 dev=1 相对）
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/5-2-prod-boot-write.txt
+cat > ~/rt1219/prod-boot.sh <<'BOOT'
+#!/bin/bash
+# prod boot: production config with --replace, then per-node facts and the boot gate.
+# Exit: 97 outside the checkout, the start's own rc when it is not 0, 3 when the gate fails.
+cd ~/nvmodels/spark-ds41f || exit 97
+F=~/rt1219/boot-prod.txt
+date -u +%FT%TZ
+./bin/spark --cluster-config config/cluster.json cluster start --replace --apply </dev/null; src=$?
+echo "start rc=$src"
+date -u +%FT%TZ
+[ "$src" = 0 ] || exit "$src"
+echo "config/cluster.json" > ~/rt1219/active-arm.txt
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  ssh -n $n "docker inspect spark-ds41f --format 'running {{.State.Running}} image {{.Config.Image}} id {{.Image}} profile {{index .Config.Labels \"spark.cluster-config\"}}'; docker inspect spark-ds41f --format '{{json .Config.Cmd}}' | grep -o '/hub/DeepSeek-V4.1-Flash-[0-9]*' | sort -u; docker inspect spark-ds41f --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -c '^VLLM_SERVER_DEV_MODE=1$' | sed 's/^/dev=/'" </dev/null
+done > "$F"
+cat "$F"
+echo "reused_true=$(grep -c 'reused=True' "$F") written_zero=$(grep 'reused=True' "$F" | grep -c 'written_bytes=0 ') written_positive=$(grep 'reused=True' "$F" | grep -vc 'written_bytes=0 ') reused_false=$(grep -c 'reused=False' "$F")"
+G=0
+[ "$(grep -c 'running true' "$F")" = 4 ] && [ "$(grep -c 'image spark-ds41f:copy31-image-1' "$F")" = 4 ] \
+  && [ "$(grep -c 'id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1' "$F")" = 4 ] \
+  && [ "$(grep -c 'profile config/cluster.json' "$F")" = 4 ] \
+  && [ "$(grep -c '/hub/DeepSeek-V4.1-Flash-1214' "$F")" = 4 ] && [ "$(grep -c '^dev=0$' "$F")" = 4 ] \
+  && [ "$(grep -c 'reused=True' "$F")" = 8 ] && [ "$(grep 'reused=True' "$F" | grep -c 'written_bytes=0 ')" = 8 ] \
+  && [ "$(grep -c 'reused=False' "$F")" = 0 ] && G=1
+[ "$G" = 1 ] && echo "boot gate ok (prod)" || { echo "ABORT: boot gate failed"; exit 3; }
+BOOT
+sha256sum ~/rt1219/prod-boot.sh
+EOF
+```
 
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rt1219/5-2-stop.txt
@@ -526,7 +585,7 @@ cd ~/nvmodels/spark-ds41f
 R=~/rt1219
 [ -e $R/rc/cand-restore.txt ] && { echo "ABORT: $R/rc/cand-restore.txt already exists"; exit 2; }
 date -u +%FT%TZ
-nohup setsid bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh $R cand-restore bash ~/rt1219/cand-boot.sh >/dev/null 2>&1 </dev/null &
+nohup setsid bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh $R cand-restore bash ~/rt1219/prod-boot.sh >/dev/null 2>&1 </dev/null &
 sleep 3; echo "launched $(date -u +%FT%TZ)"
 EOF
 ```
@@ -535,7 +594,7 @@ EOF
 wait_rc cand-restore 40 '~/rt1219/rc/cand-restore.txt' | tee ~/rt1219/5-2-boot-wait.txt
 ```
 
-期望：`rc=0` 且日志 `boot gate ok (cand)`，然后回 5.1。5.2 stop 退出 3 或 cand-restore rc≠0：escalation。
+期望：`rc=0` 且日志 `boot gate ok (prod)`，然后回 5.1。5.2 stop 退出 3 或 cand-restore rc≠0：escalation。
 
 ## 6. 收尾（T+28 到 T+31，预计 3 分钟）
 
@@ -596,6 +655,9 @@ ls ~/rt1219/head
 - 生产在 2.3 之前已停：不排空、不停产（2.3 的 `RUNNING != true` 分支自己处理），报告后继续。
 - 4.2a 的解释器行按头节点实际 python 改写（4.2b 的说明；仅此一处编辑）。
 - 驱动个别槽 failed、个别重复 TTFT 缺：不停车，`analyze2.py` 照实打，汇报单列。
+- dev 臂本地文件 `config/tp4-switched-eb1a-dev.local.json` 按 4.1a heredoc 原样落盘（`*.local.json` 是
+  git-ignored，不脏节点检出）；dev 模式只为挂 dev 路由，引擎参数、权重、镜像与生产完全一致。
+- 4.1d 探测非 200：停下问，不自行 best-effort，不自行跳过，不重跑驱动。
 - 时间不够：只按第 0 节硬线规则（测量步骤 left<25 不发；恢复不受限），跳过的点在汇报里单列。
 - 不允许：改任何仓库文件；`--change-shape`；`cluster sync`；rsync；节点上 `git commit`；删 `.packed`；改驱动或
   analyze2 的任何一行（sha256 门会咬）；重跑失败的启动或驱动超过一次；给驱动加 4.2a 之外的任何参数；省掉 5.1；
@@ -613,7 +675,7 @@ ls ~/rt1219/head
 | 1 预检 | T+0 到 T+3 | 3 min | 8 min | 与第一轮同（无 bundle 打包） |
 | 2 hold 与停产 | T+3 到 T+4 | 1 min | 3 min | 12-17 实测 hold 3 秒、排空后停产约 10 秒 |
 | 3 中继三个文件 + dry-run 存证 | T+4 到 T+5 | 1 min | 3 min | 三个小文件 scp；dry-run 是纯本地计算 |
-| 4.1 生产配置启动 cand | T+5 到 T+7 | 2 min | 8 min | 12-13 实测启动约 80 秒（Engram 复用） |
+| 4.1 dev 臂启动 cand | T+5 到 T+7 | 2 min | 8 min | 12-13 实测启动约 80 秒（Engram 复用） |
 | 4.2 驱动矩阵 7 点×3 重复 | T+7 到 T+24 | 17 min | 25 min | 算式见下 |
 | 4.3 analyze2 | T+24 到 T+25 | 1 min | 3 min | 纯读 JSON |
 | 5 核对（或 5.2 恢复+核对） | T+25 到 T+28 | 3 min | 8 min | 核对 16 秒实测；5.2 含 stop+启动 80 秒，留余量 |
@@ -638,14 +700,15 @@ ls ~/rt1219/head
 
 - 本机 `~/rt1219/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-nodes-head`、`1-prod-sha`、`1-kit-sha`、
   `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay-local`、`3-relay`、`3-dryrun`、`4-1-boot-write`、
-  `4-1-boot-launch`、`4-1-boot-wait`、`4-1-boot-gate`、`4-2-driver-launch`、`4-2-driver-wait`、`4-2-driver-gate`、
-  `4-3-analyze`、`4-4-failure-logs`（仅失败时）、`5-verify`、`5-2-stop`、`5-2-boot-launch`、`5-2-boot-wait`（仅失败时）、
+  `4-1-boot-launch`、`4-1-boot-wait`、`4-1-boot-gate`、`4-1-devprobe`、`4-2-driver-launch`、`4-2-driver-wait`、`4-2-driver-gate`、
+  `4-3-analyze`、`4-4-failure-logs`（仅失败时）、`5-verify`、`5-2-prod-boot-write`、`5-2-stop`、`5-2-boot-launch`、`5-2-boot-wait`（仅失败时）、
   `6-watchdog`、`6-hold`；`head/`（取回的回执）。
-- 头节点 `~/rt1219/`：`cold_driver.py`、`analyze2.py`、`cold-driver-mock-run.txt`、`dryrun.txt`、`boot-cand.txt`、
+- 头节点 `~/rt1219/`：`cold_driver.py`、`analyze2.py`、`cold-driver-mock-run.txt`、`dryrun.txt`、`boot-cand.txt`、`boot-prod.txt`、
   `active-arm.txt`、`nodes-head.txt`、`prod-sha.txt`、`logs/`、`rc/`（`cand-boot.txt`、`cand-driver.txt`，失败另有
   `cand-restore.txt`）、`cold/`（21 个逐点 JSON + `driver-summary.json`）、`restore-engram.txt`、
   `restore-stopped.txt`、`verify-nodes.txt`、`failure/`（仅失败时）、`hb.log`（新建心跳时）。
 - 汇报里照抄：四节点别名核对；预检表每项实际值；1.3b 的 `prod_sha=`；停产前后四节点 `containers=` 与在途读数；
-  3.2 的两行 sha256 与 dry-run 的 salt 头清单；4.1 的 `reused_true=…` 与 `boot gate ok`；4.2 的 rc 行、两条校准行、
+  3.2 的两行 sha256 与 dry-run 的 salt 头清单；4.1 的 `reused_true=…` 与 `boot gate ok`；4.1d 的 `reset_probe=` 行；
+  4.2 的 rc 行、两条校准行、
   每个 `failed=` 出现；4.3 的整段输出；5.1 的全部 PASS/FAIL 行与 `restore verify ok`；hold 最终文本；每步起止与 rc；
   偏离、跳过和没做的步骤。

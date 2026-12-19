@@ -257,6 +257,31 @@ def main():
     check("driver barrier + reset present",
           "threading.Barrier" in driver_src and "reset_prefix_cache" in driver_src
           and "barrier.wait()" in driver_src)
+    # reset-route structure pin (ruling d, 2026-12-19): the production route table has no
+    # /reset_prefix_cache (the 12-19 window died on the first 404), so the brief's 4.1 must boot
+    # the dev arm and prove the route before the driver runs. Four halves, all required:
+    # the 4.1a arm JSON carries "VLLM_SERVER_DEV_MODE": "1", the boot gate expects dev=1 at least
+    # twice (判法 item 1 + the gate's grep), the brief carries the 4.1d probe step
+    # (4-1-devprobe receipt, reset_probe= line), and the driver still calls /reset_prefix_cache.
+    def structure_ok(t: str, driver: str) -> bool:
+        return (len(re.findall(r'"VLLM_SERVER_DEV_MODE":\s*"1"', t)) >= 1
+                and t.count("dev=1") >= 2 and "4-1-devprobe" in t and "reset_probe=" in t
+                and "reset_prefix_cache" in driver)
+    env_hits = len(re.findall(r'"VLLM_SERVER_DEV_MODE":\s*"1"', text))
+    dev1_hits = text.count("dev=1")
+    has_probe = "4-1-devprobe" in text and "reset_probe=" in text
+    check("reset-route structure pin: dev arm env + dev=1 gate + 4.1d probe + driver reset",
+          structure_ok(text, driver_src),
+          f'env={env_hits} dev1={dev1_hits} probe={has_probe} driver={driver_src.count("reset_prefix_cache")}')
+    check("structure pin bites: brief arm env value flipped",
+          not structure_ok(text.replace('"VLLM_SERVER_DEV_MODE": "1"', '"VLLM_SERVER_DEV_MODE": "0"'), driver_src))
+    check("structure pin bites: probe step removed",
+          not structure_ok(text.replace("4-1-devprobe", "4-1-probe-x").replace("reset_probe=", "reset_probe_x="),
+                           driver_src))
+    check("structure pin bites: dev=1 reverted to dev=0",
+          not structure_ok(text.replace("dev=1", "dev=0"), driver_src))
+    check("structure pin bites: driver reset call removed",
+          not structure_ok(text, driver_src.replace("reset_prefix_cache", "reset_prefix_routes_x")))
     flat = driver_src.replace(" ", "")
     check("driver calibration anchors 3.5/13.4 pinned",
           "(1,32768):3.5" in flat and "(1,131072):13.4" in flat)
