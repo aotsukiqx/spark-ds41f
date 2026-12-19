@@ -202,6 +202,13 @@ def main():
     check("retired suite matrix unchanged",
           sorted((s["args"]["concurrency"], s["args"]["context"]) for s in suite["steps"]) ==
           [(1, 32768), (2, 32768), (2, 131072), (4, 32768), (4, 131072), (8, 32768)])
+    # (b) gate threshold pin: every "<NN" in the brief must be 25, and there must be >=3 of them
+    # (line 66 uses the assignment form `left = WINDOW_HARD_MIN - 已用分钟 < 25`, 599/626 use `left<25`;
+    #  the bare `left<` regex would silently miss the assignment form).
+    _gate_hits = re.findall(r'<\s*(\d+)', text)
+    check("gate threshold: every <NN is 25 and appears >=3 times",
+          len(_gate_hits) >= 3 and all(h == "25" for h in _gate_hits),
+          f"<NN matches={_gate_hits}")
     check("retired suite digest still dd3847…496f",
           hashlib.sha256(SUITE.read_bytes()).hexdigest() == SUITE_SHA)
     check("brief retires the suite explicitly", "第一轮的" in text and "不在本窗口执行" in text
