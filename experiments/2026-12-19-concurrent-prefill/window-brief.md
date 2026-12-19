@@ -34,8 +34,7 @@ stop → `--replace` 重启。**一次启动，不做第二次测量启动**：�
 3. 读数（4.3 `analyze2.py`）：per-stream TTFT、aggregate、每点相对本档 c1 的膨胀比；`rc=2` 的缺清单原样汇报。
 
 **派工前提**（给协调员读；缺一条就不派工）：分支 `aotsukiqx/concurrent-prefill-measure` 已推 fork，`WINDOW_SHA` 是它的
-完整 40 位；执行前由协调员确认 hold 在（沿用分支，见 2.2）；业主给定 `WINDOW_HARD_MIN`（本任务书默认 38＝驱动墙钟
-估 19 分钟×2 取整）与 `HOLD_END=remove`（派工已定）。**本窗口没有 sudo**（第 8 节）。
+完整 40 位；执行前由协调员确认 hold 在（沿用分支，见 2.2）；业主给定 `WINDOW_HARD_MIN`（本任务书默认 45＝驱动墙钟 19×2 取整，另留排空、两次 boot 与四节点核对余量）与 `HOLD_END=remove`（派工已定）。**本窗口没有 sudo**（第 8 节）。
 
 **节点与别名**。本机 ssh 配置里的四个 Host：`sparkeb1a`（头节点，hostname `spark-eb1a`，rank 0）、`sparka89f`、
 `spark2fe7`、`spark141e`。本机片段一律 `ssh sparkeb1a 'bash -s' <<'EOF'`。头节点登录 shell 是 zsh：多行远端命令用
@@ -64,7 +63,7 @@ stop → `--replace` 重启。**一次启动，不做第二次测量启动**：�
   3. 驱动 `rc` 不是 0 且不是校准/重置的已知非零情形（4.2c 的两种 escalation 情形之外）；
   4. 任何一步超过第 9 节表里的超时线；
   5. 硬线：到 T+`WINDOW_HARD_MIN` 仍未开始第 5 节，就跳到第 5 节；任何**测量**步骤（4.1/4.2）开始前
-     `left = WINDOW_HARD_MIN - 已用分钟 < 40` 不再发它，跳到第 5 节（**恢复不受此限**）。跳过的步骤在汇报里单列。
+     `left = WINDOW_HARD_MIN - 已用分钟 < 25` 不再发它，跳到第 5 节（**恢复不受此限**）。跳过的步骤在汇报里单列。
 - **停在那一步等裁定**（不发新请求，不恢复；escalation 报协调员）：校准 `in_band=False`；`reset_ok=False`；预检不符。
 - 配额码 1310 / 1308：立即停，不重试，报告重置时间和已经做完的步骤。
 
@@ -72,7 +71,7 @@ stop → `--replace` 重启。**一次启动，不做第二次测量启动**：�
 
 ```sh
 WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/concurrent-prefill-measure 的 tip}"
-WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-38}"
+WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-45}"
 HOLD_END="${HOLD_END:-remove}"
 mkdir -p ~/rt1219
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HOLD_END=$HOLD_END"; } | tee ~/rt1219/0-dispatch.txt
@@ -623,7 +622,7 @@ ls ~/rt1219/head
 **驱动墙钟算式**：文档构建 7 点约 4 s（节点本地 source_text，50 万字符×8 槽最大点）+ 每次重复 = 该点 N×c1TTFT
 （32K: 3.5/7/14/28 s；131K: 13.4/26.8/53.6 s）+ reset 往返约 2 s。全矩阵 ≈ 3×(3.5+7+14+28) + 3×(13.4+26.8+53.6)
 ≈ 158 + 281 ≈ 439 s ≈ 7.3 分钟 + 文档 4 s + 前后开销（/v1/models、reset 首次、ssh 内开销）约 2 分钟 ≈ **19 分钟**；
-校准锚带外即停的情形另算（不停在跑点上）。硬线默认 **T+38（19×2 取整）**；派工给定的 WINDOW_HARD_MIN 覆盖它。
+校准锚带外即停的情形另算（不停在跑点上）。硬线默认 **T+45（19×2 取整加排空/boot/核对余量）**；派工给定的 WINDOW_HARD_MIN 覆盖它。
 测量步骤 left<40 不发新测量；恢复不受限。
 
 ## 10. 只有窗口能答的清单

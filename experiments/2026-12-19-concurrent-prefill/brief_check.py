@@ -13,7 +13,7 @@ usage: python3 experiments/2026-12-19-concurrent-prefill/brief_check.py [BRIEF]
    salt=None so sonar mints a fresh uuid per request (sonar/load.py:66) — the stored-salt mutation of the
    driver source trips the same pin (a reused salt would make every repeat hit the prefix cache and the
    matrix would silently read ~0 prefill); barrier + /reset_prefix_cache present; calibration anchors
-   3.5/13.4; default matrix N{1,2,4,8}x32K + N{1,2,4}x131K; timetable 19 min / hard line 38.
+   3.5/13.4; default matrix N{1,2,4,8}x32K + N{1,2,4}x131K; timetable 19 min / hard line 45.
 4. The retired round-1 suite stays byte-identical to what round 1 shipped (dd3847…496f, warmup 0,
    thinking:false, six-step matrix) and the brief retires it explicitly with the load.py line numbers.
 A refusing ssh, scp, sftp and rsync are first on PATH throughout; every call they refused is listed.
@@ -263,8 +263,8 @@ def main():
     check("cache_salt mutation bites: stored-salt reuse trips the pin",
           mutated_driver != driver_src and len(salt_pin(mutated_driver)) == 1,
           str(salt_pin(mutated_driver)))
-    check("timetable: 19-minute estimate and hard line 38",
-          "≈ **19 分钟**" in text and "T+38" in text and "19×2 取整" in text)
+    check("timetable: 19-minute estimate and hard line 45",
+          "≈ **19 分钟**" in text and "T+45" in text and "19×2 取整加排空/boot/核对余量" in text)
     check("no placeholder angle tokens remain",
           not re.findall(r"<[a-z][\w -]*id>", text) or all(
               t in ("<你的 dispatch id>",) for t in re.findall(r"<[a-z][\w -]*id>", text)),
