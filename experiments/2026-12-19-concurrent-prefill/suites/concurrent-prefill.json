@@ -1,0 +1,103 @@
+{
+  "name": "concurrent-prefill",
+  "version": 1,
+  "description": "Concurrent-prefill throughput matrix for the spark-eb1a site (16 sequences, context 716,800): closed runs at N=1/2/4/8 streams with each stream's own cached ~32,768-token document, plus N=2/4 at ~131,072 tokens. warmup: 0 (a fresh document cache is exactly what the matrix measures); thinking disabled; every id carries its N and context so the six receipts table against config/suites/release-eb1a-context.json's c8-context-131k step (warmup 60) and the site's recorded c1 prefill rates. About 40.5 minutes of metered steps a boot (README has the per-step arithmetic).",
+  "steps": [
+    {
+      "id": "c1-ctx-32768",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 1,
+        "context": 32768,
+        "warmup": 0,
+        "duration": 180,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "c2-ctx-32768",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 2,
+        "context": 32768,
+        "warmup": 0,
+        "duration": 180,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "c4-ctx-32768",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 4,
+        "context": 32768,
+        "warmup": 0,
+        "duration": 180,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "c8-ctx-32768",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 8,
+        "context": 32768,
+        "warmup": 0,
+        "duration": 180,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "c2-ctx-131072",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 2,
+        "context": 131072,
+        "warmup": 0,
+        "duration": 540,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    },
+    {
+      "id": "c4-ctx-131072",
+      "command": "run",
+      "args": {
+        "mode": "closed",
+        "concurrency": 4,
+        "context": 131072,
+        "warmup": 0,
+        "duration": 540,
+        "extra_body": {
+          "chat_template_kwargs": {
+            "thinking": false
+          }
+        }
+      }
+    }
+  ]
+}

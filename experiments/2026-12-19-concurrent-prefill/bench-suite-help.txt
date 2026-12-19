@@ -1,0 +1,105 @@
+usage: spark bench [-h] [--full] [--suite NAME] [--label LABEL]
+                   [--corpus PATH] [--suites SUITES] [--url URL]
+                   [--output DIR] [--compare PATH] [--precision PRECISION]
+                   [--cool-below COOL_BELOW] [--cool-timeout COOL_TIMEOUT]
+                   [--thermal-halt-headroom C|off] [--min-samples MIN_SAMPLES]
+                   [--max-samples MAX_SAMPLES] [--concurrency CONCURRENCY]
+                   [--decode-cases DECODE_CASES]
+                   [--converge-on {tps,step_ms,accepted_per_verified}]
+                   [--prefill-text {filler,novel,source}]
+                   [--sampled-requests SAMPLED_REQUESTS]
+                   [--prefill-sizes PREFILL_SIZES]
+                   [--prefill-repeats PREFILL_REPEATS]
+                   [--prefix-tokens PREFIX_TOKENS]
+                   [--admission-tokens ADMISSION_TOKENS]
+                   [--admission-output-tokens ADMISSION_OUTPUT_TOKENS]
+                   [--admission-force-length] [--tolerance TOLERANCE]
+                   [--seed SEED] [--report PATH] [--allow-mismatch]
+
+options:
+  -h, --help            show this help message and exit
+  --full                every suite, each decode point sampled to --precision
+                        (about 35 minutes); the default is the quality gate
+                        and decode with 3-4 samples (about 6 minutes)
+  --suite NAME          run this Sonar suite (config/suites/<NAME>.json, a
+                        Sonar built-in, or a JSON file) instead of the bench
+                        below, under the same cooling, fan curve, memory and
+                        temperature watch, with the deployment's identity
+                        stored in the run; --output is the run directory
+                        (default results/private/suites/<UTC time>); exits 2
+                        when refused, 1 when a step failed
+  --label LABEL         --suite: the run's name in tables (default: the
+                        suite's)
+  --corpus PATH         --suite: model steps score this earlier model result's
+                        text (the first arm's)
+  --suites SUITES       comma-separated subset of Sonar's matrix suites:
+                        quality, compliance, decode, sampled, prefill, prefix,
+                        admission
+  --url URL             API base URL (default: head node management IP)
+  --output DIR          report directory (default: results/private/bench/<UTC
+                        time>)
+  --compare PATH        reference bench.json, or with --suite a suite run
+                        directory (default: the profile's benchmark_reference,
+                        else manifests/benchmarks/<promoted_baseline>.json
+                        when present; a default measured on another node
+                        count, transport or kernel backend is refused, an
+                        explicit one only warns; 'none' skips the comparison)
+  --precision PRECISION
+                        sample each decode point until its 95% CI is within
+                        this percent of the mean
+  --cool-below COOL_BELOW
+                        pre-run cooling only: before measuring, bring every
+                        node's hottest thermal zone below this many C (default
+                        49), at the maximum dgx-fan-control floor when needed,
+                        then restore its usual fan control; 0 skips pre-run
+                        cooling (does not affect the mid-run thermal halt,
+                        which --thermal-halt-headroom controls)
+  --cool-timeout COOL_TIMEOUT
+                        seconds a node may take to cool before the bench
+                        aborts (default 600)
+  --thermal-halt-headroom C|off
+                        mid-run GPU thermal halt: stop the bench when a GPU's
+                        headroom to its thermal slowdown limit drops to or
+                        below this many C (default 5; 0 halts at the slowdown
+                        limit itself and does not disable the check; 'off'
+                        disables this headroom halt while keeping the 98 C
+                        board ceiling and thermal slowdown recording active)
+  --min-samples MIN_SAMPLES
+                        default 3, or 6 with --full
+  --max-samples MAX_SAMPLES
+                        default 4, or 40 with --full
+  --concurrency CONCURRENCY
+                        comma-separated decode concurrencies (default:
+                        1,2,4,8, plus 16 when --max-num-seqs >= 16)
+  --decode-cases DECODE_CASES
+                        comma-separated decode cases (default prose,code):
+                        Sonar's matrix cases and groups (portable, precision,
+                        distinct); `bin/spark sonar matrix --help` lists them
+  --converge-on {tps,step_ms,accepted_per_verified}
+                        the per-sample metric whose 95% CI must reach
+                        --precision before a decode point stops sampling;
+                        default: the case's choice (step_ms for the precision
+                        group), otherwise tps
+  --prefill-text {filler,novel,source}
+                        cold-prefill prompt text: the repeating filler
+                        (default), random pseudo-words whose Engram rows are
+                        not cached, or real text (Python standard-library
+                        source)
+  --sampled-requests SAMPLED_REQUESTS
+  --prefill-sizes PREFILL_SIZES
+  --prefill-repeats PREFILL_REPEATS
+  --prefix-tokens PREFIX_TOKENS
+  --admission-tokens ADMISSION_TOKENS
+  --admission-output-tokens ADMISSION_OUTPUT_TOKENS
+                        output budget per admission request; increase for
+                        overlapping long prefills
+  --admission-force-length
+                        force the full admission output budget to keep long
+                        contexts active together
+  --tolerance TOLERANCE
+                        fail when a point is significantly slower than the
+                        reference by more than this percent
+  --seed SEED           seed for sample order and prompts
+  --report PATH         summarize an existing bench.json against --compare
+                        instead of measuring
+  --allow-mismatch      benchmark even when doctor --live reports differences
