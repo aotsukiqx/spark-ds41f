@@ -206,9 +206,13 @@ def main():
                 check(f"mutation target occurs {want}x as pinned: {label}", False, f"count={text.count(old)}")
                 survivor += 1
                 continue
-            mpath = STUB_DIR / "mutated-brief.md"
+            # The copy must sit where BRIEF.parent resolves: arm_src reads the arm through
+            # BRIEF.parent.parent.parent, and a copy in a bare temp dir crashes with
+            # FileNotFoundError — a crash masquerading as a bite (caught in round 7).
+            mpath = HERE / "mutated-brief.md"
             mpath.write_text(text.replace(old, new, 1) if want > 1 else text.replace(old, new))
             proc = run_mutation(mpath)
+            mpath.unlink(missing_ok=True)
             check(f"mutation bites: {label}", proc.returncode != 0, f"rc={proc.returncode}")
         print(f"-- mutations: {len(mutations)} attempted, each on its own copy, survivors: {survivor}")
 
