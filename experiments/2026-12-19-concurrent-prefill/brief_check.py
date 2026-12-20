@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -216,6 +217,12 @@ def main():
         ("N6 bites: a remote fetch appears inside the 3.3.2 relay",
          'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;',
          'git fetch -q origin; git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;'),
+        ("N6 bites (E2c): a git pull appears inside the relay",
+         'cd ~/nvmodels/spark-ds41f; git bundle verify',
+         'cd ~/nvmodels/spark-ds41f; git pull -q origin main; git bundle verify'),
+        ("N6 bites (E2d): a remote add appears inside the relay",
+         'set -e; cd ~/nvmodels/spark-ds41f; git bundle verify',
+         'set -e; cd ~/nvmodels/spark-ds41f; git remote add fork https://github.com/aotsukiqx/spark-ds41f.git; git bundle verify'),
         # N7 bites (the head-side forward is deleted): the exactly-once pin fails.
         ("N7 bites: the 3.3.2 head-side forward is deleted",
          'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<\'RELAY\'',
@@ -580,13 +587,57 @@ def main():
     check("N5: 3.3.1 has exactly one bundle create with a refname positive end",
           len(n5_creates) == 1 and n5_creates.count("refs/conc-prefill/head") == 1,
           f"creates={n5_creates}")
-    # N6 (E2): every git fetch inside 3.3 may only target the bundle path. D5's intent
-    # is "no remote on the nodes"; the literal 'fetch fork' pin let a 'fetch -q origin'
-    # slip through (the upstream author's repository, which nothing here may touch).
-    fetch_lines = [l.strip() for l in sec33.splitlines() if 'git fetch' in l]
-    bad_fetch = [l for l in fetch_lines if re.search(r'git fetch\s+[^/]*\b(origin|fork|https?://)', l)]
-    check("N6: every git fetch in 3.3 targets the bundle path only", not bad_fetch,
-          "; ".join(bad_fetch[:2]))
+    # N6 (E2, whitelist form): the 3.3.2 per-node line is the only relay line that runs
+    # git on the nodes. A blacklist (fetch/pull/remote add/…) never converges, so split
+    # the line into command segments (shlex handles the line's own \" and \$(…) escapes)
+    # and require every segment to be one of the sanctioned forms; anything present or
+    # future fails with the offending segment printed.
+    node_line = next((l for l in sec33.splitlines() if 'ssh -n $n' in l and 'git bundle verify' in l), None)
+    def _n6_segments(line):
+        segs, buf = [], []
+        q = False
+        i = 0
+        while i < len(line):
+            ch = line[i]
+            if ch == '\\' and i + 1 < len(line):
+                buf.append(line[i:i + 2])
+                i += 2
+                continue
+            if ch == '"':
+                q = not q
+            if ch == ';' and not q:
+                seg = ''.join(buf).strip()
+                if seg:
+                    segs.append(seg)
+                buf = []
+                i += 1
+                continue
+            buf.append(ch)
+            i += 1
+        if ''.join(buf).strip():
+            segs.append(''.join(buf).strip())
+        return segs
+    n6_bad = []
+    if node_line is None:
+        n6_bad.append('per-node line not found in 3.3.2')
+    else:
+        inner = node_line.split('"')[1] if node_line.count('"') >= 2 else node_line
+        segs = _n6_segments(inner)
+        wl_exact = {'set -e',
+                    'cd ~/nvmodels/spark-ds41f',
+                    'git bundle verify /tmp/conc-prefill.bundle >/dev/null',
+                    'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA',
+                    'git checkout -q --detach \\$WINDOW_SHA'}
+        for seg in segs:
+            if seg in wl_exact or seg.startswith('echo '):
+                continue
+            n6_bad.append(seg)
+        for must in ('git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA',
+                     'git checkout -q --detach \\$WINDOW_SHA'):
+            if not any(s == must for s in segs):
+                n6_bad.append('missing: ' + must)
+    check("N6: the 3.3.2 per-node line's segments are exactly the sanctioned whitelist",
+          not n6_bad, " | ".join(n6_bad[:4]))
     # N7 (E3): the head-side WINDOW_SHA forward must exist exactly once in 3.3.2 and sit
     # before bash -s; its absence is the silent no-op detach that caused abort 7.
     n7 = re.findall(r'ssh sparkeb1a "WINDOW_SHA=\$WINDOW_SHA bash -s"', sec33)
