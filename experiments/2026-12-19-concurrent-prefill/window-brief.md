@@ -677,7 +677,15 @@ EOF
 
 B1（结构性缺陷修复）：5.2.0 的逐节点事实读取带 `docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'`（与 4.1a 的 dev 脚本一致）——门在该文件上数 `reused=True`，不带这一行 `reused_true=0` 对任何 prod boot 恒成立、门永不过（12-19 两次实跑皆如此）。
 
-**B3/B4 desk-run 判据**：改后的门脚本先在本机喂**真实回执**跑过再上节点——B3 用上一轮窗口的真实 `boot-prod.txt`（八条门条件一条不跳、rc 0）；B4 喂 `reused_true=0` 的事实（真实失败回执或从真实回执删 Engram 行）须 rc ≠ 0。判据不满足：停下问协调员，不带病上节点。
+**B3/B4 desk-run 卡**（5.2.0 上节点之前先在本机核过）：抽出的 prod-boot.sh 是 `sed -n '648,672p'`（`head -1`
+`#!/bin/bash`、`tail -1` `[ "$G" = 1 ] …`、`wc -l` 25（**不含收尾的 `BOOT` 行**——收编入范围正是上轮的四次失手之一）、
+`bash -n` rc 0）。desk-run 副本与节点脚本的差异全部在卡片里：
+(a) `cd ~/nvmodels/spark-ds41f || exit 97` 换成 `cd ~/rt1219 || exit 97`；(b) `F=` 换成 `F="${1:-…}"`（回执作参数）；
+(c) Mac 上不能起集群——**删掉「启动与采集」段**（首个 `date -u` 到 `cat "$F"` 的 10 行：spark start、src 门、active-arm、
+for 采集、`done > "$F"`、`cat`）；其余逐字节不动——`reused_true=…` 计数行读 `$F`（现在指向真实回执）与 G 链八条条件
+全部原样。B3 喂上一轮窗口的真实 `boot-prod.txt`（sha256 `d33a4d5849aa…422e0`）：八条门条件一条不跳、rc 0；
+B4 喂**删掉 Engram 行**的同一真实回执（`grep -v 'Engram packed rows'`）：rc ≠ 0。两个回执都留盘。判据不满足：
+停下问协调员，不带病上节点。
 
 ### 5.3 检出回到 PROD_SHA（恢复段；A4）
 
