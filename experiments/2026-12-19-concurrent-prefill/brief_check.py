@@ -209,9 +209,17 @@ def main():
          '  git cat-file -e "$WINDOW_SHA^{commit}" </dev/null || { echo "WINDOW_SHA not in this checkout; not bundling"; return 1; }',
          '  git cat-file -e "$WINDOW_SHA^{commit}" </dev/null || { echo "WINDOW_SHA not in this checkout; not bundling"; return 1; }\n  git fetch fork +refs/heads/concurrent-prefill-measure:refs/conc-prefill/head </dev/null || { echo "fetch fork failed"; return 1; }'),
         # N3 bites (the relay delimiter loses its quotes): the quoted-opener pin fails.
-        ("N3 bites: the 3.3.2 relay delimiter loses its quotes",
+        ("N3 bites: the 3.3.2 relay delimiter loses its quotes (delimiter-only variant)",
          'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<\'RELAY\' | tee ~/rt1219/3-3-relay.txt',
-         'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<RELAY | tee ~/rt1219/3-3-relay.txt'),
+         "ssh sparkeb1a 'WINDOW_SHA=$WINDOW_SHA bash -s' <<RELAY | tee ~/rt1219/3-3-relay.txt"),
+        # N6 bites (a remote fetch returns inside the relay): the bundle-only pin fails.
+        ("N6 bites: a remote fetch appears inside the 3.3.2 relay",
+         'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;',
+         'git fetch -q origin; git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;'),
+        # N7 bites (the head-side forward is deleted): the exactly-once pin fails.
+        ("N7 bites: the 3.3.2 head-side forward is deleted",
+         'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<\'RELAY\'',
+         'ssh sparkeb1a "bash -s" <<\'RELAY\''),
         # N4 bites (the parse's field indexes swap): the field-2 refname pin fails.
         ("N4 bites: the list-heads awk fields swap places",
          'awk \'$2 == "refs/conc-prefill/head" {print $1}\'',
@@ -572,6 +580,18 @@ def main():
     check("N5: 3.3.1 has exactly one bundle create with a refname positive end",
           len(n5_creates) == 1 and n5_creates.count("refs/conc-prefill/head") == 1,
           f"creates={n5_creates}")
+    # N6 (E2): every git fetch inside 3.3 may only target the bundle path. D5's intent
+    # is "no remote on the nodes"; the literal 'fetch fork' pin let a 'fetch -q origin'
+    # slip through (the upstream author's repository, which nothing here may touch).
+    fetch_lines = [l.strip() for l in sec33.splitlines() if 'git fetch' in l]
+    bad_fetch = [l for l in fetch_lines if re.search(r'git fetch\s+[^/]*\b(origin|fork|https?://)', l)]
+    check("N6: every git fetch in 3.3 targets the bundle path only", not bad_fetch,
+          "; ".join(bad_fetch[:2]))
+    # N7 (E3): the head-side WINDOW_SHA forward must exist exactly once in 3.3.2 and sit
+    # before bash -s; its absence is the silent no-op detach that caused abort 7.
+    n7 = re.findall(r'ssh sparkeb1a "WINDOW_SHA=\$WINDOW_SHA bash -s"', sec33)
+    check("N7: the 3.3.2 head-side WINDOW_SHA forward appears exactly once, before bash -s",
+          len(n7) == 1, f"count={len(n7)}")
     # N3 (D3): every heredoc opener in 3.3 carries a quoted delimiter (an unquoted outer
     # delimiter expands \$X on the assembly side before the relay body ships).
     unquoted = [l.strip()[:90] for l in sec33.splitlines() if re.search(r"<<(?!')\S", l)]
