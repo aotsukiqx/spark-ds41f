@@ -1,0 +1,6 @@
+=== R2 --is-ancestor 79bcacbfc -> HEAD (expect rc=1) ===
+rc=1
+=== R2 --is-ancestor HEAD -> 79bcacbfc (expect rc=0) ===
+rc=0
+=== R2 --is-ancestor PROD -> WINDOW (expect rc=0) ===
+rc=0

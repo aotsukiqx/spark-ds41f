@@ -1,0 +1,5 @@
+=== R1 git remote -v ===
+origin	https://github.com/christopherowen/spark-ds41f.git (fetch)
+origin	https://github.com/christopherowen/spark-ds41f.git (push)
+=== R1 git remote get-url origin ===
+https://github.com/christopherowen/spark-ds41f.git

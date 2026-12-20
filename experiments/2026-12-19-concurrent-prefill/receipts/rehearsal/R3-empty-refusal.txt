@@ -1,0 +1,7 @@
+# First R3 attempt on the head node: the brief's literal argv (both ends bare SHAs)
+# refused with 'fatal: Refusing to create empty bundle' (git 2.43, head node, 2026-12-20 10:13).
+# Reproduced identically on the Mac (git 2.56): a range whose positive end is a raw SHA
+# records no refname, so bundle create refuses. Fix: name the positive end with a ref
+# (refs/conc-prefill/head, deleted at close-out). See R3-bundle-create.txt (the retry, rc=0).
+fatal: Refusing to create empty bundle.
+error: could not open '/home/colin/rt1219/rehearsal/w.bundle'

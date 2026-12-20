@@ -1,0 +1,2 @@
+From /home/colin/rt1219/rehearsal/w.bundle
+ * branch              724e8b8a6aee82ad9b06b51bc4754d28af32b869 -> FETCH_HEAD

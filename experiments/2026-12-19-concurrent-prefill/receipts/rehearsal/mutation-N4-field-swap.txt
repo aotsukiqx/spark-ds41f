@@ -1,0 +1,177 @@
+-- refusing stubs first on PATH: ssh, scp, sftp, rsync; stub dir /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/conc-prefill-stubs-7kda6fle, log /var/folders/jr/vyzckwd94x98vy9rvszhf74w0000gn/T/conc-prefill-stubs-7kda6fle/refused.log
+PASS brief has sh blocks
+-- blocks: 35
+PASS bash -n block 1
+PASS bash -n block 2
+PASS bash -n block 3
+PASS bash -n block 4
+PASS bash -n heredoc body (block 4)
+PASS no opener in body (block 4)
+PASS bash -n block 5
+PASS bash -n heredoc body (block 5)
+PASS no opener in body (block 5)
+PASS bash -n block 6
+PASS bash -n block 7
+PASS bash -n block 8
+PASS bash -n block 9
+PASS bash -n heredoc body (block 9)
+PASS py_compile PY heredoc (block 9)
+PASS py_compile PY heredoc (block 9)
+PASS no opener in body (block 9)
+PASS bash -n block 10
+PASS bash -n heredoc body (block 10)
+PASS no opener in body (block 10)
+PASS bash -n block 11
+PASS bash -n block 12
+PASS bash -n heredoc body (block 12)
+PASS no opener in body (block 12)
+PASS bash -n block 13
+PASS bash -n block 14
+PASS bash -n block 15
+PASS bash -n block 16
+PASS bash -n heredoc body (block 16)
+PASS no opener in body (block 16)
+PASS bash -n block 17
+PASS bash -n heredoc body (block 17)
+PASS no opener in body (block 17)
+PASS bash -n block 18
+PASS bash -n heredoc body (block 18)
+PASS no opener in body (block 18)
+PASS bash -n block 19
+PASS bash -n block 20
+PASS bash -n heredoc body (block 20)
+PASS no opener in body (block 20)
+PASS bash -n block 21
+PASS bash -n heredoc body (block 21)
+PASS no opener in body (block 21)
+PASS bash -n block 22
+PASS bash -n heredoc body (block 22)
+PASS no opener in body (block 22)
+PASS bash -n block 23
+PASS bash -n block 24
+PASS bash -n heredoc body (block 24)
+PASS no opener in body (block 24)
+PASS bash -n block 25
+PASS bash -n heredoc body (block 25)
+PASS no opener in body (block 25)
+PASS bash -n block 26
+PASS bash -n heredoc body (block 26)
+PASS no opener in body (block 26)
+PASS bash -n block 27
+PASS bash -n heredoc body (block 27)
+PASS no opener in body (block 27)
+PASS bash -n block 28
+PASS bash -n heredoc body (block 28)
+PASS no opener in body (block 28)
+PASS bash -n block 29
+PASS bash -n heredoc body (block 29)
+PASS no opener in body (block 29)
+PASS bash -n block 30
+PASS bash -n heredoc body (block 30)
+PASS no opener in body (block 30)
+PASS bash -n block 31
+PASS bash -n heredoc body (block 31)
+PASS no opener in body (block 31)
+PASS bash -n block 32
+PASS bash -n block 33
+PASS bash -n block 34
+PASS bash -n heredoc body (block 34)
+PASS py_compile PY heredoc (block 34)
+PASS no opener in body (block 34)
+PASS bash -n block 35
+-- bash -n blocks: 35, heredoc bodies: 20, PY compiled: 3
+PASS every stdin reader carries </dev/null
+PASS sudo command lines = 0
+PASS every --apply line is whitelisted
+PASS --apply present in the brief
+PASS no rsync command lines in any sh block
+PASS every tee target's stem is in the receipt list
+-- --apply lines: 4, tee targets: 40, distinct: 40
+PASS mutation bites: add --change-shape to the suite-boot stop
+PASS mutation bites: add sudo to a doctor line
+PASS mutation bites: rsync the kit instead of scp
+PASS mutation bites: drop a tee target from the manifest
+PASS mutation bites: A1 bites: delete the advance checkout line
+PASS mutation bites: A2 bites: a checkout line lands after 4.1a's arm read
+PASS mutation bites: A2' bites: bare-$ non -q checkout after the arm read
+PASS mutation bites: A3 bites: 4.1a arm path points at a nonexistent file
+PASS mutation bites: A4 bites: delete the restore checkout line
+PASS mutation bites: N1 bites: the 1.3 ancestor gate reverts to the single descend form
+PASS mutation bites: N2 bites: 3.3.1 fetches the fork again
+PASS mutation bites: N3 bites: the 3.3.2 relay delimiter loses its quotes
+FAIL mutation target occurs 1x as pinned: N4 bites: the list-heads awk fields swap places — count=0
+PASS mutation bites: B6 bites: launcher reverts to the in-checkout run-step path
+PASS mutation bites: C2 bites: drop the per-node test -f arm re-test from 3.4
+-- mutations: 15 attempted, each on its own copy, survivors: 1
+PASS retired suite ids unique and carry N and context
+PASS retired suite every step warmup 0
+PASS retired suite every step thinking:false
+PASS retired suite matrix unchanged
+PASS hard-line default: WINDOW_HARD_MIN:- assignment equals 45 (exactly one)
+PASS gate threshold: every <NN is 25 and appears >=3 times
+PASS retired suite digest still dd3847…496f
+PASS brief retires the suite explicitly
+PASS brief pins the driver and analyze2 digests
+PASS working-tree cold_driver.py digest equals the pinned one
+PASS working-tree analyze2.py digest equals the pinned one
+PASS brief carries both pins in its 1.4 and 3.1 blocks
+PASS driver: every payload() call passes salt=None
+PASS driver imports sonar's own client/load
+PASS driver barrier + reset present
+PASS reset-route structure pin: dev arm env + dev=1 gate + 4.1d probe + driver reset
+PASS structure pin bites: brief arm env value flipped
+PASS structure pin bites: probe step removed
+PASS structure pin bites: dev=1 reverted to dev=0
+PASS structure pin bites: driver reset call removed
+PASS driver calibration anchors 3.5/13.4 pinned
+PASS driver default matrix covers N{1,2,4,8}x32K + N{1,2,4}x131K
+PASS brief pins the salt rule in prose
+PASS brief dry-run evidence listed
+PASS cache_salt mutation bites: stored-salt reuse trips the pin
+PASS timetable: 19-minute estimate and hard line 45
+PASS no placeholder angle tokens remain
+PASS brief carries the WINDOW_SHA placeholder (not a hard-coded SHA)
+PASS WINDOW_SHA resolved for the cat-file pin
+PASS A3: the brief's 4.1a arm path is present (parseable from the sha256sum line)
+PASS A3: arm exists in WINDOW_SHA (git cat-file -e)
+PASS A1: brief carries the advance checkout line at $WINDOW_SHA
+PASS A1: brief carries the four-node HEAD check after the advance
+PASS A2: every advance checkout line number < 4.1a's first arm-file read line number
+PASS A2 bites: 4.1a arm-read line is in the brief
+PASS A4: restore section detaches back at $PROD_SHA with a four-node HEAD check
+PASS A4 ordering: restore checkout sits after the cand-restore boot gate prose
+PASS C2: the advance gate aborts exit 3 when a node lacks the arm file
+PASS C3: node-side read-only cat-file of the arm runs inside 3.3.2
+PASS dev arm is a committed file visible to git ls-files
+PASS dev arm is the brief's arm and carries dev-mode
+PASS no ignored *.local.json arm remains in the brief
+PASS arm-rename mutation bites
+PASS B6: no in-checkout run-step path remains in the brief
+PASS B6: every detached launcher uses the relayed ~/rt1219/run-step.sh (exactly 3)
+PASS B6: 1.3 documents run-step ABSENT as expected and 3.1 relays the copy
+PASS D1: stale-receipt isolation line number < first tee line number
+PASS D1: the isolation step is inside the 0.1 block (head.prev + LOCAL-stale prefix)
+PASS D2: every sh block's heredocs balance (scanner)
+PASS D2: prose pins the extraction discipline
+PASS N: sections 1.3 and 3.3 located for the round-8 pins
+PASS N1: --is-ancestor appears exactly twice in 1.3 (both directions)
+PASS N1: the single-direction descend form is gone and the reverse direction is present
+PASS N2: 'fetch fork' occurrences = 0 in the 3.3 segment
+PASS N2: no '+aotsukiqx/' refspec anywhere in the brief
+PASS N2: 3.3.1 builds the thin bundle from a local refname, no remote involved
+PASS N3: every << opener in 3.3 is quoted
+PASS N3: the 3.3.2 relay uses <<'RELAY' with its own closing line
+PASS N4: R3 list-heads receipt is committed next to the brief
+PASS N4: receipt head line is '<WINDOW_SHA> refs/conc-prefill/head'
+PASS N4: the brief carries exactly one awk list-heads program
+FAIL N4: the brief's awk program re-derives WINDOW_SHA from the receipt line — program='$1 == "refs/conc-prefill/head" {print $2}' reparsed=''
+FAIL N4: the brief pins the field-2 refname awk form — program='$1 == "refs/conc-prefill/head" {print $2}'
+PASS B1: prod-boot per-node fact read carries the Engram grep
+PASS B1 bites: dev arm's own 4.1a read keeps its Engram grep
+PASS B2: hold-remove pgrep uses LEFT=${LEFT:-0}, not || echo 0
+-- stub refusals logged:
+(none)
+FAILED: 3
+  - mutation target occurs 1x as pinned: N4 bites: the list-heads awk fields swap places
+  - N4: the brief's awk program re-derives WINDOW_SHA from the receipt line
+  - N4: the brief pins the field-2 refname awk form

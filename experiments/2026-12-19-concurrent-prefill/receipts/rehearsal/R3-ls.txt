@@ -1,0 +1,15 @@
+total 6584
+-rw-rw-r-- 1 colin colin     193 Dec 20 10:21 R0-catfile.txt
+-rw-rw-r-- 1 colin colin     244 Dec 20 10:12 R1-remotes.txt
+-rw-rw-r-- 1 colin colin     183 Dec 20 10:21 R2-mergebase.txt
+-rw-rw-r-- 1 colin colin       0 Dec 20 10:13 R3-bundle-create-1st-empty-refusal.txt
+-rw-rw-r-- 1 colin colin       0 Dec 20 10:26 R3-bundle-create.txt
+-rw-rw-r-- 1 colin colin     312 Dec 20 10:26 R3-bundle-verify.txt
+-rw-rw-r-- 1 colin colin      64 Dec 20 10:13 R3-list-heads.txt
+-rw-rw-r-- 1 colin colin       0 Dec 20 10:37 R3-ls.txt
+-rw-rw-r-- 1 colin colin       0 Dec 20 10:14 R4-fetch-refname.txt
+-rw-rw-r-- 1 colin colin     121 Dec 20 10:14 R4-fetch-sha.txt
+-rw-rw-r-- 1 colin colin      41 Dec 20 10:14 R4-fetchhead-revparse.txt
+-rw-rw-r-- 1 colin colin     812 Dec 20 10:14 R4-ls.txt
+drwxrwxr-x 2 colin colin    4096 Dec 20 10:21 rc
+-rw-rw-r-- 1 colin colin 6701565 Dec 20 10:26 w.bundle

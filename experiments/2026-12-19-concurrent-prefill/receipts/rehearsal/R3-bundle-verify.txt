@@ -1,0 +1,8 @@
+/home/colin/rt1219/rehearsal/w.bundle is okay
+The bundle contains this ref:
+724e8b8a6aee82ad9b06b51bc4754d28af32b869 refs/conc-prefill/head
+The bundle requires these 2 refs:
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a 
+4f3a148a43c6da9e960082f4d6945af03bb871e4 
+The bundle uses this hash algorithm: sha1
+verify rc=0

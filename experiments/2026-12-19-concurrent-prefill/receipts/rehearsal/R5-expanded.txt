@@ -1,0 +1,13 @@
+bundle_w() {
+  git fetch fork +aotsukiqx/concurrent-prefill-measure:refs/conc-prefill/head </dev/null || { echo "fetch fork failed"; return 1; }
+  BH=724e8b8a6aee82ad9b06b51bc4754d28af32b869
+  [ "" = "" ] || { echo "fork tip is , not WINDOW_SHA; not bundling"; git update-ref -d refs/conc-prefill/head; return 1; }
+  [ "0" = 40 ] || { echo "PROD_SHA is not 40 characters; not bundling"; return 1; }
+  git bundle create /tmp/conc-prefill.bundle ".." </dev/null || { echo "bundle create failed"; git update-ref -d refs/conc-prefill/head; return 1; }
+  BLH=724e8b8a6aee82ad9b06b51bc4754d28af32b869
+  [ "" = "" ] || { echo "bundle head is , not WINDOW_SHA"; return 1; }
+  ls -lh /tmp/conc-prefill.bundle
+  git update-ref -d refs/conc-prefill/head
+  echo "bundle ok: .."
+}
+bundle_w | tee ~/rt1219/3-3-bundle-local.txt

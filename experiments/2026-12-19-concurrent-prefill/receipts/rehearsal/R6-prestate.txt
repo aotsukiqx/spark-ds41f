@@ -1,0 +1,10 @@
+# R6 开工前基线（本段开工时在 sparkeb1a ~/nvmodels/spark-ds41f 的只读捕获，2026-12-20 10:0x CST）
+# 来源：本 worker 第一次 ssh 只读发现（R0 之前）；R6-final.txt 与它逐项对照。
+git rev-parse HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+git status --porcelain = (0 lines)
+git remote -v =
+origin	https://github.com/christopherowen/spark-ds41f.git (fetch)
+origin	https://github.com/christopherowen/spark-ds41f.git (push)
+docker ps = spark-ds41f Up (window-4 morning boot; 'Up 24 minutes' at first sighting)
+health = 200
+~/spark-hold.json = absent at start (recorded as-is per handoff §1)

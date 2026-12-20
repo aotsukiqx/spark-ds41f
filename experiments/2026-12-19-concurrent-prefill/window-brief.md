@@ -174,7 +174,7 @@ ZERO=$(grep -c ' dirty=0$' ~/rt1219/nodes-head.txt)
 [ "$ZERO" = 4 ] || { echo "ABORT: nodes with dirty=0: ${ZERO} of 4"; exit 3; }
 SHA=$(awk '{print $2}' ~/rt1219/nodes-head.txt | sort -u)
 [ "$(printf '%s\n' "$SHA" | wc -l | tr -d ' ')" = 1 ] || { echo "ABORT: nodes disagree on HEAD"; exit 4; }
-git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 "$SHA" </dev/null || { echo "ABORT: production HEAD $SHA does not descend from 79bcacbfc"; exit 5; }
+git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 "$SHA" </dev/null || git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor "$SHA" 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 </dev/null || { echo "ABORT: production HEAD $SHA and 79bcacbfc are not on one history"; exit 5; }
 echo "$SHA" > ~/rt1219/prod-sha.txt
 echo "prod_sha=$SHA"
 EOF
@@ -356,44 +356,53 @@ E=experiments/2026-12-19-concurrent-prefill
 
 ## 3.3 节点检出前进到 WINDOW_SHA（T+5 到 T+8，预计 2 分钟，超时线 5 分钟）
 
-**结构**：bundle 在本机 3.3.1 打（薄包 `$PROD_SHA..$WINDOW_SHA`，四节点正停在基线上）、scp 上四节点、每节点
+**结构**：bundle 在本机 3.3.1 打（薄包 `$PROD_SHA..refs/conc-prefill/head`，四节点正停在基线上）、scp 上四节点、每节点
 fetch 后 `git checkout --detach WINDOW_SHA`、再核四节点 HEAD 与臂文件。**A2 钉**：本步完成（四节点 HEAD =
 WINDOW_SHA 全 40 位 + 臂文件在）之前，4.1a 不得读臂文件——4.1a 的臂读取行号必须在 3.4 的核对行之后。
+**第八段演练结论（2026-12-20，真头节点回执在 `receipts/rehearsal/`）**：(a) 3.3.1 不 fetch 任何远端——头节点只有
+`origin`（上游作者仓，不许动），WINDOW_SHA 的对象本检出已有，`git update-ref refs/conc-prefill/head` 后按 refname
+打薄包；(b) 双端裸 SHA 的 `git bundle create A..B` 在 git 2.43/2.56 都报 `Refusing to create empty bundle`（无
+ref 名可记），range 正端必须带 ref 名；(c) 节点侧 `git fetch <bundle> <SHA>` 对该形态 rc=0、`rev-parse FETCH_HEAD`
+= WINDOW_SHA（R4 回执），list-heads 头行是「SHA 空格 ref」单词行，解析按 `$2 == "refs/conc-prefill/head"` 取 `$1`。
 
 ### 3.3.1 本机：取窗口提交、打 bundle（停产之后、前进之前）
 
 ```sh
-bundle_w() {
-  git fetch fork +aotsukiqx/concurrent-prefill-measure:refs/conc-prefill/head </dev/null || { echo "fetch fork failed"; return 1; }
-  BH=$(git rev-parse refs/conc-prefill/head)
-  [ "$BH" = "$WINDOW_SHA" ] || { echo "fork tip is $BH, not WINDOW_SHA; not bundling"; git update-ref -d refs/conc-prefill/head; return 1; }
+window_bundle() {
+  [ "${#WINDOW_SHA}" = 40 ] || { echo "WINDOW_SHA is not 40 characters; not bundling"; return 1; }
   [ "${#PROD_SHA}" = 40 ] || { echo "PROD_SHA is not 40 characters; not bundling"; return 1; }
-  git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..$WINDOW_SHA" </dev/null || { echo "bundle create failed"; git update-ref -d refs/conc-prefill/head; return 1; }
-  BLH=$(git bundle list-heads /tmp/conc-prefill.bundle </dev/null | awk 'NR==1 {print $1}')
-  [ "$BLH" = "$WINDOW_SHA" ] || { echo "bundle head is $BLH, not WINDOW_SHA"; return 1; }
+  git cat-file -e "$WINDOW_SHA^{commit}" </dev/null || { echo "WINDOW_SHA not in this checkout; not bundling"; return 1; }
+  git update-ref refs/conc-prefill/head "$WINDOW_SHA" </dev/null || { echo "update-ref failed"; return 1; }
+  git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..refs/conc-prefill/head" </dev/null || { echo "bundle create failed"; git update-ref -d refs/conc-prefill/head; return 1; }
+  BLH=$(git bundle list-heads /tmp/conc-prefill.bundle </dev/null | awk '$2 == "refs/conc-prefill/head" {print $1}')
+  [ "$BLH" = "$WINDOW_SHA" ] || { echo "bundle head is $BLH, not WINDOW_SHA"; git update-ref -d refs/conc-prefill/head; return 1; }
   ls -lh /tmp/conc-prefill.bundle
   git update-ref -d refs/conc-prefill/head
-  echo "bundle ok: $PROD_SHA..$WINDOW_SHA"
+  echo "bundle ok: $PROD_SHA..refs/conc-prefill/head (= $WINDOW_SHA)"
 }
-bundle_w | tee ~/rt1219/3-3-bundle-local.txt
+window_bundle | tee ~/rt1219/3-3-bundle-local.txt
 ```
 
-期望：`bundle ok`、bundle 头 = WINDOW_SHA、`ls -lh` 一行（薄包，几十 KB）。失败：停，问协调员（生产已停，hold 保持）。
+期望：`bundle ok`、bundle 头（`$2 == "refs/conc-prefill/head"` 行的 `$1`）= WINDOW_SHA、`ls -lh` 一行。失败：停，
+问协调员（生产已停，hold 保持）。本步不 fetch 任何远端（D5：头节点只有 `origin`）；临时 ref 在函数内自删，异常路径
+也删。
 
 ### 3.3.2 bundle 上四节点并逐节点前进检出
 
 ```sh
-ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<'EOF' | tee ~/rt1219/3-3-relay.txt
+ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<'RELAY' | tee ~/rt1219/3-3-relay.txt
 set -e
 for n in spark-141e spark-a89f spark-2fe7; do scp -q /tmp/conc-prefill.bundle $n:/tmp/conc-prefill.bundle </dev/null; done
 date -u +%FT%TZ
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/conc-prefill.bundle >/dev/null; git fetch -q /tmp/conc-prefill.bundle \$WINDOW_SHA; git checkout -q --detach \$WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"; git cat-file -e HEAD:experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json && echo \"\$(hostname) arm-file present\"" </dev/null
 done
-EOF
+RELAY
 ```
 
-期望：四行 `<host>` 40 位 SHA、`dirty=0` + 四行 `<host> arm-file present`（C3 的节点侧 `cat-file`）。
+期望：四行 `<host>` 40 位 SHA、`dirty=0` + 四行 `<host> arm-file present`（C3 的节点侧 `cat-file`）。中继定界符
+`<<'RELAY'` 必须带引号（D3：外层定界符不带引号时，中继正文里的 `\$X` 会在拼装侧先展开一轮）；节点侧 fetch 用 SHA
+形态（第八段 R4 回执：该 bundle 形态下 rc=0）。
 
 ### 3.4 四节点核对（A2/A4 钉：过了这里才许 4.1a；C2）
 

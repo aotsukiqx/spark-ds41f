@@ -1,0 +1,4 @@
+=== R0 cat-file -e (head node, local store, no fetch) ===
+5fce41e4bf66caf445c7f8df6b9cca1741c7f53a yes
+724e8b8a6aee82ad9b06b51bc4754d28af32b869 yes
+79bcacbfc6c59f7f27774a30dab8d9dacf708f76 yes

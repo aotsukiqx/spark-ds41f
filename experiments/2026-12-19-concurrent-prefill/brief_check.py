@@ -16,6 +16,9 @@ usage: python3 experiments/2026-12-19-concurrent-prefill/brief_check.py [BRIEF]
    3.5/13.4; default matrix N{1,2,4,8}x32K + N{1,2,4}x131K; timetable 19 min / hard line 45.
 4. The retired round-1 suite stays byte-identical to what round 1 shipped (dd3847…496f, warmup 0,
    thinking:false, six-step matrix) and the brief retires it explicitly with the load.py line numbers.
+5. Round-8 relay-rehearsal pins (N1-N4): the 1.3 ancestor gate is direction-independent with exactly
+   two --is-ancestor uses, the 3.3 segment fetches no remote, every 3.3 heredoc delimiter is quoted,
+   and the list-heads awk parse matches the committed R3 receipt (fields: SHA then refname).
 A refusing ssh, scp, sftp and rsync are first on PATH throughout; every call they refused is listed.
 Exit 0 when every check holds.
 """
@@ -196,6 +199,23 @@ def main():
         ("A4 bites: delete the restore checkout line",
          "cd ~/nvmodels/spark-ds41f && git checkout -q --detach \\$PROD_SHA && echo \\\"\\$(hostname)",
          "cd ~/nvmodels/spark-ds41f && echo \\\"\\$(hostname)"),
+        # N1 bites (D1 reverts to the one-directional descend form): the two-direction pin
+        # counts --is-ancestor = 1 and fails.
+        ("N1 bites: the 1.3 ancestor gate reverts to the single descend form",
+         'merge-base --is-ancestor 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 "$SHA" </dev/null || git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor "$SHA" 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 </dev/null',
+         'merge-base --is-ancestor 79bcacbfc6c59f7f27774a30dab8d9dacf708f76 "$SHA" </dev/null || { echo "ABORT: production HEAD $SHA does not descend from 79bcacbfc"; exit 5; } ||'),
+        # N2 bites (a remote fetch returns to 3.3.1): the fetch-fork count pin fails.
+        ("N2 bites: 3.3.1 fetches the fork again",
+         '  git cat-file -e "$WINDOW_SHA^{commit}" </dev/null || { echo "WINDOW_SHA not in this checkout; not bundling"; return 1; }',
+         '  git cat-file -e "$WINDOW_SHA^{commit}" </dev/null || { echo "WINDOW_SHA not in this checkout; not bundling"; return 1; }\n  git fetch fork +refs/heads/concurrent-prefill-measure:refs/conc-prefill/head </dev/null || { echo "fetch fork failed"; return 1; }'),
+        # N3 bites (the relay delimiter loses its quotes): the quoted-opener pin fails.
+        ("N3 bites: the 3.3.2 relay delimiter loses its quotes",
+         'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<\'RELAY\' | tee ~/rt1219/3-3-relay.txt',
+         'ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<RELAY | tee ~/rt1219/3-3-relay.txt'),
+        # N4 bites (the parse's field indexes swap): the field-2 refname pin fails.
+        ("N4 bites: the list-heads awk fields swap places",
+         'awk \'$2 == "refs/conc-prefill/head" {print $1}\'',
+         'awk \'$1 == "refs/conc-prefill/head" {print $2}\''),
         # B6 (relay substitution undone): the silent-death path returns.
         ("B6 bites: launcher reverts to the in-checkout run-step path",
          "nohup setsid bash ~/rt1219/run-step.sh $R cand-boot",
@@ -508,6 +528,74 @@ def main():
     check("D2: prose pins the extraction discipline",
           "边界映射" in text and "过语法" in text and "grep '^E='" in text)
 
+    # N1-N4 (round 8, 2026-12-20 relay rehearsal): five defects the relay segment exposed when
+    # run on the real head node (receipts/rehearsal/R0..R6). Each pin carries its own built-in
+    # mutation below; every pre-existing pin is untouched.
+    def _section(text: str, start: str, end: str) -> str:
+        lines = text.splitlines()
+        s = e = None
+        for i, l in enumerate(lines):
+            if s is None and l.startswith(start):
+                s = i
+            elif s is not None and l.startswith(end):
+                e = i
+                break
+        return "\n".join(lines[s:e]) if s is not None and e is not None else ""
+
+    # the D1 gate lives in the 1.3b subsection: the slice runs to 1.4, not to 1.3b
+    sec13 = _section(text, "### 1.3 头节点上的只读预检", "### 1.4")
+    sec33 = _section(text, "## 3.3 节点检出前进", "### 3.4")
+    check("N: sections 1.3 and 3.3 located for the round-8 pins", bool(sec13) and bool(sec33),
+          f"1.3={len(sec13)} chars, 3.3={len(sec33)} chars")
+    WINDOW_SHA_FULL = "724e8b8a6aee82ad9b06b51bc4754d28af32b869"
+    # N1 (D1): the 1.3 ancestor gate is direction-independent — --is-ancestor appears
+    # exactly twice (both directions); the one-directional descend form is gone.
+    n1_hits = sec13.count("--is-ancestor")
+    check("N1: --is-ancestor appears exactly twice in 1.3 (both directions)", n1_hits == 2,
+          f"count={n1_hits}")
+    check("N1: the single-direction descend form is gone and the reverse direction is present",
+          "does not descend from" not in text
+          and '--is-ancestor "$SHA" 79bcacbfc6c59f7f27774a30dab8d9dacf708f76' in sec13,
+          "reverse-direction ancestor check missing")
+    # N2 (D5): the 3.3 segment fetches no remote (the head node has only origin, the
+    # upstream author's repository, which nothing here may touch).
+    check("N2: 'fetch fork' occurrences = 0 in the 3.3 segment", sec33.count("fetch fork") == 0,
+          f"count={sec33.count('fetch fork')}")
+    check("N2: no '+aotsukiqx/' refspec anywhere in the brief", "+aotsukiqx/" not in text,
+          f"count={text.count('+aotsukiqx/')}")
+    check("N2: 3.3.1 builds the thin bundle from a local refname, no remote involved",
+          'git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..refs/conc-prefill/head"' in sec33)
+    # N3 (D3): every heredoc opener in 3.3 carries a quoted delimiter (an unquoted outer
+    # delimiter expands \$X on the assembly side before the relay body ships).
+    unquoted = [l.strip()[:90] for l in sec33.splitlines() if re.search(r"<<(?!')\S", l)]
+    check("N3: every << opener in 3.3 is quoted", not unquoted, "; ".join(unquoted[:3]))
+    check("N3: the 3.3.2 relay uses <<'RELAY' with its own closing line",
+          "<<'RELAY'" in sec33 and re.search(r"^RELAY\s*$", sec33, re.M) is not None)
+    # N4 (D4): the list-heads parse matches the real receipt. The real head-node output is a
+    # one-line-per-ref two-column form ("<SHA> <refname>"); the brief's awk reads field 2 as
+    # the refname and prints field 1. The receipt's first line re-parsed by that program must
+    # be WINDOW_SHA.
+    receipt = HERE / "receipts" / "rehearsal" / "R3-list-heads.txt"
+    check("N4: R3 list-heads receipt is committed next to the brief", receipt.exists(), str(receipt))
+    if receipt.exists():
+        first = receipt.read_text().strip().splitlines()[0]
+        fields = first.split()
+        check("N4: receipt head line is '<WINDOW_SHA> refs/conc-prefill/head'",
+              len(fields) == 2 and fields[1] == "refs/conc-prefill/head"
+              and fields[0] == WINDOW_SHA_FULL, f"line={first[:80]}")
+        # extract the awk program THE BRIEF carries and re-parse the receipt line with it:
+        # a swapped field index (the D4 class of mistake) fails here even if the literal form
+        # still matches, and any program that does not re-derive WINDOW_SHA fails too.
+        bm = re.search(r"awk '([^']*)'", sec33)
+        check("N4: the brief carries exactly one awk list-heads program", bm is not None)
+        if bm:
+            reparsed = subprocess.run(["awk", bm.group(1)], input=first, text=True,
+                                      capture_output=True).stdout.strip()
+            check("N4: the brief's awk program re-derives WINDOW_SHA from the receipt line",
+                  reparsed == WINDOW_SHA_FULL, f"program={bm.group(1)!r} reparsed={reparsed!r}")
+            check("N4: the brief pins the field-2 refname awk form",
+                  '$2 == "refs/conc-prefill/head"' in bm.group(1)
+                  and "{print $1}" in bm.group(1), f"program={bm.group(1)!r}")
     # B1/B2 (round 7): the prod boot gate reads the Engram lines it counts (the structural
     # defect that made reused_true=0 for ANY prod boot), and the hold-remove pgrep idiom no
     # longer appends a second 0 (`|| echo 0` yields "0\n0" when nothing matches).

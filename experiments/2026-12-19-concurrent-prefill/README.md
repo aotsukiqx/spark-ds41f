@@ -165,6 +165,86 @@ reset_ok[], repeats[…], aggregate_tps[], calibration{anchor_s, measured_s, in_
 - 热保护层（bench 的 `--cool-below` 等）不在驱动路径上；驱动直打 API，冷却靠点间 reset 的自然间隙与
   32K/131K 交替。套件被热 HALT 的情形本窗口不存在（没有 bench 进程）。
 
+## 第八段：中继段真节点演练（2026-12-20，不停产；大都督 handoff msg_c819a4deb1c3 承接）
+
+七段备件全是静态核对；本段把中继段放到**真头节点**上只读跑了一遍（`sparkeb1a` 的
+`~/nvmodels/spark-ds41f`，检出停在 5fce41e4，origin=上游作者仓全程未 fetch）。回执在
+`receipts/rehearsal/`（每条命令 `set -o pipefail` + tee 同名 .txt + rc/rc/<name>.txt），五缺陷 D1–D5
+（源：大都督移交 §2）逐条落实，`brief_check.py` 加 N1–N4 钉（基线 166 PASS；既有 151 条钉一字未动）。
+
+### 演练先回答了任务书没写的问题：D2 的 refspec、D4 的字段、D1 的方向
+
+- **R3 第一次尝试（任务书字面 argv，双端裸 SHA）**：`git bundle create … 5fce41e4..724e8b8a` 在头节点
+  git 2.43 直接 `fatal: Refusing to create empty bundle`——range 正端没有 ref 名可写进 bundle 头。Mac 侧
+  git 2.56 同 argv 同 refusal，是 git 行为不是版本差异。修法：`update-ref refs/conc-prefill/head` 后按
+  refname 打包（`$PROD_SHA..refs/conc-prefill/head`），收工 `update-ref -d` 删除。**D2 的 refspec 由此顺带
+  确定为 `+refs/heads/<名>:refs/conc-prefill/head`，而 `aotsukiqx/` 前缀形态是网页显示前缀，不是 ref**。
+- **R4**：`git fetch <bundle> <SHA>` 对该形态 rc=0、`rev-parse FETCH_HEAD`=WINDOW_SHA（不 checkout）。**D4
+  的解析形态由此钉**：list-heads 头行是「SHA 空格 ref」单词行，原 awk `NR==1 {print $1}` 碰巧对，但按真实
+  输出应写成 `awk '$2 == "refs/conc-prefill/head" {print $1}'`，检查器把回执行喂给任务书里的 awk 重解析，
+  字段对不上就 FAIL。
+- **R2（D1 的真节点证明）**：`--is-ancestor 79bcacbfc→HEAD` rc=**1**、反向 rc=**0**——单方向门在真节点必
+  ABORT。改法照移交：两方向都跑，任一 rc=0 即同一条历史（1.3b 行 177），1.3+1.3b 内 `--is-ancestor` 恰 2 次。
+- **R0**：三 SHA（5fce41e4 / 724e8b8a / 79bcacbfc）`cat-file -e` 全 yes，头节点对象库无需任何 fetch——**D5
+  成立**：3.3.1 改为 `update-ref` + refname 打包，0 个远端 fetch（检查器钉 3.3 段 `fetch fork`=0、无
+  `+aotsukiqx/`）。
+- **R5（D3 展开证据，Mac 侧）**：把**改前**的 3.3.1 块经未加引号定界符展开，得到
+  `git bundle create /tmp/conc-prefill.bundle ".."` 与 `bundle ok: ..`——变量在拼装侧就空了，且这一形态还把
+  `$(git rev-parse …)`、`$(git bundle list-heads …)` 在 Mac 侧**提前执行**。改后（带引号定界符）正文原样
+  到达。两份并排：`receipts/rehearsal/R5-expanded.txt` / `R5-quoted.txt`（驱动器把「本机→头节点」的一跳用
+  `headnode() { cat; }` 显形，正文逐字节落盘）。修后的 3.3.2 用 `<<'RELAY'`（N3 钉：3.3 段每个 `<<` 定界符
+  必须带引号）。
+- **R6（收工）**：头节点 `status --porcelain` 0 行、HEAD=5fce41e4、remote 仅 origin、`docker ps` 只有
+  `spark-ds41f Up`、health 200、`~/spark-hold.json` **absent**（开工即无，如实记）、本段建的
+  `refs/conc-prefill/head` 已删。全程不停产：生产容器 `spark-ds41f` 从开工到收工持续 Up（R6 显示 Up 51 分钟）。
+- **检查器**：基线 **166 PASS / 0 FAIL**（`receipts/rehearsal/baseline-ALL-PASS.txt`，`ALL CHECKS PASS`，
+  rc=0）；每条新钉的内置变异与外部变异（变异副本放任务书旁、跑完即删）全部咬人：
+
+| 钉 | 外部变异回执（FAIL 行原文） |
+|---|---|
+| N1 | `FAIL N1: --is-ancestor appears exactly twice in 1.3 (both directions) — count=1` |
+| N2 | `FAIL N2: 'fetch fork' occurrences = 0 in the 3.3 segment — count=2` |
+| N3 | `FAIL N3: every << opener in 3.3 is quoted — ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA bash -s" <<RELAY \| tee ~/rt1219/3-3-relay.txt` |
+| N4 | `FAIL N4: the brief's awk program re-derives WINDOW_SHA from the receipt line — program='$1 == "refs/conc-prefill/head" {print $2}' reparsed=''` |
+
+### R5 并排（改前形态的展开 vs 改后形态的到达文本，关键行）
+
+```diff
+--- R5-expanded.txt（未引定界符：拼装侧展开）
++++ R5-quoted.txt（带引号定界符：正文原样到达）
+@@ -3,6 +3,6 @@
+-  BH=724e8b8a6aee82ad9b06b51bc4754d28af32b869        ← $(git rev-parse …) 在 Mac 侧提前执行
+-  [ "" = "" ] || { echo "fork tip is , not WINDOW_SHA; …
+-  [ "0" = 40 ] || { echo "PROD_SHA is not 40 characters; …
+-  git bundle create /tmp/conc-prefill.bundle ".." </dev/null || …
++  BH=$(git rev-parse refs/conc-prefill/head)
++  [ "$BH" = "$WINDOW_SHA" ] || { …
++  [ "${#PROD_SHA}" = 40 ] || { …
++  git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..$WINDOW_SHA" </dev/null || …
+```
+
+### R6 两份并排（「与开工前逐字 diff 空」的证据链）
+
+```diff
+--- 开工前（本 worker 开工时捕获，sparkeb1a ~/nvmodels/spark-ds41f）
++++ R6-final.txt（收工，2026-12-20 10:37 CST）
+@@ -1,3 +0,0 @@
+-git rev-parse HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+-git status --porcelain = (0 行)
+-git remote = origin …（唯一 remote）
+@@ -0,0 +1,7 @@
++porcelain_lines=0
++HEAD = 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
++remote: origin only, URL 未变
++docker ps: spark-ds41f Up 51 minutes
++health: 200
++hold file: absent（开工即无）
++refs/conc-prefill: 0（本段建的已删）
+```
+
+（R6 的正文回执是 `R6-final.txt` 全文；上面的并排是「开工前」与「收工」两份状态的并排，开工前快照落在
+`R6-prestate.txt`——本段开工时的只读捕获。）
+
 ## ssh 桩日志（收工原文，空）
 
 ```
