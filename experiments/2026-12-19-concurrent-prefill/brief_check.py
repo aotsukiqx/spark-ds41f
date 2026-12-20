@@ -565,6 +565,13 @@ def main():
           f"count={text.count('+aotsukiqx/')}")
     check("N2: 3.3.1 builds the thin bundle from a local refname, no remote involved",
           'git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..refs/conc-prefill/head"' in sec33)
+    # N5: the bundle's positive end must be the refname (a raw-SHA positive end is refused
+    # by git 2.43 and 2.56 alike, and a SHA-range form means the pin no longer reads what
+    # the window runs). Exactly one create line, refname positive, no SHA-range form.
+    n5_creates = re.findall(r'git bundle create \S+ "\$PROD_SHA\.\.(\$WINDOW_SHA|refs/conc-prefill/head)"', sec33)
+    check("N5: 3.3.1 has exactly one bundle create with a refname positive end",
+          len(n5_creates) == 1 and n5_creates.count("refs/conc-prefill/head") == 1,
+          f"creates={n5_creates}")
     # N3 (D3): every heredoc opener in 3.3 carries a quoted delimiter (an unquoted outer
     # delimiter expands \$X on the assembly side before the relay body ships).
     unquoted = [l.strip()[:90] for l in sec33.splitlines() if re.search(r"<<(?!')\S", l)]
