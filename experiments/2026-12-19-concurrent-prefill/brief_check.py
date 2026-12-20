@@ -23,6 +23,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -85,6 +86,7 @@ def heredoc_bodies(block: str):
 def main():
     for name in STUBS:
         stub_path(name)
+    print(f"-- refusing stubs first on PATH: {', '.join(STUBS)}; stub dir {STUB_DIR}, log {STUB_LOG}")
     text = BRIEF.read_text()
     blocks = re.findall(r"```sh\n(.*?)\n```", text, re.S)
     check("brief has sh blocks", len(blocks) >= 20, f"only {len(blocks)} blocks")
@@ -139,6 +141,8 @@ def main():
     bad_applies = [(i, ln) for i, ln in applies if not any(ln.endswith(w) or ln == w for w in APPLY_WHITELIST)]
     check("every --apply line is whitelisted", not bad_applies, str(bad_applies[:4]))
     check("--apply present in the brief", len(applies) >= 3, str(len(applies)))
+    rsync_lines = [l.strip()[:90] for b in blocks for l in b.splitlines() if re.match(r"\s*rsync\s", l)]
+    check("no rsync command lines in any sh block", not rsync_lines, str(rsync_lines[:3]))
     raw = set(re.findall(r"`?([\w.-]+)`?", re.search(r"## 11\..*?$", text, re.S).group(0)))
     listed = raw | {name[:-4] for name in raw if name.endswith(".txt")}
     stray = sorted(t for t in set(tee_targets)
@@ -146,14 +150,9 @@ def main():
     check("every tee target's stem is in the receipt list", not stray, str(stray))
     print(f"-- --apply lines: {len(applies)}, tee targets: {len(tee_targets)}, distinct: {len(set(tee_targets))}")
 
-    # --- mutations must bite (run on a copy; the clean tree stays untouched)
-    if os.environ.get("BRIEF_CHECK_NESTED"):
-        # a mutation sub-run: stop here, everything above already ran
-        if FAILED:
-            print(f"FAILED: {len(FAILED)}")
-            return 1
-        print("ALL CHECKS PASS")
-        return 0
+    # --- mutations must bite (run on a copy; the clean tree stays untouched). Sub-runs execute
+    # EVERY check (the guard only suppresses their own mutation loop), so a mutation bites at
+    # whichever pin it defeats — including the round-7 line-number/count pins.
     mutations = [
         ("add --change-shape to the suite-boot stop", "./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel </dev/null; echo \"stop rc=$?\"",
          "./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel --change-shape </dev/null; echo \"stop rc=$?\""),
@@ -163,33 +162,55 @@ def main():
          "rsync $E/cold_driver.py $E/analyze2.py $E/cold-driver-mock-run.txt sparkeb1a:rt1219/"),
         ("drop a tee target from the manifest", "| tee ~/rt1219/3-relay-local.txt",
          "| tee ~/rt1219/RELAY-LOCAL.txt"),
+        # A1 (delete the advance checkout line): the C2 gate then sees nodes still at PROD_SHA.
+        ("A1 bites: delete the advance checkout line",
+         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; git checkout -q --detach \\$WINDOW_SHA; echo \\\"\\$(hostname)",
+         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; echo \\\"\\$(hostname)"),
+        # A2 (move the checkout AFTER 4.1a's arm read): the A2 line-number pin must fail.
+        ("A2 bites: move the advance checkout after 4.1a's arm read",
+         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; git checkout -q --detach \\$WINDOW_SHA; echo \\\"\\$(hostname) \\$(git rev-parse HEAD </dev/null) dirty=",
+         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; echo \\\"\\$(hostname) \\$(git rev-parse HEAD </dev/null) dirty="),
+        # A3 (point 4.1a's arm path at a file that does not exist in WINDOW_SHA): the cat-file pin fails.
+        ("A3 bites: 4.1a arm path points at a nonexistent file",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev-NOPE.json"),
+        # A4 (delete the restore checkout): the restore pin must fail.
+        ("A4 bites: delete the restore checkout line",
+         "cd ~/nvmodels/spark-ds41f && git checkout -q --detach \\$PROD_SHA && echo \\\"\\$(hostname)",
+         "cd ~/nvmodels/spark-ds41f && echo \\\"\\$(hostname)"),
+        # B6 (relay substitution undone): the silent-death path returns.
+        ("B6 bites: launcher reverts to the in-checkout run-step path",
+         "nohup setsid bash ~/rt1219/run-step.sh $R cand-boot",
+         "nohup setsid bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh $R cand-boot"),
+        # C2 (arm-presence re-test dropped from the gate): the C2 pin must fail.
+        ("C2 bites: drop the per-node test -f arm re-test from 3.4",
+         "test -f ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json && echo \\\"\\$(hostname) arm present\\\" || echo \\\"\\$(hostname) arm ABSENT\\\"",
+         "echo \\\"\\$(hostname) arm gate SKIPPED\\\""),
     ]
     expected_counts = {
         "./bin/spark --cluster-config config/cluster.json cluster stop --apply --parallel </dev/null; echo \"stop rc=$?\"": 2,
     }
-    mutated = text
-    survivor = 0
-    for label, old, new in mutations:
-        want = expected_counts.get(old, 1)
-        if text.count(old) != want:
-            check(f"mutation target occurs {want}x as pinned: {label}", False, f"count={text.count(old)}")
-            survivor += 1
-            continue
-        mutated = mutated.replace(old, new, 1) if want > 1 else mutated.replace(old, new)
     env_extra = dict(os.environ, BRIEF_CHECK_NESTED="1")
     def run_mutation(mpath):
         env = dict(env_extra)
         env["PATH"] = f"{STUB_DIR}:{env.get('PATH', '')}"
         return subprocess.run([sys.executable, str(HERE / "brief_check.py"), str(mpath)],
                               text=True, capture_output=True, env=env)
-    for label, _, new in mutations:
-        if new not in mutated:
-            continue
-        mpath = STUB_DIR / "mutated-brief.md"
-        mpath.write_text(mutated)
-        proc = run_mutation(mpath)
-        check(f"mutation bites: {label}", proc.returncode != 0, f"rc={proc.returncode}")
-    print(f"-- mutations: {len(mutations)} attempted on a copy, survivors: {survivor}")
+    # Each mutation gets a FRESH copy of the clean brief: pins read line numbers and counts, so
+    # accumulating mutations on one shared copy would corrupt later bites (A1 vs A2 share a line).
+    if not os.environ.get("BRIEF_CHECK_NESTED"):
+        survivor = 0
+        for label, old, new in mutations:
+            want = expected_counts.get(old, 1)
+            if text.count(old) != want:
+                check(f"mutation target occurs {want}x as pinned: {label}", False, f"count={text.count(old)}")
+                survivor += 1
+                continue
+            mpath = STUB_DIR / "mutated-brief.md"
+            mpath.write_text(text.replace(old, new, 1) if want > 1 else text.replace(old, new))
+            proc = run_mutation(mpath)
+            check(f"mutation bites: {label}", proc.returncode != 0, f"rc={proc.returncode}")
+        print(f"-- mutations: {len(mutations)} attempted, each on its own copy, survivors: {survivor}")
 
     # --- 3a. retired round-1 suite: still on disk, byte-identical to what round 1 shipped, not executed
     suite = json.loads(SUITE.read_text())
@@ -311,10 +332,72 @@ def main():
               t in ("<你的 dispatch id>",) for t in re.findall(r"<[a-z][\w -]*id>", text)),
           str(re.findall(r"<[a-z][\w -]*id>", text)))
 
+    # A3/C1 (round 7): the brief's 4.1a arm path must EXIST in the window commit, verified by a
+    # real `git cat-file -e WINDOW_SHA:<path>` (Mac side), and 3.3/3.4/5.3 must wire the node
+    # side: the advance step detaches every node at $WINDOW_SHA and its check reads the arm from
+    # HEAD (C3's per-node cat-file), the gate re-tests arm presence ×4 (C2), and the restore
+    # detaches back at $PROD_SHA with its own four-node HEAD check (A4).
+    arm_rel = "experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json"
+    check("brief carries the WINDOW_SHA placeholder (not a hard-coded SHA)",
+          "WINDOW_SHA=$WINDOW_SHA" in text or "WINDOW_SHA=\"${WINDOW_SHA" in text,
+          "no WINDOW_SHA placeholder found")
+    wsha = None
+    m = re.search(r'WINDOW_SHA="\$\{WINDOW_SHA:?([^}]*)\}"', text) or re.search(r'WINDOW_SHA=([0-9a-f]{40})', text)
+    if m and re.fullmatch(r"[0-9a-f]{40}", m.group(1)):
+        wsha = m.group(1)
+    else:
+        m2 = re.search(r"WINDOW_SHA:?\??=([0-9a-f]{40})", text)
+        wsha = m2.group(1) if m2 else None
+    if wsha is None and shutil.which("git"):
+        probe = run_checked(["git", "rev-parse", "--verify", "HEAD"], cwd=str(REPO))
+        wsha = probe.stdout.strip()[:40] if probe.returncode == 0 and len(probe.stdout.strip()) == 40 else None
+    check("WINDOW_SHA resolved for the cat-file pin", bool(wsha), "no 40-hex WINDOW_SHA derivable")
+    a41_path = None
+    for line in text.splitlines():
+        pm = re.search(r"sha256sum ~/nvmodels/spark-ds41f/([\w./-]+)", line)
+        if pm:
+            a41_path = pm.group(1)
+            break
+    check("A3: the brief's 4.1a arm path is present (parseable from the sha256sum line)",
+          a41_path is not None, "no sha256sum ~/nvmodels/... line found")
+    if a41_path:
+        catfile = run_checked(["git", "cat-file", "-e", f"{wsha}:{a41_path}"], cwd=str(REPO))
+        check("A3: arm exists in WINDOW_SHA (git cat-file -e)", catfile.returncode == 0,
+              f"{wsha}:{a41_path}: {catfile.stderr.strip()[:140]}")
+
+    check("A1: brief carries the advance checkout line at $WINDOW_SHA",
+          "git checkout -q --detach \\$WINDOW_SHA" in text
+          and "WINDOW_SHA=$WINDOW_SHA bash -s" in text)
+    adv_line = None
+    a41_line = None
+    for idx, line in enumerate(text.splitlines(), 1):
+        if adv_line is None and "git checkout -q --detach \\$WINDOW_SHA" in line:
+            adv_line = idx
+        if a41_line is None and f"sha256sum ~/nvmodels/spark-ds41f/{arm_rel}" in line:
+            a41_line = idx
+    check("A1: brief carries the four-node HEAD check after the advance",
+          "heads_at_window=$HITS arm_present=$ARM dirty0=$DIRT" in text)
+    check("A2: advance checkout line number < 4.1a's first arm-file read line number",
+          adv_line is not None and a41_line is not None and adv_line < a41_line,
+          f"checkout at line {adv_line}, 4.1a arm read at line {a41_line}")
+    check("A2 bites: 4.1a arm-read line is in the brief",
+          a41_line is not None, "4.1a arm sha256sum line missing")
+    check("A4: restore section detaches back at $PROD_SHA with a four-node HEAD check",
+          "git checkout -q --detach \\$PROD_SHA" in text
+          and "heads_at_prod=$ATPROD dirty0=$CLEAN" in text)
+    rest_idx = text.splitlines().index([l for l in text.splitlines() if "git checkout -q --detach \\$PROD_SHA" in l][0])
+    check("A4 ordering: restore checkout sits after the cand-restore boot gate prose",
+          any("boot gate ok (prod)" in l for l in text.splitlines()[:rest_idx]))
+    check("C2: the advance gate aborts exit 3 when a node lacks the arm file",
+          "test -f ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" in text
+          and 'exit 3' in text.split("test -f ~/nvmodels/spark-ds41f")[1][:2000])
+    check("C3: node-side read-only cat-file of the arm runs inside 3.3.2",
+          "git cat-file -e HEAD:experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" in text
+          and "arm-file present" in text)
+
     # arm-committed pin (2026-12-19, third window abort root cause): the dev arm must be a
     # committed, distributed file. An ignored *.local.json profile stays on its host only
     # (spark_ds41f/cluster.py:61-90), so cluster start refuses the plan on the worker nodes.
-    arm_rel = "experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json"
     arm_file = BRIEF.parent.parent.parent / arm_rel
     ls = run_checked(["git", "ls-files", "--error-unmatch", arm_rel], cwd=str(arm_file.parents[2]))
     check("dev arm is a committed file visible to git ls-files",
@@ -337,6 +420,79 @@ def main():
           and ls_renamed.returncode != 0
           and text.count(arm_rel) >= 2,
           f"mutated_refs={mutated.count('tp4-switched-arm0-dev.local.json')}")
+
+    # B6 (round 7): every detached launcher runs the RELAYED run-step at $HOME. A relative
+    # `bash experiments/.../run-step.sh` launched from $HOME dies instantly with stderr to
+    # /dev/null — no log, no rc, no process (two lost launches on 2026-12-19).
+    old_step = text.count("bash experiments/2026-12-17-prefill-p1a-p2-prep/scripts/run-step.sh")
+    relay_lines = len(re.findall(r"nohup setsid bash ~/rt1219/run-step\.sh", text))
+    check("B6: no in-checkout run-step path remains in the brief", old_step == 0, f"count={old_step}")
+    check("B6: every detached launcher uses the relayed ~/rt1219/run-step.sh (exactly 3)",
+          relay_lines == 3, f"count={relay_lines}")
+    check("B6: 1.3 documents run-step ABSENT as expected and 3.1 relays the copy",
+          "run-step ABSENT" in text and "run-step relayed" in text
+          and "8f300f45c10063e630fa041189e328821bccced3a36a8cee13bdb4c27f7e0329" in text)
+
+    # D1 (round 7): the stale-receipt isolation step must run BEFORE the first tee. Prose
+    # mentions of tee (the 留痕 paragraph) do not count: the race is against an executed tee.
+    iso_line = tee_line = None
+    for m in re.finditer(r"```sh\n(.*?)\n```", text, re.S):
+        base = text[: m.start()].count("\n")
+        for j, line in enumerate(m.group(1).splitlines(), 1):
+            if "| tee ~/rt1219" in line:
+                tee_line = base + j + 1
+                break
+        if tee_line:
+            break
+    for idx, line in enumerate(text.splitlines(), 1):
+        if "stale isolation: pre-window artifacts moved" in line:
+            iso_line = idx
+            break
+    check("D1: stale-receipt isolation line number < first tee line number",
+          iso_line is not None and tee_line is not None and iso_line < tee_line,
+          f"isolation at line {iso_line}, first tee at line {tee_line}")
+    check("D1: the isolation step is inside the 0.1 block (head.prev + LOCAL-stale prefix)",
+          "head.prev/LOCAL-stale-" in text and "[ \"$b\" = head.prev ] && continue" in text)
+
+    # D2 (round 7): every sh block's heredocs must balance. Line scanner: `<<'X'` opener pushes
+    # tag X, a lone line exactly equal to the top tag pops it; the stack must end empty. Regex
+    # pairing fails on nested PY-in-EOF, hence the scanner.
+    def heredocs_balanced(block: str) -> tuple[bool, str]:
+        OPEN = re.compile(r"<<'(EOF|BOOT|PY)'")
+        stack = []
+        opens = closers = 0
+        for line in block.splitlines():
+            top = stack[-1] if stack else None
+            if line == top:
+                closers += 1
+                stack.pop()
+                continue
+            m = OPEN.search(line)
+            if m:
+                opens += 1
+                stack.append(m.group(1))
+        return (opens == closers and not stack), f"opens={opens} closers={closers} leftover={stack}"
+
+    unbalanced = []
+    for i, block in enumerate(blocks):
+        okh, why = heredocs_balanced(block)
+        if not okh:
+            unbalanced.append(f"block {i + 1}: {why}")
+    check("D2: every sh block's heredocs balance (scanner)", not unbalanced, "; ".join(unbalanced[:4]))
+    check("D2: prose pins the extraction discipline",
+          "边界映射" in text and "过语法" in text and "grep '^E='" in text)
+
+    # B1/B2 (round 7): the prod boot gate reads the Engram lines it counts (the structural
+    # defect that made reused_true=0 for ANY prod boot), and the hold-remove pgrep idiom no
+    # longer appends a second 0 (`|| echo 0` yields "0\n0" when nothing matches).
+    prod_block = next(b for b in blocks if "prod-boot.sh <<'BOOT'" in b)
+    check("B1: prod-boot per-node fact read carries the Engram grep",
+          "docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'" in prod_block)
+    check("B1 bites: dev arm's own 4.1a read keeps its Engram grep",
+          "docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'" in next(b for b in blocks if "cand-boot.sh <<'BOOT'" in b))
+    check("B2: hold-remove pgrep uses LEFT=${LEFT:-0}, not || echo 0",
+          "pgrep -fc '[h]old.py' 2>/dev/null || echo 0" not in text
+          and text.count("LEFT=$(pgrep -fc '[h]old.py' 2>/dev/null); LEFT=${LEFT:-0}") >= 2)
 
     # stub log: everything the checks did was refused and logged
     STUB_LOG.touch()
