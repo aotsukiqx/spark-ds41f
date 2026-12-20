@@ -166,10 +166,11 @@ def main():
         ("A1 bites: delete the advance checkout line",
          "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; git checkout -q --detach \\$WINDOW_SHA; echo \\\"\\$(hostname)",
          "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; echo \\\"\\$(hostname)"),
-        # A2 (move the checkout AFTER 4.1a's arm read): the A2 line-number pin must fail.
-        ("A2 bites: move the advance checkout after 4.1a's arm read",
-         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; git checkout -q --detach \\$WINDOW_SHA; echo \\\"\\$(hostname) \\$(git rev-parse HEAD </dev/null) dirty=",
-         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; echo \\\"\\$(hostname) \\$(git rev-parse HEAD </dev/null) dirty="),
+        # A2 (a checkout line AFTER 4.1a's arm read — the fourth abort's execution order):
+        # the A2 line-number pin must fail with checkout > arm-read.
+        ("A2 bites: a checkout line lands after 4.1a's arm read",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ncat >",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ngit checkout -q --detach \\$WINDOW_SHA\ncat >"),
         # A3 (point 4.1a's arm path at a file that does not exist in WINDOW_SHA): the cat-file pin fails.
         ("A3 bites: 4.1a arm path points at a nonexistent file",
          "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json",
@@ -372,18 +373,18 @@ def main():
     check("A1: brief carries the advance checkout line at $WINDOW_SHA",
           "git checkout -q --detach \\$WINDOW_SHA" in text
           and "WINDOW_SHA=$WINDOW_SHA bash -s" in text)
-    adv_line = None
+    adv_lines = []
     a41_line = None
     for idx, line in enumerate(text.splitlines(), 1):
-        if adv_line is None and "git checkout -q --detach \\$WINDOW_SHA" in line:
-            adv_line = idx
+        if "git checkout -q --detach \\$WINDOW_SHA" in line:
+            adv_lines.append(idx)
         if a41_line is None and f"sha256sum ~/nvmodels/spark-ds41f/{arm_rel}" in line:
             a41_line = idx
     check("A1: brief carries the four-node HEAD check after the advance",
           "heads_at_window=$HITS arm_present=$ARM dirty0=$DIRT" in text)
-    check("A2: advance checkout line number < 4.1a's first arm-file read line number",
-          adv_line is not None and a41_line is not None and adv_line < a41_line,
-          f"checkout at line {adv_line}, 4.1a arm read at line {a41_line}")
+    check("A2: every advance checkout line number < 4.1a's first arm-file read line number",
+          bool(adv_lines) and a41_line is not None and max(adv_lines) < a41_line,
+          f"checkout lines {adv_lines}, 4.1a arm read at line {a41_line}")
     check("A2 bites: 4.1a arm-read line is in the brief",
           a41_line is not None, "4.1a arm sha256sum line missing")
     check("A4: restore section detaches back at $PROD_SHA with a four-node HEAD check",
