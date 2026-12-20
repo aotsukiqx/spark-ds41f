@@ -33,6 +33,16 @@ HERE = Path(__file__).resolve().parent
 EXP = HERE
 BRIEF = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else EXP / "window-brief.md"
 REPO = HERE.parents[1]
+
+import re as _re
+# A2/A4 pin matcher: matches every detach-checkout form for a var, regardless of
+# -q presence and heredoc escaping. Added after the coordinator's A2-blind-spot
+# finding: a bare-$ or non -q checkout line escaped the old literal substring pin.
+def _detach_lines(text, var):
+    rx = _re.compile(r"checkout\s+(?:-q\s+)?--detach\s+\\?\$" + var)
+    return [i for i, l in enumerate(text.splitlines(), 1) if rx.search(l)]
+def _has_detach(text, var):
+    return bool(_detach_lines(text, var))
 SUITE = EXP / "suites" / "concurrent-prefill.json"
 ANALYZE = EXP / "analyze.py"
 DRIVER = EXP / "cold_driver.py"
@@ -171,6 +181,13 @@ def main():
         ("A2 bites: a checkout line lands after 4.1a's arm read",
          "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ncat >",
          "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ngit checkout -q --detach \\$WINDOW_SHA\ncat >"),
+        # A2' (the coordinator's A2 blind spot): a checkout line in the BARE-$ form,
+        # without -q, landing after 4.1a's arm read — the old literal substring pin could
+        # not see this form. The A2 line-number pin must still fail (its FAIL line, not
+        # a mutation-target count line).
+        ("A2' bites: bare-$ non -q checkout after the arm read",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ncat >",
+         "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json\ngit checkout --detach $WINDOW_SHA\ncat >"),
         # A3 (point 4.1a's arm path at a file that does not exist in WINDOW_SHA): the cat-file pin fails.
         ("A3 bites: 4.1a arm path points at a nonexistent file",
          "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json",
@@ -371,13 +388,11 @@ def main():
               f"{wsha}:{a41_path}: {catfile.stderr.strip()[:140]}")
 
     check("A1: brief carries the advance checkout line at $WINDOW_SHA",
-          "git checkout -q --detach \\$WINDOW_SHA" in text
+          _has_detach(text, "WINDOW_SHA")
           and "WINDOW_SHA=$WINDOW_SHA bash -s" in text)
-    adv_lines = []
+    adv_lines = _detach_lines(text, "WINDOW_SHA")
     a41_line = None
     for idx, line in enumerate(text.splitlines(), 1):
-        if "git checkout -q --detach \\$WINDOW_SHA" in line:
-            adv_lines.append(idx)
         if a41_line is None and f"sha256sum ~/nvmodels/spark-ds41f/{arm_rel}" in line:
             a41_line = idx
     check("A1: brief carries the four-node HEAD check after the advance",
@@ -388,9 +403,9 @@ def main():
     check("A2 bites: 4.1a arm-read line is in the brief",
           a41_line is not None, "4.1a arm sha256sum line missing")
     check("A4: restore section detaches back at $PROD_SHA with a four-node HEAD check",
-          "git checkout -q --detach \\$PROD_SHA" in text
+          _has_detach(text, "PROD_SHA")
           and "heads_at_prod=$ATPROD dirty0=$CLEAN" in text)
-    rest_lines = [i for i, l in enumerate(text.splitlines()) if "git checkout -q --detach \\$PROD_SHA" in l]
+    rest_lines = _detach_lines(text, "PROD_SHA")
     check("A4 ordering: restore checkout sits after the cand-restore boot gate prose",
           bool(rest_lines) and any("boot gate ok (prod)" in l for l in text.splitlines()[:rest_lines[0]]),
           "restore checkout line missing" if not rest_lines else "")
