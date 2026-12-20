@@ -376,6 +376,7 @@ window_bundle() {
   git bundle create /tmp/conc-prefill.bundle "$PROD_SHA..refs/conc-prefill/head" </dev/null || { echo "bundle create failed"; git update-ref -d refs/conc-prefill/head; return 1; }
   BLH=$(git bundle list-heads /tmp/conc-prefill.bundle </dev/null | awk '$2 == "refs/conc-prefill/head" {print $1}')
   [ "$BLH" = "$WINDOW_SHA" ] || { echo "bundle head is $BLH, not WINDOW_SHA"; git update-ref -d refs/conc-prefill/head; return 1; }
+  scp -q /tmp/conc-prefill.bundle sparkeb1a:/tmp/conc-prefill.bundle </dev/null || { echo "scp of bundle to head failed"; git update-ref -d refs/conc-prefill/head; return 1; }
   ls -lh /tmp/conc-prefill.bundle
   git update-ref -d refs/conc-prefill/head
   echo "bundle ok: $PROD_SHA..refs/conc-prefill/head (= $WINDOW_SHA)"
@@ -395,7 +396,7 @@ set -e
 for n in spark-141e spark-a89f spark-2fe7; do scp -q /tmp/conc-prefill.bundle $n:/tmp/conc-prefill.bundle </dev/null; done
 date -u +%FT%TZ
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/conc-prefill.bundle >/dev/null; git fetch -q /tmp/conc-prefill.bundle \$WINDOW_SHA; git checkout -q --detach \$WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"; git cat-file -e HEAD:experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json && echo \"\$(hostname) arm-file present\"" </dev/null
+  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/conc-prefill.bundle >/dev/null; git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA; git checkout -q --detach $WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"; git cat-file -e HEAD:experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json && echo \"\$(hostname) arm-file present\"" </dev/null
 done
 RELAY
 ```
@@ -413,11 +414,11 @@ for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   line=$(ssh -n $n "echo \"\$(hostname) \$(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=\$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d ' ')\"; test -f ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json && echo \"\$(hostname) arm present\" || echo \"\$(hostname) arm ABSENT\"" </dev/null)
   echo "$line"
 done | tee ~/rt1219/checkouts.txt
-HITS=$(grep -c "\$WINDOW_SHA" ~/rt1219/checkouts.txt)
+HITS=$(grep -c "$WINDOW_SHA" ~/rt1219/checkouts.txt)
 ARM=$(grep -c 'arm present' ~/rt1219/checkouts.txt)
 DIRT=$(grep -c 'dirty=0' ~/rt1219/checkouts.txt)
 echo "heads_at_window=$HITS arm_present=$ARM dirty0=$DIRT"
-[ "\$HITS" = 4 ] && [ "\$ARM" = 4 ] && [ "\$DIRT" = 4 ] || { echo "ABORT: a node did not reach WINDOW_SHA (or dirty / arm missing); C2 停下问"; exit 3; }
+[ "$HITS" = 4 ] && [ "$ARM" = 4 ] && [ "$DIRT" = 4 ] || { echo "ABORT: a node did not reach WINDOW_SHA (or dirty / arm missing); C2 停下问"; exit 3; }
 echo "all four nodes at WINDOW_SHA with the arm file"
 EOF
 ```
@@ -703,12 +704,12 @@ boot-gate 过了（rc=0 + `boot gate ok (prod)`）之后、5.1 之前，四节�
 ```sh
 ssh sparkeb1a "PROD_SHA=$PROD_SHA bash -s" <<'EOF' | tee ~/rt1219/5-3-checkouts.txt
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "cd ~/nvmodels/spark-ds41f && git checkout -q --detach \$PROD_SHA && echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"" </dev/null
+  ssh -n $n "cd ~/nvmodels/spark-ds41f && git checkout -q --detach $PROD_SHA && echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"" </dev/null
 done | tee ~/rt1219/restore-checkouts.txt
-ATPROD=$(grep -c "\$PROD_SHA" ~/rt1219/restore-checkouts.txt)
+ATPROD=$(grep -c "$PROD_SHA" ~/rt1219/restore-checkouts.txt)
 CLEAN=$(grep -c 'dirty=0' ~/rt1219/restore-checkouts.txt)
 echo "heads_at_prod=$ATPROD dirty0=$CLEAN"
-[ "\$ATPROD" = 4 ] && [ "\$CLEAN" = 4 ] || { echo "ABORT: a node did not return to PROD_SHA (or is dirty); 停下问协调员"; exit 3; }
+[ "$ATPROD" = 4 ] && [ "$CLEAN" = 4 ] || { echo "ABORT: a node did not return to PROD_SHA (or is dirty); 停下问协调员"; exit 3; }
 echo "all four nodes back at PROD_SHA"
 EOF
 ```

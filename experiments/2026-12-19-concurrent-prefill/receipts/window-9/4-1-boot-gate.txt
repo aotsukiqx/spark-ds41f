@@ -1,0 +1,10 @@
+rc=0 start=2026-12-20T03:34:29Z end=2026-12-20T03:36:06Z
+(Worker_TP1 pid=1) INFO 12-20 03:35:42 [engram.py:791] Engram packed rows layer=14 tp=4 rank=1 layout=264-v1 bytes=26215530496 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank1.packed
+running true image spark-ds41f:copy31-image-1 id sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 profile experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json
+/hub/DeepSeek-V4.1-Flash-1214
+dev=1
+(Worker_TP2 pid=1) INFO 12-20 03:35:41 [engram.py:791] Engram packed rows layer=1 tp=4 rank=2 layout=264-v1 bytes=26214830080 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer1-tp4-rank2.packed
+(Worker_TP2 pid=1) INFO 12-20 03:35:42 [engram.py:791] Engram packed rows layer=14 tp=4 rank=2 layout=264-v1 bytes=26215563264 written_bytes=0 reused=True pack_s=0.000000 path=/cache/spark-ds41f/engram-264-v1/engram-layer14-tp4-rank2.packed
+reused_true=8 written_zero=8 written_positive=0 reused_false=0
+boot gate ok (cand)
+boot gate ok

@@ -1,0 +1,24 @@
+n=1 ctx=32768 r1: per-stream TTFT s = [3.62], max=3.621 s, sum_tokens=32761, aggregate=9047 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=32768) = x1.02
+n=1 ctx=32768 r2: per-stream TTFT s = [3.51], max=3.507 s, sum_tokens=32761, aggregate=9342 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=32768) = x0.99
+n=1 ctx=32768 r3: per-stream TTFT s = [3.50], max=3.503 s, sum_tokens=32761, aggregate=9352 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=32768) = x0.99
+calibration ctx=32768: anchor 3.5 s, measured mean 3.54 s over 3 repeat(s), in_band=True
+n=2 ctx=32768 r1: per-stream TTFT s = [3.53, 7.13], max=7.131 s, sum_tokens=65976, aggregate=9252 tok/s, skew=0.0005 s, failed_slots=[], inflation vs c1(ctx=32768) = x2.01
+n=2 ctx=32768 r2: per-stream TTFT s = [7.11, 3.59], max=7.107 s, sum_tokens=65976, aggregate=9283 tok/s, skew=0.0004 s, failed_slots=[], inflation vs c1(ctx=32768) = x2.01
+n=2 ctx=32768 r3: per-stream TTFT s = [3.56, 7.26], max=7.256 s, sum_tokens=65976, aggregate=9093 tok/s, skew=0.0006 s, failed_slots=[], inflation vs c1(ctx=32768) = x2.05
+n=4 ctx=32768 r1: per-stream TTFT s = [7.67, 11.37, 15.13, 4.04], max=15.126 s, sum_tokens=132596, aggregate=8766 tok/s, skew=0.0014 s, failed_slots=[], inflation vs c1(ctx=32768) = x4.27
+n=4 ctx=32768 r2: per-stream TTFT s = [11.10, 3.75, 14.90, 7.43], max=14.9 s, sum_tokens=132596, aggregate=8899 tok/s, skew=0.0022 s, failed_slots=[], inflation vs c1(ctx=32768) = x4.20
+n=4 ctx=32768 r3: per-stream TTFT s = [7.34, 11.06, 14.84, 3.66], max=14.845 s, sum_tokens=132596, aggregate=8932 tok/s, skew=0.0016 s, failed_slots=[], inflation vs c1(ctx=32768) = x4.19
+n=8 ctx=32768 r1: per-stream TTFT s = [11.45, 7.76, 4.07, 18.94, 22.66, 15.13, 27.96, 29.83], max=29.834 s, sum_tokens=263827, aggregate=8843 tok/s, skew=0.0049 s, failed_slots=[], inflation vs c1(ctx=32768) = x8.42
+n=8 ctx=32768 r2: per-stream TTFT s = [22.98, 26.56, 14.24, 10.60, 28.45, 3.57, 19.45, 7.08], max=28.446 s, sum_tokens=263827, aggregate=9275 tok/s, skew=0.003 s, failed_slots=[], inflation vs c1(ctx=32768) = x8.03
+n=8 ctx=32768 r3: per-stream TTFT s = [17.91, 7.08, 14.24, 21.56, 28.83, 25.21, 5.15, 10.59], max=28.834 s, sum_tokens=263827, aggregate=9150 tok/s, skew=0.0049 s, failed_slots=[], inflation vs c1(ctx=32768) = x8.14
+n=1 ctx=131072 r1: per-stream TTFT s = [13.46], max=13.456 s, sum_tokens=130490, aggregate=9698 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=131072) = x1.00
+n=1 ctx=131072 r2: per-stream TTFT s = [13.50], max=13.497 s, sum_tokens=130490, aggregate=9668 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=131072) = x1.00
+n=1 ctx=131072 r3: per-stream TTFT s = [13.46], max=13.459 s, sum_tokens=130490, aggregate=9695 tok/s, skew=0.0 s, failed_slots=[], inflation vs c1(ctx=131072) = x1.00
+calibration ctx=131072: anchor 13.4 s, measured mean 13.47 s over 3 repeat(s), in_band=True
+n=2 ctx=131072 r1: per-stream TTFT s = [27.15, 13.71], max=27.149 s, sum_tokens=262390, aggregate=9665 tok/s, skew=0.003 s, failed_slots=[], inflation vs c1(ctx=131072) = x2.02
+n=2 ctx=131072 r2: per-stream TTFT s = [13.46, 27.06], max=27.059 s, sum_tokens=262390, aggregate=9697 tok/s, skew=0.0021 s, failed_slots=[], inflation vs c1(ctx=131072) = x2.01
+n=2 ctx=131072 r3: per-stream TTFT s = [13.50, 27.11], max=27.113 s, sum_tokens=262390, aggregate=9678 tok/s, skew=0.0019 s, failed_slots=[], inflation vs c1(ctx=131072) = x2.01
+n=4 ctx=131072 r1: per-stream TTFT s = [13.49, 27.10, 40.51, 54.09], max=54.088 s, sum_tokens=523431, aggregate=9677 tok/s, skew=0.0055 s, failed_slots=[], inflation vs c1(ctx=131072) = x4.02
+n=4 ctx=131072 r2: per-stream TTFT s = [40.35, 54.03, 26.81, 13.50], max=54.032 s, sum_tokens=523431, aggregate=9687 tok/s, skew=0.0057 s, failed_slots=[], inflation vs c1(ctx=131072) = x4.01
+n=4 ctx=131072 r3: per-stream TTFT s = [13.46, 27.06, 40.47, 54.04], max=54.045 s, sum_tokens=523431, aggregate=9685 tok/s, skew=0.0051 s, failed_slots=[], inflation vs c1(ctx=131072) = x4.01
+analyze rc=0

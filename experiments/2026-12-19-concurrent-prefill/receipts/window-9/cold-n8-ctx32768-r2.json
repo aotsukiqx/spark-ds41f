@@ -1,0 +1,119 @@
+{
+ "label": "cand",
+ "point": {
+  "n": 8,
+  "context": 32768
+ },
+ "repeat": 2,
+ "started_utc": "2026-12-20T03:39:02Z",
+ "model": "deepseek-v4.1-flash",
+ "max_tokens_cap": 1,
+ "barrier_skew_s": 0.0049,
+ "max_ttft_s": 28.83423534501344,
+ "sum_prompt_tokens": 263827,
+ "aggregate_tps": 9149.783125621396,
+ "per_stream_ttft_s": [
+  17.905,
+  7.078,
+  14.237,
+  21.557,
+  28.834,
+  25.212,
+  5.147,
+  10.592
+ ],
+ "per_stream_salt_head": [
+  "447dc998",
+  "b36a0981",
+  "7af3fa10",
+  "7709eb10",
+  "0b35039d",
+  "c5353c96",
+  "4ad65bf0",
+  "9ab9f926"
+ ],
+ "failed_slots": [],
+ "calibration_anchor_s": null,
+ "records": [
+  {
+   "slot": 0,
+   "salt": "447dc99801c94e1988cf8abbdcae8546",
+   "ttft_s": 17.90522281290032,
+   "prompt_tokens": 32761,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.830625717,
+   "first": 2008957.73584853
+  },
+  {
+   "slot": 1,
+   "salt": "b36a09812a76443894226007efee2e90",
+   "ttft_s": 7.077906381804496,
+   "prompt_tokens": 33215,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.831827982,
+   "first": 2008946.909734364
+  },
+  {
+   "slot": 2,
+   "salt": "7af3fa10927c4fca89f89da83175c635",
+   "ttft_s": 14.237009813077748,
+   "prompt_tokens": 33835,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.832944006,
+   "first": 2008954.069953819
+  },
+  {
+   "slot": 3,
+   "salt": "7709eb105a7e479aa9a28c24c030e8de",
+   "ttft_s": 21.557084306143224,
+   "prompt_tokens": 32785,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.829971792,
+   "first": 2008961.387056098
+  },
+  {
+   "slot": 4,
+   "salt": "0b35039d806047f29579e864d2d168ee",
+   "ttft_s": 28.83423534501344,
+   "prompt_tokens": 32785,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.834445168,
+   "first": 2008968.668680513
+  },
+  {
+   "slot": 5,
+   "salt": "c5353c9669e74beaa1884e61651a3c79",
+   "ttft_s": 25.212237888015807,
+   "prompt_tokens": 32925,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.833848812,
+   "first": 2008965.0460867
+  },
+  {
+   "slot": 6,
+   "salt": "4ad65bf02cbd433c87df7900d9590685",
+   "ttft_s": 5.146806749049574,
+   "prompt_tokens": 32693,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.830960695,
+   "first": 2008944.977767444
+  },
+  {
+   "slot": 7,
+   "salt": "9ab9f92619d44f468095fbff4b623bf9",
+   "ttft_s": 10.592241493985057,
+   "prompt_tokens": 32828,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2008939.829508445,
+   "first": 2008950.421749939
+  }
+ ]
+}

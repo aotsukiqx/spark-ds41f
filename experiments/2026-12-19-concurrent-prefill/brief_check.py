@@ -178,8 +178,8 @@ def main():
          "| tee ~/rt1219/RELAY-LOCAL.txt"),
         # A1 (delete the advance checkout line): the C2 gate then sees nodes still at PROD_SHA.
         ("A1 bites: delete the advance checkout line",
-         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; git checkout -q --detach \\$WINDOW_SHA; echo \\\"\\$(hostname)",
-         "git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA; echo \\\"\\$(hostname)"),
+         "git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA; git checkout -q --detach $WINDOW_SHA; echo \\\"\\$(hostname)",
+         "git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA; echo \\\"\\$(hostname)"),
         # A2 (a checkout line AFTER 4.1a's arm read — the fourth abort's execution order):
         # the A2 line-number pin must fail with checkout > arm-read.
         ("A2 bites: a checkout line lands after 4.1a's arm read",
@@ -198,7 +198,7 @@ def main():
          "sha256sum ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev-NOPE.json"),
         # A4 (delete the restore checkout): the restore pin must fail.
         ("A4 bites: delete the restore checkout line",
-         "cd ~/nvmodels/spark-ds41f && git checkout -q --detach \\$PROD_SHA && echo \\\"\\$(hostname)",
+         "cd ~/nvmodels/spark-ds41f && git checkout -q --detach $PROD_SHA && echo \\\"\\$(hostname)",
          "cd ~/nvmodels/spark-ds41f && echo \\\"\\$(hostname)"),
         # N1 bites (D1 reverts to the one-directional descend form): the two-direction pin
         # counts --is-ancestor = 1 and fails.
@@ -215,11 +215,14 @@ def main():
          "ssh sparkeb1a 'WINDOW_SHA=$WINDOW_SHA bash -s' <<RELAY | tee ~/rt1219/3-3-relay.txt"),
         # N6 bites (a remote fetch returns inside the relay): the bundle-only pin fails.
         ("N6 bites: a remote fetch appears inside the 3.3.2 relay",
-         'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;',
+         'git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA;',
          'git fetch -q origin; git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA;'),
         ("N6 bites (E2c): a git pull appears inside the relay",
          'cd ~/nvmodels/spark-ds41f; git bundle verify',
          'cd ~/nvmodels/spark-ds41f; git pull -q origin main; git bundle verify'),
+        ("N8 bites: the 3.4 count line re-escapes its variable",
+         '[ "$HITS" = 4 ]',
+         '[ "\\$HITS" = 4 ]'),
         ("N6 bites (E2d): a remote add appears inside the relay",
          'set -e; cd ~/nvmodels/spark-ds41f; git bundle verify',
          'set -e; cd ~/nvmodels/spark-ds41f; git remote add fork https://github.com/aotsukiqx/spark-ds41f.git; git bundle verify'),
@@ -626,14 +629,14 @@ def main():
         wl_exact = {'set -e',
                     'cd ~/nvmodels/spark-ds41f',
                     'git bundle verify /tmp/conc-prefill.bundle >/dev/null',
-                    'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA',
-                    'git checkout -q --detach \\$WINDOW_SHA'}
+                    'git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA',
+                    'git checkout -q --detach $WINDOW_SHA'}
         for seg in segs:
             if seg in wl_exact or seg.startswith('echo '):
                 continue
             n6_bad.append(seg)
-        for must in ('git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA',
-                     'git checkout -q --detach \\$WINDOW_SHA'):
+        for must in ('git fetch -q /tmp/conc-prefill.bundle $WINDOW_SHA',
+                     'git checkout -q --detach $WINDOW_SHA'):
             if not any(s == must for s in segs):
                 n6_bad.append('missing: ' + must)
     check("N6: the 3.3.2 per-node line's segments are exactly the sanctioned whitelist",
@@ -643,6 +646,30 @@ def main():
     n7 = re.findall(r'ssh sparkeb1a "WINDOW_SHA=\$WINDOW_SHA bash -s"', sec33)
     check("N7: the 3.3.2 head-side WINDOW_SHA forward appears exactly once, before bash -s",
           len(n7) == 1, f"count={len(n7)}")
+    # N8 (2026-12-20, ninth window; window-4 ruling-53 (γ) family): every variable-carrying
+    # site inside the env-forwarded relays (3.3.2 / 3.4 / 5.3) must stay unescaped — the
+    # head-side forward already expanded it. An escaped site receives "" on the node (the
+    # silent no-op detach) or literal-compares/greps and false-aborts a correct run (the
+    # green count + ABORT signature of window 4). Node-side \$(hostname) command
+    # substitutions are NOT defects and are not matched here.
+    n8_defects = [s for s in (
+        'git fetch -q /tmp/conc-prefill.bundle \\$WINDOW_SHA',
+        'git checkout -q --detach \\$WINDOW_SHA',
+        'git checkout -q --detach \\$PROD_SHA',
+        'grep -c "\\$WINDOW_SHA"',
+        'grep -c "\\$PROD_SHA"',
+        '[ "\\$HITS" = 4 ]',
+        '[ "\\$ARM" = 4 ]',
+        '[ "\\$DIRT" = 4 ]',
+        '[ "\\$ATPROD" = 4 ]',
+        '[ "\\$CLEAN" = 4 ]',
+    ) if s in text]
+    check("N8: no escaped variable-carrying site remains in the brief", not n8_defects,
+          " | ".join(n8_defects))
+    n8_want = ['git checkout -q --detach $WINDOW_SHA', 'git checkout -q --detach $PROD_SHA',
+               'grep -c "$WINDOW_SHA"', 'grep -c "$PROD_SHA"', '[ "$HITS" = 4 ]', '[ "$ATPROD" = 4 ]']
+    missing8 = [s for s in n8_want if s not in text]
+    check("N8: the corrected unescaped sites are present", not missing8, " | ".join(missing8))
     # N3 (D3): every heredoc opener in 3.3 carries a quoted delimiter (an unquoted outer
     # delimiter expands \$X on the assembly side before the relay body ships).
     unquoted = [l.strip()[:90] for l in sec33.splitlines() if re.search(r"<<(?!')\S", l)]

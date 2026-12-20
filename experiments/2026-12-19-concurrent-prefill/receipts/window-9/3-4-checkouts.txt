@@ -1,0 +1,10 @@
+spark-eb1a ffc819ec57acba415e1d65c0f725a4530b6fabc5 dirty=0
+spark-eb1a arm present
+spark-141e ffc819ec57acba415e1d65c0f725a4530b6fabc5 dirty=0
+spark-141e arm present
+spark-a89f ffc819ec57acba415e1d65c0f725a4530b6fabc5 dirty=0
+spark-a89f arm present
+spark-2fe7 ffc819ec57acba415e1d65c0f725a4530b6fabc5 dirty=0
+spark-2fe7 arm present
+heads_at_window=4 arm_present=4 dirty0=4
+all four nodes at WINDOW_SHA with the arm file

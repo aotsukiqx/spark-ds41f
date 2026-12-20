@@ -1,0 +1,36 @@
+rc=0 start=2026-12-20T03:36:18Z end=2026-12-20T03:43:47Z
+n=8 ctx=32768 r3/3: max_ttft=28.83 s aggregate=9150 tps skew=0.0049 s reset_ok=True failed=[]
+n=1 ctx=131072 r1/3: max_ttft=13.46 s aggregate=9698 tps skew=0.0 s reset_ok=True failed=[]
+n=1 ctx=131072 r2/3: max_ttft=13.5 s aggregate=9668 tps skew=0.0 s reset_ok=True failed=[]
+n=1 ctx=131072 r3/3: max_ttft=13.46 s aggregate=9695 tps skew=0.0 s reset_ok=True failed=[]
+calibration N=1 ctx=131072: anchor 13.4 s, measured 13.47 s, in_band=True
+n=2 ctx=131072 r1/3: max_ttft=27.15 s aggregate=9665 tps skew=0.003 s reset_ok=True failed=[]
+n=2 ctx=131072 r2/3: max_ttft=27.06 s aggregate=9697 tps skew=0.0021 s reset_ok=True failed=[]
+n=2 ctx=131072 r3/3: max_ttft=27.11 s aggregate=9678 tps skew=0.0019 s reset_ok=True failed=[]
+n=4 ctx=131072 r1/3: max_ttft=54.09 s aggregate=9677 tps skew=0.0055 s reset_ok=True failed=[]
+n=4 ctx=131072 r2/3: max_ttft=54.03 s aggregate=9687 tps skew=0.0057 s reset_ok=True failed=[]
+n=4 ctx=131072 r3/3: max_ttft=54.04 s aggregate=9685 tps skew=0.0051 s reset_ok=True failed=[]
+driver summary saved to /home/colin/rt1219/cold/driver-summary.json
+driver gate ok
+cold-n1-ctx131072-r0.json
+cold-n1-ctx131072-r1.json
+cold-n1-ctx131072-r2.json
+cold-n1-ctx32768-r0.json
+cold-n1-ctx32768-r1.json
+cold-n1-ctx32768-r2.json
+cold-n2-ctx131072-r0.json
+cold-n2-ctx131072-r1.json
+cold-n2-ctx131072-r2.json
+cold-n2-ctx32768-r0.json
+cold-n2-ctx32768-r1.json
+cold-n2-ctx32768-r2.json
+cold-n4-ctx131072-r0.json
+cold-n4-ctx131072-r1.json
+cold-n4-ctx131072-r2.json
+cold-n4-ctx32768-r0.json
+cold-n4-ctx32768-r1.json
+cold-n4-ctx32768-r2.json
+cold-n8-ctx32768-r0.json
+cold-n8-ctx32768-r1.json
+cold-n8-ctx32768-r2.json
+driver-summary.json

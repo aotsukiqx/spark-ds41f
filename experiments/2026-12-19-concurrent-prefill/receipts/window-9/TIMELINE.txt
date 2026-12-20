@@ -1,0 +1,26 @@
+# 第九段窗口 TIMELINE (UTC) — worker ctx_0dceb12fe298, WINDOW_SHA=ffc819ec…fabc5, PROD_SHA=5fce41e4…f53a
+03:18:31  desk checks done (escaped-compare/grep semantics proven; head DESKPROBE: head-sees=value, inner \$VAR="", escaped compare misses; window-4 ruling-53 (γ) lineage confirmed; baseline brief_check ALL PASS 173/0)
+03:27:0x  6 brief sites unescaped + 3.3.1 Mac→head scp added; checker anchors updated + N8 pin; rerun ALL PASS 176/0, 20 mutations 0 survivors
+03:31:1x  Mac-side D1 stale isolation (32 items → head.prev/LOCAL-stale-20261220T031637Z-*); head-side D1 sweep (24 items)
+03:32:25  T0; 1.1; 1.2 four aliases OK
+03:32:33  1.3 precheck: NO HOLD / NO REQUEST; 4 nodes at PROD_SHA dirty=0; copy31-image-1 b159c80f…bcd1; config/cluster.json; weights present; health/models 200; running=waiting=0; watchdog inactive; run-step ABSENT (expected)
+03:32:5x  1.3b prod_sha=5fce41e4…f53a (ancestor gate OK); 1.4 kit hashes match pins
+03:33:00  2.2 hold written (new-hold branch), heartbeat pid 3011950
+03:33:06  2.3 in_flight=0 first poll; cluster stop rc=0; 4× containers=0 apps=0
+03:33:1x  3.1 relay kit scp (3 hashes verified); 3.2 head hashes + sonar d430736e present; 3.2 dry-run rc=0 (dryrun json sha256 a0084be0…697e)
+03:33:4x  3.3.1 bundle ok 5fce41e4..refs/conc-prefill/head (= ffc819ec…), 6.5M, scp→head, head verify OK, sha256 7f73297e…0730 both ends
+03:33:56  3.3.2 relay: 4 nodes fetch+detach → all ffc819ec… dirty=0 arm-file present; 3-3-fetchhead: 4× FETCH_HEAD=ffc819ec… (gate 4/4 after count fix)
+03:34:2x  3.4 gate: heads_at_window=4 arm_present=4 dirty0=4 — all four nodes at WINDOW_SHA with the arm file
+03:34:1x  4.1a cand-boot.sh written (arm sha256 d2971f8c…8761); 4.1b launched 03:34:29
+03:36:06  cand-boot rc=0 (97 s); 4.1c gate: reused_true=8 written_zero=8 reused_false=0, dev=1 ×4 — boot gate ok (cand)
+03:36:13  4.1d reset_probe=200, reset probe ok
+03:36:21  4.2a driver launched (python3, SONARPATH=.work/sonar/d430736e…)
+03:43:47  cand-driver rc=0 (449 s); 4.2b gate ok; 21 point JSONs + driver-summary.json; all reset_ok=True, no failed slots; both calibrations in_band=True
+03:44:0x  4.3 analyze rc=0 (21 rows + 2 calibration lines)
+03:44:07  5.2.1 stop (dev arm) rc=0; 4× containers=0 apps=0
+03:44:2x  5.2.0 prod-boot.sh written; 5.2 launched 03:44:29
+03:46:05  cand-restore rc=0 (99 s) — boot gate ok (prod) (no rc=3 race: no snapshot/DEVIATION needed)
+03:46:2x  5.3: heads_at_prod=4 dirty0=4 — all four nodes back at PROD_SHA (first attempt)
+03:46:42  5.1: 42 PASS, problems=0, restore verify ok; doctor --live rc=0 (6 advisory WARNs)
+03:47:1x  6.2 hold removed (heartbeat exited first, wait loop, file removed); NO REQUEST; 6.3 evidence fetched (head-side dryrun.txt absent: dry-run ran Mac-side, receipt 3-dryrun.txt)
+Window shape: T0 03:32:25 → restore verified 03:46:42 = T+14.3m vs WINDOW_HARD_MIN 45; zero ABORTs, zero escalations, no sudo.

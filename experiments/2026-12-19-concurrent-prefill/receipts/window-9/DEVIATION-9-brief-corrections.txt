@@ -1,0 +1,27 @@
+# DEVIATION — 第九段对 brief 的裁定内修正（开工前，非运行中偏离）
+预裁定授权链：\$VAR 修正按第八段口径（ ruling-53 (γ)：单字符反转义）+ 新增三条（3.3.1 ref→bundle→list-heads→删 ref、
+list-heads 恰一行=WINDOW_SHA、bundle→四节点 ~/rt1219/（实际 /tmp/）+ 逐节点 verify 后 fetch、FETCH_HEAD=WINDOW_SHA）。
+桌检证据（开工前实测）：(1) 提交的 brief 在 3.3.2/3.4/5.3 仍带 6 处转义病灶（398×2/416/420/706/708/711 行）——
+第八段只在现场改过，未写回 WINDOW_SHA；(2) 头节点 DESKPROBE：head-sees=值、内层 \$VAR=""、转义比较必假 ABORT；
+(3) window-4 回执：5-3 两次「绿色计数+ABORT」、3-3-bundle-local 两次 bundle create failed；(4) 3.3.1 原文无 Mac→head scp，
+bundle 永远到不了四节点（窗口 4 第一次空转的根因之一）。
+修正清单（6 处 brief + 4 处 checker 锚，全部单字符反转义或加行）：
+  brief 379 +  新增 scp bundle→head（3.3.1 内，update-ref 自删语义保持）
+  brief 399    git fetch -q /tmp/conc-prefill.bundle \$WINDOW_SHA → $WINDOW_SHA；checkout 同（一处行内两改）
+  brief 417    grep -c "\$WINDOW_SHA" → "$WINDOW_SHA"
+  brief 421    [ "\$HITS" = 4 ] → [ "$HITS" = 4 ]（ARM/DIRT 原本无转义，一行不动）
+  brief 707    git checkout -q --detach \$PROD_SHA → $PROD_SHA
+  brief 709    grep -c "\$PROD_SHA" → "$PROD_SHA"
+  brief 712    [ "\$ATPROD" = 4 ] → [ "$ATPROD" = 4 ]（CLEAN 原本无转义）
+  checker N6 白名单两段 + must 两段、A1/N6-bites/A4 mutation 锚同步反转义
+  checker 新增 N8 pin：转义变量携带位=0（10 个病灶模式）+ 反转义形式在场（6 个）；bite 突变「3.4 计数行再转义」
+  未动：节点侧 \$(hostname)/\$(git …) 命令替换保持转义（必须在节点求值；反转义会读 head 的 git，假绿）
+bite 证据：rerun ALL PASS 176/0（baseline 173/0），20 mutations 0 survivors（16 原 + N8 新增 + 3 个原 never-found 锚复活）。
+工作树修正未提交（dispatch 未授权提交）；文件：experiments/2026-12-19-concurrent-prefill/{window-brief.md,brief_check.py}，
+原稿在 /tmp/rtb/{brief-pristine.md,checker-pristine.py}。
+# DEVIATION — FETCH_HEAD 门自计票缺陷（worker 自己的行，非 brief）
+3-3-fetchhead 计数用 grep|sort -u|wc -l 去重成 1 → 假 ABORT（节点行全对）；改按行计数（grep -c "$WINDOW_SHA$"）=4。
+修正重跑 rc=0；原四行回执未动。教训： sort -u 是去重不是计数（第 0 节「只看 rc= 行」约束的是节点步，这里同样适用）。
+# DEVIATION — 6.3 head 侧 dryrun.txt 不存在（模板继承名单）
+3.2 的 dry-run 在本机跑，回执在本机 ~/rt1219/3-dryrun.txt；头节点从未写过 dryrun.txt。按「复制存在的、报告缺失的」
+处理，未重试。其余全部取回；failure/ 不存在（无失败）。

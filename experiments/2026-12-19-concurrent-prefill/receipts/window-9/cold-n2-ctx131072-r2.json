@@ -1,0 +1,47 @@
+{
+ "label": "cand",
+ "point": {
+  "n": 2,
+  "context": 131072
+ },
+ "repeat": 2,
+ "started_utc": "2026-12-20T03:41:05Z",
+ "model": "deepseek-v4.1-flash",
+ "max_tokens_cap": 1,
+ "barrier_skew_s": 0.0019,
+ "max_ttft_s": 27.112680345075205,
+ "sum_prompt_tokens": 262390,
+ "aggregate_tps": 9677.759508113737,
+ "per_stream_ttft_s": [
+  13.495,
+  27.113
+ ],
+ "per_stream_salt_head": [
+  "ba06436e",
+  "ad8f944a"
+ ],
+ "failed_slots": [],
+ "calibration_anchor_s": null,
+ "records": [
+  {
+   "slot": 0,
+   "salt": "ba06436ef08f416fa210eb71413b27eb",
+   "ttft_s": 13.495357054984197,
+   "prompt_tokens": 130490,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2009063.70493902,
+   "first": 2009077.200296075
+  },
+  {
+   "slot": 1,
+   "salt": "ad8f944ac5c242cdaf4e6abd0b7801ee",
+   "ttft_s": 27.112680345075205,
+   "prompt_tokens": 131900,
+   "completion_tokens": 1,
+   "error": null,
+   "sent": 2009063.703009358,
+   "first": 2009090.815689703
+  }
+ ]
+}

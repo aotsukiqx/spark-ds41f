@@ -1,0 +1,6 @@
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+heads_at_prod=4 dirty0=4
+all four nodes back at PROD_SHA

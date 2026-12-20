@@ -1,0 +1,2 @@
+-rw-r--r-- 1 colin wheel 6.5M Dec 20 11:33 /tmp/conc-prefill.bundle
+bundle ok: 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a..refs/conc-prefill/head (= ffc819ec57acba415e1d65c0f725a4530b6fabc5)

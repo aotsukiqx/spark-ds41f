@@ -1,0 +1,5 @@
+WINDOW_SHA=ffc819ec57acba415e1d65c0f725a4530b6fabc5
+PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a
+WINDOW_HARD_MIN=45
+HOLD_END=remove
+stale_isolation=done before first tee

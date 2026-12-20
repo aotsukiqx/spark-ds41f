@@ -1,0 +1,10 @@
+# 第九段终态 (03:47Z)
+四节点: HEAD=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0; spark-ds41f:copy31-image-1 b159c80f…bcd1 running=true
+  profile=config/cluster.json; /hub/DeepSeek-V4.1-Flash-1214 paths=1 is1214=1; dev=0
+Engram: 4 nodes × 2 rows reused=True written_bytes=0 (8/8), reused=False 0
+health/models 200; models root /hub/DeepSeek-V4.1-Flash-1214; doctor --live rc=0
+hold: REMOVED (heartbeat exited first); watchdog: untouched (inactive throughout); no sudo used; no second boot; no collective_rpc
+测量: 21/21 点成功, 校准 32K=3.54s(锚3.5,in_band) 131K=13.47s(锚13.4,in_band), aggregate 8766-9701 tok/s
+树: r7-precond @ WINDOW_SHA + 未提交的 brief/checker 修正（见 DEVIATION-9-brief-corrections.txt）
+health 200
+spark-ds41f Up 3 minutes

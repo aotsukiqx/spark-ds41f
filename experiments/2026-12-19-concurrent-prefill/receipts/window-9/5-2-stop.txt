@@ -1,0 +1,11 @@
+2026-12-20T03:44:07Z
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+spark-eb1a containers=0 apps=0
+spark-141e containers=0 apps=0
+spark-a89f containers=0 apps=0
+spark-2fe7 containers=0 apps=0

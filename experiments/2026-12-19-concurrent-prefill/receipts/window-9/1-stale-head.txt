@@ -1,0 +1,2 @@
+head-side stale isolation done: 24 items moved
+head.prev

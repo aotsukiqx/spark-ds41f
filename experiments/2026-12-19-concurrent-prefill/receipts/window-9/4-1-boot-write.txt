@@ -1,0 +1,2 @@
+d2971f8ca30a7392badcfddb55b7ad8a47bf25e57a7593a720885bdfff5b8761  /home/colin/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json
+0ac89f6a6be9f178883008dc38b6959ef77acda96b3175094cd20c0ed23a4456  /home/colin/rt1219/cand-boot.sh

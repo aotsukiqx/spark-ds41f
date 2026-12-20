@@ -1,0 +1,10 @@
+3011950 python3 /home/colin/rt1219/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_0dceb12fe298",
+  "since": "2026-12-20T03:33:00Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-20T03:33:00Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the concurrent cold-prefill measurement window (cold_driver.py matrix, one boot from config/cluster.json as cand, copy31-image-1, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-19-concurrent-prefill/window-brief.md; owner opened the window"
+}

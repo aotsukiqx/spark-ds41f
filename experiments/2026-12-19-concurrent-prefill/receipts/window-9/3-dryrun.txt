@@ -1,0 +1,23 @@
+DRY-RUN cand: url=http://127.0.0.1:8000 model=dry-run-model repeats=3 max_tokens=1 resets_planned=21
+point N=1 ctx=32768: 1 threads on one Barrier, request timeout max(900, 32768/500)=900 s, docs chars=[124530]
+  fresh salt per request (first 8 hex, 1 distinct: True): ['32836a65']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=124577
+point N=2 ctx=32768: 2 threads on one Barrier, request timeout max(900, 32768/500)=900 s, docs chars=[124530, 124530]
+  fresh salt per request (first 8 hex, 2 distinct: True): ['c4b0543f', '18df90fb']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=124577
+point N=4 ctx=32768: 4 threads on one Barrier, request timeout max(900, 32768/500)=900 s, docs chars=[124530, 124530, 124530, 124530]
+  fresh salt per request (first 8 hex, 4 distinct: True): ['666dabae', 'aa7418f4', '0a31c3d6', '266af9f0']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=124577
+point N=8 ctx=32768: 8 threads on one Barrier, request timeout max(900, 32768/500)=900 s, docs chars=[124530, 124530, 124530, 124530, 124530, 124530, 124530, 124530]
+  fresh salt per request (first 8 hex, 8 distinct: True): ['7365c8fe', 'd330b9c0', '308a7809', '255443a0', 'b6639d28', '5cc61046', '034e7469', '6a2ef1a6']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=124577
+point N=1 ctx=131072: 1 threads on one Barrier, request timeout max(900, 131072/500)=900 s, docs chars=[498085]
+  fresh salt per request (first 8 hex, 1 distinct: True): ['375d995a']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=498132
+point N=2 ctx=131072: 2 threads on one Barrier, request timeout max(900, 131072/500)=900 s, docs chars=[498085, 498085]
+  fresh salt per request (first 8 hex, 2 distinct: True): ['b1aa8cb3', '5df52e18']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=498132
+point N=4 ctx=131072: 4 threads on one Barrier, request timeout max(900, 131072/500)=900 s, docs chars=[498085, 498085, 498085, 498085]
+  fresh salt per request (first 8 hex, 4 distinct: True): ['c7afedd8', 'ba5b7ad3', '242999fd', 'adf043d8']  (documents()' stored salt is never passed: payload(salt=None) -> uuid4 inside sonar/load.py:66)
+  body: max_tokens=1 ignore_eos=True min_tokens=1 temperature=0 messages=1 chars=498132
+dry-run plan saved; no request was sent
