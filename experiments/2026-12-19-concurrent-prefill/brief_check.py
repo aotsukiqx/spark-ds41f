@@ -389,12 +389,18 @@ def main():
     check("A4: restore section detaches back at $PROD_SHA with a four-node HEAD check",
           "git checkout -q --detach \\$PROD_SHA" in text
           and "heads_at_prod=$ATPROD dirty0=$CLEAN" in text)
-    rest_idx = text.splitlines().index([l for l in text.splitlines() if "git checkout -q --detach \\$PROD_SHA" in l][0])
+    rest_lines = [i for i, l in enumerate(text.splitlines()) if "git checkout -q --detach \\$PROD_SHA" in l]
     check("A4 ordering: restore checkout sits after the cand-restore boot gate prose",
-          any("boot gate ok (prod)" in l for l in text.splitlines()[:rest_idx]))
+          bool(rest_lines) and any("boot gate ok (prod)" in l for l in text.splitlines()[:rest_lines[0]]),
+          "restore checkout line missing" if not rest_lines else "")
+    seg = None
+    for i, l in enumerate(text.splitlines()):
+        if "test -f ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" in l:
+            seg = "\n".join(text.splitlines()[i:i + 14])
+            break
     check("C2: the advance gate aborts exit 3 when a node lacks the arm file",
-          "test -f ~/nvmodels/spark-ds41f/experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" in text
-          and 'exit 3' in text.split("test -f ~/nvmodels/spark-ds41f")[1][:2000])
+          seg is not None and 'exit 3' in seg,
+          "arm re-test line missing" if seg is None else "no exit 3 within the gate's 14 lines")
     check("C3: node-side read-only cat-file of the arm runs inside 3.3.2",
           "git cat-file -e HEAD:experiments/2026-12-19-concurrent-prefill/tp4-switched-arm0-dev.json" in text
           and "arm-file present" in text)
