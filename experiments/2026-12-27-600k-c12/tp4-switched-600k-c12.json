@@ -1,0 +1,15 @@
+{
+  "notes": "Candidate arm A' (item 165, 600k x 12): the production shape tp4-switched-eb1a with sizing max_model_len 716800 -> 600000 and max_num_seqs 16 -> 12, the KV pool pinned at its production kv_cache_memory_bytes 11274289152, and the GPU-memory fraction left uncovered (it stays 0.82). Derived values follow the recipe's rules: capture rows 12 x (1 + 5 drafts) = 72, so the CUDA-graph ladder ends at 72 (16 sizes: 1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72), and the long-prefill threshold rises 16288 -> 16312 (16384 - 72). --max-num-batched-tokens stays 16384. Not production: a candidate for a coordinated candidate window, qualified by no benchmark of its own.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "serve_options": {
+    "--max-model-len": "600000",
+    "--max-num-seqs": "12",
+    "--kv-cache-memory-bytes": "11274289152",
+    "--max-cudagraph-capture-size": "72",
+    "--compilation-config": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72]}",
+    "--long-prefill-token-threshold": "16312"
+  }
+}

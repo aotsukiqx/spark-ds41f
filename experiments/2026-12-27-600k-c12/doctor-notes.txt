@@ -1,0 +1,23 @@
+# doctor notes for the candidate arm A' (offline, 2026-12-27)
+
+Ran in a throwaway detached worktree at 05dc4e7f9 with site-on-main's git-ignored
+config/nodes-switched.local.json and config/site.json copied in (config/ untouched;
+the refusing ssh/scp/sftp/rsync stubs were first on PATH; stub log 0 lines).
+
+- `bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a doctor`
+  -> `configuration OK` (rc 0).
+- `bin/spark --cluster-config experiments/2026-12-27-600k-c12/tp4-switched-600k-c12.json doctor`
+  -> `configuration OK with 15 warnings` (rc 0).
+- A no-op overlay (`{"extends": {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"}}`)
+  -> `configuration OK with 15 warnings`, and the diff of its warnings against the arm's
+  is empty: **A' adds zero drift beyond being an eb1a overlay.**
+- The 15 warnings are all `qualified config drift for tp4-switched` lines: an arm carries no
+  `shape`, so doctor compares it against the generic tp4-switched qualified profile (a
+  tp4-ring boot's environment), not the eb1a site shape — the SPARK_DS41F_* copy31 switches
+  read as "not expected", the WEIGHTLESS_STEER_* keys read as missing, and the serve_args
+  differ by the same overlay-wide set. An existing eb1a arm (decode-d1-d2's
+  `tp4-switched-d1-d2.json`, which sets container/upstreams_config) passes clean because its
+  `upstreams_config` moves the reference; a sizing-only arm without one cannot. This is
+  doctor's overlay-generic comparison, not a defect of A'.
+
+The gate this brief records: doctor exits 0 (configuration OK) with the stubs in place.

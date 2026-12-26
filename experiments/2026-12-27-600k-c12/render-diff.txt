@@ -1,0 +1,27 @@
+# render diff: config/cluster.json @ tp4-switched-eb1a (现状) vs experiments/2026-12-27-600k-c12/tp4-switched-600k-c12.json (A')
+# tokens: cat -n of the rendered docker command split on spaces; diff of the two token lists
+# render base: bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a
+# render arm:  bin/spark --cluster-config experiments/2026-12-27-600k-c12/tp4-switched-600k-c12.json render spark-eb1a
+#
+223c223
+< 223	716800
+---
+> 223	600000
+225c225
+< 225	16
+---
+> 225	12
+235c235
+< 235	96
+---
+> 235	72
+253c253
+< 253	'{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"],"cudagraph_capture_sizes":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96]}'
+---
+> 253	'{"cudagraph_mode":"FULL_AND_PIECEWISE","custom_ops":["all"],"cudagraph_capture_sizes":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72]}'
+257c257
+< 257	16288
+---
+> 257	16312
+#
+# 总数核对: 285 == 现状 285 == A' 285
