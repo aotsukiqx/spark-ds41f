@@ -111,6 +111,36 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     for item in gate_items:
         n = brief.count(item)
         pin(f"brief-gate:{item}", n == 1, f"count={n}")
+    # ---- the boot-gate grep line's four literal values: each must equal the arm's ----
+    # The gate echo line (4.2) carries each value inside a grep pattern; four pins, each
+    # reading its own flag's value from the arm, demand the same literal in that line --
+    # so rewriting the line to the production values (600000->716800, 12->16,
+    # 11274289152->17716740096, 0.82->0.90) fails the pin of that value alone and the
+    # silently-reverted candidate is caught. The forms are the line's actual bytes:
+    # two literal backslashes before the closing quote; max-model-len has a space after
+    # the comma, the other three have none; the closing paren pins the value boundary.
+    gate_lines = [l for l in brief.splitlines() if "len600k=" in l and "grep -c --" in l]
+    pin("brief-gate-line-grep", len(gate_lines) == 1, f"{len(gate_lines)} gate grep lines")
+    if gate_lines:
+        gate_line = gate_lines[0]
+        # (pin, flag or None, tail): the flag whose arm serve_options value the line's
+        # literal must equal, and the line's exact byte form between the closing quote
+        # and the closing paren. The GPU-memory fraction is not in the arm by design
+        # (arm-no-gpu-mu keeps it out), so its expected value 0.82 is pinned against
+        # the production shape directly, as the seventh gate item already anchors it.
+        gate_pins = (
+            ("brief-gate-literal-max-model-len", "--max-model-len", ", 600000)"),
+            ("brief-gate-literal-max-num-seqs", "--max-num-seqs", ",12)"),
+            ("brief-gate-literal-kv-cache-memory-bytes", "--kv-cache-memory-bytes",
+             ",11274289152)"),
+            ("brief-gate-literal-gpu-memory-utilization", None, ",0.82)"),
+        )
+        for name, flag, tail in gate_pins:
+            value = so.get(flag) if flag else "0.82"
+            form = f'"{flag if flag else "--gpu-memory-utilization"}\\\\' + f'"{tail}'
+            n = gate_line.count(form)
+            pin(name, value is not None and n == 1,
+                f"arm {flag or 'production'} value={value!r}: the line's form {form!r} occurs {n} times")
     pin("brief-boot-timeout-not-fault", "boot 超时不是故障信号" in brief,
         "the no-kill rule must be stated")
     pin("brief-no-kill-rule", "不杀、不重启" in brief, "the explicit no-kill/no-restart wording")
@@ -203,6 +233,16 @@ MUTATIONS = {
     "brief-285-total": ("token 总数\n285 不变", "token 总数\n286 不变"),
     "brief-docker-start-kill-rm-0": ("git checkout -q --detach $PROD_SHA; git update-ref",
                                      "git checkout -q --detach $PROD_SHA; docker start spark-ds41f; git update-ref"),
+    # the boot-gate grep line's four literals, each rewritten to the production value:
+    # the pin of that value alone must fail (a silently reverted candidate arm caught)
+    "brief-gate-literal-max-model-len": ('"--max-model-len\\\\", 600000)',
+                                         '"--max-model-len\\\\", 716800)'),
+    "brief-gate-literal-max-num-seqs": ('"--max-num-seqs\\\\",12)',
+                                        '"--max-num-seqs\\\\",16)'),
+    "brief-gate-literal-kv-cache-memory-bytes": ('"--kv-cache-memory-bytes\\\\",11274289152)',
+                                                 '"--kv-cache-memory-bytes\\\\",17716740096)'),
+    "brief-gate-literal-gpu-memory-utilization": ('"--gpu-memory-utilization\\\\",0.82)',
+                                                  '"--gpu-memory-utilization\\\\",0.90)'),
 }
 
 
