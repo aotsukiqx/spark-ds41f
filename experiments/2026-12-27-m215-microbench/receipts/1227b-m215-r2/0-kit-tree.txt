@@ -1,0 +1,6 @@
+100644 blob 13d149553c27a7a656165f6d20f110ad5894675e	experiments/2026-12-27-m215-microbench/README.md
+100755 blob c0133c276cb366c7c21fac3a7d6580de465e54e0	experiments/2026-12-27-m215-microbench/scripts/ab_interleave.py
+100755 blob ca75702ac3c77f9d610ff0d7f4d63b02c32af0e4	experiments/2026-12-27-m215-microbench/scripts/kit_check.py
+100755 blob 3cb389203dc182b21471582c39e7756b17e5713c	experiments/2026-12-27-m215-microbench/scripts/precheck.sh
+100755 blob 1d7b10e8b09ca3a5da8b81c1832363d8f8f54c23	experiments/2026-12-27-m215-microbench/scripts/selftest_scales.py
+100755 blob 4a6279545ac04ff8399cf3beaab074204b04e374	experiments/2026-12-27-m215-microbench/scripts/side_container.sh

@@ -1,0 +1,14 @@
+ABORT-selftest 2026-12-27T13:43:02Z
+
+command: ssh sparkeb1a 'CAND_DIR=/tmp/m215-cand/spark_ds41 NAME=m215-st OUT=/tmp/m215-st bash /tmp/m215-ab/side_container.sh selftest'
+rc: 4 (docker wait exit code line in 5-selftest.txt)
+
+verbatim failure line:
+5:selftest FAILED: AttributeError("module 'm215_ab_interleave' has no attribute 'read_scale_bytes'")
+
+receipt (selftest.json, read back to /tmp/m215-st/out/):
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "exception": "AttributeError(\"module 'm215_ab_interleave' has no attribute 'read_scale_bytes'\")"
+}

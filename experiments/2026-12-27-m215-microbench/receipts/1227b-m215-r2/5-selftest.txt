@@ -1,0 +1,10 @@
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+7e239d49aca104504e0818e9751d2bf2db459aaf48c77bc91cdf6a5afdffb55f
+m215-st
+4
+selftest FAILED: AttributeError("module 'm215_ab_interleave' has no attribute 'read_scale_bytes'")
+m215-st
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+side container removed; node receipts in /tmp/m215-st
+total 4
+-rw-r--r-- 1 colin colin 173 Dec 27 21:42 selftest.json

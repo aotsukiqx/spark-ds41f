@@ -1,0 +1,5 @@
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "exception": "AttributeError(\"module 'm215_ab_interleave' has no attribute 'read_scale_bytes'\")"
+}
