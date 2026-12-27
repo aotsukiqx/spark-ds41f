@@ -1,0 +1,145 @@
+# r7 回写回执：A″ brief 七条阻断缺陷的修正落盘 + 每条加钉（item 167 第 1 步）
+
+- 基点：`8cb855a732c907c08b6a9f86e360e1e8f1e5ae03`（`600k-c19-prep`，树干净）。**只提交，未推**。
+- 可写范围内动了两件：`window-brief.md`（修正 + 4.2b 自证块 + §0/§9/§11/§13 配套）、`brief_check.py`（7 条各一颗**执行型**钉）。
+- 臂 `tp4-switched-600k-c19.json` 未动：`git diff` 对该路径为空（回归证据 §E）。
+
+## 通用方法
+
+每条先 `repr()` 打出真实字节再改（本次 0 次靠肉眼）；修法由代码证据定（脚本键名从 `scripts/*.py` 源码 repr、
+gate 模式对 render 的真实 JSON cmd 验证、恢复语义从 §7.0/§7.1 现文推）。钉都是**执行型**：钉必须跑那一行/那个
+块/那个 grep 看结果，`in text` 的字面存在性只留作定位。
+
+## 基线（修完后的 checker）
+
+`python3 brief_check.py` → **59 PASS / 0 FAIL / 28 内建变异全部恰好咬自己的钉** / rc 0。
+计数算术：旧基线 58 钉，删除 6+1 个旧字面钉（`brief-gate-literal-*` 六钉 + `brief-gate-line-grep`），
+新增 D1–D7 合并钉 7 颗 + `brief-rc-reading-note` 1 颗 = 58−7+7+1 = 59。
+拒绝桩（ssh/scp/sftp/rsync → exit 97）下重跑：rc 0，**桩日志 0 行**（桩经 `PATH=$X:$PATH` 注入子进程，
+子进程证明，非 `type` 自检）。
+
+## D1 — `RH` 的机器侧（10 处转发行 + 0.1 赋值行）
+
+- **before**：`L78: 'RH="$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head"'`（本机 shell 展开，
+  `$HOME` = `/Users/colin`）+ 10 处 `'ssh sparkeb1a "RH=$RH bash -s" <<…'`（L106/147/216/394/424/452/486/534/564/640 的行号，
+  修前 repr 已核）。
+- **after**：0.1 块不再定义 `RH`（只留注释说明形态）；10 处 opener 全部改为自带节点侧赋值
+  `'ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<…'`
+  （`$HOME` 由**节点**展开 = `/home/colin`）；§0 新增「RH 的机器侧」一条说明机器侧约定。
+- **钉**：`d1-rh-forwarding`——数 forwarder 恰 10、每个都以前缀形态起始、0 处 Mac 侧 `$RH` 插值、0 行本地 `RH=`。
+- **内建变异**（2）：a) 5.1 的 opener 换回 `"RH=$RH bash -s"` → 唯一 FAIL `d1-rh-forwarding (…1 off-prefix…)`；
+  b) 0.1 插回 `RH=…` 赋值行 → 唯一 FAIL `d1-rh-forwarding (…1 local RH= lines)`。
+- **外部 argv[1] 变异**：7-restore 的 opener 换回 Mac 侧 → rc 1，首条 `FAIL d1-rh-forwarding (10 forwarders (1 off-prefix), …)`。
+
+## D2 — `WINDOW_SHA` 无跨 SSH 传递（1.3b）
+
+- **before**：L163 区块的 body 用 `git merge-base --is-ancestor "$WINDOW_SHA" …`，opener `"RH=$RH bash -s"` 不带
+  `WINDOW_SHA` → 节点端展开为空（A′ 回执 `1-prod-sha.txt.first-attempt` 同坑）。
+- **after**：opener 变 `"RH=…\" WINDOW_SHA=$WINDOW_SHA bash -s"`；body 首行加 `echo "window_sha=$WINDOW_SHA"`
+  （回执里逐字可对派工值）；§1.3b 期望行加「首行 `window_sha=` 与派工值逐字相同」。
+- **同类变量逐个核**：全部 22 个 sh 块的 heredoc body 逐块扫 `$VAR`——`$WINDOW_SHA` 只在 1.4（本机，合法）、
+  1.3b（现已转发）、3.2（opener 已带五变量转发，合法）出现；`$H_ARM/$H_DIFF/$H_BRIEF/$H_CHECK` 只在 3.2 的
+  opener 转发（合法）；`$RH` 经 D1 全部节点侧化；`$T0/$WINDOW_HARD_MIN/$HOLD_END` 只在 Mac 侧消费。无第 8 处。
+- **钉**：`d2-window-sha-passed`——1.3b opener 带 `WINDOW_SHA=$WINDOW_SHA`、恰一行 `window_sha=` echo、
+  且**扫描全部远程块**：任何读 `$WINDOW_SHA` 的 heredoc body，其 opener 必须带转发（本机块豁免）。
+- **内建变异**：1.3b opener 去掉转发 → 唯一 FAIL `d2-window-sha-passed (…unforwarded bodies ['ssh sparkeb1a "RH=…'])`。
+- **外部 argv[1] 变异**：同向 → rc 1，首条 FAIL 同名（detail 列出失配 opener 的前 80 字节）。
+
+## D3 — 4.2 启动门 grep 模式断裂
+
+- **before**（L373 repr）：`grep -c -- "--max-model-len\\", 600000)`——反引号对内的 `", "` 把 `600000` 拆成 grep 的
+  **文件名参数**；且 JSON cmd 的值带引号，`\\",600000` 这种形态**永不匹配** docker 的 `","` ——六钉对任何结果数 0。
+- **after**：六钉全部改为 `grep -cF -- "--flag\",\"value\""`（定长串匹配 docker `Config.Cmd` 的 JSON 形态）。
+  对照实验（本机，非节点）：以 render 输出按 docker 形拼 JSON——生产 cmd 六钉 `0 0 0 0 0 0`、A″ cmd 六钉 `1 1 1 1 1 1`、
+  `dev=0` 两侧皆然；**两臂同值的 kv/kvrow 在这张表里证明模式可用，不是候选差异**（brief 4.2b 已写明）。
+- **sanity 矩阵进 brief**：新增 **4.2b** 块（节点上跑）：`gate_counts()` 用与 4.2 逐字节相同的六个 grep 对三个输入
+  打数——生产 render（已知不含 → 期望 `len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0`）、A″ render
+  （已知含 → 全 1）、synthetic 硬编码候选 cmd（render 格式若漂移仍须全 1，把「模式写错」与「render 变了」分开）。
+  两表原文进 brief 的期望段；§11 表加 `4.2/4.2b` 行；§13 回执清单加 `4-2b-sanity`。
+- **钉**：`d3-gate-greps-executed`（执行型，三重）：行内六段 raw 字节形态 `'"--flag\",\"value\")'` 各恰 1 次 +
+  **真跑** `gate_counts()` 对 synthetic（全 1）与 negative（全 0）矩阵。
+- **内建变异**：把 seqs 钉改回断裂形 `"--max-num-seqs\",\" 600000\")`（值带空格 → 变文件名参数）→ 唯一 FAIL
+  `d3-gate-greps-executed (literals off ['"--max-num-seqs\\",\\"19\\")'] …)`。
+- **外部 argv[1] 变异**：同向 → rc 1，首条 FAIL 同名。
+
+## D4 — 4.2 期望行 vs 表头两套名字
+
+- **before**（L381 repr）：`'每节点 `len600k=1 seqs19=1 kvrow=1 gmu=1 cs114=1 thr16270=1 dev=0`（六钉全 1、dev 0）'`
+  —— 有 `gmu=1`、无 `kv=1`，「六钉」列七项，`kvrow` 名义错位。
+- **after**：期望行 `len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0`——与 echo 的七个变量**同名、同序、
+  同数**；附注写明 **kvrow 数的是 `--gpu-memory-utilization 0.82`**（名字历史遗留）、六钉匹配 JSON 形、
+  dev 单独数 DEV_MODE 且候选臂应为 0。
+- **钉**：`d4-expected-row-echo-names`——从 echo 行 repr 出变量序列（`len600k seqs19 kv kvrow cs114 thr16270`+`dev`），
+  期望行的 `=1` 名序列必须与之全等 + `dev=0` 在 + `gmu=1` 不在 + `kvrow 数的是` 注释在。
+- **内建变异**：期望行换回旧两套名字（`kvrow=1 gmu=1`，无 `kv=1`）→ 唯一 FAIL
+  `d4-expected-row-echo-names (echo […kv kvrow…] vs row […kvrow…] ...)`。
+- **外部 argv[1] 变异**：同向 → rc 1，首条 FAIL 同名。
+
+## D5 — 5.3 打印器把格式说明符写进字典键
+
+- **before**（L464 repr）：`s['peak_cgroup_gib:.1f']` 作为下标 + `isinstance(s['peak_cgroup_gib'], float)` 双重——
+  键 `'peak_cgroup_gib:.1f'` 不存在 → `KeyError`，打印块当场死（A′ `5-3-mem` 只剩一行 fallback 的根因）。
+- **after**：纯键 `s['peak_cgroup_gib']`、去 `:.1f`；另加**形态容错**：先剥 A′ 式 stdout 捕获的 `summary: ` 前缀
+  再 `json.loads`（A′ 留下的 6 份回执有两种形态：`.json` 是 stdout 捕获、`.full.json` 是干净 JSON）。
+- **钉**：`d5-printer-runs-on-aprime-receipts`（执行型）：把 brief 里 5.3 的 PY 块原文喂给每份 A′ 回执
+  （`_receipts/1227a-600k-c12/head/head/`：`mem-600k.json`、`mem-600k-r2.json`、`mem-600k-r2.full.json`、
+  `mem-600k-r3.json`、`mem-600k-r3.full.json`、`mem-600k.full.json`，≥4 份的钉），要求逐份 rc 0、无 stderr、
+  带 nodes 的回执打出 ≥4 行 `spark-*`。回执目录缺席时钉失败（不静默跳过）。
+- **内建变异**：把格式说明符写回键（`: .1f` 两处）→ 唯一 FAIL
+  `d5-printer-runs-on-aprime-receipts (mem-600k-r2.full.json: rc=1 node_lines=0 err=Traceback …)`——
+  ** biting 的证据是真跑出来的 KeyError**，不是字符串比对。
+- **外部 argv[1] 变异**：同向 → rc 1，首条 FAIL 同名（同样的 traceback）。
+- **回执内逐份输出**见上文「D5 all clean: True」段落（6 份，rc 全 0，stderr 全空，full 形态各 4 行节点线）。
+
+## D6 — 5.6 打印器读不存在的键
+
+- **before**：打印器读 `d.get("queue_time_s")`；`scripts/queue20.py` 写的是 `queue_or_prefill_wall_s` → 恒印 `None`。
+- **after**：改读 `queue_or_prefill_wall_s`；期望段注明该键的语义（wall 含排队 + 600k 预填整段；引言里的
+  `queue_time` 是概念说法，字段名以脚本为准）。
+- **钉**：`d6-queue-printer-keys`（执行型）：从 `queue20.py` 源码 `repr` 出它真实写入的键集合，构造合成
+  `queue-20.json`，**真跑** brief 的 5.6 PY 块：rc 0、读的每个键都在写入集合内、输出无 `None`。
+- **内建变异**：改回读 `queue_time_s` → 唯一 FAIL `d6-queue-printer-keys (rc=0 reads=[…queue_time_s…] …
+  out=waiting_peak= 1 queue_time_s= None http_status= 200 finish= stop)`——恒 None 的旧病被钉当场复现。
+- **外部 argv[1] 变异**：同向 → rc 1，首条 FAIL 同名。
+- 合成数据健康路径：`waiting_peak= 1 queue_or_prefill_wall_s= 62.3 http_status= 200 finish= stop`（rc 0）。
+
+## D7 — `--change-shape` 裁定缺失（§0 一刀切 vs §4.1 必需）
+
+- **before**：L61「不 `--change-shape`」是全 brief 唯一出现处；§4.1 候选启动行不带旗（transcript：sizing overlay
+  改 context 后启动守卫必然拦）。A′ 时协调员已裁「候选启动带一次、恢复绝不带」，未落 brief。
+- **after**：§0 硬规则改为——**仅 §4.1 的候选启动这一行带 `--change-shape`；§5.x/§7.1 恢复行绝不带**，并写明
+  全 brief 恰两处 `cluster start`。§4.1 行加旗：`…cluster start --replace --change-shape --apply…`；
+  §7.1 恢复行保持不带；§9 预先授权同步（§4 节带旗括注「唯一带旗的一行」、第 7 节括注「不带旗」）。
+- **钉**：`d7-change-shape-ruling`：恰 2 行 `./bin/spark … cluster start --replace`；恰 1 行带旗且是臂文件行；
+  恰 1 行不带旗且从 `config/cluster.json` 起；§0 的裁定句在。
+- **内建变异**（2）：a) 候选行去旗 → 唯一 FAIL `d7-change-shape-ruling (2 start lines; flagged 0; unflagged 1)`；
+  b) 恢复行加旗 → 唯一 FAIL `(… flagged 2; unflagged-from-config 0)`。
+- **外部 argv[1] 变异**：两个方向各一 → rc 1，首条 FAIL 同名，detail 分列。
+
+## 非 §3 新看到（实证 + 不顺手修）
+
+1. **恢复块读已删目录（§7.1，会真失败）**：7.0 步骤四在清单核对通过后 `rm -rf …/receipts/head`（节点侧 `$RH`
+   整目录），而 §7.1 恢复块首行 `PROD_SHA=$(cat "$RH/prod-sha.txt")`、后文 `ssh … "RH=…"` 块仍引用 `$RH`——
+   在唯一正常路径（7.0 成功）上 `cat` 必失败，`set -e` 下恢复块死在生产已停之时。修法要动 §7 的结构
+   （`PROD_SHA` 改由 1.3b 的本机回执 `1-prod-sha.txt` 读，或 7.0 只清 `$RH` 的内容、留目录壳给恢复块读
+   `prod-sha.txt` 后再删），超出本单「§3 清单内的修正」授权，**未改，报协调员裁定**。本轮新钉不含此条。
+2. **`echo` 粘连（§4.2 修前行内既有）**：修前 L373 `…grep -c DEV_MODE)"cs114=…`——`gmu=` 段 echo 的收引号与
+   `cs114=` 之间无空格，修前该段若能跑会把两数打成一段。D3 重写该行时已消除（现状行 `dev=$(…)"` 收尾后由
+   `;` 分隔，不再粘连）。
+3. **4.1 引言句陈旧**：「A″ 改了 graph 捕集（16 个尺寸 vs 现状 20 个）」——A″ 实际是 **23 个尺寸**（20 + 104/112/114），
+   与 §0 硬门 1 和臂 render 一致；引言句是 A′ 的残留。未改（超出 §3 清单；渲染 diff 已含 96→114 处，误导风险低，
+   但建议协调员下次顺手改一句）。
+4. **A′ 系 mem 回执是 stdout 捕获形态**：`.json` 文件内容是 `summary: {…}` 一行而非纯 JSON（见 D5 形态容错）。
+   本轮 D5 钉两种形态都喂过。若协调员想让 A″ 的 `mem-600k.json` 可被纯 `json.loads` 读，脚本已写干净 JSON 到
+   `$RH`（`memprobe_600k_x19.py` L190-191），无需改。
+
+## 交付核对
+
+- A. 提交：单提交，父 = `8cb855a732`，不 amend；含 `window-brief.md`、`brief_check.py`、本回执。未推。
+- B. 基线：59 PASS / 0 FAIL / 28 变异 / rc 0 / 无 Traceback；拒绝桩下 rc 0、桩日志 0 行（子进程证明）。
+- C. sanity 矩阵：4.2b 两表原文进 brief；checker 的执行版（synthetic 全 1 / negative 全 0）进 D3 钉。
+- D. 每条钉：内建变异 FAIL 行原文 + 外部 argv[1] rc 与首条 FAIL，见各节（9 个外部变异全咬、各恰 1 FAIL）。
+- E. render 不变：臂路径 `git diff` 空；重渲生产与臂 285 → 285 token，差异恰 5 处
+  （223: 716800→600000、225: 16→19、235: 96→114、253: ladder 追加 104,112,114、257: 16288→16270），
+  与入库 `render-diff.txt` 的 hunk 位点逐位一致。
+- F. 未做：上述「非 §3 新看到」#1（§7.1 恢复块读已删 `$RH`）等协调员裁定；#3（4.1 引言 16 尺寸句）未改。

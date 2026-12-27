@@ -4,6 +4,11 @@
 `--agent omp --model local1api/glm-5.3-flash --effort high`。结构照 `experiments/2026-12-18-decode-d1-d2-prep/window-brief.md`。
 集群侧规则见仓库 `AGENTS.md`「Shared cluster windows」。
 
+**读回执的规则**（先于一切）：本任务书的测量块都在 `set -e` 之下、块内以 `; echo "… rc=$?"` 收尾——失败路径
+上 `echo` 自己也不会执行，所以回执里**没有 rc 行 ≠ 没跑**，最常见的是「跑了且失败」。读到缺 rc 的回执先看它
+上面最后一行是什么、按第 0 节分流，不要当成「这一步没执行」。
+集群侧规则见仓库 `AGENTS.md`「Shared cluster windows」。
+
 **跑什么**：生产是 `spark-ds41f:copy31-image-1`（vLLM 0875 + 0876，748 补丁；1214 权重；`config/cluster.json` 的
 `tp4-switched-eb1a`：max_model_len 716,800、16 流、KV 池 11,274,289,152 字节、`--gpu-memory-utilization 0.82`、
 `--max-num-batched-tokens 16384`、阈值 16,288）。候选臂 A'' 只动两个 sizing：**max_model_len 716800 -> 600000、
@@ -58,8 +63,18 @@ max_num_seqs 16 -> 19**；KV 池显式写回原值 11,274,289,152；`--gpu-memor
 
 ## 0. 硬规则
 
-- 不改补丁、不改仓库里的任何文件、不 `git commit`、不 push、不 `cluster sync`、不 `--change-shape`、不用 rsync 推脏
+- 不改补丁、不改仓库里的任何文件、不 `git commit`、不 push、不 `cluster sync`、不用 rsync 推脏
   工作树、不删任何 `.packed`、不构建镜像。
+- **`--change-shape` 的裁定**（协调员，item 165 时已裁、此处沿用）：本臂是 sizing overlay，改了 context
+  （716,800 -> 600,000），启动守卫必然拦——**仅 §4.1 的候选启动这一行带 `--change-shape`**；§5.x 里任何恢复
+  行（§7.1 从 `config/cluster.json` 起产）**绝不带**。全 brief 恰两处 `cluster start`：候选一处（带旗）、
+  恢复一处（不带旗）。
+- **`RH` 的机器侧**：`RH` 是**节点侧**回执目录（节点 `$HOME` 下的
+  `nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head`，检出内）。它**只在节点 shell 里赋值**：
+  每个需要 `$RH` 的块，opener 都自带同一形态的前缀赋值
+  `"RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s"`——`$HOME` 由
+  **节点**展开（`/home/colin`），本机 shell 从不展开、也不持有 `RH` 变量。本机若发现回执里出现 `/Users/…`
+  的 RH 路径，就是转发出错，停。
 - **绝不探测 `POST /collective_rpc`**；存活检查只用 `/health`、`/v1/models`、`/tokenize`、`/metrics`。
 - 向生产发任何请求之前先读 `~/spark-hold.json`；不是你的 hold 就停。
 - **即停并恢复**（第 7 节）：预检不符（先问协调员）；启动门不过；900 秒未就绪；稳定性门触发；配额 1310/1308。
@@ -75,7 +90,8 @@ WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-180}"
 HOLD_END="${HOLD_END:?协调员派工时给出：keep（恢复后 hold 保留，改写 rule 与 note）或 remove（恢复后先停心跳再撤除 hold）}"
 mkdir -p /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local
 # 节点侧回执目录：检出内（WINDOW_SHA 才有 experiments/2026-12-27-600k-c19/，回执随检出走）；两侧都不落 ~/。
-RH="$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head"
+# RH 在节点侧赋值，本块（本机）不定义它：每个需要 $RH 的块 opener 自带同一前缀赋值（$HOME 由节点展开）：
+#   RH="$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head"
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HOLD_END=$HOLD_END"; } | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/0-dispatch.txt
 wait_rc() { for i in $(seq 1 "$2"); do out=$(ssh -n sparkeb1a "cat $3 2>/dev/null" </dev/null 2>/dev/null) || out=""
   [ -n "$out" ] && { printf '%s\n' "$out"; return 0; }; sleep 10; done; echo "TIMEOUT: no rc line in $3 after $2 polls"; return 1; }
@@ -103,7 +119,7 @@ done | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b
 ### 1.3 头节点上的只读预检
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-precheck.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-precheck.txt
 date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
 cat ~/spark-request.json 2>/dev/null || echo "NO REQUEST"
@@ -144,11 +160,12 @@ EOF
 ### 1.3b 记下生产提交（恢复时回到它）
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" WINDOW_SHA=$WINDOW_SHA bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt
 mkdir -p "$RH"
 # 先读后写：dirty 快照完成、三道门全过之后才 mkdir $RH 并落盘（否则本块自己写出的
 # 未跟踪回执会进头节点的 dirty 计数，exit 3 误停）
 NODES_HEAD=$(for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d " ")"' </dev/null; done)
+echo "window_sha=$WINDOW_SHA"
 ZERO=$(printf '%s\n' "$NODES_HEAD" | grep -c ' dirty=0$')
 [ "$ZERO" = 4 ] || { echo "ABORT: nodes with dirty=0: ${ZERO} of 4"; exit 3; }
 SHA=$(printf '%s\n' "$NODES_HEAD" | awk '{print $2}' | sort -u)
@@ -161,7 +178,8 @@ echo "prod_sha=$SHA"
 EOF
 ```
 
-期望：四行 `<hostname> <40 位> dirty=0`，最后一行 `prod_sha=<40 位>`。退出 3/4/5：停，问协调员。
+期望：首行 `window_sha=<WINDOW_SHA 派工值逐字>`（核对它与派工值逐字相同——这是四节点门实际判定的对象）；
+四行 `<hostname> <40 位> dirty=0`，最后一行 `prod_sha=<40 位>`。退出 3/4/5：停，问协调员。
 
 ### 1.4 本机：取窗口提交、打 bundle（停产之前做）
 
@@ -213,7 +231,7 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 **执行前由协调员确认 hold 在。** 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/2-hold.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/2-hold.txt
 set -e
 mkdir -p "$RH"
 if pgrep -af "[h]old.py"; then
@@ -349,7 +367,7 @@ set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 START=$(date +%s)
-./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json cluster start --replace --apply </dev/null; echo "start rc=$?"
+./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json cluster start --replace --change-shape --apply </dev/null; echo "start rc=$?"
 date -u +%FT%TZ
 echo "boot wall seconds: $(( $(date +%s) - START ))"
 EOF
@@ -370,7 +388,7 @@ echo "image ids: $IMIDS"
 [ "$(printf '%s\n' "$IMIDS" | wc -l | tr -d ' ')" = 1 ] || echo "GATE-FAIL: image ids differ across nodes"
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n 'C=$(docker inspect spark-ds41f --format "{{json .Config.Cmd}}");
-    echo "$(hostname) len600k=$(printf "%s" "$C" | grep -c -- "--max-model-len\\", 600000) seqs19=$(printf "%s" "$C" | grep -c -- "--max-num-seqs\\",19) kv=$(printf "%s" "$C" | grep -c -- "--kv-cache-memory-bytes\\",11274289152) kvrow=$(printf "%s" "$C" | grep -c -- "--gpu-memory-utilization\\",0.82) gmu=$(printf "%s" "$C" | grep -c DEV_MODE)"cs114=$(printf "%s" "$C" | grep -c -- "--max-cudagraph-capture-size\\",114) thr16270=$(printf "%s" "$C" | grep -c -- "--long-prefill-token-threshold\\",16270) dev=$(printf "%s" "$C" | grep -c DEV_MODE)";
+    echo "$(hostname) len600k=$(printf "%s" "$C" | grep -cF -- "--max-model-len\",\"600000\"") seqs19=$(printf "%s" "$C" | grep -cF -- "--max-num-seqs\",\"19\"") kv=$(printf "%s" "$C" | grep -cF -- "--kv-cache-memory-bytes\",\"11274289152\"") kvrow=$(printf "%s" "$C" | grep -cF -- "--gpu-memory-utilization\",\"0.82\"") cs114=$(printf "%s" "$C" | grep -cF -- "--max-cudagraph-capture-size\",\"114\"") thr16270=$(printf "%s" "$C" | grep -cF -- "--long-prefill-token-threshold\",\"16270\"") dev=$(printf "%s" "$C" | grep -c DEV_MODE)";
     docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -c VLLM_SERVER_DEV_MODE || true;
     echo "reused=$(docker logs spark-ds41f 2>&1 | grep -c "reused=True") written_nonzero=$(docker logs spark-ds41f 2>&1 | grep -c "written_bytes=[1-9]")" ' </dev/null
 done
@@ -378,8 +396,42 @@ EOF
 ```
 
 期望（四节点全过才继续，任何一项不过即停并报）：
-`image ids` 恰 1 行；每节点 `len600k=1 seqs19=1 kvrow=1 gmu=1 cs114=1 thr16270=1 dev=0`（六钉全 1、dev 0）；每节点 dev 环境计数 0；每节点
+`image ids` 恰 1 行；每节点 `len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0`（七钉与上面 echo 的变量名同名同序；
+其中 **kvrow 数的是 `--gpu-memory-utilization 0.82`**——名字里的 row 是历史遗留，别按行数读它；六钉匹配的是
+`Config.Cmd` 的 JSON 形 `"flag","value"`，dev 单独数命令行里的 DEV_MODE、候选臂应为 0）；每节点 dev 环境计数 0；每节点
 `reused=8 written_nonzero=0`。Engram 每节点恰 2 个 `.packed` x 2 层 = 8 条 reused 行。
+
+### 4.2b 门自证（sanity 矩阵，先于 4.2 判读跑）
+
+对**已知不含**候选值的当前生产 cmd 七钉应数出全 0；对**已知含**的合成候选 cmd 应数出六钉全 1、dev 0。两个矩阵都原样进回执；
+任何一格不符即停（门本身不可信）。跑在头节点检出里（那里有本 site 的 `config/nodes-switched.local.json`）：
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/4-2b-sanity.txt
+cd ~/nvmodels/spark-ds41f
+gate_counts() { C=$1
+  printf "len600k=%s seqs19=%s kv=%s kvrow=%s cs114=%s thr16270=%s dev=%s\n" \
+    "$(printf "%s" "$C" | grep -cF -- "--max-model-len\",\"600000\"")" \
+    "$(printf "%s" "$C" | grep -cF -- "--max-num-seqs\",\"19\"")" \
+    "$(printf "%s" "$C" | grep -cF -- "--kv-cache-memory-bytes\",\"11274289152\"")" \
+    "$(printf "%s" "$C" | grep -cF -- "--gpu-memory-utilization\",\"0.82\"")" \
+    "$(printf "%s" "$C" | grep -cF -- "--max-cudagraph-capture-size\",\"114\"")" \
+    "$(printf "%s" "$C" | grep -cF -- "--long-prefill-token-threshold\",\"16270\"")" \
+    "$(printf "%s" "$C" | grep -c DEV_MODE)"
+}
+PROD=$(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)
+ARM=$(./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)
+echo "prod render: $(gate_counts "$PROD")"
+echo "arm  render: $(gate_counts "$ARM")"
+SYN=$(printf '%s' '["--max-model-len","600000","--max-num-seqs","19","--kv-cache-memory-bytes","11274289152","--gpu-memory-utilization","0.82","--max-cudagraph-capture-size","114","--long-prefill-token-threshold","16270"]')
+echo "synthetic  : $(gate_counts "$SYN")"
+EOF
+```
+
+期望：`prod render: len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0`（生产是 716800/16/96/16288）；
+`arm  render: len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0`；`synthetic` 行与 arm 行相同
+（render 输出若因格式漂移失配，synthetic 行仍须全 1，从而把「模式写错」和「render 格式变了」分开）。
+注意 kv/kvrow 两钉在两臂同为 1（0.82 与池字节两臂同值）——它们在这张表里证明的是模式可用，不是候选差异。
 
 ## 5. 测量六项（T+21 到 T+79，预计 58 分钟）
 
@@ -391,7 +443,7 @@ EOF
 （与 88.5 的口径一致）：先发 19 个 32K 文本请求填 KV，再发 19 路并发解码三次各 120 秒。落在区间外要报，不许改口径。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 python3 experiments/2026-12-27-600k-c19/scripts/c19_step.py http://127.0.0.1:8000 --runs 3 --seconds 120 > "$RH/c19-step.json" </dev/null; echo "c19 rc=$?"
@@ -421,7 +473,7 @@ graph 覆盖完好。）
 （A' 实测 600k 单请求 TTFT 60.2 s / 预填 9,700 tok/s，可对照）。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-2-600k.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-2-600k.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 python3 experiments/2026-12-27-600k-c19/scripts/probe_600k.py http://127.0.0.1:8000 --tokens 596000 > "$RH/probe-600k.json" </dev/null; echo "probe rc=$?"
@@ -449,7 +501,7 @@ EOF
 峰值 > 1.0、或日志出现 preempt / OOM，即判不稳定**：记下数字，停测量，恢复生产。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-3-mem.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-3-mem.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 > "$RH/mem-600k.json" </dev/null; echo "memprobe rc=$?"
@@ -459,9 +511,13 @@ python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "mem-600k.json"
 if p.exists():
-    d = json.loads(p.read_text())
+    # 容忍两种回执形态：脚本的干净 JSON，或 A' 式的 stdout 捕获（一行 `summary: {…}`）
+    raw = p.read_text().strip()
+    if raw.startswith("summary:"):
+        raw = raw[len("summary:"):].strip()
+    d = json.loads(raw)
     for n, s in sorted(d.get("nodes", {}).items()):
-        print(f"{n}: min_mem_avail_gib={s['min_mem_available_gib']:.1f} peak_cgroup_gib={s['peak_cgroup_gib:.1f'] if isinstance(s['peak_cgroup_gib'], float) else s['peak_cgroup_gib']} samples={s['samples']}")
+        print(f"{n}: min_mem_avail_gib={s['min_mem_available_gib']} peak_cgroup_gib={s['peak_cgroup_gib']} samples={s['samples']}")
     print("kv peak gpu_cache_usage:", d.get("kv_cache_usage_peak"), "kv samples:", d.get("kv_samples"), "kv errors:", d.get("kv_errors"), "gauges:", d.get("kv_gauge_names"))
     print("stable:", d.get("stable"), "min overall:", d.get("min_mem_available_gib_overall"))
 else:
@@ -483,7 +539,7 @@ lp `reference_sha256 2567aa0de3e2…`、`long_sha256 c79510cd8176…`；txt `a36
 不改任何内核路径，理论逐位不变；任何不同：如实记录、停，报协调员（不回滚、不改参数）。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-4-det.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-4-det.txt
 cd ~/nvmodels/spark-ds41f
 URL=http://127.0.0.1:8000
 mkdir -p "$RH/det"
@@ -531,7 +587,7 @@ EOF
 [8855.7, 9787.9]）。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-5-prefill.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-5-prefill.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 python3 experiments/2026-12-27-600k-c19/scripts/prefill32k.py http://127.0.0.1:8000 --repeats 3 > "$RH/prefill32k.json" </dev/null; echo "prefill rc=$?"
@@ -561,7 +617,7 @@ EOF
 `queue_time`（`/metrics` 或 per-request metrics），以及最终 finish（不被拒绝、无 5xx）。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-6-queue.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-6-queue.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 python3 experiments/2026-12-27-600k-c19/scripts/queue20.py http://127.0.0.1:8000 > "$RH/queue-20.json" </dev/null; echo "queue rc=$?"
@@ -570,7 +626,7 @@ import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "queue-20.json"
 if p.exists():
     d = json.loads(p.read_text())
-    print("waiting_peak=", d.get("waiting_peak"), "queue_time_s=", d.get("queue_time_s"),
+    print("waiting_peak=", d.get("waiting_peak"), "queue_or_prefill_wall_s=", d.get("queue_or_prefill_wall_s"),
           "http_status=", d.get("http_status"), "finish=", d.get("finish_reason"))
 else:
     print("queue-20.json missing: the probe failed, report it")
@@ -579,7 +635,8 @@ EOF
 ```
 
 期望：`queue rc=0`；`waiting_peak >= 1`（第 20 个进过 waiting）；`http_status=200`；finish 如实记录（被拒 / 5xx
-也如实记——无论结果都要数字）。注：此探测要在 5.3 的满载窗口内做（5.3 的 19 请求在途时发第 20 个）；若 5.3 已结束，
+也如实记——无论结果都要数字）。打印器读的键是脚本写入 `queue-20.json` 的 `queue_or_prefill_wall_s`
+（wall 含排队 + 600k 预填整段；brief 5.6 引言里的 `queue_time` 是概念说法，回执里的字段名以脚本为准）。注：此探测要在 5.3 的满载窗口内做（5.3 的 19 请求在途时发第 20 个）；若 5.3 已结束，
 先重发 19 个 600k 满载再测（填充与 5.3 相同，净空照 5.3 的门）。
 
 ## 6.（预留）测量中途发现异常
@@ -637,7 +694,7 @@ fi
 门因此干净。7.0 失败（exit 3）时 `$RH` 原件仍在节点上，恢复被拦在拉回核对这一步。
 
 ```sh
-ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
+ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
 set -e
 PROD_SHA=$(cat "$RH/prod-sha.txt")
 cd ~/nvmodels/spark-ds41f
@@ -677,7 +734,7 @@ EOF
 ## 9. 预先授权（哪些不需要中途停下）
 
 - 第 1 节全部只读预检、1.4 打 bundle、2.2 写 hold、3.x 经 git bundle 中继并检出 `WINDOW_SHA`。
-- 第 4 节从候选臂 `cluster start --replace --apply`；第 5 节五项测量；第 6 节的冷却等待；第 7 节恢复生产；第 8 节收尾（按 `HOLD_END`）。
+- 第 4 节从候选臂 `cluster start --replace --change-shape --apply`（§0 的裁定：唯一带旗的一行）；第 5 节五项测量；第 6 节的冷却等待；第 7 节恢复生产（不带旗）；第 8 节收尾（按 `HOLD_END`）。
 - 未列出的写操作（改文件、commit、push、sync、删 `.packed`、改配置、start/kill/rm 非本窗口容器）都不授权；遇到一律停下问协调员。
 
 ## 10. sudo 表
@@ -693,7 +750,7 @@ EOF
 | 2 | hold 与停产 | 1 | 12 轮在途门 | 5 |
 | 3 | 中继与检出 | 1 | — | 6 |
 | 4.1 | 冷启动（等待上限 900 秒字面） | 15 | 900 s 等待上限，1800 s 绝对线 | 21 |
-| 4.2 | 启动门 | 2 | — | 23 |
+| 4.2/4.2b | 启动门 + 自证 | 2 | — | 23 |
 | 5.1 | c19 步长（3 x 120 s + 填充） | 12 | — | 35 |
 | 5.2 | 600k 单请求 | 6 | — | 41 |
 | 5.3 | 19 x 600k 内存 + KV 占用 | 12 | — | 53 |
@@ -718,7 +775,7 @@ EOF
 ## 13. 回执落盘
 
 - 本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、`2-watchdog`、
-  `2-hold`、`2-stop`、`3-relay`、`4-1-boot`、`4-2-bootgate`、`5-1-c19`、`5-2-600k`、`5-3-mem`、`5-4-det`、`5-5-prefill`、`5-6-queue`、
+  `2-hold`、`2-stop`、`3-relay`、`4-1-boot`、`4-2-bootgate`、`4-2b-sanity`、`5-1-c19`、`5-2-600k`、`5-3-mem`、`5-4-det`、`5-5-prefill`、`5-6-queue`、
   `7-restore`。
 - 头节点 `$RH`（检出内，恢复时已拉回 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/` 并清掉）：`hash-env.sh`、`hold.py`、`hb.log`、`c19-step.json`、`queue-20.json`、`probe-600k.json`、`mem-600k.json`、
   `prefill32k.json`、`det/{lp1,lp2,txt1,txt2,r6g_lp,r6g_txt}.txt`、`new-receipts/`（取回后进仓库的那份）。

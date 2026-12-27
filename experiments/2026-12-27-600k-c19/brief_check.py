@@ -12,6 +12,10 @@ set is A''s 43 baseline re-anchored to the c19 arm values, plus:
 - the queue probe pin: measurement 5.6 must exist (the 20th-request behaviour is the
   capacity account's only-open question).
 
+Return-round r7 (2026-12-27, seven blocker defects, see receipts/writeback/): every
+defect carried by the delivered brief now has an EXECUTING pin -- the pin must run the
+line (or its extracted block) and read the result, not merely assert a substring.
+
 usage: brief_check.py [PATH]
 
 PATH defaults to this file's sibling window-brief.md. A mutation run passes a mutated
@@ -27,7 +31,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,9 +41,54 @@ NESTED = os.environ.get("BRIEF_CHECK_NESTED") == "1"
 
 SH_BLOCKS_REQUIRED = 20  # the brief's ```sh blocks (the delivered count; a dropped block fails)
 
+# the D1 forwarding form: every RH block opener starts with this node-side assignment
+# (the node's $HOME expands); the 1.3b variant appends WINDOW_SHA=$WINDOW_SHA after it
+RH_FORWARD_PREFIX = 'ssh sparkeb1a "RH=\\"\\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\\" '
+RH_FORWARD_FORM = RH_FORWARD_PREFIX + 'bash -s"'
+# the 4.2 boot-gate echo's six pins, in JSON form `"flag","value"` (what docker inspect prints)
+GATE_JSON_PINS = (
+    ("len600k", "--max-model-len", "600000"),
+    ("seqs19", "--max-num-seqs", "19"),
+    ("kv", "--kv-cache-memory-bytes", "11274289152"),
+    ("kvrow", "--gpu-memory-utilization", "0.82"),
+    ("cs114", "--max-cudagraph-capture-size", "114"),
+    ("thr16270", "--long-prefill-token-threshold", "16270"),
+)
+# the executing sanity gate's own self-proof: a synthetic cmd KNOWN to contain the six
+# candidate values (expect 1 each, dev 0) and one KNOWN to contain none (expect 0 each)
+SANITY_SYNTHETIC = ('["--max-model-len","600000","--max-num-seqs","19","--kv-cache-memory-bytes",'
+                    '"11274289152","--gpu-memory-utilization","0.82","--max-cudagraph-capture-size","114",'
+                    '"--long-prefill-token-threshold","16270"]')
+SANITY_NEGATIVE = '["--max-model-len","716800","--max-num-seqs","16"]'
+
+
+def gate_counts(cmd_json: str) -> str:
+    """The brief's own gate function, run for real: six -cF JSON-form greps + dev."""
+    fields = [f"{name}=" + subprocess.run(["grep", "-cF", "--", f'"{flag}","{value}"'],
+                                          input=cmd_json, capture_output=True, text=True).stdout.strip()
+              for name, flag, value in GATE_JSON_PINS]
+    fields.append("dev=" + subprocess.run(["grep", "-c", "DEV_MODE"], input=cmd_json,
+                                          capture_output=True, text=True).stdout.strip())
+    return " ".join(fields)
+
 
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
+
+def brief_heredoc_bodies(brief: str) -> list[tuple[str, str]]:
+    """(opener line, heredoc body) for every ```sh block's EOF heredoc."""
+    out = []
+    for b in sh_blocks(brief):
+        lines = b.splitlines()
+        for i, l in enumerate(lines):
+            if "<<'EOF'" in l:
+                body = []
+                for l2 in lines[i + 1:]:
+                    if l2.strip() == "EOF":
+                        break
+                    body.append(l2)
+                out.append((l, "\n".join(body)))
+    return out
 
 
 def sh_blocks(text: str) -> list[str]:
@@ -100,6 +151,75 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     pin("arm-capture-size-114", so.get("--max-cudagraph-capture-size") == "114",
         repr(so.get("--max-cudagraph-capture-size")))
 
+    # ---- D1: RH is node-side -- EXECUTE the D1 forwarding check: every RH block
+    # opener must be the self-contained node-side form (the node's $HOME expands), no
+    # opener may interpolate a Mac-side $RH, and no local RH= assignment may remain.
+    forwarders = [l for l in brief.splitlines()
+                  if l.lstrip().startswith("ssh sparkeb1a \"RH=") and "bash -s" in l]
+    mac_rh = [l for l in brief.splitlines()
+              if re.search(r"ssh sparkeb1a \"RH=\$RH\b", l)]
+    assign_lines = [l for l in brief.splitlines() if l.startswith("RH=")]
+    pin("d1-rh-forwarding", len(forwarders) == 10
+        and all(l.startswith(RH_FORWARD_PREFIX) for l in forwarders)
+        and not mac_rh and not assign_lines,
+        f"{len(forwarders)} forwarders ({sum(1 for l in forwarders if not l.startswith(RH_FORWARD_PREFIX))} off-prefix), "
+        f"{len(mac_rh)} Mac-side $RH openers, {len(assign_lines)} local RH= lines")
+
+    # ---- D2: WINDOW_SHA crosses the SSH boundary on the 1.3b gate block ----
+    # EXECUTE: the opener must forward WINDOW_SHA, the body must echo the value it was
+    # given (the receipt's window_sha= line), and NO other heredoc body may read
+    # $WINDOW_SHA without its own opener forwarding it.
+    prod_sha_openers = [l for l in brief.splitlines()
+                        if "local/1-prod-sha.txt" in l and l.lstrip().startswith("ssh sparkeb1a")]
+    ws_echo = [l for l in brief.splitlines() if l.strip() == 'echo "window_sha=$WINDOW_SHA"']
+    unforwarded = []
+    for opener, body in brief_heredoc_bodies(brief):
+        # only REMOTE blocks must forward: a local block (no ssh on the opener) reads
+        # the Mac shell's own variable legitimately (0.1)
+        if "ssh " not in opener:
+            continue
+        if "$WINDOW_SHA" in body and "WINDOW_SHA=$WINDOW_SHA" not in opener:
+            unforwarded.append(opener.strip()[:80])
+    pin("d2-window-sha-passed", len(prod_sha_openers) == 1
+        and "WINDOW_SHA=$WINDOW_SHA" in prod_sha_openers[0]
+        and len(ws_echo) == 1 and not unforwarded,
+        f"openers {len(prod_sha_openers)}, echo {len(ws_echo)}, "
+        f"unforwarded bodies {unforwarded[:2]}")
+
+    # ---- D3: the boot-gate echo's six JSON-form pins, each EXECUTED on known inputs ----
+    gate_lines = [l for l in brief.splitlines() if "len600k=" in l and "grep -cF" in l]
+    d3_ok = len(gate_lines) == 1
+    d3_detail = f"{len(gate_lines)} gate grep lines"
+    if d3_ok:
+        gate_line = gate_lines[0]
+        # the brief carries the raw sh form (backslash-escaped quotes inside the
+        # double-quoted ssh command); count THOSE bytes -- the executed grep sees the
+        # unescaped form, which gate_counts() below runs for real
+        literal_bad = [f'"{flag}\\",\\"{value}\\"")' for _, flag, value in GATE_JSON_PINS
+                       if gate_line.count(f'"{flag}\\",\\"{value}\\"")') != 1]
+        counts_syn = gate_counts(SANITY_SYNTHETIC).split()
+        counts_neg = gate_counts(SANITY_NEGATIVE).split()
+        d3_ok = (not literal_bad
+                 and all(c.endswith("=1") for c in counts_syn[:6])
+                 and all(c.endswith("=0") for c in counts_neg[:6]))
+        d3_detail = (f"literals off {literal_bad}; synthetic {counts_syn[:6]} "
+                     f"(dev {counts_syn[6] if len(counts_syn) > 6 else '?'}); "
+                     f"negative {counts_neg[:6]}")
+    pin("d3-gate-greps-executed", d3_ok, d3_detail)
+
+    # ---- D4: the expected row must be the echo's own names in the same order ----
+    echo_names = (re.findall(r"\b(len600k|seqs19|kv|kvrow|cs114|thr16270|dev)=", gate_lines[0])
+                  if gate_lines else [])
+    expected_rows = [l for l in brief.splitlines() if "每节点 `len600k=1" in l]
+    d4_ok = len(expected_rows) == 1
+    d4_detail = f"{len(expected_rows)} expected-row lines"
+    if d4_ok:
+        row = re.findall(r"\b(len600k|seqs19|kv|kvrow|cs114|thr16270|dev)=1", expected_rows[0])
+        d4_ok = (row == echo_names[:6] and "dev=0" in expected_rows[0]
+                 and "gmu=1" not in expected_rows[0] and " kv=" in expected_rows[0])
+        d4_detail = f"echo {echo_names[:6]}+dev vs row {row}+dev=0"
+    pin("d4-expected-row-echo-names", d4_ok and "kvrow 数的是" in brief, d4_detail)
+
     # ---- brief pins ----
     blocks = sh_blocks(brief)
     pin("brief-sh-blocks", len(blocks) >= SH_BLOCKS_REQUIRED, f"{len(blocks)} blocks")
@@ -116,38 +236,6 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         pin(f"brief-gate:{item[:24]}", n == 1, f"count={n}")
     pin("brief-gate-threshold-16270", brief.count("阈值 `16270`") == 1,
         f"count={brief.count('阈值 `16270`')}")
-    # ---- the boot-gate grep line's SIX literal values: each must equal the arm's ----
-    # The 4.2 echo line carries each value inside a grep pattern; six pins, each reading
-    # its own flag's value from the arm (the GPU-memory fraction is not in the arm by
-    # design and pins against the production shape 0.82), demand the same literal in
-    # that line -- so rewriting any of the six to the production values (600000->716800,
-    # 19->16, 11274289152->17716740096, 0.82->0.90, 114->96, 16270->16288) fails that
-    # value's pin alone and the silently-reverted candidate is caught. The forms are the
-    # line's actual bytes: two literal backslashes before the closing quote, comma-form
-    # (no space after the comma), the closing paren pinning the value boundary.
-    gate_lines = [l for l in brief.splitlines() if "len600k=" in l and "grep -c --" in l]
-    pin("brief-gate-line-grep", len(gate_lines) == 1, f"{len(gate_lines)} gate grep lines")
-    if gate_lines:
-        gate_line = gate_lines[0]
-        gate_pins = (
-            ("brief-gate-literal-max-model-len", "--max-model-len", ", 600000)"),
-            ("brief-gate-literal-max-num-seqs", "--max-num-seqs", ",19)"),
-            ("brief-gate-literal-kv-cache-memory-bytes", "--kv-cache-memory-bytes",
-             ",11274289152)"),
-            ("brief-gate-literal-gpu-memory-utilization", None, ",0.82)"),
-            ("brief-gate-literal-capture-size", "--max-cudagraph-capture-size", ",114)"),
-            ("brief-gate-literal-threshold", "--long-prefill-token-threshold", ",16270)"),
-        )
-        for name, flag, tail in gate_pins:
-            value = so.get(flag) if flag else ("0.82" if flag is None else None)
-            if flag == "--max-cudagraph-capture-size" and value is None:
-                value = "114"
-            if flag == "--long-prefill-token-threshold" and value is None:
-                value = "16270"
-            form = f'"{flag if flag else "--gpu-memory-utilization"}\\\\' + f'"{tail}'
-            n = gate_line.count(form)
-            pin(name, value is not None and n == 1,
-                f"arm {flag or 'production'} value={value!r}: the line's form {form!r} occurs {n} times")
     pin("brief-boot-timeout-not-fault", "boot 超时不是故障信号" in brief,
         "the no-kill rule must be stated")
     pin("brief-no-kill-rule", "不杀、不重启" in brief, "the explicit no-kill/no-restart wording")
@@ -157,20 +245,80 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         "the c8/c16 reference band")
     pin("brief-prefill-9322", "9,322" in brief and "9321.8" in brief,
         "the 12-15 record anchor and its rounded form")
-    # the restore (and the candidate start) lines: exactly two, from-config, and
-    # --change-shape must not appear on either (the candidate start carries it via the
-    # coordinator's dispatch ruling -- a hand-added one on these lines bites regardless
-    # of where it is inserted)
-    restore_lines = [l for l in brief.splitlines()
-                     if "cluster start --replace --apply" in l and "./bin/spark" in l]
-    pin("brief-restore-from-config",
-        len(restore_lines) == 2
-        and any("config/cluster.json cluster start --replace --apply" in l for l in restore_lines)
-        and not any("--change-shape" in l for l in restore_lines),
-        f"{len(restore_lines)} start lines; change-shape on start line: "
-        f"{any('--change-shape' in l for l in restore_lines)}")
     pin("brief-285-total", "285 不变" in brief,
         "the token-total sentence in the brief")
+
+    # ---- D5: EXECUTE the 5.3 printer over every A' mem receipt (the A' block died on
+    #      a format specifier written into a dict key: KeyError, one fallback line).
+    #      Each receipt (both shapes: clean JSON and A' stdout "summary: {...}") is fed
+    #      to the brief's own PY printer body in a temp RH; every run must exit 0 and
+    #      print the node lines the receipt actually carries.
+    mem_receipts = sorted(Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227a-600k-c12/head/head")
+                          .glob("mem-600k*.json")) if Path(
+        "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227a-600k-c12/head/head").is_dir() else []
+    mem5_block = next((b for b in blocks if 'mem-600k.json' in b and "<<'PY'" in b), None)
+    m = re.search(r"python3 - <<'PY'\n(.*?)\nPY", mem5_block, re.S) if mem5_block else None
+    failed = [f"{len(mem_receipts)} A' mem receipts found"]
+    if m and len(mem_receipts) >= 4:
+        py = m.group(1)
+        for rec in mem_receipts:
+            tmp = Path(tempfile.mkdtemp(prefix="d5-mem-"))
+            (tmp / "mem-600k.json").write_text(rec.read_text(), encoding="utf-8")
+            r = subprocess.run([sys.executable, "-c", py], env={**os.environ, "RH": str(tmp)},
+                               capture_output=True, text=True)
+            node_wanted = '"nodes"' in rec.read_text()
+            node_lines = [l for l in r.stdout.splitlines() if l.startswith("spark-")]
+            ok = r.returncode == 0 and (not node_wanted or len(node_lines) >= 4)
+            if not ok:
+                failed.append(f"{rec.name}: rc={r.returncode} node_lines={len(node_lines)} "
+                              f"err={r.stderr.strip()[:80]}")
+            for stale in tmp.iterdir():
+                stale.unlink()
+            tmp.rmdir()
+        failed = failed[1:]
+    pin("d5-printer-runs-on-aprime-receipts", not failed, "; ".join(failed[:3]))
+
+    # ---- D6: EXECUTE the 5.6 printer over a synthetic queue-20.json built from the
+    #      keys queue20.py actually writes (the A' printer read queue_time_s, a key no
+    #      script writes, and printed None forever) ----
+    qscript = HERE / "scripts" / "queue20.py"
+    q6_block = next((b for b in blocks if 'queue-20.json' in b and "<<'PY'" in b), None)
+    q6 = re.search(r"python3 - <<'PY'\n(.*?)\nPY", q6_block, re.S) if q6_block else None
+    d6_ok, d6_detail = False, "no queue PY heredoc or script"
+    if q6 and qscript.is_file():
+        src = qscript.read_text().split("out = {", 1)[1].split("}", 1)[0]
+        written = re.findall(r'"([a-z_]+)":', src)
+        reads = re.findall(r'd\.get\("([a-z_]+)"\)', q6.group(1))
+        tmp = Path(tempfile.mkdtemp(prefix="d6-queue-"))
+        fake = {k: (1 if k in ("waiting_peak",) else 12.5 if k.endswith("_s") else
+                    200 if k == "http_status" else "stop" if k == "finish_reason" else True)
+                for k in written}
+        (tmp / "queue-20.json").write_text(json.dumps(fake), encoding="utf-8")
+        r = subprocess.run([sys.executable, "-c", q6.group(1)], env={**os.environ, "RH": str(tmp)},
+                           capture_output=True, text=True)
+        d6_ok = (r.returncode == 0 and all(k in written for k in reads)
+                 and len(reads) >= 3 and "None" not in r.stdout)
+        d6_detail = f"rc={r.returncode} reads={reads} written={written[:6]} out={r.stdout.strip()[:80]}"
+        for stale in tmp.iterdir():
+            stale.unlink()
+        tmp.rmdir()
+    pin("d6-queue-printer-keys", d6_ok, d6_detail)
+
+    # ---- D7: the change-shape ruling -- the ONE candidate start line carries the flag,
+    #      the restore start line (from config/cluster.json) must not, §0 states it ----
+    start_lines = [l for l in brief.splitlines()
+                   if "cluster start --replace" in l and l.lstrip().startswith("./bin/spark")]
+    cand = [l for l in start_lines if "--change-shape" in l]
+    restore = [l for l in start_lines if "--change-shape" not in l
+               and "config/cluster.json cluster start" in l]
+    pin("d7-change-shape-ruling", len(start_lines) == 2 and len(cand) == 1 and len(restore) == 1
+        and "tp4-switched-600k-c19.json" in cand[0]
+        and "仅 §4.1 的候选启动这一行带 `--change-shape`" in brief and "绝不带" in brief,
+        f"{len(start_lines)} start lines; flagged {len(cand)}; unflagged-from-config {len(restore)}")
+
+    # ---- D-note: the set -e rc reading rule must be at the brief's top ----
+    pin("brief-rc-reading-note", "没有 rc 行 ≠ 没跑" in brief,
+        "the missing-rc reading rule in the header")
 
     # ---- the kv-usage sampling pin (A' could not answer how many streams held full
     #      contexts because 5.3 never sampled the KV pool) ----
@@ -338,26 +486,51 @@ MUTATIONS = {
     # a ~/rt path) -- proven in the argv[1] bites below
     "brief-no-home-node-rt": ('> "$RH/det/lp1.txt" </dev/null',
                               '> ~/rt1227b/det/lp1.txt </dev/null'),
-    # the boot-gate grep line's six literals, each rewritten to the production value:
-    # the pin of that value alone must fail (a silently reverted candidate arm caught)
-    "brief-gate-literal-max-model-len": ('"--max-model-len\\\\", 600000)',
-                                         '"--max-model-len\\\\", 716800)'),
-    "brief-gate-literal-max-num-seqs": ('"--max-num-seqs\\\\",19)',
-                                        '"--max-num-seqs\\\\",16)'),
-    "brief-gate-literal-kv-cache-memory-bytes": ('"--kv-cache-memory-bytes\\\\",11274289152)',
-                                                 '"--kv-cache-memory-bytes\\\\",17716740096)'),
-    "brief-gate-literal-gpu-memory-utilization": ('"--gpu-memory-utilization\\\\",0.82) gmu=',
-                                                  '"--gpu-memory-utilization\\\\",0.90) gmu='),
-    "brief-gate-literal-capture-size": ('"--max-cudagraph-capture-size\\\\",114)',
-                                        '"--max-cudagraph-capture-size\\\\",96)'),
-    "brief-gate-literal-threshold": ('"--long-prefill-token-threshold\\\\",16270)',
-                                     '"--long-prefill-token-threshold\\\\",16288)'),
+    # ---- r7: the seven defect pins, each with one built-in mutation that reverts the
+    # delivered fix and must fail EXACTLY that pin (executing pins fail on their own
+    # run/sanity result, not on a substring) ----
+    # D1a: revert one forwarder to the old Mac-side interpolation ($RH expanded here)
+    "d1-rh-forwarding": ('ssh sparkeb1a "RH=\\"\\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\\" bash -s" <<\'EOF\' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt',
+                         'ssh sparkeb1a "RH=$RH bash -s" <<\'EOF\' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt'),
+    # D1b: put a local RH= assignment back into §0.1
+    "d1-no-local-assignment": ('# RH 在节点侧赋值，本块（本机）不定义它',
+                               'RH="$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head"  # node-side\n# RH 在节点侧赋值，本块（本机）不定义它',
+                               "d1-rh-forwarding"),
+    # D2: drop the WINDOW_SHA forward from the 1.3b opener (the A' empty-expansion bug)
+    "d2-window-sha-passed": ('"RH=\\"\\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\\" WINDOW_SHA=$WINDOW_SHA bash -s" <<\'EOF\' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt',
+                             '"RH=\\"\\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\\" bash -s" <<\'EOF\' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt'),
+    # D3: re-break one gate grep (the value becomes a second file argument again)
+    "d3-gate-greps-executed": ('grep -cF -- "--max-model-len\\",\\"600000\\"") seqs19=',
+                               'grep -cF -- "--max-model-len\\",\\" 600000\\"") seqs19='),
+    # D4: swap the expected row back to the old two-name-system (gmu=1, no kv=)
+    "d4-expected-row-echo-names": ('每节点 `len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0`',
+                                   '每节点 `len600k=1 seqs19=1 kvrow=1 gmu=1 cs114=1 thr16270=1 dev=0`'),
+    # D5: put the format specifier back into the dict key (KeyError on real data)
+    "d5-printer-runs-on-aprime-receipts": ("print(f\"{n}: min_mem_avail_gib={s['min_mem_available_gib']} peak_cgroup_gib={s['peak_cgroup_gib']} samples={s['samples']}\")",
+                                           "print(f\"{n}: min_mem_avail_gib={s['min_mem_available_gib']:.1f} peak_cgroup_gib={s['peak_cgroup_gib:.1f']} samples={s['samples']}\")"),
+    # D6: make the 5.6 printer read the un-written key again
+    "d6-queue-printer-keys": ('"queue_or_prefill_wall_s=", d.get("queue_or_prefill_wall_s")',
+                              '"queue_time_s=", d.get("queue_time_s")'),
+    # D7a: strip the flag from the candidate start line
+    "d7a-candidate-flag": ('tp4-switched-600k-c19.json cluster start --replace --change-shape --apply',
+                           'tp4-switched-600k-c19.json cluster start --replace --apply',
+                               "d7-change-shape-ruling"),
+    # D7b: add the flag to the restore start line (the dangerous direction)
+    "d7b-restore-no-flag": ('config/cluster.json cluster start --replace --apply',
+                            'config/cluster.json cluster start --replace --change-shape --apply',
+                               "d7-change-shape-ruling"),
 }
 
 
 def run_mutation(name: str, arm_path: Path, brief_path: Path) -> tuple[bool, str, str]:
-    """Mutate, run the pins in-process, return (died_rightly, fail_line, summary)."""
-    old, new = MUTATIONS[name]
+    """Mutate, run the pins in-process, return (died_rightly, fail_line, summary).
+
+    A mutation is (old, new) or (old, new, target_pin); target_pin names the one pin
+    that must FAIL when a combined pin (one defect's executing pin covering several
+    edits) is the bite instead of the mutation key itself."""
+    entry = MUTATIONS[name]
+    old, new = entry[0], entry[1]
+    target = entry[2] if len(entry) > 2 else name
     if name.startswith("arm-"):
         text_path, original = arm_path, read_text(arm_path)
     else:
@@ -375,7 +548,7 @@ def run_mutation(name: str, arm_path: Path, brief_path: Path) -> tuple[bool, str
     finally:
         side.unlink(missing_ok=True)
     fails = [r for r in got if r[1] == "FAIL"]
-    died = len(fails) == 1 and fails[0][0] == name
+    died = len(fails) == 1 and fails[0][0] == target
     line = f"FAIL {fails[0][0]} ({fails[0][2]})" if fails else "FAIL <nothing>"
     return died, line, f"{len(got) - len(fails)} PASS, {len(fails)} FAIL"
 
