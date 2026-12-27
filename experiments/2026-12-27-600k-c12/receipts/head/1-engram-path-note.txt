@@ -1,0 +1,6 @@
+D4 (ruled msg_f7cebea729b7): brief 1.3 glob ~/nvmodels/spark-ds41f/cache/engram/*.packed is STALE
+(zsh no matches found, count 0 on all four nodes). Actual path
+~/nvmodels/spark-ds41f/cache/spark-ds41f/engram-264-v1/ holds exactly 2 .packed per node
+(layer1/layer14 x tp4-rank{0..3}): counts 2/2/2/2 verified 2026-12-27T00:53Z (1-precheck.txt
+follow-up). Production boot logs show 8 reused=True written_bytes=0 rows per node.
+Item counted as SATISFIED per ruling; operational gate is 4.2's reused=8/written_nonzero=0.

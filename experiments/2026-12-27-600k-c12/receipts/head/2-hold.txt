@@ -1,0 +1,10 @@
+4011652 python3 /home/colin/rt1227a/hold.py
+{
+  "holder": "\u5927\u90fd\u7763 (Orca bot, on the owner's behalf) via worker ctx_0240ad8400e1",
+  "since": "2026-12-27T00:57:43Z",
+  "expected_end": null,
+  "heartbeat": "2026-12-27T00:57:43Z",
+  "rule": "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the item-165 candidate window (arm experiments/2026-12-27-600k-c12/tp4-switched-600k-c12.json, 600k context x 12 streams, production image, 1214 weights); the holder restores production before closing.",
+  "production_config": "config/cluster.json",
+  "note": "experiments/2026-12-27-600k-c12/window-brief.md; owner opened the window"
+}

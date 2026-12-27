@@ -1,0 +1,4 @@
+alias sparkeb1a -> hostname spark-eb1a (expected spark-eb1a) OK
+alias spark141e -> hostname spark-141e (expected spark-141e) OK
+alias sparka89f -> hostname spark-a89f (expected spark-a89f) OK
+alias spark2fe7 -> hostname spark-2fe7 (expected spark-2fe7) OK

@@ -1,0 +1,17 @@
+2026-12-27T01:03:41Z
+c12 rc=0
+
+=== §6 stop-and-ask evidence bundle (appended verbatim per brief §6) ===
+c12-step.json as written to ~/rt1227a/c12-step.json on the head (3 runs, all 12 requests ok):
+{"run": 1, "wall_s": 4.0, "steps": 0.0, "step_ms_counter": null, "step_ms_median": 73.13, "step_ms_p90": 73.67, "requests_ok": 12}
+{"run": 2, "wall_s": 4.51, "steps": 0.0, "step_ms_counter": null, "step_ms_median": 71.53, "step_ms_p90": 73.04, "requests_ok": 12}
+{"run": 3, "wall_s": 10.01, "steps": 0.0, "step_ms_counter": null, "step_ms_median": 75.88, "step_ms_p90": 78.06, "requests_ok": 12}
+summary: {"runs_n": 3, "step_ms_counter_median": null, "reference_c8_ms": 88.5, "reference_c16_ms": 130.5, "inside_band": false}
+Defects: (a) steps=0.0 every run - counters read post-completion (delta always 0); the 12-01
+counter-family view is null. (b) windows 4.0/4.5/10.0 s, not ~120 s: script never uses
+--seconds (dead arg); decodes end at EOS. (c) brief printer keys (run['i'],
+step_ms_median_overall) mismatch script keys (run, no overall medians) and the file is
+multi-line JSON (script prints rows + summary; stdout redirect made the file) - printer
+crash reproduced as JSONDecodeError Extra data char 131. Per-request medians 73.13/71.53/
+75.88 are BELOW the c8 end 88.5 -> outside the band (report-only per brief).
+Engine state after: idle, in-flight 0/0, no errors in docker logs.

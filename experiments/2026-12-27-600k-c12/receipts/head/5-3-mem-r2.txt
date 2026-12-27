@@ -1,0 +1,15 @@
+2026-12-27T01:11:16Z
+memprobe rc=0
+
+=== §6 stop-and-ask evidence bundle (appended verbatim per brief §6) ===
+r2 numbers (mem-600k-r2.json / mem-600k-r2.full.json on head): streams_sent=12, failures=0,
+wall_s=4.7, min_mem_available_gib_overall=16.97, peak_cgroup 10.18/7.64/7.64/7.64, 6 samples
+per node, stable=true.
+VACUOUS: payload /tokenize = 550,177 tokens (45,848 sentences x 13) <= 600000, all 12 streams
+admitted (12x "POST /v1/chat/completions 200 OK" at 01:11:1x). But the 12 payloads are
+BYTE-IDENTICAL text; r1's rejected attempts had already tokenized the same sentence prefix
+into the prefix cache. Engine ledger line 01:11:29: Avg prompt throughput 453.9 tokens/s,
+Running 0, GPU KV cache usage 0.0%, Prefix cache hit rate 92.1% -> essentially no prefill
+work happened; wall 4.7 s is physically impossible for 12x550k real prefill (5.2 measured
+ONE 584k stream at 60.21 s). Sampling therefore covered idle, not prefill -> stable=true
+vacuous -> recorded UNMEASURED per msg_dcd67b642bd0 ("再出现空真按未测得记").

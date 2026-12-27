@@ -1,0 +1,10 @@
+# RECONSTRUCTED first attempt (2026-12-27T00:53Z): the ruled rerun overwrote the tee'd file
+# before this copy was made; lines below are verbatim from this session's tool transcript.
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+fatal: Not a valid object name 
+ABORT: production HEAD 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a does not descend from WINDOW_SHA
+(exit 5; merge-base ran with EMPTY $WINDOW_SHA on first attempt - worker env mistake, not site state;
+ the ABORT would also fire with the SHA set: check direction inverted, ruled skip in msg_f7cebea729b7)

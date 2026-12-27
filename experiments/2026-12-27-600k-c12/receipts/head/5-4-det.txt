@@ -1,0 +1,9 @@
+2026-12-27T01:28:47Z
+2026-12-27T01:39:37Z
+lp1: identical=True tokens=192 hash_match=True
+lp2: identical=True tokens=192 hash_match=True
+txt1: identical=True tokens=192 hash_match=True
+txt2: identical=True tokens=192 hash_match=True
+r6g_lp: identical=True tokens=192 hash_match=True
+r6g_txt: identical=True tokens=192 hash_match=True
+det gate: PASS

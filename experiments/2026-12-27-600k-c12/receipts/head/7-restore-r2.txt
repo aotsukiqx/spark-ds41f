@@ -1,0 +1,18 @@
+start rc=127
+spark-eb1a image= profile= running=
+reused=0
+spark-141e image= profile= running=
+reused=0
+spark-a89f image= profile= running=
+reused=0
+spark-2fe7 image= profile= running=
+reused=0
+health 000
+doctor-live rc=127
+
+=== r2 partial-receipt note (worker, verbatim record of this rerun attempt) ===
+r2 ran a SLICED block (docker rm loop onward) per msg_9ed14f1f462d; the slice dropped the
+block's header `cd ~/nvmodels/spark-ds41f`, so ./bin/spark was not found (start rc=127,
+doctor rc=127); nothing started, production still down, no state damage (docker rm of
+already-stopped candidate containers is part of the restore path). Whole-block idempotent
+rerun follows as 7-restore.txt (first attempt preserved as 7-restore.txt.first-attempt).

@@ -1,0 +1,22 @@
+2026-12-27T01:40:37Z
+live: running: 4 nodes, TP4, context 600,000, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from experiments/2026-12-27-600k-c12/tp4-switched-600k-c12.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
+stop rc=0
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=4
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    no engine container on the head node
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1
+shape:   new engine
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard

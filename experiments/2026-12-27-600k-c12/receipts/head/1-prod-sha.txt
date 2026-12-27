@@ -1,0 +1,6 @@
+spark-eb1a 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-141e 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-a89f 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+spark-2fe7 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a dirty=0
+SKIP merge-base check (ruled msg_f7cebea729b7): brief line was inverted (WINDOW_SHA is a descendant of PROD); coordinator-verified: PROD..WINDOW 55 commits, merge-base --is-ancestor PROD WINDOW rc=0, zero diff in config/ releases/ root-lock docker/ bin/ scripts/ on top of zero-diff scope; node HEAD receipts above are authoritative
+prod_sha=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a

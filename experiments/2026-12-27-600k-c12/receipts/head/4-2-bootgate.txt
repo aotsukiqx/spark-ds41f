@@ -1,0 +1,21 @@
+2026-12-27T01:02:53Z
+image ids: sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+spark-eb1a len600k=1 seqs12=1 kv=1 gmu=1 dev=0
+0
+reused=2 written_nonzero=0
+spark-141e len600k=1 seqs12=1 kv=1 gmu=1 dev=0
+0
+reused=2 written_nonzero=0
+spark-a89f len600k=1 seqs12=1 kv=1 gmu=1 dev=0
+0
+reused=2 written_nonzero=0
+spark-2fe7 len600k=1 seqs12=1 kv=1 gmu=1 dev=0
+0
+reused=2 written_nonzero=0
+
+GATE RULING (msg_482557e1b7a8): reused expectation reads as FLEET TOTAL 8 rows (2 per node),
+not 8 per node. Fleet total here = 8 (2x4), written_nonzero=0 fleet-wide -> PASS.
+Basis: candidate Engram behavior field-identical to production 12-26 boot (rows/bytes/
+layout 264-v1); brief's own arithmetic "2 .packed x 2 layers = 8 rows" is the fleet count.
+Same reading applies to the 7-restore reused=8 expectation (coordinator: do not stop again).
+Four C-form sizing greps pass per msg_ab1abe82ef0e; image id single line; DEV_MODE 0.

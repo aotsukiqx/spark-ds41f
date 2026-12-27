@@ -1,0 +1,15 @@
+{
+  "notes": "Candidate arm A'' (item 167, 600k x 19; the sister kit of item 165's A' in experiments/2026-12-27-600k-c12/): the production shape tp4-switched-eb1a with sizing max_model_len 716800 -> 600000 and max_num_seqs 16 -> 19, the KV pool pinned at its production kv_cache_memory_bytes 11274289152, and the GPU-memory fraction left uncovered (it stays 0.82). serve_options spells every flag the render carries because an arm's set.sizing is consumed before overlay merges (A' proved a sizing overlay a no-op). Derived values follow the recipe's rules (scripts/recipe.py values()): capture rows 19 x (1 + 5 drafts) = 114, so the CUDA-graph ladder keeps the production 20 sizes 1..96 and appends 104, 112, 114 (23 sizes, recipe.capture_sizes(114)), and the long-prefill threshold drops 16288 -> 16270 (16384 - 114). --max-num-batched-tokens stays 16384. Not production: a candidate for a coordinated candidate window, qualified by no benchmark of its own.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "serve_options": {
+    "--max-model-len": "600000",
+    "--max-num-seqs": "19",
+    "--kv-cache-memory-bytes": "11274289152",
+    "--max-cudagraph-capture-size": "114",
+    "--compilation-config": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96,104,112,114]}",
+    "--long-prefill-token-threshold": "16270"
+  }
+}

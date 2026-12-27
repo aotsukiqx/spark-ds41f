@@ -1,0 +1,29 @@
+{
+ "streams_sent": 12,
+ "failures": 12,
+ "wall_s": 0.8,
+ "nodes": {
+  "spark-eb1a": {
+   "min_mem_available_gib": 18.06,
+   "peak_cgroup_gib": null,
+   "samples": 6
+  },
+  "spark-141e": {
+   "min_mem_available_gib": 20.17,
+   "peak_cgroup_gib": null,
+   "samples": 6
+  },
+  "spark-a89f": {
+   "min_mem_available_gib": 20.15,
+   "peak_cgroup_gib": null,
+   "samples": 6
+  },
+  "spark-2fe7": {
+   "min_mem_available_gib": 20.12,
+   "peak_cgroup_gib": null,
+   "samples": 6
+  }
+ },
+ "min_mem_available_gib_overall": 18.06,
+ "stable": true
+}

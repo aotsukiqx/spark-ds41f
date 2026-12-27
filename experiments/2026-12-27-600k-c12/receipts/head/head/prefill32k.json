@@ -1,0 +1,1 @@
+summary: {"prompt_tokens": 32811, "samples": [9664.0, 147192.2, 153600.3], "mean_tps": 103485.5, "failures": 0, "reference_mean_tps": 9321.8, "reference_band": [8855.7, 9787.9], "inside_band": false}

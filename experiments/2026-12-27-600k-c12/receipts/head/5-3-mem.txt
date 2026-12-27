@@ -1,0 +1,17 @@
+2026-12-27T01:08:00Z
+memprobe rc=0
+
+=== §6 stop-and-ask evidence bundle (appended verbatim per brief §6) ===
+Full JSON (also copied to head ~/rt1227a/mem-600k.full.json): streams_sent=12, failures=12,
+wall_s=0.8, min_mem_available_gib_overall=18.06 (HEAD node), stable=true.
+Root cause: payload sizing bug in memprobe_600k_x12.py - sentence estimated at 8 tokens;
+/tokenize measures 13 tokens per sentence ("The committee reviewed... revision. "). Payload =
+596000//8+2 = 74,502 sentences x 13 tokens = 968,526 tokens > 600,000 max_model_len ->
+engine admission rejected all 12 streams with HTTP 400 in 0.8 s; the 12x600k full load never
+happened. stable=true is therefore vacuous (samples are idle readings: 18.06/20.17/20.15/
+20.12 GiB across nodes, 6 samples each). peak_cgroup_gib=null on all nodes: the script's
+cgroup path /proc/<pid>/root/sys/fs/cgroup/memory.current is Permission denied for colin
+(no sudo this window); the host v2 scope path /sys/fs/cgroup/system.slice/docker-<id>.scope/
+memory.current reads fine (10,241,486,848 B = 9.54 GiB at idle).
+Engine: no crash, no OOM; in-flight 0/0 after. Candidate boot args line (00:59:43) confirms
+max_model_len 600000 in the running engine.
