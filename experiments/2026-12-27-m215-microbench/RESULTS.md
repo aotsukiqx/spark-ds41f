@@ -1,3 +1,83 @@
+# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下）
+
+---
+
+# RESULTS 追加 — item 160 m215 kit v5（K4：容器边界上的 `-e`）
+
+（追加于 2026-12-27 22:33 CST；本节基线：`aotsukiqx/600k-c19-prep` @ `b37410066`
+kit v4。纯离线：未碰节点、未碰生产、未跑任何 tilelang/torch/编码器；只改
+`scripts/kit_check.py` + README 两处——§5 运行顺序一句、§6 钉表一行。）
+
+## v5.1 协调员的逃逸先红（v4 检查器，本机复现）
+
+对照面：v4 树的 `kit_check.py` + 当前（与 v4 逐字节相同）的 `side_container.sh`
+在 /tmp 重组 v4 镜像布局，对两个变异副本跑 argv[1] 判定：
+
+```
+== v4 checker on /tmp/m215-sc-renamed.sh: rc=0, FAIL count: 0 ==
+== v4 checker on /tmp/m215-sc-deleted.sh: rc=0, FAIL count: 0 ==
+```
+
+即协调员在 v4 树上复现的「落地 2 行、bash -n 过、kit_check rc 0、零 FAIL」在本机
+同形成立——K4 要守的容器边界跳变，v4 结构上守不到。
+
+## v5.2 K4 `kit-sidecar-env-crosses-docker`（执行型，不是字面匹配）
+
+selftest 模式、docker 模拟桩、调用方导出
+`M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214`（= `CKPT_DEFAULT`），
+真跑 `side_container.sh selftest`；断言 stub 记录的 create argv 恰 1 次、含
+`-e M215_CHECKPOINT_DIR=` 且值等于调用方导出的非空值。收敛表三输入逐行原文：
+
+```
+== input 1: current tree (v5, K4 present): script rc=0, 1 create ==
+   create argv: create --name m215-ab --gpus all --cpuset-cpus=0-4,10-14 --memory=8g --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand -e M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214 spark-ds41f:copy31-image-1 -c exec /usr/bin/python3.12 /probe/selftest_scales.py --out /probe/out/selftest.json
+== input 2: -e M215_CHECKPOINT_DIR= renamed to -e M215_DISABLED=: script rc=0, 1 create ==
+   create argv: create --name m215-ab --gpus all --cpuset-cpus=0-4,10-14 --memory=8g --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand -e M215_DISABLED=/hub/DeepSeek-V4.1-Flash-1214 spark-ds41f:copy31-image-1 -c exec /usr/bin/python3.12 /probe/selftest_scales.py --out /probe/out/selftest.json
+== input 3: whole -e M215_CHECKPOINT_DIR= segment deleted: script rc=0, 1 create ==
+   create argv: create --name m215-ab --gpus all --cpuset-cpus=0-4,10-14 --memory=8g --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand spark-ds41f:copy31-image-1 -c exec /usr/bin/python3.12 /probe/selftest_scales.py --out /probe/out/selftest.json
+```
+
+两个变异副本走 argv[1] 外部副本路径判定（rc 1，恰一颗 FAIL）：
+
+```
+== /tmp/m215-sc-renamed.sh rc=1 ==
+FAIL kit-sidecar-env-crosses-docker (create argv carries no -e M215_CHECKPOINT_DIR= -- the caller's export dies at the docker boundary)
+== /tmp/m215-sc-deleted.sh rc=1 ==
+FAIL kit-sidecar-env-crosses-docker (create argv carries no -e M215_CHECKPOINT_DIR= -- the caller's export dies at the docker boundary)
+```
+
+## v5.3 顺带修（本钉使然）：sidecar 真跑此前无视 argv[1] 副本
+
+v4 的 `sidecar_run`（`kit-sidecar-has-selftest-mode` / `ab-mode-unchanged` /
+`rejects-unknown-mode` / K4 四个真跑共用的执行路径）无视 `ov`——挂上去的
+`side_container.sh` 副本真跑的仍是树上的原件（v4 的两条 sidecar 内建变异咬对，
+只因 `check_with_override` 把副本临时写到真实路径）。已改为与 `docker_form`
+同规：`ov` 有副本时真跑副本（副本的 `$HERE` 由 kit 原驱动陪跑）。外部副本判定
+从此测量副本本身——v5.2 两行红由此咬得准。
+
+## v5.4 全绿（env -i + 拒绝桩形态，桩日志 0 行）
+
+```
+-- baseline: 23 PASS, 0 FAIL --
+MUTATION PASS kit-sidecar-env-renamed-to-disabled: FAIL kit-sidecar-env-crosses-docker
+MUTATION PASS kit-sidecar-env-deleted: FAIL kit-sidecar-env-crosses-docker
+-- total: 0 problems --
+```
+
+22 条旧变异无一松动，26/26 各恰咬其目标钉；`py_compile scripts/kit_check.py` 过，
+`bash -n` side_container.sh / precheck.sh 过，树净（仅两文件入库提交）。
+ab `-c` 串钉（`kit-sidecar-ab-mode-unchanged`）PASS——未动。
+
+## v5.5 未做 / 未核（不变，只能节点答）
+
+- 真 scale 字节统计、F9 容器身份、真 scale 过两侧 `prepare_weights`——窗口第 0 步
+  `side_container.sh selftest` 证。
+- K4 断言 create argv 恰一次携带且值 == 调用方导出；容器内进程最终读到的值
+  （docker run 层语义）只有窗口能证。
+
+（以下为 v4 节，未动）
+
+---
 # RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）
 
 日期：2026-12-27 22:19 CST（`date` 取）。基线：`aotsukiqx/600k-c19-prep` @

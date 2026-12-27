@@ -71,8 +71,16 @@ values straight out of the named line/loop:
   M215_CHECKPOINT_DIR env name the driver reads at its top-level
   CHECKPOINT_DIR binding; the selftest's --checkpoint may only bridge
   through that env, exported BEFORE load_module -- never onto the module).
+- kit-sidecar-env-crosses-docker (v5 K4, item 160): the -e M215_CHECKPOINT_DIR
+  segment lives on side_container.sh's create line, outside every .py the ast
+  pins read, so the caller's export reaches the container process only through
+  docker create -e. Executed: selftest mode under the docker stub with
+  M215_CHECKPOINT_DIR exported by the CALLER; the recorded create argv must
+  appear exactly once and carry -e M215_CHECKPOINT_DIR= with the caller's
+  non-empty value (mutations: the env renamed to M215_DISABLED, the whole -e
+  segment deleted).
 
-No argument: pins + built-in mutations (24, each biting exactly its target pin
+No argument: pins + built-in mutations (26, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -99,6 +107,7 @@ STUB_LOG = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts
 SSH_STUB_BODY = '#!/bin/sh\necho "%s $*" >> ' + str(STUB_LOG) + "\nexit 97\n"
 PROD_NAME = "spark-ds41f"
 NAME = "m215-ab"
+CKPT_DEFAULT = "/hub/DeepSeek-V4.1-Flash-1214"  # the caller-side export K4 passes in
 
 
 def check(skip_exec: frozenset[str] = frozenset(),
@@ -164,7 +173,8 @@ def check(skip_exec: frozenset[str] = frozenset(),
         return stub
 
     def run_side_container(stub: Path, script_path: Path,
-                           argv: tuple[str, ...] = ()) -> tuple[subprocess.CompletedProcess, dict]:
+                           argv: tuple[str, ...] = (),
+                           extra: dict[str, str] | None = None) -> tuple[subprocess.CompletedProcess, dict]:
         (stub / "state.json").write_text("{}", encoding="utf-8")
         (stub / "docker-calls.log").write_text("", encoding="utf-8")
         staging = stub / "staging" / "m215-cand" / "spark_ds41" / "tilelang"
@@ -176,6 +186,8 @@ def check(skip_exec: frozenset[str] = frozenset(),
                "OUT": str(stub / "out"),
                "NAME": NAME,
                "PAIRS": "2"}
+        if extra:
+            env.update(extra)
         r = subprocess.run(["bash", str(script_path), *argv],
                            env=env, capture_output=True, text=True, timeout=120)
         state = json_load(stub / "state.json")
@@ -527,14 +539,26 @@ def check(skip_exec: frozenset[str] = frozenset(),
     AB_EXEC_REF = ("exec /usr/bin/python3.12 /probe/ab_interleave.py"
                    " --pairs 2  --out /probe/out")
 
-    def sidecar_run(argv: tuple[str, ...]):
+    def sidecar_run(argv: tuple[str, ...], extra: dict[str, str] | None = None):
         stub = make_stub_dir()
+        script_path = HERE / "side_container.sh"
+        override_dir: Path | None = None
+        if "side_container.sh" in ov:
+            # an argv[1] copy must be MEASURED, not shadowed by the tree's
+            # original: same hosting rule as docker_form above (the copy's
+            # $HERE gets the kit's untouched driver)
+            override_dir = Path(tempfile.mkdtemp(prefix="m215-scov-"))
+            script_path = override_dir / "side_container.sh"
+            script_path.write_text(ov["side_container.sh"], encoding="utf-8")
+            shutil.copy2(HERE / "ab_interleave.py", override_dir / "ab_interleave.py")
         try:
-            r, state = run_side_container(stub, HERE / "side_container.sh", argv)
+            r, state = run_side_container(stub, script_path, argv, extra)
             calls = (stub / "docker-calls.log").read_text().splitlines()
             return r, state, calls
         finally:
             shutil.rmtree(stub, ignore_errors=True)
+            if override_dir is not None:
+                shutil.rmtree(override_dir, ignore_errors=True)
 
     def create_c_string(calls) -> str | None:
         """The create line's -c value, parsed from the stub's calls log (state
@@ -586,6 +610,33 @@ def check(skip_exec: frozenset[str] = frozenset(),
         if calls:
             notes.append(f"{len(calls)} docker calls before refusal, want 0")
         pin("kit-sidecar-rejects-unknown-mode", not notes, "; ".join(notes[:2]))
+
+    # ---- K4 (v5): the caller-env -> docker create handoff. The -e segment is
+    # bash text on the create line: no ast pin over the .py pair can see it,
+    # and a text grep cannot prove the VALUE that actually crosses. Executed:
+    # selftest mode under the docker stub with the caller exporting
+    # M215_CHECKPOINT_DIR; the stub-recorded create argv must appear exactly
+    # once and carry -e M215_CHECKPOINT_DIR= with that caller value (non-empty).
+    if "kit-sidecar-env-crosses-docker" in skip_exec:
+        pin("kit-sidecar-env-crosses-docker", True, "not exercised (not this mutation's target)")
+    else:
+        notes = []
+        _r, _state, calls = sidecar_run(("selftest",),
+                                        extra={"M215_CHECKPOINT_DIR": CKPT_DEFAULT})
+        creates = [c for c in calls if c.startswith("create")]
+        if len(creates) != 1:
+            notes.append(f"{len(creates)} creates, want exactly 1")
+        else:
+            m = re.search(r"-e M215_CHECKPOINT_DIR=(\S*)", creates[0])
+            if m is None:
+                notes.append("create argv carries no -e M215_CHECKPOINT_DIR= -- the "
+                             "caller's export dies at the docker boundary")
+            elif m.group(1) == "":
+                notes.append("-e M215_CHECKPOINT_DIR= crosses the boundary with an EMPTY value")
+            elif m.group(1) != CKPT_DEFAULT:
+                notes.append(f"-e M215_CHECKPOINT_DIR={m.group(1)!r} != the caller's "
+                             f"export {CKPT_DEFAULT!r} -- value did not cross intact")
+        pin("kit-sidecar-env-crosses-docker", not notes, "; ".join(notes[:2]))
 
     notes = []
     pre_first = ((HERE / "precheck.sh").read_text()).splitlines()[:1]
@@ -1076,7 +1127,21 @@ MUTATIONS = {
         "  echo \"usage: side_container.sh [ab|selftest] (default ab; got: $MODE)\"\n"
         "  exit 2\n"
         "fi\n",
-        "MODE=\"${1:-ab}\"\n"),
+        "MODE=\"${1:-ab}\"\n"
+    ),
+    # v5 K4: the coordinator's two documented escapes at the container
+    # boundary -- the env renamed on the create line (-e M215_DISABLED=...),
+    # and the whole -e segment deleted. Each must bite
+    # kit-sidecar-env-crosses-docker and nothing else (the -c string and every
+    # other flag stay byte-identical).
+    "kit-sidecar-env-renamed-to-disabled": (
+        '-e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}"',
+        '-e M215_DISABLED="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}"',
+    ),
+    "kit-sidecar-env-deleted": (
+        '  -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \\\n',
+        "",
+    ),
     # v4: the current defect rebuilt exactly (two ordered replace pairs): the
     # top-level def is REMOVED from the module and re-inserted INSIDE main()
     # (v3's shape), so K1 must report read_scale_bytes as a main() local with
@@ -1157,6 +1222,8 @@ BITES = {
     "kit-sidecar-mode-validation-removed": "kit-sidecar-rejects-unknown-mode",
     "kit-scope-read-scale-bytes-into-main": "kit-selftest-reads-module-scope",
     "kit-selftest-driver-attr-write-added": "kit-selftest-no-driver-attr-write",
+    "kit-sidecar-env-renamed-to-disabled": "kit-sidecar-env-crosses-docker",
+    "kit-sidecar-env-deleted": "kit-sidecar-env-crosses-docker",
 }
 
 
@@ -1195,7 +1262,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
                 got = check(frozenset({"kit-docker-form-executed",
                                        "kit-sidecar-has-selftest-mode",
                                        "kit-sidecar-ab-mode-unchanged",
-                                       "kit-sidecar-rejects-unknown-mode"}))
+                                       "kit-sidecar-rejects-unknown-mode",
+                                       "kit-sidecar-env-crosses-docker"}))
             finally:
                 shutil.move(str(target.with_suffix(".py.bak")), str(target))
         else:
@@ -1231,7 +1299,8 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         # mutation proves it, the other exec runs would double-bite or measure
         # the wrong pin.
         exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
-                     "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode"}
+                     "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
+                     "kit-sidecar-env-crosses-docker"}
         expected = BITES.get(name, name)
         skip = exec_pins - {expected}
         return check(frozenset(skip))

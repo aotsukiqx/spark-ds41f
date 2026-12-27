@@ -119,7 +119,9 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
   2. `bash scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑；脚本是 bash）；
   3. 暂存候选包（节点侧 /tmp）：`rm -rf /tmp/m215-cand && cp -r packages/spark_ds41 /tmp/m215-cand/`；
   4. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh selftest`
-     （**第 0 步，先于一切 A/B**；两侧各打印 `ok` 才许继续）；
+     （**第 0 步，先于一切 A/B**；两侧各打印 `ok` 才许继续）。`side_container.sh`
+     的 `-e M215_CHECKPOINT_DIR` 取自调用方环境；调用方**必须**导出它（kit 的
+     `kit-sidecar-env-crosses-docker`（K4）守这一跳）；
   5. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh ab`
      （默认模式即 `ab`；CAND_DIR = 暂存后的**包根**——脚本守卫查
      `$CAND_DIR/spark_ds41/tilelang/moe.py`，驱动 `sys.path` 插的也是它）。
@@ -156,6 +158,7 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-selftest-reads-module-scope`（v4 K1） | ast 钉两文件：selftest 从动态加载驱动读/写的每个 `.attr` 须是驱动**顶层** def/class/assign/import 名，缺失名按「所在函数 + 行号」打印（2026-12-27 r2 的 rc4 AttributeError：三个 scale 名是 `main()` 局部） |
 | `kit-selftest-no-driver-attr-write`（v4 K2） | ast 钉 selftest：出现 `driver.<name> = …` 即 FAIL 并打印行号（v3 L54 是对模块对象的死存储，驱动从不读回） |
 | `kit-selftest-checkpoint-one-source`（v4 K3） | checkpoint 路径单一 env 源 `M215_CHECKPOINT_DIR`：驱动顶层绑定从它读；selftest 的 `--checkpoint` 只许在 `load_module` 之前桥接导出，否则即第二真相 |
+| `kit-sidecar-env-crosses-docker`（v5 K4） | 拒绝桩上真跑 `selftest`（调用方导出 `M215_CHECKPOINT_DIR`）：create argv 恰 1 次且携带 `-e M215_CHECKPOINT_DIR=` 后接调用方的非空值——ast 钉守不到的容器边界一跳（`-e` 段在 `side_container.sh` 的 create 行，不在任何 .py 里）；内建变异 = 改名 `-e M215_DISABLED=`、整段删除，各恰咬本钉 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 
