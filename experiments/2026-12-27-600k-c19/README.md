@@ -114,18 +114,18 @@ A″ 第 2 次窗口（`ctx_f61ea44c9505`）在节点上做的 7 条编号临时
 
 | # | 账本条目 | 落点（文件:行，写回后） | 钉 |
 | --- | --- | --- | --- |
-| 1 | 1.3b merge-base 行移除 | window-brief.md:231（原块内删行）、:236 期望句（退出 3/4）、:128 表行（PROD_SHA 锚定） | d2/d8（既有）+ n11-*（新） |
-| 2 | dispatch id 占位符来源 | window-brief.md:154 说明句；两处 holder 字段 :166/:178 | d2（既有执行钉覆盖 opener 转发） |
-| 3 | relay 显式转发形态 | window-brief.md:206 prose；§3.1 块首 `WINDOW_SHA=:?` 守卫 :209 | d2-window-sha-passed（unforwarded-body 扫描） |
-| 4 | clean-repo 门 + park 四约束 | §4.0 新增（门块 :262-275，park 规程 prose :277-283）；7.0 重写（证 parked → unpark → 清单 → 拉取 → 核对 → rm 含 parked，:727-790） | n11-clean-gate-executed、n11-park-unpark-order |
-| 5 | 测量脚本缺陷（a–e） | scripts/{c19_step,memprobe_600k_x19,prefill32k,probe_600k,queue20}.py 整文件替换（import os ×2、Path、result=dict(out) ×2、per-run/per-stream 头标记 ×3、vllm: 前缀、cgroup 宿主 v2 scope 路径） | n11-scripts-byte-identical、n11-markers-head-marks |
-| 5f | 测量块 stdout 重定向 + 5.3 grep | :305/:338/:366/:543 `>/dev/null`；:368 grep `^vllm:kv_cache_usage_perc[{ ]` | brief-kv-usage-sampled（变异靶更新到新行） |
-| 5g+6 | 5.6 饱和判据 running+waiting=19 + awk 锚定 | §5.6 整块重写 :583-631（sat/drain/refill）、引言 :571-575、期望 :633-637 | n11-sat-running-plus-waiting（三夹具含 HELP 行执行） |
+| 1 | 1.3b merge-base 行移除 | window-brief.md @6dc1ee7f70：1.3b 块 :162-178（merge-base 行已删）、期望句 :181（退出 3/4）、表行 :144（PROD_SHA 锚定） | d2/d8（既有）+ n11-*（新） |
+| 2 | dispatch id 占位符来源 | :241 说明句；两处 holder 字段 :255/:266 | d2（既有执行钉覆盖 opener 转发） |
+| 3 | relay 显式转发形态 | :335-337 prose（显式 `WINDOW_SHA=$WINDOW_SHA bash <file>.sh`）；§3.1 块首 `WINDOW_SHA=:?` 守卫 :342 | d2-window-sha-passed（unforwarded-body 扫描） |
+| 4 | clean-repo 门 + park 四约束 | §4.0 新增（门块 :373-385，park 规程 :388-392）；7.0 重写（证 parked → unpark → 清单 → 拉取 → 核对 → rm 含 parked，:726-781） | n11-clean-gate-executed、n11-park-unpark-order |
+| 5 | 测量脚本缺陷（a–e） | scripts/{c19_step,memprobe_600k_x19,prefill32k,probe_600k,queue20}.py 整文件替换（import os ×2、Path、result=dict(out) ×2、per-run/per-stream 头标记 ×3、vllm: 前缀、cgroup 宿主 v2 scope 路径）；字节源句 :482 | n11-scripts-byte-identical、n11-markers-head-marks |
+| 5f | 测量块 stdout 重定向 + 5.3 grep | :493/:523/:552/:639 `>/dev/null`；:555 grep `^vllm:kv_cache_usage_perc[{ ]` | brief-kv-usage-sampled（变异靶更新到新行） |
+| 5g+6 | 5.6 饱和判据 running+waiting=19 + awk 锚定 | §5.6 整块重写 :657-708（sat :676 / drain / refill :674）、期望 :710-714 | n11-sat-running-plus-waiting（三夹具含 HELP 行执行） |
 | 6a | 5.2 truncated 期望 | :537-539（`truncated=true`、`prompt_tokens` ≥ 580,000） | n11-truncated-true |
-| 7 | §8 kill 循环 echo 去 hold.py 字样 | :791-793（pgrep 取 PID、echo 不含该字样） | brief-docker-start-kill-rm-0（既有）+ prose 钉内嵌于 n11 组 |
+| 7 | §8 kill 循环 echo 去 hold.py 字样 | :826-828（pgrep 取 PID、echo 不含该字样） | brief-docker-start-kill-rm-0（既有）+ prose 钉内嵌于 n11 组 |
 
 检查器（brief_check.py，r8）：SH_BLOCKS_REQUIRED 25；基线 **69 PASS / 0 FAIL**；内建变异
 46 颗全部恰咬 1 钉；外部变异三例（gate 消息、≥20 阈值、markers 枚举多一家）恰咬。
 ssh/scp/sftp/rsync 拒绝桩（exit 97）最前跑完整检查器：桩日志 **0 行**。
 
-行号为写回后（`1355f1f371` → `6dc1ee7f70`）的快照，随后续提交漂移时以钉名检索为准。
+行号是提交 `6dc1ee7f70` 上 `git show` 实读的快照，随后续提交漂移时以钉名检索为准。
