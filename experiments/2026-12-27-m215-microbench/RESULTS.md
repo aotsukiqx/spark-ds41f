@@ -1,4 +1,117 @@
-# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下；r2b 真跑中止见 receipts/1227b-m215-r2b/RESULTS.md）
+# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下；v6 追加节见下下；r2b 真跑中止见 receipts/1227b-m215-r2b/RESULTS.md）
+
+---
+# RESULTS 追加 — item 160 m215 kit v6（K5：create 行挂生产 /hub 只读 bind）
+
+（追加于 2026-12-27 23:14 CST；本节基线：`aotsukiqx/600k-c19-prep` @ `203339a71`
+（r2b 回执提交）。纯离线：未碰节点、未碰生产、未推 fork；只改 `scripts/side_container.sh`
+（create 行加一条 `-v`）+ `scripts/kit_check.py`（K5）+ README（§5 两句、§6 钉表
+一行）+ 本文件。r2b 第 0 步 selftest `FileNotFoundError(2)` 的失败层（并排容器零
+挂载、生产 Binds 挂 `/hub`、checkpoint 476 GB 不可 cp）→ 唯一修法：与生产容器同一
+bind `-v /home/colin/nvmodels:/hub:ro`，只读，selftest/ab 共用同一 create 行。）
+
+## v6.1 先红（K5 已落、修复未应用时，本机复现）
+
+`env -i PATH=<ssh/scp/sftp/rsync 拒绝桩>:/usr/bin:/bin python3.12 scripts/kit_check.py`
+（python3.12，同 v4/v5 形态；桩日志 0 行）。当前树（零 `-v`）两行原文：
+
+```
+FAIL kit-sidecar-hub-bind (selftest: creates=1 hubs=[]; ab: creates=1 hubs=[])
+-- baseline: 23 PASS, 1 FAIL --
+```
+
+26 条旧变异无一松动；四条 K5 变异此时 `mutation target occurs 0 times`（修复行
+还不存在，变异锚不上——属红基线的预期形态，可判性在修后树证，同 v4 的处理）。
+
+## v6.2 修法（一处挂载，两模式覆盖）
+
+`side_container.sh` create 行紧跟 `--memory=8g` 加一行：
+
+```bash
+  -v /home/colin/nvmodels:/hub:ro \
+```
+
+`selftest` 与 `ab` 走同一 create 行，一处改动两侧都覆盖；ab 分支 `-c` 串逐字节未动
+（与 `203339a71` 的 L46 `EXEC=` 行 md5 同为 `340a3268…`，`kit-sidecar-ab-mode-unchanged`
+修后 PASS）。`--cpuset-cpus`、`--memory=8g`、镜像名、三条 `-e`、`docker cp`、
+`docker rm -f m215-ab`、身份前后读全部未动；脚本 diff 恰两处（注释行 + 这一条 `-v`）。
+
+## v6.3 K5 `kit-sidecar-hub-bind`（执行型）
+
+用 v5 修好的 `sidecar_run`（argv[1] 副本真跑副本），拒绝桩上分别真跑 `selftest` 与
+`ab` 两模式；每模式断言：stub 记录的 create argv 恰 1 次，且 argv 里 `-v`/`--volume`
+的值恰有 1 个、逐字等于 `/home/colin/nvmodels:/hub:ro`。任一模式不过 →
+`FAIL kit-sidecar-hub-bind (<mode>: creates=<n> hubs=[…])`。
+
+修后绿色基线（同一 env -i + 拒绝桩形态，桩日志 0 行，rc 0）：
+
+```
+PASS kit-sidecar-hub-bind
+-- baseline: 24 PASS, 0 FAIL --
+MUTATION PASS kit-sidecar-hub-bind-rw: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-duplicated: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-wrong-source: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-selftest-only: FAIL kit-sidecar-hub-bind
+-- total: 0 problems --
+```
+
+30 条内建变异各恰咬其目标钉，26 条旧变异无一松动（上表完整原文见
+`/tmp/m215-k5-green-baseline.txt`，四条 K5 变异行已摘录如上）。
+
+## v6.4 本单八行收敛表（§2，argv[1] 外部副本判定，全部本机复跑）
+
+| 输入 | selftest | ab |
+| --- | --- | --- |
+| 当前树（零 `-v`，= `203339a71` 原文） | RED（creates=1 hubs=[]） | RED（creates=1 hubs=[]） |
+| `+ -v /home/colin/nvmodels:/hub:ro` | **GREEN** | **GREEN** |
+| `:rw` | RED（hubs=['…:/hub:rw']） | RED（同左） |
+| 同一条 `-v` 两次 | RED（hubs=[ro, ro]） | RED（同左） |
+| 错源 `/home/colin/other` | RED（hubs=['…other:/hub:ro']） | RED（同左） |
+| 只 selftest 挂（ab 失挂） | GREEN | RED（ab: creates=1 hubs=[]） |
+
+argv[1] 判定行原文（六个外部副本，`/tmp/m215-conv/`）：
+
+```
+== row1-prefix rc=1 ==
+FAIL kit-sidecar-hub-bind (selftest: creates=1 hubs=[]; ab: creates=1 hubs=[])
+== row2-fixed rc=0 ==
+PASS kit-sidecar-hub-bind
+== row3-rw rc=1 ==
+FAIL kit-sidecar-hub-bind (selftest: creates=1 hubs=['/home/colin/nvmodels:/hub:rw']; ab: creates=1 hubs=['/home/colin/nvmodels:/hub:rw'])
+== row4-twice rc=1 ==
+FAIL kit-sidecar-hub-bind (selftest: creates=1 hubs=['/home/colin/nvmodels:/hub:ro', '/home/colin/nvmodels:/hub:ro']; ab: creates=1 hubs=['/home/colin/nvmodels:/hub:ro', '/home/colin/nvmodels:/hub:ro'])
+== row5-wrongsrc rc=1 ==
+FAIL kit-sidecar-hub-bind (selftest: creates=1 hubs=['/home/colin/other:/hub:ro']; ab: creates=1 hubs=['/home/colin/other:/hub:ro'])
+== row6-selftestonly rc=1 ==
+FAIL kit-sidecar-hub-bind (ab: creates=1 hubs=[])
+```
+
+行 6 上 selftest GREEN（K5 每模式独立判定，恰好钉死「只给一边加」的修法）。
+
+## v6.5 其余证据
+
+- `git log --oneline 203339a71..HEAD`：恰 1 个提交（本提交）；`git diff --stat
+  203339a71..HEAD`：只 `side_container.sh`、`kit_check.py`、README.md、RESULTS.md
+  四文件。
+- `bash -n scripts/side_container.sh` 过。
+- `kit-receipt-paths` 仍 PASS：nvmodels 仍被禁——K5 的豁免只覆盖 create 行
+  `-v`/`--volume` 后的 bind 值本身（可执行行上先剥离该 bind 再扫 nvmodels），
+  写路径禁令不变。
+- `kit-sidecar-ab-mode-unchanged` PASS（对 `ab` 与无参真跑，`-c` == 968b866b9 串）。
+- 全程未碰 `ab_interleave.py`、`selftest_scales.py`、`precheck.sh` 一字。
+
+## v6.6 未做 / 未核（不变，只能节点答）
+
+- 真 scale 字节统计、F9 容器身份、真 scale 过两侧 `prepare_weights`——窗口第 0 步
+  `side_container.sh selftest` 证；本修法是否让 `/hub/DeepSeek-V4.1-Flash-1214`
+  在侧容器内可达，只有 r2c 窗口的 selftest 能答。
+- 挂载后 `/hub` 只读、与生产容器并排读同一份字节——容器内实际挂载结果（docker
+  run 层语义）只有窗口能证；K5 断言的是 create argv 这一跳。
+
+（以下为 v5 节，未动）
+
+---
+# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）
 
 ---
 

@@ -2,7 +2,7 @@
 # Side-container A/B for the item-160 M=2..15 decode microbench (sparkeb1a node).
 #
 # Form (skill spark-ds41f-side-container-kernel-screen, the docker-29 ENOEXEC
-# workaround): docker create (no bind mount) -> docker cp -> docker start; outputs
+# workaround): docker create (with the production /hub read bind, v6) -> docker cp -> docker start; outputs
 # read back with docker cp; the side container is removed after the readback.
 # The production container spark-ds41f is never started/killed/removed here; its
 # identity is read BEFORE and AFTER (read-only docker inspect) so the coordinator
@@ -56,6 +56,7 @@ else
   EXEC="exec /usr/bin/python3.12 /probe/ab_interleave.py --pairs $PAIRS $([ "${SKIP_GATE:-0}" = 1 ] && echo --skip-gate || true) --out /probe/out"
 fi
 docker create --name "$NAME" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \
+  -v /home/colin/nvmodels:/hub:ro \
   --entrypoint bash -w /probe \
   -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand \
   -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \

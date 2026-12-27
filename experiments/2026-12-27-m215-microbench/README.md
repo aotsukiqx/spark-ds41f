@@ -98,10 +98,11 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 
 - 形态（skill `spark-ds41f-side-container-kernel-screen`，docker-29 ENOEXEC 规避）：
   `docker create --name m215-ab --gpus all --cpuset-cpus=0-4,10-14 --memory=8g
-  --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand
+  -v /home/colin/nvmodels:/hub:ro --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand
   spark-ds41f:copy31-image-1 -c 'exec /usr/bin/python3.12 /probe/ab_interleave.py …'`
   → `docker cp`（脚本 + 候选包）→ `docker start` → `docker wait` → `docker cp` 读回
-  → `docker rm -f m215-ab`。不 bind-mount、不碰镜像、**生产容器 `spark-ds41f` 的
+  → `docker rm -f m215-ab`。除 create 行的只读 `/hub` bind（与生产容器同一 bind）外
+  不 bind-mount、不碰镜像、**生产容器 `spark-ds41f` 的
   start/kill/rm 出现 0 次**（脚本首尾各做一次只读 inspect 取身份，供前后对照）。
 - `precheck.sh`：A/B 前对生产 API 的只读自检（/health 200 + running/waiting gauge
   在场；否则 exit 3 不开跑）。
@@ -115,9 +116,12 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
   驱动三 scale 名（`CHECKPOINT_DIR`/`SCALE_TENSORS`/`read_scale_bytes`）在模块
   顶层——selftest 直接读模块属性（v3 把它们闷在 `main()` 里，r2 窗口 rc4 的教训）。
 - **运行顺序**（与脚本逐字一致）：
+`side_container.sh` 须在头节点跑；create 行挂 `/home/colin/nvmodels:/hub:ro`，与生产容器同一 bind。
   1. `python3.12 scripts/kit_check.py`（离线钉 + 内建变异全绿才进窗口）；
   2. `bash scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑；脚本是 bash）；
-  3. 暂存候选包（节点侧 /tmp）：`rm -rf /tmp/m215-cand && cp -r packages/spark_ds41 /tmp/m215-cand/`；
+  3. 暂存候选包（节点侧 /tmp）：`rm -rf /tmp/m215-cand && cp -r packages/spark_ds41 /tmp/m215-cand/`（候选包经
+     `git archive … packages/spark_ds41 | tar -x --strip-components=1 -C /tmp/m215-cand/spark_ds41`
+     传节点时须剥掉 `packages/` 前缀——r2b 已这样做且 staged-ok）；
   4. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh selftest`
      （**第 0 步，先于一切 A/B**；两侧各打印 `ok` 才许继续）。`side_container.sh`
      的 `-e M215_CHECKPOINT_DIR` 取自调用方环境；调用方**必须**导出它（kit 的
@@ -159,6 +163,7 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-selftest-no-driver-attr-write`（v4 K2） | ast 钉 selftest：出现 `driver.<name> = …` 即 FAIL 并打印行号（v3 L54 是对模块对象的死存储，驱动从不读回） |
 | `kit-selftest-checkpoint-one-source`（v4 K3） | checkpoint 路径单一 env 源 `M215_CHECKPOINT_DIR`：驱动顶层绑定从它读；selftest 的 `--checkpoint` 只许在 `load_module` 之前桥接导出，否则即第二真相 |
 | `kit-sidecar-env-crosses-docker`（v5 K4） | 拒绝桩上真跑 `selftest`（调用方导出 `M215_CHECKPOINT_DIR`）：create argv 恰 1 次且携带 `-e M215_CHECKPOINT_DIR=` 后接调用方的非空值——ast 钉守不到的容器边界一跳（`-e` 段在 `side_container.sh` 的 create 行，不在任何 .py 里）；内建变异 = 改名 `-e M215_DISABLED=`、整段删除，各恰咬本钉 |
+| `kit-sidecar-hub-bind`（v6 K5） | 拒绝桩上真跑 `selftest` 与 `ab` 两模式（同一 create 行，一处改动两侧覆盖）：每模式 create 恰 1 次、argv 里 `-v`/`--volume` 的值恰有 1 个且逐字等于 `/home/colin/nvmodels:/hub:ro`（生产容器同一 bind，只读——476 GB checkpoint 不能 docker cp，唯一修法是挂载）。内建变异四条：`:rw`、同一 bind 两次、错源 `/home/colin/other`、挂载挪进 selftest-only 分支（ab 失挂），各恰咬本钉 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 

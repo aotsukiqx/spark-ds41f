@@ -79,8 +79,17 @@ values straight out of the named line/loop:
   appear exactly once and carry -e M215_CHECKPOINT_DIR= with the caller's
   non-empty value (mutations: the env renamed to M215_DISABLED, the whole -e
   segment deleted).
+- kit-sidecar-hub-bind (v6 K5, item 160 r2b): the create line's -v/--volume
+  mount. r2b's FileNotFoundError(2): the side container had ZERO mounts, so
+  M215_CHECKPOINT_DIR's /hub/... path was unreachable inside it -- the
+  checkpoint behind the production container's Binds is 476 GB, docker cp is
+  infeasible, so the only fix is the production bind itself, read-only.
+  Executed: selftest AND ab modes under the stub (both share the create line);
+  each must record exactly one create call whose -v/--volume values are
+  exactly HUB_BIND, byte-for-byte (mutations: :rw, the bind twice, a wrong
+  source, the bind moved into a selftest-only branch).
 
-No argument: pins + built-in mutations (26, each biting exactly its target pin
+No argument: pins + built-in mutations (30, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -108,6 +117,7 @@ SSH_STUB_BODY = '#!/bin/sh\necho "%s $*" >> ' + str(STUB_LOG) + "\nexit 97\n"
 PROD_NAME = "spark-ds41f"
 NAME = "m215-ab"
 CKPT_DEFAULT = "/hub/DeepSeek-V4.1-Flash-1214"  # the caller-side export K4 passes in
+HUB_BIND = "/home/colin/nvmodels:/hub:ro"  # the production container's own bind (K5)
 
 
 def check(skip_exec: frozenset[str] = frozenset(),
@@ -324,6 +334,11 @@ def check(skip_exec: frozenset[str] = frozenset(),
                 continue
             if "~/" in s:
                 offenders.append(f"{fname}:L{i} ~/ in an executable line")
+            if fname == "side_container.sh":
+                # v6 K5: the create line's -v /home/colin/nvmodels:... is the
+                # production READ mount, not a written receipt path -- nvmodels
+                # stays banned everywhere else; the bind's exact bytes are K5's.
+                s = re.sub(r"(?:-v|--volume)\s+/home/colin/nvmodels:\S+", "", s)
             if re.search(r"\bnvmodels\b", s) and fname == "side_container.sh":
                 offenders.append(f"{fname}:L{i} nvmodels path")
     pin("kit-receipt-paths", not offenders, "; ".join(offenders[:3]))
@@ -637,6 +652,29 @@ def check(skip_exec: frozenset[str] = frozenset(),
                 notes.append(f"-e M215_CHECKPOINT_DIR={m.group(1)!r} != the caller's "
                              f"export {CKPT_DEFAULT!r} -- value did not cross intact")
         pin("kit-sidecar-env-crosses-docker", not notes, "; ".join(notes[:2]))
+
+    # ---- K5 (v6): the create line's /hub mount. r2b's step-0 abort: the side
+    # container had ZERO -v mounts, so M215_CHECKPOINT_DIR's /hub/... path was
+    # unreachable inside it; the checkpoint is 476 GB (docker cp infeasible),
+    # so the only fix is the production container's own bind, read-only. The
+    # create line serves both modes, so K5 runs BOTH: each mode must record
+    # exactly one create call whose -v/--volume values are exactly HUB_BIND,
+    # byte-for-byte (one mount, the production bind, in both modes).
+    if "kit-sidecar-hub-bind" in skip_exec:
+        pin("kit-sidecar-hub-bind", True, "not exercised (not this mutation's target)")
+    else:
+        notes = []
+        for mode, mode_argv in (("selftest", ("selftest",)), ("ab", ("ab",))):
+            _r, _state, calls = sidecar_run(mode_argv)
+            creates = [c for c in calls if c.startswith("create")]
+            hubs: list[str] = []
+            if len(creates) == 1:
+                toks = creates[0].split()
+                hubs = [toks[i + 1] for i, t in enumerate(toks)
+                        if t in ("-v", "--volume") and i + 1 < len(toks)]
+            if len(creates) != 1 or hubs != [HUB_BIND]:
+                notes.append(f"{mode}: creates={len(creates)} hubs={hubs!r}")
+        pin("kit-sidecar-hub-bind", not notes, "; ".join(notes))
 
     notes = []
     pre_first = ((HERE / "precheck.sh").read_text()).splitlines()[:1]
@@ -1142,6 +1180,34 @@ MUTATIONS = {
         '  -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \\\n',
         "",
     ),
+    # v6 K5: the four documented escapes at the mount boundary -- :rw instead
+    # of the production :ro, the same bind recorded twice, a wrong source
+    # path, and the bind moved into a selftest-only branch (ab loses it).
+    # Each must bite kit-sidecar-hub-bind and nothing else.
+    "kit-sidecar-hub-bind-rw": (
+        "  -v /home/colin/nvmodels:/hub:ro \\\n",
+        "  -v /home/colin/nvmodels:/hub:rw \\\n",
+    ),
+    "kit-sidecar-hub-bind-duplicated": (
+        "  -v /home/colin/nvmodels:/hub:ro \\\n",
+        "  -v /home/colin/nvmodels:/hub:ro -v /home/colin/nvmodels:/hub:ro \\\n",
+    ),
+    "kit-sidecar-hub-bind-wrong-source": (
+        "-v /home/colin/nvmodels:/hub:ro",
+        "-v /home/colin/other:/hub:ro",
+    ),
+    "kit-sidecar-hub-bind-selftest-only": (
+        "docker create --name \"$NAME\" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \\\n"
+        "  -v /home/colin/nvmodels:/hub:ro \\\n"
+        "  --entrypoint bash -w /probe \\\n",
+        "HUB_BIND=\"\"\n"
+        "if [ \"$MODE\" = selftest ]; then\n"
+        "  HUB_BIND=\"-v /home/colin/nvmodels:/hub:ro\"\n"
+        "fi\n"
+        "docker create --name \"$NAME\" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \\\n"
+        "  $HUB_BIND \\\n"
+        "  --entrypoint bash -w /probe \\\n",
+    ),
     # v4: the current defect rebuilt exactly (two ordered replace pairs): the
     # top-level def is REMOVED from the module and re-inserted INSIDE main()
     # (v3's shape), so K1 must report read_scale_bytes as a main() local with
@@ -1224,6 +1290,10 @@ BITES = {
     "kit-selftest-driver-attr-write-added": "kit-selftest-no-driver-attr-write",
     "kit-sidecar-env-renamed-to-disabled": "kit-sidecar-env-crosses-docker",
     "kit-sidecar-env-deleted": "kit-sidecar-env-crosses-docker",
+    "kit-sidecar-hub-bind-rw": "kit-sidecar-hub-bind",
+    "kit-sidecar-hub-bind-duplicated": "kit-sidecar-hub-bind",
+    "kit-sidecar-hub-bind-wrong-source": "kit-sidecar-hub-bind",
+    "kit-sidecar-hub-bind-selftest-only": "kit-sidecar-hub-bind",
 }
 
 
@@ -1263,7 +1333,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
                                        "kit-sidecar-has-selftest-mode",
                                        "kit-sidecar-ab-mode-unchanged",
                                        "kit-sidecar-rejects-unknown-mode",
-                                       "kit-sidecar-env-crosses-docker"}))
+                                       "kit-sidecar-env-crosses-docker",
+                                       "kit-sidecar-hub-bind"}))
             finally:
                 shutil.move(str(target.with_suffix(".py.bak")), str(target))
         else:
@@ -1300,7 +1371,7 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         # the wrong pin.
         exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
                      "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
-                     "kit-sidecar-env-crosses-docker"}
+                     "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind"}
         expected = BITES.get(name, name)
         skip = exec_pins - {expected}
         return check(frozenset(skip))
