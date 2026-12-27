@@ -95,18 +95,29 @@ blob 身份、render Counter、任务书钉句。
 5. `det_record` 对 12-15 记录的 DIFF 行数（预期 12 行全 DIFF；只记录）。
 6. 确定性哈希是否与生产栈相同（预期不同；`det_compare` 两次启动互比才是硬门）。
 
-## 协调员可打的变异（≥3，README 点名）
+## 变异表（内建 10 条，已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
 
-1. **boot 门方向钉**：把 `scripts/boot-gate.sh` 的 `[ "$RT" = 8 ] && [ "$WZ" = 8 ]` 行改成
-   `[ "$RT" = 0 ] && [ "$WZ" = 0 ]`（或把任务书 6.1 期望行 `reused_true=8` 改成 `reused_false=8`）→ 检查器
-   boot 门用例必须 FAIL。
-2. **lock 字段钉**：把 `upstreams-A.lock.json` 的 `generated_from_baseline` 改成任何别的串 → 检查器
-   `lock A: generated_from_baseline` FAIL。
-3. **series 数钉**：从 `tilelang-B/series` 删一行（如 0018）→ `series B: resolves to 15` FAIL（14 ≠ 15）。
-4. **patch blob 钉**：给 `tilelang-A/0014-….patch` 加一行空行 → `patch A/0014…: byte-identical` FAIL。
-5. **任务书钉句**：删任务书 §0 即停条件 3（编译探针 rc=4）里的 `不重试` → 钉句检查 FAIL（措辞钉）。
-6. **停产门**：把任务书 2.3 块的 `exit 2`（in_flight 非零）改成 `exit 0` → 检查器 stop 场景
-   `non-zero in-flight` 咬合失败。
+| # | 变异 | 结果 |
+| --- | --- | --- |
+| M1 | `upstreams-A.lock.json` 的 `generated_from_baseline` 改回 1214 | rc 1，`FAIL lock A: differs from the release lock only inside sources.tilelang…` |
+| M2 | `tilelang-B/series` 删 0018 行 | rc 1，`FAIL source manifest B: fingerprint…`（指纹随 entry 名变） |
+| M3 | `tilelang-A/0014…patch` 追加空行 | rc 1，`FAIL source manifest A: fingerprint…` + blob 钉 |
+| M4 | 任务书 `reused_true=8 written_zero=8` → `reused_false=8…`（两处） | rc 1，`FAIL brief: the flipped boot-gate numbers appear twice…: 0` |
+| M5 | `echo "compile gate ok"` → `"compile gate done"` | rc 1，`FAIL brief: the compile gate pass line appears exactly twice…: 1` |
+| M6 | do-not-use 句 `~/nvmodels/spark-ds41f` → `…/spark-ds41` | rc 1，`FAIL brief: the do-not-use ruling with the correct path appears` |
+| M7 | 基点 SHA 末位 a→b | rc 1，relay pack 对 placeholder fork 失败 |
+| M8 | 时间表 6.1 行 14 min → 15 min | rc 1，`FAIL timetable: 15 rows summing to 130 (rows 15, sum 131)` |
+| M9 | `tp4-switched-prod-dev.json` dev 值 1→0 | rc 1，`FAIL control arm: production plus VLLM_SERVER_DEV_MODE=1 only` |
+| M10 | `boot-gate.sh` 方向改回权重切换（`= 0`） | rc 1，`FAIL boot gate: all-good passes (rc=3)` |
+
+**留给协调员的变异（我未打，跑法同上：改文件 → 跑 `brief_check.py` → 应 FAIL → 还原）**：
+
+1. **boot-arm.sh 的 `reused` 收集行**：把 `scripts/boot-arm.sh` 的 `grep -c 'reused=True'` 改成
+   `grep -c 'reused=False'` → boot 门用例必须 FAIL（这是 M10 之外的另一侧：收集脚本的钉）。
+2. **lock 的 expected_tree**：把 `upstreams-B.lock.json` 的 `expected_tree` 换成 A 的树 → `lock B: expected_tree`
+   FAIL 且臂标签钉 `arm B: expected labels` FAIL（两处咬合）。
+3. **window-brief 的编译探针超时**：把 6.2 的 `wait_rc probe 180` 改成 `wait_rc probe 18` → 目前**没有钉**——
+   这是刻意的：等待轮数是派工可调的运行参数，不是门；协调员若认为该钉，说一声，加钉是 5 分钟的事。
 
 ## 偏离任务书处
 

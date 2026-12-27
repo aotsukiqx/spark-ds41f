@@ -355,6 +355,7 @@ def relay(text: str):
                GIT_CONFIG_VALUE_0="https://github.com/aotsukiqx/spark-ds41f.git",
                GIT_CONFIG_KEY_1="protocol.file.allow",
                GIT_CONFIG_VALUE_1="always")
+    (home / "rtpfp428").mkdir(parents=True, exist_ok=True)  # the pack tees its receipt to ~/rtpfp428/1-relay-local.txt
     work = home / "checkout"
     subprocess.run(["git", "clone", "-q", "--shared", str(REPO), str(work)], check=True,
                    env=dict(os.environ,
@@ -375,8 +376,11 @@ def relay(text: str):
                               stdin=subprocess.DEVNULL, cwd=str(work), timeout=300)
     tip = git("rev-parse", WINDOW_BRANCH)
     r = run_pack({"WINDOW_SHA": tip, "PFP4_PLAN": "A"})
-    check(r.returncode == 0 and "bundle_head=" in r.stdout,
-          f"relay: pack succeeds for the real tip on the placeholder fork (rc={r.returncode}; {r.stdout[-200:] if r.returncode else 'ok'})")
+    receipt = (home / "rtpfp428" / "1-relay-local.txt")
+    check(r.returncode == 0 and "bundle_head=" in r.stdout and receipt.is_file()
+          and tip in receipt.read_text(),
+          f"relay: pack succeeds for the real tip on the placeholder fork and tees the receipt "
+          f"(rc={r.returncode}; {r.stdout.strip().splitlines()[:1]})")
     if r.returncode == 0:
         check(Path(BUNDLE).is_file(), "relay: pack left the bundle at /tmp/pfp428.bundle")
         heads = subprocess.run(["git", "bundle", "list-heads", BUNDLE], capture_output=True, text=True).stdout
@@ -525,19 +529,21 @@ def facts(text: str):
               f"arm {plan}-dev: candidate arm plus dev only")
     ctrl = json.loads((EXP / "tp4-switched-prod-dev.json").read_text())
     check(ctrl["extends"] == {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"}
-          and "environment" in ctrl["set"] and "container" not in ctrl["set"],
-          "control arm: production plus dev only")
+          and ctrl["set"]["environment"] == {"VLLM_SERVER_DEV_MODE": "1"} and "container" not in ctrl["set"],
+          "control arm: production plus VLLM_SERVER_DEV_MODE=1 only")
     # brief pins
     for needle, what in (
         ("~/nvmodels/spark-ds41f", "restore pins the checkout path ~/nvmodels/spark-ds41f"),
         ("不要用它**，本块全部命令显式 `~/nvmodels/spark-ds41f`", "the do-not-use ruling with the correct path appears"),
         ("5fce41e4bf66", "the production base commit 5fce41e4bf66 pins relay and restore"),
-        ("compile gate ok", "the compile gate's pass line appears"),
+        ("期望：`probe rc=0`；`compile-1bit-run.log` 末行 `ok`；`compile gate ok`。rc 4", "the compile gate pass line and its expectation line (both copies pinned)"),
         ("b_dtype=float4_e2m1fn", "r4's failure signature is quoted"),
         ("699 s", "the cold-boot precedent (699 s) is written"),
         ("written_positive=0 reused_false=0", "the flipped boot-gate line completes"),
     ):
         check(needle in text, f"brief: {what}")
+    check(text.count("compile gate ok") == 2,
+          f"brief: the compile gate pass line appears exactly twice (block + expectation): {text.count('compile gate ok')}")
     flipped = len(re.findall(r"reused_true=8 written_zero=8", text))
     check(flipped == 2, f"brief: the flipped boot-gate numbers appear twice (intro and 6.1): {flipped}")
     check(text.count("~/projects/spark-ds41f") == 2, "brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)")

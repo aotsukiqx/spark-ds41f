@@ -1,0 +1,52 @@
+[
+ {
+  "name": "M1 lock A baseline name changed",
+  "rc": 1,
+  "fail_line": "FAIL lock A: differs from the release lock only inside sources.tilelang (+captured_at/updated_at/source_manifest): ['generated_from_baseline']"
+ },
+ {
+  "name": "M2 B series drops 0018",
+  "rc": 1,
+  "fail_line": "FAIL source manifest B: fingerprint is the one build computes and equals the lock's"
+ },
+ {
+  "name": "M3 0014 blob + blank line",
+  "rc": 1,
+  "fail_line": "FAIL source manifest A: fingerprint is the one build computes and equals the lock's"
+ },
+ {
+  "name": "M4 brief boot numbers reverted",
+  "rc": 1,
+  "fail_line": "FAIL brief: the flipped boot-gate numbers appear twice (intro and 6.1): 0"
+ },
+ {
+  "name": "M5 compile gate pass line renamed",
+  "rc": 1,
+  "fail_line": "FAIL brief: the compile gate pass line appears exactly twice (block + expectation): 1"
+ },
+ {
+  "name": "M6 do-not-use path typo",
+  "rc": 1,
+  "fail_line": "FAIL brief: the do-not-use ruling with the correct path appears"
+ },
+ {
+  "name": "M7 base commit digit",
+  "rc": 1,
+  "fail_line": "FAIL relay: pack succeeds for the real tip on the placeholder fork and tees the receipt (rc=1; ['the relay tip does not descend from 5fce41e4bf66'])"
+ },
+ {
+  "name": "M8 timetable minute +1",
+  "rc": 1,
+  "fail_line": "FAIL timetable: 15 rows summing to 130 (rows 15, sum 131)"
+ },
+ {
+  "name": "M9 ctrl arm dev value",
+  "rc": 1,
+  "fail_line": "FAIL control arm: production plus VLLM_SERVER_DEV_MODE=1 only"
+ },
+ {
+  "name": "M10 boot-gate direction flipped",
+  "rc": 1,
+  "fail_line": "FAIL boot gate: all-good passes (rc=3)"
+ }
+]

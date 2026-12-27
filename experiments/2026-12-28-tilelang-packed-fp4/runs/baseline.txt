@@ -78,11 +78,18 @@ From /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep
  * [new ref]           HEAD       -> aotsukiqx/tilelang-packed-fp4-prep
 error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
 error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
-FAIL relay: pack succeeds for the real tip on the placeholder fork (rc=1; commits over 5fce41e4bf66: 53
-a kit file is missing at WINDOW_SHA (sha256 of empty input)
-)
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+From /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep
+ * [new ref]           8e5ea208f3d22bc69df91ace94d6975932c858a8 -> pre-base
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+PASS relay: pack succeeds for the real tip on the placeholder fork and tees the receipt (rc=0; ['commits over 5fce41e4bf66: 54'])
+PASS relay: pack left the bundle at /tmp/pfp428.bundle
+PASS relay: the bundle's head is the window tip
 PASS relay: pack refuses a wrong WINDOW_SHA
-FAIL relay: pack refuses a tip outside 5fce41e4bf66
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+PASS relay: pack refuses a tip outside 5fce41e4bf66 (rc=1; ['the relay tip does not descend from 5fce41e4bf66'])
 PASS relay: pack refuses a tip without the kit files (descend check or hash mismatch)
 PASS det_record on the 12-15 receipts: 12 of 12 (rc=0; tail ['record: 12 of 12 lines equal the record in fields 1-8; all repeats agree'])
 PASS det_record bites a one-digit change (rc=1)
@@ -138,14 +145,15 @@ PASS arm B: expected labels — only tilelang moves ({'local.spark-ds41f.vllm.tr
 PASS arm B: its own lock
 PASS arm B-dev: dev mode in set.environment
 PASS arm B-dev: candidate arm plus dev only
-PASS control arm: production plus dev only
+PASS control arm: production plus VLLM_SERVER_DEV_MODE=1 only
 PASS brief: restore pins the checkout path ~/nvmodels/spark-ds41f
 PASS brief: the do-not-use ruling with the correct path appears
 PASS brief: the production base commit 5fce41e4bf66 pins relay and restore
-PASS brief: the compile gate's pass line appears
+PASS brief: the compile gate pass line and its expectation line (both copies pinned)
 PASS brief: r4's failure signature is quoted
 PASS brief: the cold-boot precedent (699 s) is written
 PASS brief: the flipped boot-gate line completes
+PASS brief: the compile gate pass line appears exactly twice (block + expectation): 2
 PASS brief: the flipped boot-gate numbers appear twice (intro and 6.1): 2
 PASS brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)
 PASS brief: both ~/projects mentions carry the 1107 ruling
@@ -154,4 +162,4 @@ PASS brief: 28 ssh blocks tee to local receipts
 PASS timetable: 15 rows summing to 130 (rows 15, sum 130)
 calls refused by the session-level stubs: 0
 PASS no call to a real alias or to GitHub was attempted (only a block's inner loop reached a stub)
-brief check: 2 FAILED
+brief check: every check passed
