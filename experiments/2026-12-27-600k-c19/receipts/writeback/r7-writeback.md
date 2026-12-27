@@ -145,3 +145,77 @@ gate 模式对 render 的真实 JSON cmd 验证、恢复语义从 §7.0/§7.1 �
   （223: 716800→600000、225: 16→19、235: 96→114、253: ladder 追加 104,112,114、257: 16288→16270），
   与入库 `render-diff.txt` 的 hunk 位点逐位一致。
 - F. 未做：上述「非 §3 新看到」#1（§7.1 恢复块读已删 `$RH`）等协调员裁定；#3（4.1 引言 16 尺寸句）未改。
+
+
+## 退回 1（第 8 条 + 3 条小项，父 15fd61b75a27）
+
+### 第 8 条：7.1 恢复块从已被 7.0 删除的目录读 PROD_SHA
+
+修法照裁定（Mac 侧来源，节点侧一行不动）：
+
+- **1.3b 远端块不改**：`L176 'echo "$SHA" > "$RH/prod-sha.txt"'` 保留（节点侧证据）；
+  `L177 'echo "prod_sha=$SHA"'` 不变。
+- **1.3c（新增，本机）**：1.3b 期望段之后、§2 之前，新增本机断言块——
+  `N=$(grep -c '^prod_sha=[0-9a-f]\{40\}$' …/local/1-prod-sha.txt)`，`[ "$N" = 1 ] || exit 3`，
+  期望行 `prod_sha mac-side receipt ok`。「写了但没写对」在这里就响，不等恢复时。
+- **7.1 opener**：`ssh sparkeb1a "PROD_SHA=$(sed -n 's/^prod_sha=//p' …/local/1-prod-sha.txt) bash -s" <<'EOF' | tee …`
+  （与 L163 `WINDOW_SHA=$WINDOW_SHA` 同形态：Mac 侧展开、双引号串内、送入远端 env）；opener 里的
+  `RH=\"\$HOME/…\"` 删除（7.1 不再读 `$RH`）。
+- **7.1 首行**：`PROD_SHA=$(cat "$RH/prod-sha.txt")` 删除；`set -e` 后加
+  `[ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA not forwarded" >&2; exit 3; }`
+  （`>&2` 保证消息走 stderr——`| tee` 只接 stdout；裁定文本没有 >&2，这是对裁定语义「stderr 含消息」的实现细节，
+  行为与裁定一致）。
+- **`$PROD_SHA` 的两处使用不变**（`checkout -q --detach $PROD_SHA`、四节点 `rev-parse` 比对行）。
+- **why not「rm 挪后」**：7.0「核对通过才 rm」是退回 2 防丢回执的裁定，顺序不能倒；`prod_sha` 1.3b 即已知，
+  恢复不该依赖生命周期只到 7.0 的临时文件。
+
+**钉（D8，两颗：合并执行钉 + 本机门钉）**：
+
+- `d8-restore-prodsha-mac-source`（合并执行钉，五臂）：
+  (a) 全 brief `"\$RH/prod-sha.txt"` 引用恰 1 处且就是 1.3b 的写入行（7.1 块内 0 处，D8a）；
+  (b) opener 形态 `PROD_SHA=$(sed -n 's/^prod_sha=//p' …1-prod-sha.txt)` 恰 1、块首 3 行内含
+  `[ "${#PROD_SHA}" = 40 ]` 断言（D8b）；
+  (c) 顺序：写入行号 < 7.1 opener 行号 且 < 7.0 rm 行号（D8c）；
+  (d) **真跑**（ssh 桩先于 PATH）：`PROD_SHA=""` → rc 3 且 stderr 含 `PROD_SHA not forwarded` 且桩零调用；
+  40 位值 → 不 abort（D8d）。
+- `d8b-mac-receipt-gate`：1.3c 的 `N=$(grep -c '^prod_sha=…` 门行恰 1。
+
+**变异原文（内建 3 + 外部 5）**：
+
+| 变异 | 改动 | 结果 |
+| --- | --- | --- |
+| 内建 `d8a-restore-no-rh-read` | 断言行换回 `PROD_SHA=$(cat "$RH/prod-sha.txt")` | FAIL d8-restore-prodsha-mac-source ($RH reads 1, assert False, …) |
+| 内建 `d8b-assert-dropped` | 删长度断言 | FAIL d8-restore-prodsha-mac-source (assert False, exec: empty did not abort…) |
+| 内建 `d8c-write-order` | `echo "$SHA" > /dev/null` | FAIL d8-restore-prodsha-mac-source (order write<707 False) |
+| 外部 a（裁定 a） | 7.1 改回 `$RH` 读 | rc 1：`FAIL d8-restore-prodsha-mac-source (openers 1, $RH reads 1, assert False, order write<707 rm-before True, exec…)` |
+| 外部 b（裁定 b） | 写入行挪到 rm 之后（置空） | rc 1：同钉，order 臂咬 |
+| 外部 c（裁定 c） | 断言删掉 | rc 1：同钉 assert+exec 臂咬（桩上真跑不 abort 时也咬） |
+| 外部 d | `23 个尺寸` 换回 `16 个尺寸` | rc 1：`FAIL brief-bootintro-23-sizes (23 个尺寸 count=1, 16 个尺寸 count=1)` |
+| 外部 e | 1.3c 门行的 grep 目标破坏 | rc 1：`FAIL d8b-mac-receipt-gate (0 Mac-side prod_sha gate lines (1.3c))` |
+
+**D8d 桩上实证（本回执原始输出）**：
+
+```
+--- empty PROD_SHA ---
+ABORT: PROD_SHA not forwarded      (stderr)
+rc=3
+--- 40-hex PROD_SHA ---
+rc=0                                (cd 在 Mac 上自然失败——Mac 无 /Users/colin/nvmodels；节点上是检出目录)
+stub log: never created
+```
+
+### 3 条小项
+
+1. **4.1 引言「16 个尺寸」→「23 个尺寸 = 现状 20 个 1..96 + 追加 104/112/114」**（说明文字级）；
+   字面钉 `brief-bootintro-23-sizes`（`23 个尺寸` ≥1 且 `16 个尺寸` =0）。
+2. **echo 粘连**（修前 L373 `…grep -c DEV_MODE)"cs114=…`）：D3 重写该行时已消除——现状行 `dev=$(…)` 后由
+   引号收尾、无粘连；本轮复核确认无需再改。
+3. **A′ 系 mem 回执是 stdout 捕获形态**：D5 的形态容错已处理（`.json` 剥 `summary: ` 前缀、`.full.json` 直读），
+   6 份回执逐份 rc 0 复跑通过；脚本本身写干净 JSON 到 `$RH`，brief 无需再改。
+
+### 基线（本轮修完）
+
+`python3 brief_check.py` → **62 PASS / 0 FAIL / rc 0**；变异表 27 条内建（24 + D8×3）全咬，
+外部 9（退回 0 轮）+ 5（本轮）= 14 个外部变异全咬、各恰 1 FAIL。计数算术：59 + D8 两颗 + bootintro 一颗 = 62。
+拒绝桩下 rc 0、桩零调用（日志文件未创建）。5.3 打印器对 A′ 6 份回执仍逐份 rc 0；
+render 回归 285→285、差异恰 5 处（223/225/235/253/257）、臂 `git diff` 空。

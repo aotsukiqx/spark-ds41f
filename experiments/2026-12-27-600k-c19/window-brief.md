@@ -181,6 +181,17 @@ EOF
 期望：首行 `window_sha=<WINDOW_SHA 派工值逐字>`（核对它与派工值逐字相同——这是四节点门实际判定的对象）；
 四行 `<hostname> <40 位> dirty=0`，最后一行 `prod_sha=<40 位>`。退出 3/4/5：停，问协调员。
 
+**1.3c（本机）**：`prod_sha` 是恢复块（7.1）唯一的生产提交来源——节点侧的 `$RH/prod-sha.txt` 会在 7.0 步骤四
+（核对通过）被整目录删除，恢复**不得**读它；这里在本机回执上断言它已写对，失效前就响：
+
+```sh
+N=$(grep -c '^prod_sha=[0-9a-f]\{40\}$' /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt)
+[ "$N" = 1 ] || { echo "ABORT: 1-prod-sha.txt has $N prod_sha lines, expected 1; restore has no source"; exit 3; }
+echo "prod_sha mac-side receipt ok"
+```
+
+期望：`prod_sha mac-side receipt ok`。`exit 3`：停，问协调员（1.3b 没跑成或没写对，先修 1.3b 再往下）。
+
 ### 1.4 本机：取窗口提交、打 bundle（停产之前做）
 
 `pack_window_commit` 从 fork 取分支、核对 tip 与 WINDOW_SHA、确认生产 HEAD 从 `WINDOW_SHA` 可达，打包成
@@ -356,7 +367,7 @@ EOF
 
 ### 4.1 启动（冷启动量级）
 
-A'' 改了 graph 捕集（16 个尺寸 vs 现状 20 个），**这是冷启动量级**：`cluster start` 会重建 JIT/graph 缓存条目，
+A'' 改了 graph 捕集（**23 个尺寸** = 现状 20 个 1..96 + 追加 104/112/114），**这是冷启动量级**：`cluster start` 会重建 JIT/graph 缓存条目，
 等待上限 **900 秒**（`ready_timeout_seconds` 上限内；100 秒是 warm 启动的经验值，这里不适用）。**boot 慢不是故障
 信号**：等待期间每 60 秒看一次进度（日志 mtime 在动、engine 进程在），**不杀、不重启**；900 秒后仍未就绪才判超时
 （即停并恢复）。
@@ -694,9 +705,9 @@ fi
 门因此干净。7.0 失败（exit 3）时 `$RH` 原件仍在节点上，恢复被拦在拉回核对这一步。
 
 ```sh
-ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
+ssh sparkeb1a "PROD_SHA=$(sed -n 's/^prod_sha=//p' /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt) bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
 set -e
-PROD_SHA=$(cat "$RH/prod-sha.txt")
+[ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA not forwarded" >&2; exit 3; }
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 docker inspect spark-ds41f --format '{{.State.Running}}' 2>/dev/null | grep -q true && { ./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json cluster stop --apply --parallel </dev/null; echo "stop rc=$?"; } || echo "candidate already stopped"
@@ -719,7 +730,8 @@ curl -s localhost:8000/v1/models | grep -o '"root":"[^"]*"'
 EOF
 ```
 
-期望：四节点 HEAD=`PROD_SHA`、`dirty=0`；容器镜像 `spark-ds41f:copy31-image-1` 且四节点同一个 image id；profile
+期望：首行断言已过（`PROD_SHA` 经 opener 从 1.3c 验过的本机回执 `1-prod-sha.txt` 逐字取出、Mac 侧展开后转发；
+没送到就 `ABORT: PROD_SHA not forwarded`、exit 3——不许空参 `checkout --detach`）。四节点 HEAD=`PROD_SHA`、`dirty=0`；容器镜像 `spark-ds41f:copy31-image-1` 且四节点同一个 image id；profile
 `config/cluster.json`；`running=true`；Engram `reused=8`；health 200、root 1214；`doctor-live rc=0`。
 **四节点身份核验全过之后才动 hold**（第 8 节）。任何一项不符：escalation 报协调员，不自行改。
 

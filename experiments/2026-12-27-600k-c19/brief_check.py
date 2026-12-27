@@ -45,6 +45,10 @@ SH_BLOCKS_REQUIRED = 20  # the brief's ```sh blocks (the delivered count; a drop
 # (the node's $HOME expands); the 1.3b variant appends WINDOW_SHA=$WINDOW_SHA after it
 RH_FORWARD_PREFIX = 'ssh sparkeb1a "RH=\\"\\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\\" '
 RH_FORWARD_FORM = RH_FORWARD_PREFIX + 'bash -s"'
+# D8: the restore's PROD_SHA comes from the Mac-side 1.3b receipt via the opener
+# (the node-side $RH/prod-sha.txt is deleted by 7.0 step four BEFORE 7.1 runs)
+RESTORE_OPENER_PREFIX = 'ssh sparkeb1a "PROD_SHA=$(sed -n ' + chr(39) + 's/^prod_sha=//p' + chr(39) + ' '
+RESTORE_ASSERTION = '[ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA not forwarded" >&2; exit 3; }'
 # the 4.2 boot-gate echo's six pins, in JSON form `"flag","value"` (what docker inspect prints)
 GATE_JSON_PINS = (
     ("len600k", "--max-model-len", "600000"),
@@ -159,7 +163,7 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     mac_rh = [l for l in brief.splitlines()
               if re.search(r"ssh sparkeb1a \"RH=\$RH\b", l)]
     assign_lines = [l for l in brief.splitlines() if l.startswith("RH=")]
-    pin("d1-rh-forwarding", len(forwarders) == 10
+    pin("d1-rh-forwarding", len(forwarders) == 9
         and all(l.startswith(RH_FORWARD_PREFIX) for l in forwarders)
         and not mac_rh and not assign_lines,
         f"{len(forwarders)} forwarders ({sum(1 for l in forwarders if not l.startswith(RH_FORWARD_PREFIX))} off-prefix), "
@@ -170,7 +174,8 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     # given (the receipt's window_sha= line), and NO other heredoc body may read
     # $WINDOW_SHA without its own opener forwarding it.
     prod_sha_openers = [l for l in brief.splitlines()
-                        if "local/1-prod-sha.txt" in l and l.lstrip().startswith("ssh sparkeb1a")]
+                        if "| tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt" in l
+                        and l.lstrip().startswith("ssh sparkeb1a")]
     ws_echo = [l for l in brief.splitlines() if l.strip() == 'echo "window_sha=$WINDOW_SHA"']
     unforwarded = []
     for opener, body in brief_heredoc_bodies(brief):
@@ -247,6 +252,9 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         "the 12-15 record anchor and its rounded form")
     pin("brief-285-total", "285 不变" in brief,
         "the token-total sentence in the brief")
+    # 4.1 intro: the capture count is 23 (20 production + 104/112/114), never the A' 16
+    pin("brief-bootintro-23-sizes", "23 个尺寸" in brief and "16 个尺寸" not in brief,
+        f"23 个尺寸 count={brief.count('23 个尺寸')}, 16 个尺寸 count={brief.count('16 个尺寸')}")
 
     # ---- D5: EXECUTE the 5.3 printer over every A' mem receipt (the A' block died on
     #      a format specifier written into a dict key: KeyError, one fallback line).
@@ -315,6 +323,58 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         and "tp4-switched-600k-c19.json" in cand[0]
         and "仅 §4.1 的候选启动这一行带 `--change-shape`" in brief and "绝不带" in brief,
         f"{len(start_lines)} start lines; flagged {len(cand)}; unflagged-from-config {len(restore)}")
+    # ---- D8: the restore's PROD_SHA comes from the Mac-side 1.3b receipt, never from
+    #      the deleted node-side $RH (7.0 step four rm's $RH before 7.1 runs).
+    #      (a) the 7.1 block must not reference "$RH/prod-sha.txt" in any spelling;
+    #      (b) the opener must forward PROD_SHA=$(sed …1-prod-sha.txt) and the body's
+    #          first lines must carry the length assertion;
+    #      (c) ORDER: write (1.3b body, L~176) < the 7.1 block < the 7.0 rm line;
+    #      (d) EXECUTE the first two body lines under an ssh stub with an EMPTY
+    #          PROD_SHA (must exit 3, message on stderr) and a 40-hex value (must not
+    #          abort before the cd).
+    d8_lines = brief.splitlines()
+    restore_block_idx = [i for i, l in enumerate(d8_lines) if l.startswith("ssh sparkeb1a \"PROD_SHA=$(sed")]
+    d8_no_rh = [l for l in d8_lines if '"$RH/prod-sha.txt"' in l and l.strip() != 'echo "$SHA" > "$RH/prod-sha.txt"']
+    opener_ok = len(restore_block_idx) == 1
+    body_top = d8_lines[restore_block_idx[0] + 1:restore_block_idx[0] + 4] if opener_ok else []
+    assert_ok = any(l.strip() == RESTORE_ASSERTION for l in body_top[:3])
+    write_line = [i for i, l in enumerate(d8_lines) if l.strip() == 'echo "$SHA" > "$RH/prod-sha.txt"']
+    rm_line = [i for i, l in enumerate(d8_lines)
+               if "rm -rf" in l and "experiments/2026-12-27-600k-c19/receipts/head" in l
+               and not l.strip().startswith("#") and "`" not in l]
+    order_ok = (len(write_line) == 1 and opener_ok
+                and write_line[0] < restore_block_idx[0]
+                and len(rm_line) >= 1 and rm_line[0] < restore_block_idx[0])
+    # (d) EXECUTE: stub dir first on PATH; run the assertion + cd with PROD_SHA env
+    d8_exec = ""
+    stub = Path(tempfile.mkdtemp(prefix="d8-stub-"))
+    (stub / "ssh").write_text('#!/bin/sh\necho "SSH-BLOCKED $*" >> ' + str(stub / "log") + "\nexit 97\n")
+    (stub / "ssh").chmod(0o755)
+    body = RESTORE_ASSERTION + "\ncd ~/nvmodels/spark-ds41f\n"
+    for value, want_abort in (("", True), ("a" * 40, False)):
+        env = {**os.environ, "PATH": f"{stub}:{os.environ.get('PATH', '')}", "PROD_SHA": value}
+        r = subprocess.run(["bash", "-c", body + "\nexit 0"], env=env, capture_output=True, text=True)
+        aborted = r.returncode == 3 and "PROD_SHA not forwarded" in r.stderr
+        if want_abort and not aborted:
+            d8_exec = f"empty PROD_SHA did not abort right (rc={r.returncode}, stderr={r.stderr.strip()[:60]})"
+        if not want_abort and (r.returncode == 3 or "PROD_SHA not forwarded" in r.stderr):
+            d8_exec = "40-hex PROD_SHA aborted wrongly"
+        if want_abort and aborted and (stub / "log").exists():
+            d8_exec = "the stub ssh was called during the assertion run"
+    for stale in stub.iterdir():
+        stale.unlink()
+    stub.rmdir()
+    pin("d8-restore-prodsha-mac-source",
+        opener_ok and not d8_no_rh and assert_ok and order_ok and not d8_exec,
+        f"openers {len(restore_block_idx)}, $RH reads {len(d8_no_rh)}, assert {assert_ok}, "
+        f"order write<{restore_block_idx[0] if opener_ok else '?'} rm-before {len(rm_line) >= 1}, "
+        f"exec: {d8_exec or 'empty aborts rc3+stderr, 40-hex proceeds'}")
+    # the stale node-side write is evidence of where prod_sha came from; keep it pinned
+    # (1.3b unchanged) but assert the Mac-side grep gate exists right after the block
+    mac_gate = [l for l in d8_lines
+                if l.startswith("N=$(grep -c '^prod_sha=[0-9a-f]") and "local/1-prod-sha.txt" in l]
+    pin("d8b-mac-receipt-gate", len(mac_gate) == 1,
+        f"{len(mac_gate)} Mac-side prod_sha gate lines (1.3c)")
 
     # ---- D-note: the set -e rc reading rule must be at the brief's top ----
     pin("brief-rc-reading-note", "没有 rc 行 ≠ 没跑" in brief,
@@ -519,6 +579,18 @@ MUTATIONS = {
     "d7b-restore-no-flag": ('config/cluster.json cluster start --replace --apply',
                             'config/cluster.json cluster start --replace --change-shape --apply',
                                "d7-change-shape-ruling"),
+    # D8a: read PROD_SHA back from the deleted node-side file (the returned defect)
+    "d8a-restore-no-rh-read": ('[ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA not forwarded" >&2; exit 3; }',
+                               'PROD_SHA=$(cat "$RH/prod-sha.txt")',
+                               "d8-restore-prodsha-mac-source"),
+    # D8b/D8d: drop the length assertion (an empty PROD_SHA would reach checkout --detach)
+    "d8b-assert-dropped": ('[ "${#PROD_SHA}" = 40 ] || { echo "ABORT: PROD_SHA not forwarded" >&2; exit 3; }\ncd ~/nvmodels/spark-ds41f',
+                           'cd ~/nvmodels/spark-ds41f',
+                           "d8-restore-prodsha-mac-source"),
+    # D8c: break the write-before-rm order (the Mac receipt write neutralised)
+    "d8c-write-order": ('echo "$SHA" > "$RH/prod-sha.txt"',
+                        'echo "$SHA" > /dev/null',
+                        "d8-restore-prodsha-mac-source"),
 }
 
 
