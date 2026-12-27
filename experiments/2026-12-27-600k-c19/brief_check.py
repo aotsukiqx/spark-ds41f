@@ -206,7 +206,14 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
             for seg in segments:
                 if not re.search(r"(\btee\s|\bscp\s|\brsync\s|\bmkdir\s+-p\s|>\s*\S)", seg):
                     continue
-                if "~/" in seg:
+                # a quoted remote command body (ssh ... 'cd ~/nvmodels/...') is
+                # node-side: its ~/ is the node's home, not a Mac write path. Exempt
+                # everything inside the first single-quoted ssh argument.
+                body = seg
+                m2 = re.search(r"'", seg)
+                if re.search(r"\bssh\b", seg) and m2:
+                    body = seg[:m2.start()]  # keep only ssh's own arguments
+                if "~/" in body:
                     mac_write_lines.append(seg)
     pin("brief-no-home-mac-write", not mac_write_lines,
         f"every executed Mac-side write path must use _receipts/, not ~/; {len(mac_write_lines)} offenders")
@@ -214,6 +221,35 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     # receipts live in the checkout's $RH; no 'formerly at' prose either)
     n_rt = brief.count("~/rt")
     pin("brief-no-home-node-rt", n_rt == 0, f"~/rt occurrences: {n_rt} (must be 0)")
+
+    # ---- N-receipt-pull-verify: the restore's receipt pull must be verified before the
+    # node-side receipts are removed, and nothing may swallow the pull's failure ----
+    # (a) order: the manifest-compare line must exist; the node-side rm must exist; and
+    #     the rm must come AFTER the compare (line numbers within the brief)
+    # (b) swallow: no `|| true` / `|| echo` immediately trailing the pull's scp line,
+    #     and the only allowed skip branch is the one guarded by the $RH-existence test
+    pull_lines = [(i, l) for i, l in enumerate(brief.splitlines(), 1) if "scp -r -q sparkeb1a:nvmodels" in l]
+    verify_lines = [(i, l) for i, l in enumerate(brief.splitlines(), 1)
+                    if 'echo "manifest verified: node receipts safely pulled"' in l]
+    # the node-side receipts removal, in ANY spelling (quoted remote body, bare local
+    # line, ssh-prefixed): the path is the discriminator
+    node_rm_lines = [(i, l) for i, l in enumerate(brief.splitlines(), 1)
+                     if "rm -rf" in l
+                     and "experiments/2026-12-27-600k-c19/receipts/head" in l
+                     and not l.strip().startswith("#")
+                     and "`" not in l]  # prose wraps its mentions in backticks
+    ok_a = (len(verify_lines) == 1 and len(node_rm_lines) == 1
+            and verify_lines[0][0] < node_rm_lines[0][0])
+    pin("brief-receipt-pull-verify", ok_a,
+        f"verify line: {len(verify_lines)} at {[i for i, _ in verify_lines]}, node rm line(s): "
+        f"{len(node_rm_lines)} at {[i for i, _ in node_rm_lines]} (verify must precede the single rm)")
+    swallow = []
+    for i, l in pull_lines:
+        tail = l.split("scp -r -q", 1)[1] if "scp -r -q" in l else l
+        if re.search(r"\|\|\s*(true|echo)", tail):
+            swallow.append(f"line {i}: scp carries {re.search(r'\|\|\s*(true|echo)', tail).group(0)}")
+    pin("brief-receipt-pull-no-swallow", len(pull_lines) == 1 and not swallow,
+        f"{len(pull_lines)} pull lines; swallowed failures: {swallow or 'none'}")
 
     # ---- the no-docker-mutation pin (start/kill/rm of containers by hand) ----
     docker_violations = []

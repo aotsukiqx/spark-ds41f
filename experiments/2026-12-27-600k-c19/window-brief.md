@@ -50,7 +50,7 @@ max_num_seqs 16 -> 19**；KV 池显式写回原值 11,274,289,152；`--gpu-memor
 `spark-ds41f`，API 在头节点 8000 端口。
 
 **留痕**分两处，两侧都不落 `~/`：本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`：每个 `ssh … | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/N-名字.txt` 的输出，`tee` 在本机执行。
-头节点的 `$RH`（`$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head`，检出内）：启动回执、测量输出、内存采样——该目录随窗口检出存在，恢复时先整树拉回本机再随 `rm -rf "$RH"` 清掉（第 7 节），不留在节点 `~/` 下。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的 epoch 秒。
+头节点的 `$RH`（`$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head`，检出内）：启动回执、测量输出、内存采样——恢复时先整树拉回本机、清单核对通过后才在 7.0 步骤四清掉，不留在节点 `~/` 下。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的 epoch 秒。
 
 头节点登录 shell 是 zsh：多行远端命令用 `ssh sparkeb1a 'bash -s' <<'EOF'`（外层 ssh 不加 `-n`）；远端循环里的 ssh 加
 `-n` 并以 `</dev/null` 结尾。`bash -s` 片段的 stdin 就是脚本本身：片段里每条 `./bin/spark …`、`python3 …`、`bash …`、
@@ -591,19 +591,50 @@ EOF
 
 ## 7. 恢复生产（任何出口都走这里）
 
-### 7.0 本机：先整树拉回节点侧回执（回退检出之前，$RH 随后会被清掉）
+### 7.0 本机：核对回执拉回，成功才许清节点侧（先取证、后比对、核对过才 rm）
+
+拉回**之前**先在头节点取节点侧清单（文件数与 sha256），拉回后在本机逐项比对；**不相等就 exit 3 停**——
+不进恢复块、不清 `$RH`、生产不动，报协调员。「pull skipped」只允许 `$RH` 确实不存在（窗口在 1.3b 之前
+就中止）那一个分支；`$RH` 存在但拉不回来是**失败**，不是 skip。
 
 ```sh
+# 步骤零（本机）：Mac 回执目录先立起来——步骤一的 tee 落在它里面，不能排在 mkdir 后面
+mkdir -p /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local
+# 步骤一（头节点）：取证节点侧清单，写进回执
+NODE_MANIFEST=$(ssh sparkeb1a 'cd ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head 2>/dev/null && find . -type f | sort | xargs sha256sum | sha256sum' </dev/null)
+echo "$NODE_MANIFEST" | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-manifest-node.txt
+
+# 步骤二（本机）：拉回（清单行两侧同形：sha256sum 与 shasum -a 256 的输出都是
+# `hash␣␣./path`，最后一步都对整清单再取一次 SHA-256，不做任何 sed 改写）
 PULL="/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull"
-mkdir -p "$PULL"
-scp -r -q sparkeb1a:nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head "$PULL/" \
-  || echo "pull skipped: no node-side receipts yet (aborted before 1.3b)"
-ls "$PULL/head" 2>/dev/null | head -20 || true
+rm -rf "$PULL"; mkdir -p "$PULL"
+if ssh sparkeb1a 'test -d ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head' </dev/null; then
+  scp -r -q sparkeb1a:nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head "$PULL/" || { echo "ABORT: scp of node receipts failed; node copy NOT removed; do not restore yet"; exit 3; }
+else
+  echo "pull skipped: no node-side receipts yet (aborted before 1.3b)"
+fi
+
+# 步骤三（本机）：比对清单——不一致即停，节点侧原件还在
+if [ -d "$PULL/head" ]; then
+  MAC_MANIFEST=$(cd "$PULL/head" && find . -type f | sort | xargs shasum -a 256 | shasum -a 256 | awk '{print $1}')
+  NODE_SHA=$(printf '%s' "$NODE_MANIFEST" | awk '{print $1}')
+  if [ "$MAC_MANIFEST" != "$NODE_SHA" ]; then
+    echo "ABORT: manifest mismatch mac=$MAC_MANIFEST node=$NODE_SHA; node copy intact at \$RH; stop, report the coordinator"
+    exit 3
+  fi
+  echo "manifest verified: node receipts safely pulled"
+  # 步骤四：只在核对通过后，清节点侧（恢复块不再有 rm）
+  ssh sparkeb1a 'rm -rf ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head' </dev/null; echo "node receipts rm rc=$?"
+else
+  echo "pull skipped branch: nothing node-side to clean"
+fi
 ```
 
-期望：`$PULL/head/` 下是 0-dispatch 到 7-restore 的节点侧回执树（若窗口在任何节点侧写盘之前就中止，允许 pull skipped）。
+期望：`manifest verified: node receipts safely pulled` + `node receipts rm rc=0`，或 skip 分支两行。`exit 3`：
+停，报协调员——节点侧 `$RH` 原件未动，不要重试拉回以外的任何动作。
 
-把四节点检出回到 `PROD_SHA`（`$RH/prod-sha.txt`；7.0 已把 `$RH` 整树拉回本机），从 `config/cluster.json` 启动，四节点身份核验后才撤 hold。
+7.1 起恢复块**不含** `rm -rf "$RH"`：`$RH` 已在 7.0 步骤四（核对通过分支）清掉；恢复块的四节点 `dirty=0`
+门因此干净。7.0 失败（exit 3）时 `$RH` 原件仍在节点上，恢复被拦在拉回核对这一步。
 
 ```sh
 ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
@@ -612,7 +643,8 @@ PROD_SHA=$(cat "$RH/prod-sha.txt")
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 docker inspect spark-ds41f --format '{{.State.Running}}' 2>/dev/null | grep -q true && { ./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json cluster stop --apply --parallel </dev/null; echo "stop rc=$?"; } || echo "candidate already stopped"
-rm -rf "$RH"  # 回执已整树拉回本机（7.0）；不删会以未跟踪条目污染 PROD_SHA 检出的 dirty 计数
+# $RH 已在 7.0 步骤四（清单核对通过的分支）清掉；恢复块不再 rm——未跟踪回执若仍在，
+# 说明 7.0 没跑或没核对过，下面 dirty=0 门会拦住它
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git checkout -q --detach $PROD_SHA; git update-ref -d refs/heads/site/600k-c19 2>/dev/null || true; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"" </dev/null
 done
