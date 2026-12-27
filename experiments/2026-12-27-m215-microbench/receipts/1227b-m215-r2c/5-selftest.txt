@@ -1,0 +1,10 @@
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+b9c88d5e03e45138daa564c8b70f564e1f9177950d92c492fb6ee2993f8ab6b7
+m215-st
+4
+selftest FAILED: NameError("name 'torch' is not defined")
+m215-st
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+side container removed; node receipts in /tmp/m215-st
+total 4
+-rw-r--r-- 1 colin colin 132 Dec 27 23:22 selftest.json

@@ -1,0 +1,7 @@
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "exception": "NameError(\"name 'torch' is not defined\")"
+}
+total 4
+-rw-r--r-- 1 colin colin 132 Dec 27 23:22 selftest.json

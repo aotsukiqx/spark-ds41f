@@ -1,4 +1,68 @@
-# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下；v6 追加节见下下；r2b 真跑中止见 receipts/1227b-m215-r2b/RESULTS.md）
+# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下；v6 追加节见下下；r2c 真跑中止见下节；r2b 真跑中止见 receipts/1227b-m215-r2b/RESULTS.md）
+
+---
+# RESULTS 追加 — item 160 重跑 r2c（kit v6 真跑：selftest 在驱动 import torch 之前调 read_scale_bytes，NameError）
+
+（追加于 2026-12-27 23:25 CST；窗口真跑于 kit v6 @ `bcf22a7f1a`（分支
+`aotsukiqx/600k-c19-prep`，树净），本节基线同一棵树。逐字回执与全文：
+`receipts/1227b-m215-r2c/RESULTS.md`；live tee 落 `_receipts/1227b-m215-r2c`
+——任务书写的 r2 目录仍是 r2b 窗口原始 tee（已入库 r2b），覆盖会毁已入库证据，
+按 r2b 先例落独立目录，已记为偏离。）
+
+## r2c.1 结论
+
+第 0 步 selftest 仍非 `ok`，硬门停：`selftest FAILED: NameError("name 'torch' is
+not defined")`（rc=4，docker wait=4，receipt `ABORT-selftest-receipt.json`，
+A/B 未跑，零 A/B 数据，连续第三次中止全停第 0 步）。失败层再推进一步：r2b 的
+FileNotFoundError 已消失——v6 的 `-v /home/colin/nvmodels:/hub:ro` 在侧容器内
+生效，checkpoint 索引与 shard 真实打开并读出；死亡点移到**执行序**——
+selftest L61–63 在驱动 `import torch`（驱动 L155，`main()` 体内）之前调用顶层
+`read_scale_bytes`，函数体 L87 `f.get_tensor(name).view(torch.uint8)` 求值时
+容器进程的模块全局里还没有 `torch` 名字 → NameError。v4 把 scale 三名提到了
+顶层，torch import 没有跟着提；r2 窗口之前该函数体从未执行过，缺陷因此一直
+潜伏。darwin 平台守卫使这条路径在 Mac 上永不执行——检查器（24 钉，本轮
+24 PASS / 30 变异 0 problems）与协调员事实表都无法在离线侧看到「运行序 vs
+import 位置」这一类；实跑反馈即本窗产出。
+
+## r2c.2 失败原文与佐证
+
+```
+selftest FAILED: NameError("name 'torch' is not defined")
+```
+
+receipt（容器内 /probe/out/selftest.json 读回）：
+
+```json
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "exception": "NameError(\"name 'torch' is not defined\")"
+}
+```
+
+佐证（Mac 树静态核对，节点脚本 sha256 与其逐字同，`5-script-hash-compare.txt`）：
+全 kit `import torch` 仅两处——驱动 L155（执行序在 scale 读取之后）、selftest
+L82（执行序在本失败之后）；`read_scale_bytes` L72 顶层 def、L87 用 `torch.uint8`。
+异常行与该执行序严格一致。瓶颈级证据（traceback）节点上没有——receipt 仍只记
+`repr(exc)`（r2b 已标注的 kit 缺陷：回执不带文件名与栈）；未用硬门之外的任何手段
+在节点上验证（无手动 python 探针、无容器 exec）。
+
+## r2c.3 执行与现场
+
+kit_check 24 PASS / 0 FAIL / 30 变异各咬其钉（`1-kit_check.txt`）；hold 不存在；
+precheck `health 200` + 双 gauge rc=0，MemAvailable 21,600,176 kB ≈ 20.6 GiB
+（F6 参考值，如实记录）；候选包 staged-ok（strip-components 单层剥）；三脚本 +
+precheck sha256 与 HEAD 逐字同；selftest 失败后未重试未修未绕；生产身份前后与
+F5 逐字同（`329a7d53ed16…` / `2026-12-27T09:25:39.476339588Z` /
+`sha256:b159c80f8a3a…` / true），`docker ps -a` 仅 `spark-ds41f`，health OK；
+节点 `~/` 未写、检出未写、`/tmp/m215-*` 原样留存（清理留协调员收尾定夺）。
+
+## r2c.4 仍未答（只能窗口答）
+
+(a) 真 checkpoint scale 过不过两侧编码器（四轮 r1/r2/r2b/r2c，编码器
+`prepare_weights` 从未被执行到）；(b) `docker cp` 后 `/probe/cand` 路径拼装；
+(c) 逐位门与配对差。本轮新增已答项：F8 量法复核成立（span 统计在编码器之前跑
+通）；v6 `/hub` 挂载在侧容器内真实可达。
 
 ---
 # RESULTS 追加 — item 160 m215 kit v6（K5：create 行挂生产 /hub 只读 bind）

@@ -1,0 +1,1 @@
+MemAvailable:   21600176 kB

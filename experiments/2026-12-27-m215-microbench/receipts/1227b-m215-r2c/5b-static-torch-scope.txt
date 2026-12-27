@@ -1,0 +1,23 @@
+# module-level imports of ab_interleave.py (head of file):
+29:from __future__ import annotations
+31:import argparse
+32:import datetime
+33:import hashlib
+34:import json
+35:import os
+36:import random
+37:import sys
+38:import time
+39:from pathlib import Path
+# every "import torch" occurrence with line numbers:
+155:    import torch  # noqa: E402
+# read_scale_bytes definition + its torch reference:
+72:def read_scale_bytes(name):
+75:    truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw
+87:        return f.get_tensor(name).view(torch.uint8).cpu().contiguous()
+248:        via .view(torch.uint8) -- see read_scale_bytes). w13 stacks layer-3
+275:                "misread (use .view(torch.uint8)), not the checkpoint's values")
+287:                                    GEO["hidden"] // 2), dtype=torch.uint8, device="cuda")
+289:                                   GEO["intermediate"] // 2), dtype=torch.uint8, device="cuda")
+# selftest torch import line:
+82:        import torch  # noqa: E402  (import only after the offline-readable part passed)
