@@ -12,11 +12,13 @@ gate 模式对 render 的真实 JSON cmd 验证、恢复语义从 §7.0/§7.1 �
 
 ## 基线（修完后的 checker）
 
-`python3 brief_check.py` → **59 PASS / 0 FAIL / 28 内建变异全部恰好咬自己的钉** / rc 0。
-计数算术：旧基线 58 钉，删除 6+1 个旧字面钉（`brief-gate-literal-*` 六钉 + `brief-gate-line-grep`），
+`python3 brief_check.py` → **59 PASS / 0 FAIL / 24 内建变异全部恰好咬自己的钉** / rc 0。
+计数算术：旧基线 58 钉，删除 7 个旧字面钉（`brief-gate-literal-*` 六钉 + `brief-gate-line-grep`），
 新增 D1–D7 合并钉 7 颗 + `brief-rc-reading-note` 1 颗 = 58−7+7+1 = 59。
-拒绝桩（ssh/scp/sftp/rsync → exit 97）下重跑：rc 0，**桩日志 0 行**（桩经 `PATH=$X:$PATH` 注入子进程，
-子进程证明，非 `type` 自检）。
+内建变异表 24 条（7 arm + 8 旧 brief + 2 D1 + 7 r7 其余），全部 PASS；另有 **9 个外部 argv[1] 变异**（§D 各节），
+24+9 = 33 个变异全咬、各恰 1 FAIL。
+拒绝桩（ssh/scp/sftp/rsync → exit 97）下重跑：rc 0，**桩零调用**（桩先于 PATH 注入子进程；基线跑完桩日志文件
+根本未创建——`bash -n`/`py_compile`/子进程 grep 都不外联，只有证明性调用会碰桩；子进程证明，非 `type` 自检）。
 
 ## D1 — `RH` 的机器侧（10 处转发行 + 0.1 赋值行）
 
