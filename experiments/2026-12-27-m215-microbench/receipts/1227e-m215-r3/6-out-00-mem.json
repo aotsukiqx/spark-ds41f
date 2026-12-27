@@ -1,0 +1,5 @@
+{
+ "mem_available_gib": 116.6,
+ "mem_min_gb": 8.0,
+ "sizing": "inputs are the fixed M ladder (<=32 rows); the gate protects the box, not the ladder"
+}

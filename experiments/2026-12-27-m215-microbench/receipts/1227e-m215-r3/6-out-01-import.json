@@ -1,0 +1,12 @@
+{
+ "baseline": {
+  "module": "vllm.models.deepseek_v4_1.tilelang.moe",
+  "file": "/opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/moe.py",
+  "seconds": 11.9
+ },
+ "candidate": {
+  "module": "spark_ds41.tilelang.moe",
+  "file": "/probe/cand/spark_ds41/tilelang/moe.py"
+ },
+ "torch": "2.13.0+cu130"
+}

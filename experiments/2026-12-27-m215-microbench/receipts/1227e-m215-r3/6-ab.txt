@@ -1,0 +1,30 @@
+Mon Dec 28 05:39:02 CST 2026
+prod id=255b70fabab0d336686903d2466fb467a6c8325d615a70f895132691df7b42ae started=2026-12-27T16:04:44.628213241Z running=false
+b3b3d609abf8a642c95c257562831cb2d21a015282fcf1bf8f37786617bd97d5
+m215-ab
+1
+[2026-12-27T21:39:04+00:00] rec 00-mem.json
+[2026-12-27T21:39:16+00:00] BASELINE IMPORT OK /opt/spark-ds41f/candidate/vllm/vllm/models/deepseek_v4_1/tilelang/moe.py 11.9s
+[2026-12-27T21:39:20+00:00] CANDIDATE IMPORT OK /probe/cand/spark_ds41/tilelang/moe.py 4.5s
+[2026-12-27T21:39:20+00:00] rec 01-import.json
+[2026-12-27T21:39:20+00:00] rec 02-plans.json
+[2026-12-27T21:39:20+00:00] rec 03-cand-facts.json
+Traceback (most recent call last):
+  File "/probe/ab_interleave.py", line 420, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/probe/ab_interleave.py", line 290, in main
+    w13_scale = synth_scales(2 * GEO["intermediate"])
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/probe/ab_interleave.py", line 266, in synth_scales
+    raise RuntimeError(
+RuntimeError: checkpoint scale rows [(2304, 160), (2304, 160)] != expected 4608
+m215-ab
+prod id=255b70fabab0d336686903d2466fb467a6c8325d615a70f895132691df7b42ae started=2026-12-27T16:04:44.628213241Z running=false
+side container removed; node receipts in /tmp/m215-ab
+total 16
+-rw-r--r-- 1 colin colin 150 Dec 28 05:39 00-mem.json
+-rw-r--r-- 1 colin colin 316 Dec 28 05:39 01-import.json
+-rw-r--r-- 1 colin colin 224 Dec 28 05:39 02-plans.json
+-rw-r--r-- 1 colin colin 206 Dec 28 05:39 03-cand-facts.json
+ab-rc=0

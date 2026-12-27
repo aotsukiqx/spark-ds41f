@@ -532,3 +532,87 @@ K6 在 Mac 上验到：整条闭包链的名字解析（修前两行收敛表、
   配对差中位/95% 区间/order effect、M 阶梯时序、JIT 首调秒数——第 6 步未跑。
 - 生产恢复与 F9 逐字收尾（协调员职责）。
 - kill 来源（需宿主审计日志，超出本窗授权）。
+
+
+# RESULTS 追加 — item 160 重跑 r3（selftest 首次真 `ok` 后 A/B 轮再遭外来 docker kill；另记录一条新 kit 缺陷）
+
+（追加于 2026-12-28 05:5x CST；kit v7 @ `65b222eb8e`（分支
+`aotsukiqx/600k-c19-prep`，树净），Mac 回执目录
+`_receipts/1227e-m215-r3/`，镜像副本 `receipts/1227e-m215-r3/`。
+本节全部时间是节点/Mac `date` 取的，不估。）
+
+## r3.1 第 0 步 selftest：首次真 `ok` 后 A/B 轮再遭外来 kill——硬门停
+
+05:38:19（节点 CST）发起 selftest：rc=0，打印 `ok`（37s 墙钟），
+receipt `5-selftest-receipt.json`：scale_rows=9728、scale_span_max=3≤15、
+w13 [384,4608,160] / w2 [384,5120,72]、三 scale sha256 记录在案、
+baseline_prepare_s=10.3 / candidate_prepare_s=4.6。production 身份前后与 F5
+逐字同（`255b70fabab0…` / `2026-12-27T16:04:44.628213241Z` /
+`sha256:b159c80f8a3a…`）。r2d 的三件「只能节点答」中 (a)(b) 本轮再证成立。
+
+05:39:02 发起 A/B（PAIRS=30）。脚本第一行 prod_identity 立即打
+`running=false`——生产容器已死。驱动跑完 import 层（baseline 11.9s /
+candidate 4.5s，同容器同进程，`01-import.json`）后在 scale 构建处崩溃：
+`RuntimeError: checkpoint scale rows [(2304, 160), (2304, 160)] != expected 4608`。
+生产死因（只读取证，`6b-PROD-DOWN-forensics.txt`）：`docker events` 记
+`spark-ds41f kill` 于 epoch 1798407535 = **2026-12-27T21:38:55Z（节点本地
+05:38:55）——kill 落在我的 m215-st selftest 仍在跑的窗口内**（start
+21:38:19Z，正常退出约 21:38:56Z），早于 m215-ab 的 create（21:39:02Z）。
+exit 137、OOMKilled=false、RestartPolicy=no、StartedAt 不变（身份逐字同），
+与 r2d 特征一致。本地侧：`tee` 全程只含 kit 五脚本调用，kit 零生产容器动词
+（kit_check 25 PASS / 32 变异咬钉 / 0 problems，`1-kit_check.txt`）；events
+无调用者归属。按任务书硬门与业主 e2001 上限：停、不恢复、不重试、
+不再开下一次窗口。恢复（`cluster start` 类）是协调员的事；hold 文件已改写
+为「window ABORTED … awaiting coordinator restore」。
+
+## r3.2 新 kit 缺陷（如实抄录，不修）：驱动 synth_scales 假定 w13 两半同形
+
+```
+RuntimeError: checkpoint scale rows [(2304, 160), (2304, 160)] != expected 4608
+```
+
+位置：`scripts/ab_interleave.py` `synth_scales`（ab_interleave.py L266 raise、
+L290 `w13_scale = synth_scales(2 * GEO["intermediate"])`）。驱动假定 w13 两半
+每半 4608 行（2×intermediate 全量）；真 checkpoint 实际是 **w1 与 w3 各一个
+[2304, 160] shard**（即两半分开存放，各半 2304 行）——selftest 直接从
+checkpoint 读真 scale（不过 synth_scales），所以第 0 步永不暴露这条；
+A/B 轮第一次真跑即撞上。r2d 已标注的「回执不带文件名与栈」这条旧缺陷依旧
+成立（本轮 traceback 来自 docker logs，非 kit receipt）。按裁定：抄原文、停、
+不修、不绕。
+
+## r3.3 执行清单与偏离
+
+| 步 | 结果 | 回执 |
+| --- | --- | --- |
+| kit_check（Mac 3.12, env -i） | 25 PASS / 0 FAIL / 32 变异各咬其钉 / 0 problems | `1-kit_check.txt` |
+| hold | 无既有 hold；05:38:04+0800 取，中止后改写为 ABORTED | `2-hold.txt`、`9-final.txt` |
+| precheck | health 200 + running/waiting 双 gauge，rc=0 | `2-precheck.txt` |
+| 生产身份（开工前） | 与 F5 逐字同 | `2-inspect-before.txt` |
+| MemAvailable | 20.6 GiB（F6 参考值；kit 无内存门） | `2b-meminfo.txt` |
+| 候选包 staged | `staged-ok`；staged moe.py sha256=b446d0c7… 与 1221 树逐字同 | `3-stage.txt`、`3-staged-ok.txt` |
+| 脚本 sha256 | 三脚本节点↔Mac 逐字同（precheck 未重新 scp，与 HEAD 逐字同，r2c 校验） | `5-script-hash-compare.txt` |
+| 第 0 步 selftest | **rc=0 `ok`**（37s）；receipt 全绿 | `5-selftest.txt`、`5-selftest-rc.txt`、`5-selftest-receipt.json` |
+| A/B | 第 0 行即见生产 `running=false`；驱动 import 层过、scale 构建崩溃 | `6-ab.txt`、`6-out-*.json` |
+| 生产异常取证 | 只读：events/state/ps -a/health | `6b-PROD-DOWN-forensics.txt` |
+| 收尾 | 身份逐字同（Running=false）、`docker ps -a` 仅 spark-ds41f（Exited 137）、节点现场 `/tmp/m215-{ab,cand,st,restore}` 原样保留、health 000 | `9-final.txt` |
+
+偏离（如实记，未改 kit、未改裁定）：
+1. **回执目录**：任务书写的 `_receipts/1227b-m215-r2` 仍装着 r2 窗口已入库
+   的原始 tee（`git log` 可证），覆盖会毁已入库证据——按 r2b/r2c/r2d 先例
+   落独立目录 `1227e-m215-r3`，镜像副本同名单独目录。
+2. **「19 PASS」过时**：v7 基线是 25 PASS + 32 变异 + 0 problems；按 kit
+   自身 footer 判「全绿」，旧数字如实记为过时（与 r2d 同判）。
+3. **A/B 前未重刷 heartbeat**：05:38:19 selftest 与 05:39:02 A/B 相隔 43s，
+   未逐脚本刷新 hold 的 heartbeat（规则是工作时刷新；中断事件落在其中，
+   已在中止改写里补记）。已如实记录为偏离。
+4. **precheck 未重新 scp**：节点 `/tmp/m215-ab/precheck.sh` 与 HEAD 逐字同
+   （r2c 起 sha256 校验链未断），只 scp 三脚本。
+
+## r3.4 未核（只能下窗答）
+
+- (c) 逐位/容差门与配对差：A/B 从未跑过 timing——**零 A/B 数据仍是现状**
+  （import 层与 cand-facts 本轮已拿到：has_decode_1bit=true、
+  decode_block_M=16、DECODE_1BIT_MAX_ROWS_routes=768）。
+- 生产为何两次在同一 selftest 窗口被外来 kill（r2d 23:56:49、r3 05:38:55）：
+  events 无调用者归属；需要协调员/业主在集群侧查（我侧零生产容器动词）。
+- synth_scales 缺陷修复属 kit 变更：等协调员裁定（不在我本轮范围）。

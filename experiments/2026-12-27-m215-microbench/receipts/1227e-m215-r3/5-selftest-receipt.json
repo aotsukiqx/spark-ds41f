@@ -1,0 +1,25 @@
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "scale_rows": 9728,
+ "scale_span_max": 3,
+ "scale_bytes": {
+  "w13_sha256": "f0eec67c779ca49d60a4f62fba2da744692604b1765498a2aa0a226573e8337d",
+  "w3_sha256": "8b962b183216c88aec22d1d309fa08b13371ed8884857805f4f7a7256d73bd09",
+  "w2_sha256": "a15d223b410858da406ebb05db8a6679adc18ac727278ae1841465becdbcea95"
+ },
+ "scales_gpu": {
+  "w13": [
+   384,
+   4608,
+   160
+  ],
+  "w2": [
+   384,
+   5120,
+   72
+  ]
+ },
+ "baseline_prepare_s": 10.3,
+ "candidate_prepare_s": 4.6
+}

@@ -1,0 +1,30 @@
+Mon Dec 28 05:40:34 CST 2026
+--- state:
+status=exited running=false exitcode=137 oom=false error= finished=2026-12-27T21:38:57.261209169Z started=2026-12-27T16:04:44.628213241Z restartpolicy=no pid=0
+--- health:
+000
+--- ps -a:
+spark-ds41f Exited (137) About a minute ago spark-ds41f:copy31-image-1
+--- events 30m:
+1798407499 m215-st create
+1798407499 m215-st extract-to-dir
+1798407499 m215-st extract-to-dir
+1798407499 m215-st extract-to-dir
+1798407499 bridge connect
+1798407499 m215-st start
+1798407535 spark-ds41f kill
+1798407535 bridge disconnect
+1798407535 m215-st die
+1798407535 m215-st archive-path
+1798407535 m215-st destroy
+1798407537 host disconnect
+1798407537 spark-ds41f die
+1798407542 m215-ab create
+1798407542 m215-ab extract-to-dir
+1798407542 m215-ab extract-to-dir
+1798407542 bridge connect
+1798407542 m215-ab start
+1798407562 bridge disconnect
+1798407562 m215-ab die
+1798407562 m215-ab archive-path
+1798407562 m215-ab destroy

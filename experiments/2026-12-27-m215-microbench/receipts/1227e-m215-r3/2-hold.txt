@@ -1,0 +1,1 @@
+{"holder": "worker m215-r3 (item160 M=2..15 side-container A/B, task_56a2f28b5d2e)", "since": "2026-12-28T05:38:04+0800", "expected_end": null, "heartbeat": "2026-12-28T05:38:04+0800", "rule": "side-container only (m215-*), production spark-ds41f untouched; heartbeat refreshed per step"}

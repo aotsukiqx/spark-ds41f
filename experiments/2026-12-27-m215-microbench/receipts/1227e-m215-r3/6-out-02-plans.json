@@ -1,0 +1,15 @@
+{
+ "geo": {
+  "num_experts": 384,
+  "topk": 6,
+  "hidden": 5120,
+  "intermediate": 2304
+ },
+ "kw": {
+  "swiglu_limit": 10.0,
+  "max_rows": 90,
+  "out_dtype": "torch.bfloat16",
+  "narrow_codes": true,
+  "slot_map": false
+ }
+}

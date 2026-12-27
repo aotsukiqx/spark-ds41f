@@ -1,0 +1,7 @@
+95ef82682395208bdc9284cb4446c6366a9edcb9070941651df233fb025b7fe9  /tmp/m215-ab/side_container.sh
+e7fa54e5ac3c638ca403d304c4e404fb8a15fac2cc7b98c323ae909c9fb8aeef  /tmp/m215-ab/ab_interleave.py
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  /tmp/m215-ab/selftest_scales.py
+--- mac:
+95ef82682395208bdc9284cb4446c6366a9edcb9070941651df233fb025b7fe9  experiments/2026-12-27-m215-microbench/scripts/side_container.sh
+e7fa54e5ac3c638ca403d304c4e404fb8a15fac2cc7b98c323ae909c9fb8aeef  experiments/2026-12-27-m215-microbench/scripts/ab_interleave.py
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  experiments/2026-12-27-m215-microbench/scripts/selftest_scales.py

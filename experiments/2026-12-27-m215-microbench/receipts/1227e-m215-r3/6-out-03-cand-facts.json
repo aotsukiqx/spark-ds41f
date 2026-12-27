@@ -1,0 +1,10 @@
+{
+ "has_decode_1bit": true,
+ "has_mega_decode_1bit": true,
+ "decode_block_M": 16,
+ "block_N": 128,
+ "narrow_codes": true,
+ "slot_map": false,
+ "tile_height_rows32": 16,
+ "DECODE_1BIT_MAX_ROWS_routes": 768
+}

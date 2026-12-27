@@ -1,0 +1,59 @@
+PASS kit-no-prod-container-verbs
+PASS kit-docker-form-executed
+PASS kit-docker-resource-bounds
+PASS kit-docker-create-single-line
+PASS kit-receipt-paths
+PASS kit-ab-driver-shape
+PASS kit-ab-both-orders
+PASS kit-selfcheck-form-executed
+PASS kit-readme-sections
+PASS kit-check-inputs-shape
+PASS kit-check-no-mac-gpu-claim
+PASS kit-cand-dir-consistent
+PASS kit-selftest-guard-before-tilelang
+PASS kit-driver-guard-before-tilelang
+PASS kit-selftest-reads-module-scope
+PASS kit-selftest-no-driver-attr-write
+PASS kit-selftest-checkpoint-one-source
+PASS kit-check-no-encoder-import
+PASS kit-sidecar-has-selftest-mode
+PASS kit-sidecar-ab-mode-unchanged
+PASS kit-sidecar-rejects-unknown-mode
+PASS kit-sidecar-env-crosses-docker
+PASS kit-sidecar-hub-bind
+PASS kit-driver-closure-toplevel
+PASS kit-precheck-is-bash
+-- baseline: 25 PASS, 0 FAIL --
+MUTATION PASS kit-no-prod-container-verbs: FAIL kit-no-prod-container-verbs
+MUTATION PASS kit-docker-form-executed: FAIL kit-docker-form-executed
+MUTATION PASS kit-mem-removed: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-mem-16g: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-cpuset-serving-cores: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-cpuset-overlap-one: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-receipt-paths: FAIL kit-receipt-paths
+MUTATION PASS kit-ab-driver-shape: FAIL kit-ab-driver-shape
+MUTATION PASS kit-ab-single-order: FAIL kit-ab-both-orders
+MUTATION PASS kit-ab-same-order-twice: FAIL kit-ab-both-orders
+MUTATION PASS kit-selfcheck-form-executed: FAIL kit-selfcheck-form-executed
+MUTATION PASS kit-readme-sections: FAIL kit-readme-sections
+MUTATION PASS kit-check-inputs-shape-synthetic: FAIL kit-check-inputs-shape
+MUTATION PASS kit-check-inputs-shape-guard-off: FAIL kit-check-inputs-shape
+MUTATION PASS kit-check-no-mac-gpu-claim: FAIL kit-check-no-mac-gpu-claim
+MUTATION PASS kit-cand-dir-comment-only: FAIL kit-cand-dir-consistent
+MUTATION PASS kit-driver-guard-after-tilelang: FAIL kit-driver-guard-before-tilelang
+MUTATION PASS kit-selftest-guard-deleted: FAIL kit-selftest-guard-before-tilelang
+MUTATION PASS kit-check-encoder-import-added: FAIL kit-check-no-encoder-import
+MUTATION PASS kit-sidecar-selftest-cp-removed: FAIL kit-sidecar-has-selftest-mode
+MUTATION PASS kit-sidecar-ab-c-char-changed: FAIL kit-sidecar-ab-mode-unchanged
+MUTATION PASS kit-sidecar-mode-validation-removed: FAIL kit-sidecar-rejects-unknown-mode
+MUTATION PASS kit-sidecar-env-renamed-to-disabled: FAIL kit-sidecar-env-crosses-docker
+MUTATION PASS kit-sidecar-env-deleted: FAIL kit-sidecar-env-crosses-docker
+MUTATION PASS kit-sidecar-hub-bind-rw: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-duplicated: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-wrong-source: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-selftest-only: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-k6-row1-broken: FAIL kit-driver-closure-toplevel
+MUTATION PASS kit-k6-row3-only-torch: FAIL kit-driver-closure-toplevel
+MUTATION PASS kit-scope-read-scale-bytes-into-main: FAIL kit-selftest-reads-module-scope
+MUTATION PASS kit-selftest-driver-attr-write-added: FAIL kit-selftest-no-driver-attr-write
+-- total: 0 problems --
