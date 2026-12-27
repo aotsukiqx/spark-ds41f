@@ -58,6 +58,7 @@ fi
 docker create --name "$NAME" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \
   --entrypoint bash -w /probe \
   -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand \
+  -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \
   "$IMAGE" -c "$EXEC"
 docker cp "$HERE/ab_interleave.py" "$NAME:/probe/ab_interleave.py"
 if [ "$MODE" = selftest ]; then

@@ -108,6 +108,12 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 - `selftest_scales.py`：窗口第 0 步先跑的最短自检——两侧各真跑一次
   `prepare_weights`（真 checkpoint scale 输入，§4），打印 `ok` 或异常原文后退出；
   编码器不过就不开 A/B（2026-12-27 基线 `prepare_weights` 死于合成 scale 的教训）。
+- **checkpoint 路径单源（v4）**：驱动顶层 `CHECKPOINT_DIR` 只读 env
+  `M215_CHECKPOINT_DIR`（默认 `/hub/DeepSeek-V4.1-Flash-1214`）；selftest 的
+  `--checkpoint` 在 `load_module` 之前导出该 env（桥接，非第二真相）；
+  `side_container.sh` create 行 `-e M215_CHECKPOINT_DIR=…` 透传两侧。
+  驱动三 scale 名（`CHECKPOINT_DIR`/`SCALE_TENSORS`/`read_scale_bytes`）在模块
+  顶层——selftest 直接读模块属性（v3 把它们闷在 `main()` 里，r2 窗口 rc4 的教训）。
 - **运行顺序**（与脚本逐字一致）：
   1. `python3.12 scripts/kit_check.py`（离线钉 + 内建变异全绿才进窗口）；
   2. `bash scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑；脚本是 bash）；
@@ -147,6 +153,9 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-sidecar-ab-mode-unchanged` | 拒绝桩上真跑 `ab` 与无参：`-c` 串与 968b866b9 的 L46 逐字相同（PAIRS=2 展开后的字节） |
 | `kit-sidecar-rejects-unknown-mode` | 拒绝桩上真跑 `foo`：rc=2 且桩零调用 |
 | `kit-precheck-is-bash` | `precheck.sh` 首行 shebang = `#!/bin/bash`，README §5 调用行写 `bash scripts/precheck.sh` |
+| `kit-selftest-reads-module-scope`（v4 K1） | ast 钉两文件：selftest 从动态加载驱动读/写的每个 `.attr` 须是驱动**顶层** def/class/assign/import 名，缺失名按「所在函数 + 行号」打印（2026-12-27 r2 的 rc4 AttributeError：三个 scale 名是 `main()` 局部） |
+| `kit-selftest-no-driver-attr-write`（v4 K2） | ast 钉 selftest：出现 `driver.<name> = …` 即 FAIL 并打印行号（v3 L54 是对模块对象的死存储，驱动从不读回） |
+| `kit-selftest-checkpoint-one-source`（v4 K3） | checkpoint 路径单一 env 源 `M215_CHECKPOINT_DIR`：驱动顶层绑定从它读；selftest 的 `--checkpoint` 只许在 `load_module` 之前桥接导出，否则即第二真相 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 

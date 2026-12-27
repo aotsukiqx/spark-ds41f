@@ -48,6 +48,44 @@ PLAN_KW = dict(swiglu_limit=10.0, max_rows=90, out_dtype="bf16",
 # the same denominator form the lamprey gate used (clamp_min(1e-3) on |base|)
 TOL = dict(rel_p99=0.01, rel_max=0.05, abs_floor=1e-3)
 
+# scale tensors come from the real checkpoint (not synthesized): layer 3, expert
+# 0..3, w1/w3/w2 .scale, read by tensor name with safetensors.safe_open. The
+# 2026-12-27 run died in BASELINE prepare_weights on synthesized scales: every
+# row spanned 26 distinct exponents (randint(100,124)+3), while the checkpoint's
+# real scales span at most 4 (coordinator-measured in the side container:
+# distinct {119..122} or {121..124}, per-row span median 1 / p99 2 / max 4,
+# distinct-per-row median 2 / max 5; NOT re-verified from this Mac -- no node
+# access in this task's authorization).
+# Module scope (v4, after the r2 selftest AttributeError): the selftest loads
+# this file as a module and reads CHECKPOINT_DIR / SCALE_TENSORS /
+# read_scale_bytes directly -- they must not live inside main(). The checkpoint
+# path crosses processes ONLY as the M215_CHECKPOINT_DIR env (the side
+# container gets it via side_container.sh's -e; the selftest exports it before
+# load_module).
+CHECKPOINT_DIR = os.environ.get("M215_CHECKPOINT_DIR") or "/hub/DeepSeek-V4.1-Flash-1214"
+SCALE_TENSORS = {  # w13 rows = w1 rows stacked on w3 rows ([w1; w3])
+    "w13": ["layers.3.ffn.experts.0.w1.scale", "layers.3.ffn.experts.0.w3.scale"],
+    "w2": ["layers.3.ffn.experts.0.w2.scale"],
+}
+
+
+def read_scale_bytes(name):
+    """One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer
+    load). float8_e8m0fnu .to(torch.int32) converts through float and
+    truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw
+    bytes."""
+    import json
+    from safetensors import safe_open
+    with open(os.path.join(CHECKPOINT_DIR, "model.safetensors.index.json")) as f:
+        index = json.load(f)
+    shard = index["weight_map"].get(name)
+    if shard is None:
+        raise RuntimeError(f"checkpoint index has no tensor {name!r}")
+    with safe_open(os.path.join(CHECKPOINT_DIR, shard), framework="pt", device="cpu") as f:
+        if name not in f.keys():
+            raise RuntimeError(f"shard {shard} has no tensor {name!r}")
+        return f.get_tensor(name).view(torch.uint8).cpu().contiguous()
+
 
 def sha(t) -> str:
     return hashlib.sha256(t.cpu().numpy().tobytes()).hexdigest()
@@ -190,38 +228,9 @@ def main() -> int:
         "the microbench would measure the wrong path"
 
     # ---- weights: one pair of tensors fed to BOTH prepare_weights (views, no copy) ----
+    # (CHECKPOINT_DIR / SCALE_TENSORS / read_scale_bytes live at module scope --
+    # v4 hoist; the selftest reads them off the loaded module)
     torch.manual_seed(0)
-
-    # scale tensors come from the real checkpoint (not synthesized): layer 3, expert
-    # 0..3, w1/w3/w2 .scale, read by tensor name with safetensors.safe_open. The
-    # 2026-12-27 run died in BASELINE prepare_weights on synthesized scales: every
-    # row spanned 26 distinct exponents (randint(100,124)+3), while the checkpoint's
-    # real scales span at most 4 (coordinator-measured in the side container:
-    # distinct {119..122} or {121..124}, per-row span median 1 / p99 2 / max 4,
-    # distinct-per-row median 2 / max 5; NOT re-verified from this Mac -- no node
-    # access in this task's authorization).
-    CHECKPOINT_DIR = os.environ.get("M215_CHECKPOINT_DIR") or "/hub/DeepSeek-V4.1-Flash-1214"
-    SCALE_TENSORS = {  # w13 rows = w1 rows stacked on w3 rows ([w1; w3])
-        "w13": ["layers.3.ffn.experts.0.w1.scale", "layers.3.ffn.experts.0.w3.scale"],
-        "w2": ["layers.3.ffn.experts.0.w2.scale"],
-    }
-
-    def read_scale_bytes(name):
-        """One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer
-        load). float8_e8m0fnu .to(torch.int32) converts through float and
-        truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw
-        bytes."""
-        import json
-        from safetensors import safe_open
-        with open(os.path.join(CHECKPOINT_DIR, "model.safetensors.index.json")) as f:
-            index = json.load(f)
-        shard = index["weight_map"].get(name)
-        if shard is None:
-            raise RuntimeError(f"checkpoint index has no tensor {name!r}")
-        with safe_open(os.path.join(CHECKPOINT_DIR, shard), framework="pt", device="cpu") as f:
-            if name not in f.keys():
-                raise RuntimeError(f"shard {shard} has no tensor {name!r}")
-            return f.get_tensor(name).view(torch.uint8).cpu().contiguous()
 
     def row_int_stats(u8):
         """Pure integer per-row stats over a 2-D uint8 tensor: (spans, distinct

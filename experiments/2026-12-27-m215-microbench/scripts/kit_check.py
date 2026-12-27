@@ -61,8 +61,18 @@ values straight out of the named line/loop:
   no-arg -> the -c string is byte-exact 968b866b9's L46), 
   kit-sidecar-rejects-unknown-mode (argv foo -> rc 2, zero docker calls),
   kit-precheck-is-bash (precheck.sh shebang + README's bash invocation).
+- v4 scope pins (ast, item 160 r2 defect, receipts 35ab85c2d8):
+  kit-selftest-reads-module-scope (every driver.<attr> the selftest reads or
+  writes must be a driver TOP-level def/class/assign/import name; missing
+  ones reported with their defining function + line),
+  kit-selftest-no-driver-attr-write (the selftest never assigns
+  driver.<attr>; offenders printed with their line),
+  kit-selftest-checkpoint-one-source (ONE checkpoint path source: the
+  M215_CHECKPOINT_DIR env name the driver reads at its top-level
+  CHECKPOINT_DIR binding; the selftest's --checkpoint may only bridge
+  through that env, exported BEFORE load_module -- never onto the module).
 
-No argument: pins + built-in mutations (22, each biting exactly its target pin
+No argument: pins + built-in mutations (24, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -484,6 +494,26 @@ def check(skip_exec: frozenset[str] = frozenset(),
                      f"tilelang import@{imp}")
     pin("kit-driver-guard-before-tilelang", not facts, "; ".join(facts[:2]))
 
+    # ---- v4 scope pins (item 160 r2, receipts 35ab85c2d8) ----
+    # v3 shipped the driver's scale names (CHECKPOINT_DIR / SCALE_TENSORS /
+    # read_scale_bytes) as main() locals; the selftest's driver.<attr> reads
+    # raised AttributeError (rc 4) before any encoder ran. K1: every attr the
+    # selftest reads from (or writes to) the dynamically loaded driver must be
+    # a driver TOP-level def/class/assign/import name, reported with where the
+    # driver actually defines it. K2: the selftest never assigns driver.<attr>
+    # (v3's L54 wrote CHECKPOINT_DIR onto a module nothing read). K3: one
+    # checkpoint source -- the M215_CHECKPOINT_DIR env name the driver reads
+    # at its top-level binding; the selftest's --checkpoint may only bridge
+    # through it, exported BEFORE load_module.
+    notes = selftest_scope_notes(selftest_text, driver)
+    pin("kit-selftest-reads-module-scope", not notes, "; ".join(notes[:3]))
+
+    notes = selftest_attr_write_notes(selftest_text)
+    pin("kit-selftest-no-driver-attr-write", not notes, "; ".join(notes[:3]))
+
+    notes = selftest_checkpoint_source_notes(selftest_text, driver)
+    pin("kit-selftest-checkpoint-one-source", not notes, "; ".join(notes[:2]))
+
     facts = []
     for hit in encoder_import_lines(ov.get("kit_check.py",
                                            (HERE / "kit_check.py").read_text())):
@@ -678,6 +708,231 @@ def platform_guard_line(text: str) -> int:
     return -1
 
 
+def load_module_binding(stree: ast.Module) -> tuple[str | None, int]:
+    """The selftest's dynamically loaded driver module: the (name, line) the
+    load_module(...) result is bound to -- (None, -1) when absent."""
+    for node in ast.walk(stree):
+        if (isinstance(node, ast.Assign) and node.targets
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name)
+                and node.value.func.id == "load_module"):
+            return node.targets[0].id, node.lineno
+    return None, -1
+
+
+def driver_toplevel_names(dtree: ast.Module) -> set[str]:
+    """Every name the driver binds at TOP level: def/class/assign/import
+    (K1's whitelist). Guarded bodies (if/try/with/for) descend one level --
+    a name behind ``if __name__ == "__main__":`` is still module scope."""
+    names: set[str] = set()
+
+    def collect(stmt: ast.stmt) -> None:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(stmt.name)
+        elif isinstance(stmt, ast.Assign):
+            for t in stmt.targets:
+                names.update(n.id for n in ast.walk(t) if isinstance(n, ast.Name))
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+            names.add(stmt.target.id)
+        elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            for a in stmt.names:
+                names.add(a.asname or a.name.split(".")[0])
+        elif isinstance(stmt, (ast.If, ast.Try, ast.TryStar, ast.With,
+                               ast.For, ast.While)):
+            for s in list(stmt.body) + list(getattr(stmt, "orelse", [])) \
+                    + list(getattr(stmt, "finalbody", [])):
+                collect(s)
+
+    for s in dtree.body:
+        collect(s)
+    return names
+
+
+def driver_function_binding_sites(dtree: ast.Module) -> dict[str, tuple[str, int]]:
+    """name -> (innermost enclosing function, line) for every binding that is
+    NOT at module top level -- K1's "where the name actually lives" report."""
+    sites: dict[str, tuple[str, int]] = {}
+    stack: list[str] = []
+
+    def bind(name: str, lineno: int) -> None:
+        if stack:
+            sites.setdefault(name, (stack[-1], lineno))
+
+    def target_names(target: ast.expr) -> None:
+        for n in ast.walk(target):
+            if isinstance(n, ast.Name):
+                bind(n.id, getattr(target, "lineno", 0))
+
+    class V(ast.NodeVisitor):
+        def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+            bind(node.name, node.lineno)
+            stack.append(node.name)
+            for s in node.body:
+                self.visit(s)
+            stack.pop()
+
+        visit_AsyncFunctionDef = visit_FunctionDef
+
+        def visit_ClassDef(self, node: ast.ClassDef) -> None:
+            bind(node.name, node.lineno)
+            stack.append(node.name)
+            for s in node.body:
+                self.visit(s)
+            stack.pop()
+
+        def visit_Assign(self, node: ast.Assign) -> None:
+            for t in node.targets:
+                target_names(t)
+            self.generic_visit(node)
+
+        def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+            target_names(node.target)
+            self.generic_visit(node)
+
+        def visit_AugAssign(self, node: ast.AugAssign) -> None:
+            target_names(node.target)
+            self.generic_visit(node)
+
+        def visit_Import(self, node: ast.Import) -> None:
+            for a in node.names:
+                bind(a.asname or a.name.split(".")[0], node.lineno)
+
+        def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+            for a in node.names:
+                bind(a.asname or a.name, node.lineno)
+
+        def visit_For(self, node: ast.For) -> None:
+            target_names(node.target)
+            self.generic_visit(node)
+
+        def visit_With(self, node: ast.With) -> None:
+            for item in node.items:
+                if item.optional_vars is not None:
+                    target_names(item.optional_vars)
+            self.generic_visit(node)
+
+    V().visit(dtree)
+    return sites
+
+
+def selftest_scope_notes(selftest_text: str, driver_text: str) -> list[str]:
+    """K1 kit-selftest-reads-module-scope: every driver.<attr> the selftest
+    touches (read or write) must be a name the driver binds at TOP level;
+    missing names are reported with the function and line where the driver
+    actually defines them."""
+    stree, dtree = ast.parse(selftest_text), ast.parse(driver_text)
+    binding, _line = load_module_binding(stree)
+    if binding is None:
+        return ["selftest never binds a load_module(...) result -- the driver module"]
+    top = driver_toplevel_names(dtree)
+    sites = driver_function_binding_sites(dtree)
+    uses: dict[str, int] = {}
+    for node in ast.walk(stree):
+        if (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+                and node.value.id == binding):
+            uses.setdefault(node.attr, node.lineno)
+    notes: list[str] = []
+    for name, _ln in sorted(uses.items(), key=lambda kv: kv[1]):
+        if name in top:
+            continue
+        if name in sites:
+            fn, dline = sites[name]
+            notes.append(f"{name} -> inside {fn}() L{dline}")
+        else:
+            notes.append(f"{name} -> not defined in the driver at all")
+    return notes
+
+
+def selftest_attr_write_notes(selftest_text: str) -> list[str]:
+    """K2 kit-selftest-no-driver-attr-write: the selftest may never assign an
+    attribute on the dynamically loaded driver module (v3's L54 wrote
+    driver.CHECKPOINT_DIR -- a fresh module attr no driver code reads)."""
+    stree = ast.parse(selftest_text)
+    binding, _line = load_module_binding(stree)
+    if binding is None:
+        return ["selftest never binds a load_module(...) result -- the driver module"]
+    notes: list[str] = []
+    for node in ast.walk(stree):
+        if not isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            continue
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        for t in targets:
+            if (isinstance(t, ast.Attribute) and isinstance(t.value, ast.Name)
+                    and t.value.id == binding):
+                notes.append(f"selftest_scales.py L{node.lineno}: writes driver.{t.attr}")
+    return notes
+
+
+def _env_key(node: ast.AST) -> str | None:
+    """Literal key of os.environ["K"] / os.environ.get("K") / os.getenv("K")."""
+    if isinstance(node, ast.Subscript):
+        v, s = node.value, node.slice
+        if (isinstance(v, ast.Attribute) and v.attr == "environ"
+                and isinstance(v.value, ast.Name) and v.value.id == "os"
+                and isinstance(s, ast.Constant)):
+            return s.value
+        return None
+    if isinstance(node, ast.Call):
+        f = node.func
+        if (isinstance(f, ast.Name) and f.id == "getenv"
+                and node.args and isinstance(node.args[0], ast.Constant)):
+            return node.args[0].value
+        if (isinstance(f, ast.Attribute) and f.attr == "get"
+                and isinstance(f.value, ast.Attribute) and f.value.attr == "environ"
+                and isinstance(f.value.value, ast.Name) and f.value.value.id == "os"
+                and node.args and isinstance(node.args[0], ast.Constant)):
+            return node.args[0].value
+    return None
+
+
+def selftest_checkpoint_source_notes(selftest_text: str,
+                                     driver_text: str) -> list[str]:
+    """K3 kit-selftest-checkpoint-one-source: exactly ONE checkpoint path
+    source may exist across the pair -- the M215_CHECKPOINT_DIR env name the
+    driver reads at its top-level CHECKPOINT_DIR binding. The selftest's
+    --checkpoint survives only as a bridge (export the env BEFORE
+    load_module); a --checkpoint that never reaches that env is v3's second
+    truth again."""
+    stree, dtree = ast.parse(selftest_text), ast.parse(driver_text)
+    notes: list[str] = []
+    driver_envs: set[str] = set()
+    for node in dtree.body:
+        if (isinstance(node, ast.Assign)
+                and any(isinstance(t, ast.Name) and t.id == "CHECKPOINT_DIR"
+                        for t in node.targets)):
+            for sub in ast.walk(node.value):
+                k = _env_key(sub)
+                if isinstance(k, str):
+                    driver_envs.add(k)
+    if not driver_envs:
+        notes.append("driver CHECKPOINT_DIR binds no os.environ source -- "
+                     "nothing the selftest exports reaches it")
+    env_sets: list[tuple[str, int]] = []
+    for node in ast.walk(stree):
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                k = _env_key(t)
+                if isinstance(k, str):
+                    env_sets.append((k, node.lineno))
+    env_gets = {k for k in (_env_key(n) for n in ast.walk(stree))
+                if isinstance(k, str)}
+    _binding, load_line = load_module_binding(stree)
+    args_refs = any(isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                    and n.value.id == "args" and n.attr == "checkpoint"
+                    for n in ast.walk(stree))
+    names = driver_envs \
+        | {k for k, _ln in env_sets if "CHECKPOINT" in k} \
+        | {k for k in env_gets if "CHECKPOINT" in k}
+    if len(names) > 1:
+        notes.append(f"two checkpoint env sources: {sorted(names)} -- one name only")
+    bridged = any(k in driver_envs and ln < load_line for k, ln in env_sets)
+    if args_refs and not bridged:
+        notes.append(f"--checkpoint never reaches {sorted(driver_envs) or 'the driver'} "
+                     f"before load_module (L{load_line}) -- a second truth")
+    return notes
+
+
 def encoder_import_lines(text: str) -> list[str]:
     """Imported modules touching the encoder: scale_codes, prepare_weights, or
     any module path ending in .tilelang (v2 fact F-c)."""
@@ -822,6 +1077,64 @@ MUTATIONS = {
         "  exit 2\n"
         "fi\n",
         "MODE=\"${1:-ab}\"\n"),
+    # v4: the current defect rebuilt exactly (two ordered replace pairs): the
+    # top-level def is REMOVED from the module and re-inserted INSIDE main()
+    # (v3's shape), so K1 must report read_scale_bytes as a main() local with
+    # the def's line.
+    "kit-scope-read-scale-bytes-into-main": (
+        (
+            "def read_scale_bytes(name):\n"
+            "    \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
+            "    load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
+            "    truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
+            "    bytes.\"\"\"\n"
+            "    import json\n"
+            "    from safetensors import safe_open\n"
+            "    with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
+            "        index = json.load(f)\n"
+            "    shard = index[\"weight_map\"].get(name)\n"
+            "    if shard is None:\n"
+            "        raise RuntimeError(f\"checkpoint index has no tensor {name!r}\")\n"
+            "    with safe_open(os.path.join(CHECKPOINT_DIR, shard), framework=\"pt\", device=\"cpu\") as f:\n"
+            "        if name not in f.keys():\n"
+            "            raise RuntimeError(f\"shard {shard} has no tensor {name!r}\")\n"
+            "        return f.get_tensor(name).view(torch.uint8).cpu().contiguous()\n"
+            "\n"
+            "\n",
+            "",
+        ),
+        (
+            "def main() -> int:\n"
+            "    ap = argparse.ArgumentParser()",
+            "def main() -> int:\n"
+            "    def read_scale_bytes(name):\n"
+            "        \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
+            "        load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
+            "        truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
+            "        bytes.\"\"\"\n"
+            "        import json\n"
+            "        from safetensors import safe_open\n"
+            "        with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
+            "            index = json.load(f)\n"
+            "        shard = index[\"weight_map\"].get(name)\n"
+            "        if shard is None:\n"
+            "            raise RuntimeError(f\"checkpoint index has no tensor {name!r}\")\n"
+            "        with safe_open(os.path.join(CHECKPOINT_DIR, shard), framework=\"pt\", device=\"cpu\") as f:\n"
+            "            if name not in f.keys():\n"
+            "                raise RuntimeError(f\"shard {shard} has no tensor {name!r}\")\n"
+            "            return f.get_tensor(name).view(torch.uint8).cpu().contiguous()\n"
+            "\n"
+            "    ap = argparse.ArgumentParser()",
+        ),
+    ),
+    # v4: the second half of the same defect -- the selftest writing a
+    # driver.<attr> (v3's L54) must be caught by K2 with its line number.
+    "kit-selftest-driver-attr-write-added": (
+        "        driver = load_module(\"m215_ab_interleave\",\n"
+        "                             os.path.join(here, \"ab_interleave.py\"))",
+        "        driver = load_module(\"m215_ab_interleave\",\n"
+        "                             os.path.join(here, \"ab_interleave.py\"))\n"
+        "        driver.CHECKPOINT_DIR = \"/x\""),
 }
 
 # which pin each built-in mutation must bite, exactly (default: its own name)
@@ -842,6 +1155,8 @@ BITES = {
     "kit-sidecar-selftest-cp-removed": "kit-sidecar-has-selftest-mode",
     "kit-sidecar-ab-c-char-changed": "kit-sidecar-ab-mode-unchanged",
     "kit-sidecar-mode-validation-removed": "kit-sidecar-rejects-unknown-mode",
+    "kit-scope-read-scale-bytes-into-main": "kit-selftest-reads-module-scope",
+    "kit-selftest-driver-attr-write-added": "kit-selftest-no-driver-attr-write",
 }
 
 
@@ -850,26 +1165,29 @@ def run_mutation(name: str) -> tuple[bool, str]:
     target = HERE / "side_container.sh"
     if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
                 "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                "kit-driver-guard-after-tilelang"):
+                "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main"):
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         target = HERE / "precheck.sh"
-    elif name == "kit-selftest-guard-deleted":
+    elif name in ("kit-selftest-guard-deleted", "kit-selftest-driver-attr-write-added"):
         target = HERE / "selftest_scales.py"
     elif name == "kit-check-encoder-import-added":
         target = HERE / "kit_check.py"
     original = target.read_text(encoding="utf-8")
-    old, new = entry
-    if original.count(old) != 1:
-        return False, f"mutation target occurs {original.count(old)} times, not once"
+    pairs = entry if isinstance(entry[0], tuple) else (entry,)
+    text = original
+    for old, new in pairs:
+        if text.count(old) != 1:
+            return False, f"mutation target occurs {text.count(old)} times, not once"
+        text = text.replace(old, new)
     side = target.with_name(f"{target.stem}.{name}.mutation-copy{target.suffix}")
-    side.write_text(original.replace(old, new), encoding="utf-8")
+    side.write_text(text, encoding="utf-8")
     try:
         if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
                     "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                    "kit-driver-guard-after-tilelang"):
+                    "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
@@ -900,7 +1218,7 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         real = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         real = HERE / "precheck.sh"
-    elif name == "kit-selftest-guard-deleted":
+    elif name in ("kit-selftest-guard-deleted", "kit-selftest-driver-attr-write-added"):
         real = HERE / "selftest_scales.py"
     elif name == "kit-check-encoder-import-added":
         real = HERE / "kit_check.py"

@@ -13,6 +13,8 @@ SM121 (DGX Spark) only. On a Mac this exits 3 without touching any node.
 
 usage (in-container): python3.12 /tmp/m215-ab/selftest_scales.py \
     [--checkpoint /hub/DeepSeek-V4.1-Flash-1214] [--out /tmp/m215-ab/selftest.json]
+  (--checkpoint bridges to the driver's single M215_CHECKPOINT_DIR env source,
+  exported before the driver module is loaded -- v4)
 """
 from __future__ import annotations
 
@@ -47,11 +49,15 @@ def main() -> int:
     receipt = {"checkpoint": args.checkpoint, "platform": plat}
     out = os.path.abspath(args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    # ONE checkpoint source: the driver binds CHECKPOINT_DIR from
+    # M215_CHECKPOINT_DIR at module scope, so the path crosses as env BEFORE
+    # load_module (v4). Writing it onto the loaded module was v3's dead store
+    # (kit-selftest-no-driver-attr-write) -- the driver never read it back.
+    os.environ["M215_CHECKPOINT_DIR"] = args.checkpoint
 
     try:
         driver = load_module("m215_ab_interleave",
                              os.path.join(here, "ab_interleave.py"))
-        driver.CHECKPOINT_DIR = args.checkpoint
         w13 = driver.read_scale_bytes(driver.SCALE_TENSORS["w13"][0])
         w3 = driver.read_scale_bytes(driver.SCALE_TENSORS["w13"][1])
         w2 = driver.read_scale_bytes(driver.SCALE_TENSORS["w2"][0])
