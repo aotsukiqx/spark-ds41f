@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 
 def tokenize(url: str, text: str) -> int:
@@ -81,7 +83,9 @@ def main() -> int:
            "reference_mean_tps": 9321.8, "reference_band": [8855.7, 9787.9]}
     if out["mean_tps"]:
         out["inside_band"] = 8855.7 <= out["mean_tps"] <= 9787.9
-    with open("prefill32k.json", "w") as f:
+    out = Path(os.environ.get("RH", "."))
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "prefill32k.json", "w") as f:
         json.dump(out, f, indent=1)
     print("summary: " + json.dumps(out))
     return 0

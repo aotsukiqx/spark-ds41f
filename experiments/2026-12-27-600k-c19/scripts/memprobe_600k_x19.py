@@ -9,7 +9,7 @@ after; on the head node it also reads /metrics' cache-usage gauge (the KV-pool
 occupancy trace A' never sampled). The stability gate is the brief's: any node,
 any sample, MemAvailable < 3.0 GiB, or the gauge's peak > 1.0, is unstable.
 
-All files this script writes go to ~/rt1227b/ explicitly (the A' lesson D7/D10:
+All files this script writes go to $RH (the checkout's receipts/head; the A' lesson D7/D10:
 a script writing its JSON into the checkout CWD dirties the checkout and breaks
 the restore's clean-tree gate and every brief printer).
 
@@ -31,8 +31,12 @@ NODES = ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")
 
 
 def out_dir() -> Path:
-    """~/rt1227b, created if missing (never the checkout CWD)."""
-    p = Path.home() / "rt1227b"
+    """$RH -- experiments/2026-12-27-600k-c19/receipts/head inside the checkout the
+    remote body runs from (the brief exports RH; never the home dir, never ~)."""
+    env = os.environ.get("RH") or "experiments/2026-12-27-600k-c19/receipts/head"
+    p = Path(env)
+    if not p.is_absolute():
+        p = Path.cwd() / p
     p.mkdir(parents=True, exist_ok=True)
     return p
 

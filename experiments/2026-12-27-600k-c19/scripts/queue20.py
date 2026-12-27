@@ -7,7 +7,7 @@ request should be admitted to the waiting queue, not rejected -- max_num_seqs ca
 running streams, not the queue), how long it waits (queue_time from the engine's
 per-request metrics or the probe's own timestamps), and the HTTP outcome.
 
-All files this script writes go to ~/rt1227b/ explicitly (A' lesson D7/D10).
+All files this script writes go to $RH (the checkout's receipts/head; A' lesson D7/D10).
 
 usage: queue20.py URL [--tokens 596000] [--timeout 3600]
 """
@@ -25,7 +25,12 @@ from pathlib import Path
 
 
 def out_dir() -> Path:
-    p = Path.home() / "rt1227b"
+    """$RH -- experiments/2026-12-27-600k-c19/receipts/head inside the checkout the
+    remote body runs from (the brief exports RH; never the home dir, never ~)."""
+    env = os.environ.get("RH") or "experiments/2026-12-27-600k-c19/receipts/head"
+    p = Path(env)
+    if not p.is_absolute():
+        p = Path.cwd() / p
     p.mkdir(parents=True, exist_ok=True)
     return p
 

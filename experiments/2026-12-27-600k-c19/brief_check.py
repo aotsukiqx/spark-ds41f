@@ -157,9 +157,18 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         "the c8/c16 reference band")
     pin("brief-prefill-9322", "9,322" in brief and "9321.8" in brief,
         "the 12-15 record anchor and its rounded form")
-    pin("brief-restore-from-config", "cluster start --replace --apply" in brief
-        and "config/cluster.json cluster start --replace --apply" in brief,
-        "restore must start from config/cluster.json")
+    # the restore (and the candidate start) lines: exactly two, from-config, and
+    # --change-shape must not appear on either (the candidate start carries it via the
+    # coordinator's dispatch ruling -- a hand-added one on these lines bites regardless
+    # of where it is inserted)
+    restore_lines = [l for l in brief.splitlines()
+                     if "cluster start --replace --apply" in l and "./bin/spark" in l]
+    pin("brief-restore-from-config",
+        len(restore_lines) == 2
+        and any("config/cluster.json cluster start --replace --apply" in l for l in restore_lines)
+        and not any("--change-shape" in l for l in restore_lines),
+        f"{len(restore_lines)} start lines; change-shape on start line: "
+        f"{any('--change-shape' in l for l in restore_lines)}")
     pin("brief-285-total", "285 不变" in brief,
         "the token-total sentence in the brief")
 
@@ -175,26 +184,36 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         "the 5.6 section and its script must exist")
     pin("brief-mac-receipts-path", "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/" in brief,
         "the Mac-side tee/receipt prefix must be the project receipts dir")
-    # a Mac-side tee under ~/rt violates the owner's 12-27 rule; a tee inside a heredoc
-    # body runs on the head NODE (its ~/rt1227b/ is correct) and is exempt
-    home_tees = []
+    # N-home-mac: every EXECUTED Mac-side write path line (tee / scp / rsync /
+    # mkdir -p / redirect) must not carry ~/ -- _receipts/ is the only allowed Mac form.
+    # Lines are split on ; so `x | tee A; y > B` checks both segments. `~/nvmodels`,
+    # `~/spark-hold.json`, `~/nvmodels/...` inside REMOTE heredoc bodies are node-side
+    # reads of production state, not Mac paths, and are exempt.
+    mac_write_lines = []
     for block in blocks:
         inside = False
         for l in block.splitlines():
             if "<<'" in l:
-                # heredoc opener line: still a Mac-side tee target, check it too
-                if re.search(r"\btee ~/rt", l):
-                    home_tees.append(l.strip())
                 inside = True
-                continue
-            if inside:
+                # opener line (e.g. `ssh ... <<'EOF' | tee <mac>/x`) is Mac-side
+                segments = [s2.strip() for s2 in re.split(r";", l)]
+            elif inside:
                 if l.strip() == "EOF":
                     inside = False
-                continue
-            if re.search(r"\btee ~/rt", l):
-                home_tees.append(l.strip())
-    pin("brief-no-home-rt-local", not home_tees,
-        f"no Mac-side tee under ~/rt (the owner's 12-27 rule); {len(home_tees)} offenders")
+                continue  # heredoc body: node-side, exempt
+            else:
+                segments = [s2.strip() for s2 in re.split(r";", l)]
+            for seg in segments:
+                if not re.search(r"(\btee\s|\bscp\s|\brsync\s|\bmkdir\s+-p\s|>\s*\S)", seg):
+                    continue
+                if "~/" in seg:
+                    mac_write_lines.append(seg)
+    pin("brief-no-home-mac-write", not mac_write_lines,
+        f"every executed Mac-side write path must use _receipts/, not ~/; {len(mac_write_lines)} offenders")
+    # N-home-node: the string ~/rt must not appear anywhere in the brief (node-side
+    # receipts live in the checkout's $RH; no 'formerly at' prose either)
+    n_rt = brief.count("~/rt")
+    pin("brief-no-home-node-rt", n_rt == 0, f"~/rt occurrences: {n_rt} (must be 0)")
 
     # ---- the no-docker-mutation pin (start/kill/rm of containers by hand) ----
     docker_violations = []
@@ -272,6 +291,17 @@ MUTATIONS = {
     "brief-queue-probe-present": ("### 5.6 排队行为：满载时发第 20 个请求（queue_time 与是否被拒）", "### 5.6 （删除）"),
     "brief-docker-start-kill-rm-0": ("git checkout -q --detach $PROD_SHA; git update-ref",
                                      "git checkout -q --detach $PROD_SHA; docker start spark-ds41f; git update-ref"),
+    # the built-in mac mutation escapes to a home path WITHOUT the ~/rt prefix so exactly
+    # this pin fires; the coordinator's L76 case (-> ~/rt1227b) legitimately bites BOTH
+    # pins and is proven in the argv[1] bites below
+    "brief-no-home-mac-write": ('tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-start.txt',
+                                'tee ~/mac-receipt-escape/1-start.txt'),
+    # the built-in anchor is a plain heredoc-BODY redirect (no <<' on the line), so
+    # exactly the node pin fires; the coordinator's `cat >`-line case is a heredoc
+    # opener and legitimately bites BOTH pins (it is both a Mac-shaped write line and
+    # a ~/rt path) -- proven in the argv[1] bites below
+    "brief-no-home-node-rt": ('> "$RH/det/lp1.txt" </dev/null',
+                              '> ~/rt1227b/det/lp1.txt </dev/null'),
     # the boot-gate grep line's six literals, each rewritten to the production value:
     # the pin of that value alone must fail (a silently reverted candidate arm caught)
     "brief-gate-literal-max-model-len": ('"--max-model-len\\\\", 600000)',

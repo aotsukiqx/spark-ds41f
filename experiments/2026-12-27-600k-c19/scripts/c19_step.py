@@ -34,7 +34,12 @@ from pathlib import Path
 
 
 def out_dir() -> Path:
-    p = Path.home() / "rt1227b"
+    """$RH -- experiments/2026-12-27-600k-c19/receipts/head inside the checkout the
+    remote body runs from (the brief exports RH; never the home dir, never ~)."""
+    env = os.environ.get("RH") or "experiments/2026-12-27-600k-c19/receipts/head"
+    p = Path(env)
+    if not p.is_absolute():
+        p = Path.cwd() / p
     p.mkdir(parents=True, exist_ok=True)
     return p
 

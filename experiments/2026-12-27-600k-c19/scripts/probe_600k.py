@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 
 def main() -> int:
@@ -80,7 +82,9 @@ def main() -> int:
            "prefill_tps": round(n / ttft, 1) if ttft else None,
            "finish_reason": finish,
            "truncated": truncated}
-    with open("probe-600k.json", "w") as f:
+    out = Path(os.environ.get("RH", "."))
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "probe-600k.json", "w") as f:
         json.dump(out, f, indent=1)
     print("summary: " + json.dumps(out))
     return 0

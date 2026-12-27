@@ -49,8 +49,8 @@ max_num_seqs 16 -> 19**；KV 池显式写回原值 11,274,289,152；`--gpu-memor
 头节点上循环用主机名 `spark-eb1a spark-141e spark-a89f spark-2fe7`；每个节点检出 `~/nvmodels/spark-ds41f`，容器名
 `spark-ds41f`，API 在头节点 8000 端口。
 
-**留痕**分两处，同名不同机：本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`（新目录）：每个 `ssh … | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/N-名字.txt` 的输出，`tee` 在本机执行。
-头节点的 `~/rt1227b/`：启动回执、测量输出、内存采样，都在检出之外。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的 epoch 秒。
+**留痕**分两处，两侧都不落 `~/`：本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`：每个 `ssh … | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/N-名字.txt` 的输出，`tee` 在本机执行。
+头节点的 `$RH`（`$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head`，检出内）：启动回执、测量输出、内存采样——该目录随窗口检出存在，恢复时先整树拉回本机再随 `rm -rf "$RH"` 清掉（第 7 节），不留在节点 `~/` 下。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的 epoch 秒。
 
 头节点登录 shell 是 zsh：多行远端命令用 `ssh sparkeb1a 'bash -s' <<'EOF'`（外层 ssh 不加 `-n`）；远端循环里的 ssh 加
 `-n` 并以 `</dev/null` 结尾。`bash -s` 片段的 stdin 就是脚本本身：片段里每条 `./bin/spark …`、`python3 …`、`bash …`、
@@ -74,6 +74,8 @@ WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40
 WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-180}"
 HOLD_END="${HOLD_END:?协调员派工时给出：keep（恢复后 hold 保留，改写 rule 与 note）或 remove（恢复后先停心跳再撤除 hold）}"
 mkdir -p /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local
+# 节点侧回执目录：检出内（WINDOW_SHA 才有 experiments/2026-12-27-600k-c19/，回执随检出走）；两侧都不落 ~/。
+RH="$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head"
 { echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HOLD_END=$HOLD_END"; } | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/0-dispatch.txt
 wait_rc() { for i in $(seq 1 "$2"); do out=$(ssh -n sparkeb1a "cat $3 2>/dev/null" </dev/null 2>/dev/null) || out=""
   [ -n "$out" ] && { printf '%s\n' "$out"; return 0; }; sleep 10; done; echo "TIMEOUT: no rc line in $3 after $2 polls"; return 1; }
@@ -101,8 +103,7 @@ done | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b
 ### 1.3 头节点上的只读预检
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-precheck.txt
-mkdir -p ~/rt1227b
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-precheck.txt
 date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
 cat ~/spark-request.json 2>/dev/null || echo "NO REQUEST"
@@ -143,14 +144,19 @@ EOF
 ### 1.3b 记下生产提交（恢复时回到它）
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt
-for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d " ")"' </dev/null; done | tee ~/rt1227b/nodes-head.txt
-ZERO=$(grep -c ' dirty=0$' ~/rt1227b/nodes-head.txt)
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt
+mkdir -p "$RH"
+# 先读后写：dirty 快照完成、三道门全过之后才 mkdir $RH 并落盘（否则本块自己写出的
+# 未跟踪回执会进头节点的 dirty 计数，exit 3 误停）
+NODES_HEAD=$(for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d " ")"' </dev/null; done)
+ZERO=$(printf '%s\n' "$NODES_HEAD" | grep -c ' dirty=0$')
 [ "$ZERO" = 4 ] || { echo "ABORT: nodes with dirty=0: ${ZERO} of 4"; exit 3; }
-SHA=$(awk '{print $2}' ~/rt1227b/nodes-head.txt | sort -u)
+SHA=$(printf '%s\n' "$NODES_HEAD" | awk '{print $2}' | sort -u)
 [ "$(printf '%s\n' "$SHA" | wc -l | tr -d ' ')" = 1 ] || { echo "ABORT: nodes disagree on HEAD"; exit 4; }
 git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor "$WINDOW_SHA" "$SHA" </dev/null || { echo "ABORT: production HEAD $SHA does not descend from WINDOW_SHA"; exit 5; }
-echo "$SHA" > ~/rt1227b/prod-sha.txt
+mkdir -p "$RH"
+printf '%s\n' "$NODES_HEAD" > "$RH/nodes-head.txt"
+echo "$SHA" > "$RH/prod-sha.txt"
 echo "prod_sha=$SHA"
 EOF
 ```
@@ -207,9 +213,9 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 **执行前由协调员确认 hold 在。** 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/2-hold.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/2-hold.txt
 set -e
-mkdir -p ~/rt1227b
+mkdir -p "$RH"
 if pgrep -af "[h]old.py"; then
   echo "existing hold.py detected: rewriting holder, rule and note; keeping since; not starting a second heartbeat"
   python3 - <<'PY'
@@ -238,7 +244,7 @@ cat > ~/spark-hold.json <<JSON
   "note": "experiments/2026-12-27-600k-c19/window-brief.md; owner opened the window"
 }
 JSON
-cat > ~/rt1227b/hold.py <<'PY'
+cat > "$RH/hold.py" <<'PY'
 import datetime, json, pathlib, time
 path = pathlib.Path.home() / "spark-hold.json"
 while path.exists():
@@ -249,8 +255,8 @@ while path.exists():
     path.write_text(json.dumps(hold, indent=2) + "\n")
     time.sleep(60)
 PY
-: > ~/rt1227b/hb.log
-nohup python3 ~/rt1227b/hold.py >> ~/rt1227b/hb.log 2>&1 </dev/null &
+: > "$RH/hb.log"
+nohup python3 "$RH/hold.py" >> "$RH/hb.log" 2>&1 </dev/null &
 sleep 2
 pgrep -af "[h]old.py"
 cat ~/spark-hold.json
@@ -319,12 +325,13 @@ ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_ARM=$H_ARM H_DIFF=$H_DIFF H_BRIEF=$H_BRI
 set -e
 for n in spark-141e spark-a89f spark-2fe7; do scp -q /tmp/600k-c19.bundle $n:/tmp/600k-c19.bundle </dev/null; done
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/600k-c19.bundle >/dev/null; git fetch -q /tmp/600k-c19.bundle '+refs/600k-c19/head:refs/heads/site/600k-c19'; git checkout -q --detach $WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ') arm \$(sha256sum experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json | cut -c1-64) diff \$(sha256sum experiments/2026-12-27-600k-c19/render-diff.txt | cut -c1-64) brief \$(sha256sum experiments/2026-12-27-600k-c19/window-brief.md | cut -c1-64) check \$(sha256sum experiments/2026-12-27-600k-c19/brief_check.py | cut -c1-64)\"" </dev/null
+  ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git bundle verify /tmp/600k-c19.bundle >/dev/null; git fetch -q /tmp/600k-c19.bundle '+refs/600k-c19/head:refs/heads/site/600k-c19'; git checkout -q --detach $WINDOW_SHA; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain -- experiments/2026-12-27-600k-c19/receipts/head </dev/null | grep -cv '^?? ' </dev/null || true) arm \$(sha256sum experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json | cut -c1-64) diff \$(sha256sum experiments/2026-12-27-600k-c19/render-diff.txt | cut -c1-64) brief \$(sha256sum experiments/2026-12-27-600k-c19/window-brief.md | cut -c1-64) check \$(sha256sum experiments/2026-12-27-600k-c19/brief_check.py | cut -c1-64)\"" </dev/null
 done
 EOF
 ```
 
-期望：四行，每行 `<hostname> <WINDOW_SHA> dirty=0 arm <H_ARM> diff <H_DIFF> brief <H_BRIEF> check <H_CHECK>`，四行相同。
+期望：四行，每行 `<hostname> <WINDOW_SHA> dirty=0 arm <H_ARM> diff <H_DIFF> brief <H_BRIEF> check <H_CHECK>`，四行相同（dirty 统计只数
+`$RH` 内的已跟踪改动——回执本身是未跟踪文件，不计入）。
 对不上：停，问协调员。（bash 5.4+ 的 `shasum -a 256` 在节点上可用；`sha256sum` 是节点侧命令，本机不再用 `shasum` 校验。）
 
 ## 4. 从候选臂启动（T+6 到 T+21，预计 15 分钟）
@@ -384,13 +391,13 @@ EOF
 （与 88.5 的口径一致）：先发 19 个 32K 文本请求填 KV，再发 19 路并发解码三次各 120 秒。落在区间外要报，不许改口径。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/c19_step.py http://127.0.0.1:8000 --runs 3 --seconds 120 > ~/rt1227b/c19-step.json </dev/null; echo "c19 rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/c19_step.py http://127.0.0.1:8000 --runs 3 --seconds 120 > "$RH/c19-step.json" </dev/null; echo "c19 rc=$?"
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / "rt1227b/c19-step.json"
+import json, os, pathlib
+p = pathlib.Path(os.environ["RH"]) / "c19-step.json"
 if p.exists():
     d = json.loads(p.read_text())
     for run in d.get("runs", []):
@@ -414,13 +421,13 @@ graph 覆盖完好。）
 （A' 实测 600k 单请求 TTFT 60.2 s / 预填 9,700 tok/s，可对照）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-2-600k.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-2-600k.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/probe_600k.py http://127.0.0.1:8000 --tokens 596000 > ~/rt1227b/probe-600k.json </dev/null; echo "probe rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/probe_600k.py http://127.0.0.1:8000 --tokens 596000 > "$RH/probe-600k.json" </dev/null; echo "probe rc=$?"
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / "rt1227b/probe-600k.json"
+import json, os, pathlib
+p = pathlib.Path(os.environ["RH"]) / "probe-600k.json"
 if p.exists():
     d = json.loads(p.read_text())
     print("prompt_tokens(tokenizer)=", d.get("prompt_tokens"), "ttft_s=", d.get("ttft_s"),
@@ -442,15 +449,15 @@ EOF
 峰值 > 1.0、或日志出现 preempt / OOM，即判不稳定**：记下数字，停测量，恢复生产。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-3-mem.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-3-mem.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 > ~/rt1227b/mem-600k.json </dev/null; echo "memprobe rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 > "$RH/mem-600k.json" </dev/null; echo "memprobe rc=$?"
 # the KV-occupancy gauge, named for the receipt (also sampled inside memprobe_600k_x19.py every 10 s):
 curl -sf --max-time 10 http://127.0.0.1:8000/metrics | grep -E "^(gpu_cache_usage_perc|kv_cache_usage_perc|gpu_cache_usage|kv_cache_usage)[{ ]" || echo "no cache-usage gauge line"
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / "rt1227b/mem-600k.json"
+import json, os, pathlib
+p = pathlib.Path(os.environ["RH"]) / "mem-600k.json"
 if p.exists():
     d = json.loads(p.read_text())
     for n, s in sorted(d.get("nodes", {}).items()):
@@ -476,21 +483,21 @@ lp `reference_sha256 2567aa0de3e2…`、`long_sha256 c79510cd8176…`；txt `a36
 不改任何内核路径，理论逐位不变；任何不同：如实记录、停，报协调员（不回滚、不改参数）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-4-det.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-4-det.txt
 cd ~/nvmodels/spark-ds41f
 URL=http://127.0.0.1:8000
-mkdir -p ~/rt1227b/det
+mkdir -p "$RH/det"
 date -u +%FT%TZ
-python3 scripts/sonar_determinism.py $URL > ~/rt1227b/det/lp1.txt </dev/null
-python3 scripts/sonar_determinism.py $URL > ~/rt1227b/det/lp2.txt </dev/null
-python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1227b/det/txt1.txt </dev/null
-python3 scripts/sonar_determinism.py --no-logprobs $URL > ~/rt1227b/det/txt2.txt </dev/null
-python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > ~/rt1227b/det/r6g_lp.txt </dev/null
-python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > ~/rt1227b/det/r6g_txt.txt </dev/null
+python3 scripts/sonar_determinism.py $URL > "$RH/det/lp1.txt" </dev/null
+python3 scripts/sonar_determinism.py $URL > "$RH/det/lp2.txt" </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > "$RH/det/txt1.txt" </dev/null
+python3 scripts/sonar_determinism.py --no-logprobs $URL > "$RH/det/txt2.txt" </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide $URL > "$RH/det/r6g_lp.txt" </dev/null
+python3 experiments/2026-10-12-r6g/token_determinism_text.py --tokens 192 --long-lines 700 --wide --no-logprobs $URL > "$RH/det/r6g_txt.txt" </dev/null
 date -u +%FT%TZ
 python3 - <<'PY'
-import json, pathlib
-base = pathlib.Path.home() / "rt1227b/det"
+import json, os, pathlib
+base = pathlib.Path(os.environ["RH"]) / "det"
 rec = {"lp1": ("2567aa0de3e2a3c380c2bcd67c6f7828e3497ef91af02ed213d1a1280750f4af", "c79510cd817685b83ff5009f84e5b5cad11dca0f04df54eabc240d0e099ce043"),
        "lp2": ("2567aa0de3e2a3c380c2bcd67c6f7828e3497ef91af02ed213d1a1280750f4af", "c79510cd817685b83ff5009f84e5b5cad11dca0f04df54eabc240d0e099ce043"),
        "txt1": ("a36a043998d3172a2f1549db9dd765be12c16c78ccd5ae896a0e8f3dfb5c85a0", "12c78acb18586dabae05dac4f680bfd22b042bd034c490aa66c1d7563a532f15"),
@@ -524,13 +531,13 @@ EOF
 [8855.7, 9787.9]）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-5-prefill.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-5-prefill.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/prefill32k.py http://127.0.0.1:8000 --repeats 3 > ~/rt1227b/prefill32k.json </dev/null; echo "prefill rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/prefill32k.py http://127.0.0.1:8000 --repeats 3 > "$RH/prefill32k.json" </dev/null; echo "prefill rc=$?"
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / "rt1227b/prefill32k.json"
+import json, os, pathlib
+p = pathlib.Path(os.environ["RH"]) / "prefill32k.json"
 if p.exists():
     d = json.loads(p.read_text())
     print("prompt_tokens=", d.get("prompt_tokens"), "samples=", d.get("samples"), "mean=", d.get("mean_tps"))
@@ -554,13 +561,13 @@ EOF
 `queue_time`（`/metrics` 或 per-request metrics），以及最终 finish（不被拒绝、无 5xx）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-6-queue.txt
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-6-queue.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/queue20.py http://127.0.0.1:8000 > ~/rt1227b/queue-20.json </dev/null; echo "queue rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/queue20.py http://127.0.0.1:8000 > "$RH/queue-20.json" </dev/null; echo "queue rc=$?"
 python3 - <<'PY'
-import json, pathlib
-p = pathlib.Path.home() / "rt1227b/queue-20.json"
+import json, os, pathlib
+p = pathlib.Path(os.environ["RH"]) / "queue-20.json"
 if p.exists():
     d = json.loads(p.read_text())
     print("waiting_peak=", d.get("waiting_peak"), "queue_time_s=", d.get("queue_time_s"),
@@ -584,15 +591,28 @@ EOF
 
 ## 7. 恢复生产（任何出口都走这里）
 
-把四节点检出回到 `PROD_SHA`（`~/rt1227b/prod-sha.txt`），从 `config/cluster.json` 启动，四节点身份核验后才撤 hold。
+### 7.0 本机：先整树拉回节点侧回执（回退检出之前，$RH 随后会被清掉）
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
+PULL="/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull"
+mkdir -p "$PULL"
+scp -r -q sparkeb1a:nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head "$PULL/" \
+  || echo "pull skipped: no node-side receipts yet (aborted before 1.3b)"
+ls "$PULL/head" 2>/dev/null | head -20 || true
+```
+
+期望：`$PULL/head/` 下是 0-dispatch 到 7-restore 的节点侧回执树（若窗口在任何节点侧写盘之前就中止，允许 pull skipped）。
+
+把四节点检出回到 `PROD_SHA`（`$RH/prod-sha.txt`；7.0 已把 `$RH` 整树拉回本机），从 `config/cluster.json` 启动，四节点身份核验后才撤 hold。
+
+```sh
+ssh sparkeb1a "RH=$RH bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/7-restore.txt
 set -e
-PROD_SHA=$(cat ~/rt1227b/prod-sha.txt)
+PROD_SHA=$(cat "$RH/prod-sha.txt")
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 docker inspect spark-ds41f --format '{{.State.Running}}' 2>/dev/null | grep -q true && { ./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json cluster stop --apply --parallel </dev/null; echo "stop rc=$?"; } || echo "candidate already stopped"
+rm -rf "$RH"  # 回执已整树拉回本机（7.0）；不删会以未跟踪条目污染 PROD_SHA 检出的 dirty 计数
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n "set -e; cd ~/nvmodels/spark-ds41f; git checkout -q --detach $PROD_SHA; git update-ref -d refs/heads/site/600k-c19 2>/dev/null || true; echo \"\$(hostname) \$(git rev-parse HEAD </dev/null) dirty=\$(git status --porcelain </dev/null | wc -l | tr -d ' ')\"" </dev/null
 done
@@ -618,8 +638,8 @@ EOF
 
 - hold：`HOLD_END=keep` 时改写 `~/spark-hold.json` 的 rule/note 说明生产已恢复、窗口关闭（保留心跳进程）；`HOLD_END=remove`
   时先停 `hold.py`（按 PID `kill`，不用 `pkill -f` 匹配 ssh 自身），再删除 `~/spark-hold.json`。
-- 取回证据到本机（只在恢复后）：`scp -r sparkeb1a:~/rt1227b/new-receipts /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/` 由协调员决定哪些进仓库
-  （放 `experiments/2026-12-27-600k-c19/receipts/`，`.log` 改名 `.log.txt`）。
+- 取回证据：7.0 已把 `$RH` 整树拉到 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/`；由协调员决定哪些进仓库
+  （放 `experiments/2026-12-27-600k-c19/receipts/`，`.log` 改名 `.log.txt`）。`$RH` 本身已在第 7 节随恢复清掉，节点 `~/` 与检出都不留痕。
 - 记下 `dsv41-watchdog.service` 状态，汇报里带四节点的最终状态。
 
 ## 9. 预先授权（哪些不需要中途停下）
@@ -668,5 +688,5 @@ EOF
 - 本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、`2-watchdog`、
   `2-hold`、`2-stop`、`3-relay`、`4-1-boot`、`4-2-bootgate`、`5-1-c19`、`5-2-600k`、`5-3-mem`、`5-4-det`、`5-5-prefill`、`5-6-queue`、
   `7-restore`。
-- 头节点 `~/rt1227b/`：`hash-env.sh`、`hold.py`、`hb.log`、`c19-step.json`、`queue-20.json`、`probe-600k.json`、`mem-600k.json`、
+- 头节点 `$RH`（检出内，恢复时已拉回 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/` 并清掉）：`hash-env.sh`、`hold.py`、`hb.log`、`c19-step.json`、`queue-20.json`、`probe-600k.json`、`mem-600k.json`、
   `prefill32k.json`、`det/{lp1,lp2,txt1,txt2,r6g_lp,r6g_txt}.txt`、`new-receipts/`（取回后进仓库的那份）。
