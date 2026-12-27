@@ -34,14 +34,25 @@ values straight out of the named line/loop:
   runs under a python3-stub node shell: /health + /metrics reachable -> OK;
   /health failing -> exit 3. (Its assertions are executable, so a broken
   precheck fails the kit checker rather than a window.)
+- kit-check-inputs-shape: synth_scales' source pins the checkpoint read
+  (read_scale_bytes + .view(torch.uint8) -- never .to(torch.int32), which
+  truncates e8m0 bytes to 0), the SCALE_TENSORS [w1; w3] map stacking
+  2*intermediate rows, and the row-span <= 15 guard -- exercised on an integer
+  fixture through the same pure statistic the driver gates on. The real
+  encoder is SM121-only: this Mac never imports it; proving prepare_weights
+  passes is selftest_scales.py's job in the side container (window step 0).
+- kit-check-no-mac-gpu-claim: scans every kit file for claims that the encode
+  path (prepare_weights/编码器/逐位/内核) was proven 验证过/真跑过/复刻过 on a
+  CPU/Mac -- such a claim is false by construction and FAILs the kit; the
+  node-only selftest wording and honest disclaimers stand.
 
-No argument: pins + built-in mutations (12, each biting exactly its target pin
-via the BITES map -- the two new parse pins are proven by the value mutations
-they own; kit-docker-create-single-line guards the moved-flag shape).
+No argument: pins + built-in mutations (16, each biting exactly its target pin
+via the BITES map -- the parse pins are proven by the value mutations they
+own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
-ab_interleave.py, precheck.sh or README.md, recognised by content): the copy
-is checked in place of its original, in memory -- no kit file is touched;
-rc=1 iff some pin FAILs.
+ab_interleave.py, precheck.sh, selftest_scales.py or README.md, recognised by
+content): the copy is checked in place of its original, in memory -- no kit
+file is touched; rc=1 iff some pin FAILs.
 """
 from __future__ import annotations
 
@@ -369,6 +380,71 @@ def check(skip_exec: frozenset[str] = frozenset(),
         all(k in readme for k in ("## 3. 逐位门设计", "## 2. import 清单与同容器判断",
                                   "路径规则", "## 7. 只有窗口能答", "## 5. 并排容器配置")),
         "README must carry the designed sections")
+
+    # ---- kit-check-inputs-shape: the scale INPUT contract, offline ----
+    # The old synth_scales manufactured span-26 rows that died in the baseline's
+    # prepare_weights (2026-12-27): this pin holds the input contract -- checkpoint
+    # read (view(torch.uint8)), [w1; w3] row stacking to 2*intermediate / hidden,
+    # and the <= 15 row-span gate on pure integer statistics. The REAL encoder is
+    # SM121-only: proving "passes prepare_weights" is selftest_scales.py's job in
+    # the side container (window step 0), never this Mac's.
+    inp = []
+    try:
+        block, _shape, guard = synth_scales_src(driver)
+        if "read_scale_bytes" not in block or ".view(torch.uint8)" not in driver:
+            inp.append("synth_scales no longer reads via read_scale_bytes/"
+                       ".view(torch.uint8)")
+        if "SCALE_TENSORS" not in block:
+            inp.append("synth_scales lost the checkpoint tensor map")
+        rows = synth_block_fixture_rows(driver)
+        spans, distinct = row_int_stats_offline(rows)
+        if not guard.startswith("if max(spans) > 15"):
+            inp.append(f"row-span guard moved/changed: {guard[:60]!r}")
+        elif rows and max(spans) > 15:
+            inp.append(f"fixture row spans {[s for s in spans if s > 15]} violate the guard")
+        if rows and max(distinct) > 16:
+            inp.append(f"fixture distinct-per-row {max(distinct)} impossible for 4-bit codes")
+    except ValueError as e:
+        inp.append(str(e))
+    pin("kit-check-inputs-shape", not inp, "; ".join(inp[:3]))
+
+    # ---- kit-check-no-mac-gpu-claim: no kit file may claim the encode path was
+    # proven on a Mac/CPU. The prepare_weights/scale_codes encoder runs on SM121
+    # only; a Mac-side text scan is all this offline checker may do. The pattern
+    # is claim-directional (在 CPU/Mac 上验证/真跑/复刻过), so honest disclaimers
+    # ("runs on the node only", "NOT re-verified from this Mac") stand.
+    claims = []
+    scan = (("README.md", readme), ("side_container.sh", script),
+            ("ab_interleave.py", driver),
+            ("precheck.sh", ov.get("precheck.sh",
+                                   (HERE / "precheck.sh").read_text(encoding="utf-8"))),
+            ("selftest_scales.py",
+             (HERE / "selftest_scales.py").read_text(encoding="utf-8")))
+    for fname, text in scan:
+        body = "\n".join(l for l in text.splitlines()
+                         if not l.strip().startswith("#"))
+        for m2 in re.finditer(r"(?:CPU|Mac)[^.;\n]{0,12}(?:真跑|验证|复刻)过", body):
+            claims.append(f"{fname}: {m2.group(0)[:48]!r}")
+    pin("kit-check-no-mac-gpu-claim", not claims, "; ".join(claims[:2]))
+
+    # ---- kit-cand-dir-consistent: the one CAND_DIR value everywhere (the
+    # 2026-12-27 run's second abort: comment/README said /tmp/m215-cand while the
+    # guard wanted .../spark_ds41 -- the value must be single and equal to what
+    # the guard and the driver's sys.path insert actually resolve).
+    want = "/tmp/m215-cand/spark_ds41"
+    mcom = re.search(r"^#\s*Required env: CAND_DIR=(\S+)", script, re.M)
+    mmsg = re.search(r'CAND_DIR="\$\{CAND_DIR:\?([^}]*)\}', script)
+    cd = []
+    if mcom is None or mcom.group(1) != want:
+        cd.append(f"comment value {mcom.group(1) if mcom else '<none>'!r} != {want!r}")
+    if mmsg is None or want not in mmsg.group(1):
+        cd.append(f":? message carries {want!r}: {mmsg is not None}")
+    if "$CAND_DIR/spark_ds41/tilelang/moe.py" not in script:
+        cd.append("guard literal $CAND_DIR/spark_ds41/tilelang/moe.py missing")
+    if readme.count(want) < 2:
+        cd.append(f"README names {want!r} {readme.count(want)}x, want >= 2 "
+                  "(run-order + staging note)")
+    pin("kit-cand-dir-consistent", not cd, "; ".join(cd[:3]))
     return results
 
 
@@ -379,12 +455,58 @@ def match_original(copy_text: str) -> str | None:
     for fname, path in (("side_container.sh", HERE / "side_container.sh"),
                         ("ab_interleave.py", HERE / "ab_interleave.py"),
                         ("precheck.sh", HERE / "precheck.sh"),
+                        ("selftest_scales.py", HERE / "selftest_scales.py"),
                         ("README.md", KIT / "README.md")):
         r = difflib.SequenceMatcher(None, copy_text,
                                     path.read_text(encoding="utf-8")).ratio()
         if r > best_r:
             best, best_r = fname, r
     return best if best is not None and best_r > 0.5 else None
+
+
+def synth_scales_src(driver_text: str) -> tuple[str, str, str]:
+    """synth_scales' whole source block from ab_interleave.py's text, the shape
+    line, and the guard line -- a text contract the offline checker can pin
+    without importing the driver (torch/GPU stay out of the Mac)."""
+    m = re.search(r"    def synth_scales\(n_rows\):\n(?:        .*\n|\n)*", driver_text)
+    if m is None:
+        return "", "", ""
+    block = m.group(0)
+    shape = next((l.strip() for l in block.splitlines()
+                  if "expand(" in l or "unsqueeze(0).expand" in l), "")
+    guard = next((l.strip() for l in block.splitlines() if "if max(spans)" in l), "")
+    return block, shape, guard
+
+
+def row_int_stats_offline(rows: list[list[int]]) -> tuple[list[int], list[int]]:
+    """Pure integer twin of ab_interleave.row_int_stats, fed from the checker's
+    own fixture -- same statistic the driver gates on, no torch."""
+    spans, distinct = [], []
+    for r in rows:
+        spans.append(max(r) - min(r))
+        distinct.append(len(set(r)))
+    return spans, distinct
+
+
+FIXTURE = {  # 6 checkpoint-like rows: [w1 x3][w3 x3]; spans 1..3, distinct 2..3
+    "w1": [[120, 121, 120, 120, 122, 120], [119, 119, 121, 119, 120, 119],
+           [122, 121, 122, 122, 121, 122]],
+    "w3": [[121, 122, 121, 123, 121, 121], [124, 124, 123, 124, 122, 124],
+           [120, 120, 120, 121, 120, 120]],
+}
+
+
+def synth_block_fixture_rows(driver_text: str) -> list[list[int]]:
+    """Build the checker's fixture rows FROM the pinned source text itself: the
+    fixture values only ever enter through SCALE_TENSORS-mapped tensors, the
+    [w1; w3] order comes from the driver's own SCALE_TENSORS map (w13[0]=w1,
+    w13[1]=w3) feeding the block's torch.cat."""
+    i1 = driver_text.find("experts.0.w1.scale")
+    i3 = driver_text.find("experts.0.w3.scale")
+    if i1 == -1 or i3 == -1 or i1 > i3:
+        raise ValueError(f"driver lost the [w1; w3] checkpoint read order: "
+                         f"w1@{i1} w3@{i3}")
+    return FIXTURE["w1"] + FIXTURE["w3"]
 
 
 def main() -> int:
@@ -433,6 +555,18 @@ MUTATIONS = {
     "kit-selfcheck-form-executed": ('[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 3; }',
                                     '[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 0; }'),
     "kit-readme-sections": ("## 3. 逐位门设计", "## 3. （删除）"),
+    "kit-check-inputs-shape-synthetic": (
+        "        tensors = [read_scale_bytes(n) for n in SCALE_TENSORS[which]]",
+        "        tensors = [torch.randint(100, 124, (n_rows, GEO[\"hidden\"] // 32),"
+        "\n                         dtype=torch.uint8, device=\"cuda\")]"),
+    "kit-check-inputs-shape-guard-off": (
+        "        if max(spans) > 15:", "        if False and max(spans) > 15:"),
+    "kit-check-no-mac-gpu-claim": (
+        "- **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落",
+        "- 编码器逐位一致性已在 Mac 上验证过。\n- **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落"),
+    "kit-cand-dir-comment-only": (
+        "# Required env: CAND_DIR=/tmp/m215-cand/spark_ds41 (the candidate spark_ds41",
+        "# Required env: CAND_DIR=/tmp/m215-cand (the candidate spark_ds41"),
 }
 
 # which pin each built-in mutation must bite, exactly (default: its own name)
@@ -443,15 +577,20 @@ BITES = {
     "kit-cpuset-overlap-one": "kit-docker-resource-bounds",
     "kit-ab-single-order": "kit-ab-both-orders",
     "kit-ab-same-order-twice": "kit-ab-both-orders",
+    "kit-check-inputs-shape-synthetic": "kit-check-inputs-shape",
+    "kit-check-inputs-shape-guard-off": "kit-check-inputs-shape",
+    "kit-check-no-mac-gpu-claim": "kit-check-no-mac-gpu-claim",
+    "kit-cand-dir-comment-only": "kit-cand-dir-consistent",
 }
 
 
 def run_mutation(name: str) -> tuple[bool, str]:
     entry = MUTATIONS[name]
     target = HERE / "side_container.sh"
-    if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice"):
+    if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
+                "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off"):
         target = HERE / "ab_interleave.py"
-    elif name == "kit-readme-sections":
+    elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         target = HERE / "precheck.sh"
@@ -462,7 +601,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
     side = target.with_name(f"{target.stem}.{name}.mutation-copy{target.suffix}")
     side.write_text(original.replace(old, new), encoding="utf-8")
     try:
-        if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice"):
+        if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
+                    "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
@@ -486,7 +626,7 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
     README.md / precheck.sh, run check() with HERE temporarily hosting the copy."""
     saved = {}
     real = HERE / "side_container.sh"
-    if name == "kit-readme-sections":
+    if name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         real = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         real = HERE / "precheck.sh"

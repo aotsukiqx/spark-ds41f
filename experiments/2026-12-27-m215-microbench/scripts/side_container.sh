@@ -14,15 +14,17 @@
 #   - Mac side: stdout of every ssh block is tee'd into
 #     _receipts/m215-ab/local/<N>-name.txt by the CALLER, not by this script.
 #
-# Required env: CAND_DIR=/tmp/m215-cand (the candidate spark_ds41 package tree,
-# staged from the spark-ds41f-1221 checkout: cp -r packages/spark_ds41 /tmp/m215-cand).
+# Required env: CAND_DIR=/tmp/m215-cand/spark_ds41 (the candidate spark_ds41
+# package root, staged from the spark-ds41f-1221 checkout:
+# cp -r packages/spark_ds41 /tmp/m215-cand/ -- CAND_DIR is the copy's inner
+# package root, the same path the guard and the driver's sys.path insert want).
 # Optional env: PAIRS (default 30), IMAGE (default spark-ds41f:copy31-image-1),
 # NAME (default m215-ab), OUT (default /tmp/m215-ab), SKIP_GATE=1 (record-only gate).
 set -euo pipefail
 
 IMAGE="${IMAGE:-spark-ds41f:copy31-image-1}"
 NAME="${NAME:-m215-ab}"
-CAND_DIR="${CAND_DIR:?staging step must build the candidate tree: cp -r <1221 checkout>/packages/spark_ds41 /tmp/m215-cand}"
+CAND_DIR="${CAND_DIR:?staging step must build the candidate tree: cp -r <1221 checkout>/packages/spark_ds41 /tmp/m215-cand/ then point CAND_DIR at /tmp/m215-cand/spark_ds41}"
 OUT="${OUT:-/tmp/m215-ab}"
 PAIRS="${PAIRS:-30}"
 HERE="$(cd "$(dirname "$0")" && pwd)"

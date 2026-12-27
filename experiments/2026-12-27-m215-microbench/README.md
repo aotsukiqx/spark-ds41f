@@ -84,6 +84,15 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 - 报告：每档配对差中位与 95% 区间（p2.5/p97.5）、order effect = median(second−first)
   配对统计；全部进 `20-summary.json` + 逐行 `interleave.jsonl`。
 - 逐位门收据 + JIT 首调时长（区分 JIT 与热态）逐档记录（`11-gate-m{M}.json`）。
+- **scale 输入来自真 checkpoint，不再合成**（2026-12-27 教训：`randint(100,124)+3`
+  合成 scale 每行跨 26 个指数，基线 `prepare_weights` 当场死——生产 scale 每行
+  跨度 ≤4）。`synth_scales` 读 `layers.3.ffn.experts.0.{w1,w3,w2}.scale`
+  （`model.safetensors.index.json` 定 shard，`safe_open` 按 tensor 名取，不加载整层），
+  **必须 `tensor.view(torch.uint8)` 取字节**（`.to(torch.int32)` 经浮点转换截整，
+  e8m0 全变 0）；w13 = w1+w3 纵向拼成 `2×intermediate` 行、w2 = `hidden` 行，
+  expert 0 的字节代表全层（{119..122}，协调员并排容器所量，本 Mac 未亲核），
+  expand 到 384 家。行跨度 > 15 或读到全 0：**记原值、`exit 3`**——那是结果，
+  不是要绕的障碍。
 
 ## 5. 并排容器配置（`scripts/side_container.sh`）+ 路径规则
 
@@ -96,12 +105,23 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
   start/kill/rm 出现 0 次**（脚本首尾各做一次只读 inspect 取身份，供前后对照）。
 - `precheck.sh`：A/B 前对生产 API 的只读自检（/health 200 + running/waiting gauge
   在场；否则 exit 3 不开跑）。
+- `selftest_scales.py`：窗口第 0 步先跑的最短自检——两侧各真跑一次
+  `prepare_weights`（真 checkpoint scale 输入，§4），打印 `ok` 或异常原文后退出；
+  编码器不过就不开 A/B（2026-12-27 基线 `prepare_weights` 死于合成 scale 的教训）。
+- **运行顺序**（与脚本逐字一致）：
+  1. `python3.12 scripts/kit_check.py`（离线钉 + 内建变异全绿才进窗口）；
+  2. `python3.12 scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑）；
+  3. 暂存候选包（节点侧 /tmp）：`rm -rf /tmp/m215-cand && cp -r packages/spark_ds41 /tmp/m215-cand/`；
+  4. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh`（窗口内
+     `selftest_scales.py` 先于 A/B 驱动；CAND_DIR = 暂存后的**包根**——脚本守卫查
+     `$CAND_DIR/spark_ds41/tilelang/moe.py`，驱动 `sys.path` 插的也是它）。
 - **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落
   `_receipts/m215-ab/local/`；节点侧**不写 `~/`、不写检出内未跟踪文件**（clean-repo
   门会被未跟踪回执挡住——A″ attempt 1 的教训）；若需节点侧落盘，写 `/tmp/m215-cand/`
   与 `/tmp/m215-ab/` 并说明：/tmp 不进检出、不在 clean-repo 门计数范围内、窗口收尾
   `rm -rf /tmp/m215-*` 即净。候选包暂存 `/tmp/m215-cand/`（从 1221 检出
-  `cp -r packages/spark_ds41`），回执读回 `/tmp/m215-ab/`。
+  `cp -r packages/spark_ds41`，**CAND_DIR 取
+  `/tmp/m215-cand/spark_ds41`**），回执读回 `/tmp/m215-ab/`。
 
 ## 6. 检查器（`scripts/kit_check.py`）
 
@@ -115,7 +135,11 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-receipt-paths` | 可执行行无 `~/`、无 nvmodels 路径 |
 | `kit-ab-driver-shape` | M 阶梯、AB/BA 双序 ≥N 对、multinomial 真实路由、MemAvailable 门、torch.equal 只作自稳、TOL 常量在场 |
 | `kit-selfcheck-form-executed` | precheck.sh 在 python3 桩上真跑：health 200 → rc 0；health 挂 → rc 3 |
+| `kit-check-inputs-shape` | synth_scales 源码钉（纯文本 + 纯整数统计，不 import 编码器）：checkpoint 读取（`.view(torch.uint8)`）、SCALE_TENSORS 的 [w1; w3] 行拼映射、行跨度 ≤15 门过同口径 fixture 统计 |
+| `kit-check-no-mac-gpu-claim` | 全 kit 文本扫「CPU/Mac 验证」类宣称（真跑/验证/复刻 + 过）：命中即 FAIL（节点侧 selftest 措辞与如实免责声明放行） |
+| `kit-cand-dir-consistent` | CAND_DIR 三处同值钉：注释、`:?` 报错文案、README §5 都是 `/tmp/m215-cand/spark_ds41` 且守卫字面 `$CAND_DIR/spark_ds41/tilelang/moe.py` 在场（2026-12-27 第二个中止因：三处矛盾） |
 | `kit-readme-sections` | README 五节齐全 |
+| `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 
 每颗钉一条内建变异；`python3.12 scripts/kit_check.py` 无参 = 基线 + 全部内建变异；
 argv[1] = 外部变异副本（放被改文件旁）。
@@ -124,6 +148,8 @@ argv[1] = 外部变异副本（放被改文件旁）。
 
 - 并排容器同进程双 import 的 JIT 层残余（tilelang 13 vs 21 补丁栈）：0.3 已过静态门，
   JIT 首调（`11-gate-m{M}.json` 的 first-call 秒数）才回答。
+- `selftest_scales.py` 的 `ok` / 异常原文（真 checkpoint scale 过不过两侧
+  `prepare_weights`）：窗口第 0 步交付，先于一切 A/B。
 - `has_decode_1bit` 在真实几何（E=384, topk=6, H=5120, I=2304, max_rows=90）下的
   布尔值与 `tile_height(32)` 的档位。
 - 逐位门实测值（rel_p99/rel_max）对 §3 容差的位置；两侧自稳定性。
