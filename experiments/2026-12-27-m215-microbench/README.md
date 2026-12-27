@@ -1,0 +1,139 @@
+# item 160 备件：M=2..15 1-bit 解码内核并排容器微基准（纯离线 kit）
+
+分支 `aotsukiqx/600k-c19-prep`（本 kit 随 169 回写单落在同一分支），父项目：item 158 的
+可摘性调研（`aotsukiqx/item158-pickability` @ `35b6d0c35`，notes/010）与 item 160 第 0 步
+（`aotsukiqx/item160-m215-probe` @ `d8e8fe455`，worktree `lamprey`）。本 kit **不上节点、
+不跑微基准、不改内核源码**；四样交付：源码定位与 import 判断、逐位门设计、交错 A/B 驱动、
+并排容器配置 + 检查器。
+
+## 1. 候选与基线源码定位
+
+| 侧 | 来源 | 位置 | 关键行 |
+| --- | --- | --- | --- |
+| 候选 | 上游部署仓 `spark-ds41f-1221`（本地 ref `2c3ad0c7faec79245115a78cc210a426408e99d1`） | `packages/spark_ds41/spark_ds41/tilelang/moe.py`（10,222 行） | `kernels["decode_w13_1bit"]` L8537（`if self.has_decode_1bit:` L8532）；门 `has_decode_1bit` L7980；`mega_decode_moe_1bit` L7243、`_mega_decode_moe_1bit_impl` L5992 |
+| 基线 | 本站生产树（重建树 a3fc638f0867，镜像内 sha256 `9316252a…` 逐字同） | `vllm/models/deepseek_v4_1/tilelang/moe.py`（2,469 行） | 单一 `grouped_fp8_fp4_gemm`（L863）；`T.float4_e2m1_unpacked` L1236；无任何 1-bit 家族（grep 0 命中） |
+
+注意：notes/010 的行号 8618–8623 对的是 candidate-89，不是 1221（1221 上同一结构在
+8532–8537）。两份源码的字节副本在第 0 步已入库（`lamprey` worktree
+`experiments/2026-12-26-m2-15-decode-probe/src/`，PROVENANCE 带 sha256），本 kit 不再复制。
+
+## 2. import 清单与同容器判断
+
+**候选（`spark_ds41.tilelang.moe`）直接 import 16 个模块**（0.1-cand-direct-ast.json）：
+stdlib 3（`ctypes`/`functools`/`math`）、tilelang 2（`tilelang`、`tilelang.language`）、
+torch 1、vllm 1（`vllm.v1.worker.workspace`）、spark_ds41 内部 8（`model.moe`、`tilelang`
+、`tilelang.{gemm,linear,quant_common,roce_direct,scale_codes,expert_offload}`）+ 包内相对
+导入。传递闭包 30 个内部模块全部随包副本入容器（0.1-cand-transitive-closure.json）。
+
+**基线（`vllm.models.deepseek_v4_1.tilelang.moe`）直接 import**：`math`、`tilelang`、
+`tilelang.language`、`tilelang.language.builtin.cp_async_barrier_noinc`、`torch`、
+`vllm.models.deepseek_v4_1.tilelang.{pdl,prepare}`（镜像内生产树自带）+ 包内相对
+导入（`.gemm`、`.linear`、`.scale_codes`）。
+
+**同容器判断：成立，且已被 0.3 实证**（`receipts/node/03-import.json`：两侧 import 全过，
+同容器、同进程）。机制：镜像自带基线树（`/opt/spark-ds41f/candidate/vllm`，先 import）；
+候选整包 `docker cp` 进 `/probe/cand` 后 `sys.path.insert(0, "/probe/cand")` 再 import——
+两个顶层包名（`vllm.*` / `spark_ds41.*`）不冲突；两侧共享同一 `tilelang`（镜像 pin
+640fdcae）与 torch 2.13.0+cu130。**已知的未验残余**（第 0 步中止项，如实保留）：候选
+1221 的 tilelang 栈是 21 补丁、生产 13 补丁；静态 import 层零新原语命中，JIT/编译层未验。
+若 JIT 层真缺原语：微基准无法在同一并排容器成立——替代方案是先把 1221 的 tilelang 21
+补丁栈作为第二个 side container（同一镜像 + `docker cp` tilelang 源树 + `PYTHONPATH`
+前置），候选容器只 import 候选、基线容器只 import 基线，时序对比改为分容器跑、按
+interleave 配对语义对齐（弱于同进程配对，如实标注）。这条只在上游 JIT 报缺原语时启用。
+
+## 3. 逐位门设计（不逐位相同，写容差与理由）
+
+**设计上不逐位相同，`torch.equal` 只用于自稳定性（同侧重跑必须逐位同）。** 理由：
+
+1. 累加顺序不同：候选 1-bit 解包内核按其自身的 tile/stage 划分（3-stage TMA
+   pipeline、2 CTA/SM 变体）累加；基线单一 `grouped_fp8_fp4_gemm` 按 `block_M` tile
+   累加。浮点加法不满足结合律，任何实现差异都可能改变和的低位——即使两侧数学意图一致。
+2. 权重数值路径不同：候选按 per-row span≤16 的 4-bit scale codes 解包 UE8M0（含
+   2-bit delta 窄专家路径），基线直接乘 `[E,N,K/32]` UE8M0 scale——同一数学缩放的两条
+   量化表示，乘法顺序与舍入点不同。
+3. 中间精度不同：候选 fused swiglu 在 1-bit 内核里与 GEMM 融合；基线用独立的
+   `moe_swiglu_cast`。clamp 与 route-weight 的舍入点不同。
+
+**容差与判据**（`scripts/ab_interleave.py` 的 `TOL`，lamprey 33-gate 形式的延伸）：
+
+- **自稳定性（硬门，逐位）**：同侧同输入重跑 `torch.equal` 必须为 True——任何一侧
+  自身不稳定，测量无效，先修环境再谈 A/B。这是唯一逐位断言。
+- **跨侧容差（软门，不逐位）**：`rel = |cand − base| / max(|base|, 1e-3)`；
+  PASS 要求 `rel_p99 ≤ 0.01` 且 `rel_max ≤ 0.05`。分母用 `clamp_min(1e-3)` 是
+  lamprey 0.3 门的原形态（decode 输出量级 ~O(1)，1e-3 只挡除零）。理由：两侧是
+  同一数学映射的两条内核实现，E2M1/UE8M0 量化链的舍入差在每步 GEMM 累加里累积，
+  1% 的 p99 / 5% 的 max 是「实现差，不是语义差」的经验界（lamprey 33-gate 的
+  rel_p99/rel_max 观测落在 1e-3–1e-2 带）；若实测越界，如实记录越界值并停——
+  不放宽门槛救数。
+- 判据落进每档 M 的 `11-gate-m{M}.json`，`verdict ∈ {PASS, SELF-UNSTABLE,
+  TOLERANCE-EXCEEDED}`；非 PASS 且未 `--skip-gate` 时驱动退出非零（窗口里先停再报）。
+
+## 4. 交错 A/B 驱动（`scripts/ab_interleave.py`）
+
+- 同进程、同容器：基线 import 自镜像树，候选 import 自 `/probe/cand`（§2）。
+- M 档：`{1, 2, 4, 8, 15, 16, 32}`，每档 **真实路由**——12-17 route-summary
+  pooled 直方图（h1 61.9% / h2 20.3% / h3_4 12.1% / h5_8 4.4% / h9_16 1.1% /
+  h17_32 0.2%，×0.7 活跃专家）作 384 家的采样分布，`torch.multinomial` 抽
+  m×topk 条路由、token 内 6 家去重、归一化随机 route weights。**不用均匀路由**。
+- 输入按 `MemAvailable` 定规模：构建权重前读 `/proc/meminfo`，< 8 GiB 直接 abort
+  （回执 `00-abort.json`）；观测值进 `00-mem.json`。M 阶梯本身 ≤32 行，权重张量
+  是固定开销（w13+w2 ≈ 6.3 GiB GPU），门保护的是宿主机不是阶梯。
+- 时序：每档 ≥30 对正序（AB：基线先）+ ≥30 对反序（BA：候选先），对内同输入，
+  `cuda.synchronize` + `perf_counter`（lamprey 3.x 已验证形态）；每行
+  `us = candidate − baseline`（脚本自身分支语义，列名不换含义——skill 的标签教训）。
+- 报告：每档配对差中位与 95% 区间（p2.5/p97.5）、order effect = median(second−first)
+  配对统计；全部进 `20-summary.json` + 逐行 `interleave.jsonl`。
+- 逐位门收据 + JIT 首调时长（区分 JIT 与热态）逐档记录（`11-gate-m{M}.json`）。
+
+## 5. 并排容器配置（`scripts/side_container.sh`）+ 路径规则
+
+- 形态（skill `spark-ds41f-side-container-kernel-screen`，docker-29 ENOEXEC 规避）：
+  `docker create --name m215-ab --gpus all --cpuset-cpus=0-4,10-14 --memory=8g
+  --entrypoint bash -w /probe -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand
+  spark-ds41f:copy31-image-1 -c 'exec /usr/bin/python3.12 /probe/ab_interleave.py …'`
+  → `docker cp`（脚本 + 候选包）→ `docker start` → `docker wait` → `docker cp` 读回
+  → `docker rm -f m215-ab`。不 bind-mount、不碰镜像、**生产容器 `spark-ds41f` 的
+  start/kill/rm 出现 0 次**（脚本首尾各做一次只读 inspect 取身份，供前后对照）。
+- `precheck.sh`：A/B 前对生产 API 的只读自检（/health 200 + running/waiting gauge
+  在场；否则 exit 3 不开跑）。
+- **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落
+  `_receipts/m215-ab/local/`；节点侧**不写 `~/`、不写检出内未跟踪文件**（clean-repo
+  门会被未跟踪回执挡住——A″ attempt 1 的教训）；若需节点侧落盘，写 `/tmp/m215-cand/`
+  与 `/tmp/m215-ab/` 并说明：/tmp 不进检出、不在 clean-repo 门计数范围内、窗口收尾
+  `rm -rf /tmp/m215-*` 即净。候选包暂存 `/tmp/m215-cand/`（从 1221 检出
+  `cp -r packages/spark_ds41`），回执读回 `/tmp/m215-ab/`。
+
+## 6. 检查器（`scripts/kit_check.py`）
+
+执行型钉（每颗真跑它管的行/块；ssh/scp/sftp/rsync 桩最前、exit 97，跑完从 Python
+子进程证桩日志 0 行）：
+
+| 钉 | 怎么执行 |
+| --- | --- |
+| `kit-docker-form-executed` | side_container.sh 在 docker 模拟桩上真跑：恰 1 create/1 start/1 `rm -f m215-ab`；create 带 `--gpus all`、`--cpuset-cpus=0-4,10-14`、`--memory=8g`、`python3.12`；cp 序列含脚本与候选包 |
+| `kit-no-prod-container-verbs` | 脚本可执行行里 `docker start/kill/rm` + `spark-ds41f` 组合 0 命中 |
+| `kit-receipt-paths` | 可执行行无 `~/`、无 nvmodels 路径 |
+| `kit-ab-driver-shape` | M 阶梯、AB/BA 双序 ≥N 对、multinomial 真实路由、MemAvailable 门、torch.equal 只作自稳、TOL 常量在场 |
+| `kit-selfcheck-form-executed` | precheck.sh 在 python3 桩上真跑：health 200 → rc 0；health 挂 → rc 3 |
+| `kit-readme-sections` | README 五节齐全 |
+
+每颗钉一条内建变异；`python3.12 scripts/kit_check.py` 无参 = 基线 + 全部内建变异；
+argv[1] = 外部变异副本（放被改文件旁）。
+
+## 7. 只有窗口能答（交接给协调员）
+
+- 并排容器同进程双 import 的 JIT 层残余（tilelang 13 vs 21 补丁栈）：0.3 已过静态门，
+  JIT 首调（`11-gate-m{M}.json` 的 first-call 秒数）才回答。
+- `has_decode_1bit` 在真实几何（E=384, topk=6, H=5120, I=2304, max_rows=90）下的
+  布尔值与 `tile_height(32)` 的档位。
+- 逐位门实测值（rel_p99/rel_max）对 §3 容差的位置；两侧自稳定性。
+- 每档 M 的配对差中位与 95% 区间、order effect；M=2..15 是否真有 1-bit 优势带、
+  M≥16 是否回到 2-stage 更优（notes/010 的候选注释语义）。
+- L2/SM 硬数：persisting-L2 cap 18,874,368 B（attr 108）、48 SM、shared/SM 102,400 B
+  （attr 81）——**L2 总量 12 MiB 是 12-26 实测**（attr 38 `cudaDevAttrL2CacheSize`
+  读数），不是 25 MB；沿用 skill 的 0.4 读数，不重测。
+
+## 8. 不做清单（本 kit 边界）
+
+不上节点、不跑微基准、不改任何内核源码、不 push、不动 fork/`site/on-main`/
+`config/cluster.json`/`releases/`/根 lock。
