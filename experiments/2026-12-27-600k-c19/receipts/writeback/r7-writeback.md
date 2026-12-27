@@ -219,3 +219,35 @@ stub log: never created
 外部 9（退回 0 轮）+ 5（本轮）= 14 个外部变异全咬、各恰 1 FAIL。计数算术：59 + D8 两颗 + bootintro 一颗 = 62。
 拒绝桩下 rc 0、桩零调用（日志文件未创建）。5.3 打印器对 A′ 6 份回执仍逐份 rc 0；
 render 回归 285→285、差异恰 5 处（223/225/235/253/257）、臂 `git diff` 空。
+
+
+## 退回 2（d8b 改执行型，父 e98d7bf477）
+
+**改动**：仅 `brief_check.py`（brief 未动——1.3c 文本本来是对的）。`d8b-mac-receipt-gate` 从存在性钉改为执行钉：
+按 fence（```sh 且下一行以 `N=$(grep -c '^prod_sha=` 开头）定位 1.3c 块体，把块内回执路径逐字替换为临时文件，
+三输入真跑：
+
+| 输入 | 须 | 实测 |
+| --- | --- | --- |
+| 0 行 `prod_sha=`（文件空） | rc 3，ABORT 行含 `expected 1` | rc 3，stdout `ABORT: 1-prod-sha.txt has 0 prod_sha lines, expected 1; …` |
+| 2 行合法 `prod_sha=<40hex>` | rc 3 | rc 3，stdout `… has 2 prod_sha lines, expected 1; …` |
+| 恰 1 行合法 | rc 0，stdout 含 `prod_sha mac-side receipt ok` | rc 0，stdout `prod_sha mac-side receipt ok` |
+
+（实现细节：brief 的判定行 echo 到 **stdout**——窗口 worker 从 tee 回执里读它；钉的断言按 rc 3 + stdout 含
+`expected 1` 判，不硬性要求 stderr。）临时回执目录用后即删（`ls /tmp | grep -c d8b-gate` = 0）。
+
+**FAIL 行形态**（基线过时为 `… exec rcs=[3, 3, 0] (expect [3, 3, 0]) (executed ok)`；失配时三个 rc 全进 FAIL 行）。
+
+**内建变异（新增两条，均恰 1 FAIL 且是 d8b 那行）**：
+
+- `d8d-gate-true`（协调员那条：`exit 3` → `true`）：
+  `MUTATION PASS d8d-gate-true: FAIL d8b-mac-receipt-gate (1 Mac-side prod_sha gate lines (1.3c); exec rcs=[0, 0, 0] (expect [3, 3, 0]); an abort case exited 0 (stdout=ABORT: 1-prod-sha.txt has 0 prod_sha lines, expected 1; rest); an abort case exited 0 (stdout=… has 2 prod_sha lines …); abort cases must exit 3, got [0, 0])`
+- `d8e-gate-accepts-two`（`[ "$N" = 1 ]` → `[ "$N" -ge 1 ]`）：
+  `MUTATION PASS d8e-gate-accepts-two: FAIL d8b-mac-receipt-gate (1 Mac-side prod_sha gate lines (1.3c); exec rcs=[3, 0, 0] (expect [3, 3, 0]); an abort case exited 0 (stdout=prod_sha mac-side receipt ok); abort cases must exit 3, got [3, 0])`
+
+**协调员变异（argv[1] 副本、任务书旁）**：`exit 3 → true` → **rc 1**，
+`FAIL d8b-mac-receipt-gate (1 Mac-side prod_sha gate lines (1.3c); exec rcs=[0, 0, 0] (expect [3, 3, 0]); an abort case exited 0 …)`——退回 1 时这一变异 62 全绿的洞已闭合。
+
+**基线（本轮修完）**：`brief_check.py` rc 0、**62 PASS / 0 FAIL**、变异表 30 条内建（28 + d8d + d8e）全咬；
+拒绝桩下 rc 0、桩零调用（日志文件未创建）；brief `bash -n` 全绿（本轮未触碰）；render 本钉不涉渲染输入，未重跑（臂未动，
+前轮 285→285 恰 5 处的回归证据不受影响）。临时目录清理后 `git status` 仅 `brief_check.py` 与回执两文件。

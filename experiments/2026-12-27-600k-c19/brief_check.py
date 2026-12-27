@@ -371,10 +371,59 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
         f"exec: {d8_exec or 'empty aborts rc3+stderr, 40-hex proceeds'}")
     # the stale node-side write is evidence of where prod_sha came from; keep it pinned
     # (1.3b unchanged) but assert the Mac-side grep gate exists right after the block
+    # the Mac-side 1.3c gate is EXECUTED, not counted: an existence pin let the
+    # coordinator's `exit 3 -> true` mutation pass 62 green. Locate the block by its
+    # fence, rewrite the receipt path to a temp file, and run it against three inputs:
+    # 0 prod_sha lines -> rc 3 with "expected 1" on stderr; 2 lines -> rc 3; exactly
+    # 1 -> rc 0 with "prod_sha mac-side receipt ok" on stdout.
     mac_gate = [l for l in d8_lines
                 if l.startswith("N=$(grep -c '^prod_sha=[0-9a-f]") and "local/1-prod-sha.txt" in l]
-    pin("d8b-mac-receipt-gate", len(mac_gate) == 1,
-        f"{len(mac_gate)} Mac-side prod_sha gate lines (1.3c)")
+    fence = [i for i, l in enumerate(d8_lines) if l.strip() == "```sh"
+             and i + 3 < len(d8_lines)
+             and d8_lines[i + 1].startswith("N=$(grep -c '^prod_sha=")]
+    d8b_detail = f"{len(mac_gate)} Mac-side prod_sha gate lines (1.3c)"
+    d8b_exec = ""
+    if len(mac_gate) == 1 and len(fence) == 1:
+        gate_body = d8_lines[fence[0] + 1:fence[0] + 4]
+        receipt = str(Path(tempfile.mkdtemp(prefix="d8b-gate-")) / "1-prod-sha.txt")
+        redirected = [l.replace(
+            "/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/1-prod-sha.txt",
+            receipt) for l in gate_body]
+        if redirected == gate_body:
+            d8b_exec = "the 1.3c block no longer names the receipt path verbatim"
+        else:
+            script = "\n".join(redirected) + "\n"
+            cases = [("", None), ("prod_sha=" + "a" * 40 + "\nprod_sha=" + "b" * 40 + "\n", None),
+                     ("prod_sha=" + "5fce41e4bf66caf445c7f8df6b9cca1741c7f53a" + "\n", "prod_sha mac-side receipt ok")]
+            rcs = []
+            exec_notes = []
+            for content, want_stdout in cases:
+                Path(receipt).write_text(content)
+                r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+                rcs.append(r.returncode)
+                if r.returncode != 0:
+                    # the brief's gate echoes its abort to stdout (a plain echo; the
+                    # window worker reads it from the tee'd receipt). Require rc 3 +
+                    # the ABORT line carrying "expected 1"; do not demand stderr.
+                    if not ("expected 1" in r.stdout and "ABORT" in r.stdout):
+                        exec_notes.append(f"rc {r.returncode} abort lacks the expected message "
+                                          f"(stdout={r.stdout.strip()[:60]})")
+                elif r.returncode == 0:
+                    if want_stdout is None:
+                        exec_notes.append(f"an abort case exited 0 (stdout={r.stdout.strip()[:60]})")
+                    elif want_stdout not in r.stdout:
+                        exec_notes.append(f"rc 0 run lacks {want_stdout!r} (stdout={r.stdout.strip()[:60]})")
+            if rcs[:2] != [3, 3]:
+                exec_notes.append(f"abort cases must exit 3, got {rcs[:2]}")
+            if len(rcs) == 3 and rcs[2] != 0:
+                exec_notes.append(f"the 1-line case must pass, got rc {rcs[2]}")
+            d8b_exec = "; ".join(exec_notes)
+            d8b_rcs = f"exec rcs={rcs} (expect [3, 3, 0])"
+    else:
+        d8b_exec = "the 1.3c sh fence did not locate (gate line or block missing)"
+        d8b_rcs = "exec: not run"
+    pin("d8b-mac-receipt-gate", len(mac_gate) == 1 and not d8b_exec,
+        f"{d8b_detail}; {d8b_rcs}" + (f"; {d8b_exec}" if d8b_exec else " (executed ok)"))
 
     # ---- D-note: the set -e rc reading rule must be at the brief's top ----
     pin("brief-rc-reading-note", "没有 rc 行 ≠ 没跑" in brief,
@@ -591,6 +640,16 @@ MUTATIONS = {
     "d8c-write-order": ('echo "$SHA" > "$RH/prod-sha.txt"',
                         'echo "$SHA" > /dev/null',
                         "d8-restore-prodsha-mac-source"),
+    # D8d: the coordinator's mutation -- 1.3c's first exit 3 becomes true (gate never
+    # fires; only the executing d8b sees this, the old existence pin passed 62 green)
+    "d8d-gate-true": ('[ "$N" = 1 ] || { echo "ABORT: 1-prod-sha.txt has $N prod_sha lines, expected 1; restore has no source"; exit 3; }',
+                      '[ "$N" = 1 ] || { echo "ABORT: 1-prod-sha.txt has $N prod_sha lines, expected 1; restore has no source"; true; }',
+                      "d8b-mac-receipt-gate"),
+    # D8e: the gate accepts two (or more) receipt lines -- a 1.3b rerun appending a
+    # second prod_sha line would pass
+    "d8e-gate-accepts-two": ('[ "$N" = 1 ] ||',
+                             '[ "$N" -ge 1 ] ||',
+                             "d8b-mac-receipt-gate"),
 }
 
 
