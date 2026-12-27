@@ -54,8 +54,15 @@ values straight out of the named line/loop:
   unreachable in code, so no prose can make it otherwise.
 - kit-check-no-encoder-import: ast asserts kit_check.py itself imports no
   scale_codes / prepare_weights / *.tilelang module.
+- v3 sidecar mode pins (EXECUTED under the docker stub, per mode):
+  kit-sidecar-has-selftest-mode (argv selftest -> the -c string execs
+  selftest_scales.py, never ab_interleave.py, and exactly one docker cp
+  carries selftest_scales.py), kit-sidecar-ab-mode-unchanged (argv ab and
+  no-arg -> the -c string is byte-exact 968b866b9's L46), 
+  kit-sidecar-rejects-unknown-mode (argv foo -> rc 2, zero docker calls),
+  kit-precheck-is-bash (precheck.sh shebang + README's bash invocation).
 
-No argument: pins + built-in mutations (19, each biting exactly its target pin
+No argument: pins + built-in mutations (22, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -146,7 +153,8 @@ def check(skip_exec: frozenset[str] = frozenset(),
         (stub / "docker").chmod(0o755)
         return stub
 
-    def run_side_container(stub: Path, script_path: Path) -> tuple[subprocess.CompletedProcess, dict]:
+    def run_side_container(stub: Path, script_path: Path,
+                           argv: tuple[str, ...] = ()) -> tuple[subprocess.CompletedProcess, dict]:
         (stub / "state.json").write_text("{}", encoding="utf-8")
         (stub / "docker-calls.log").write_text("", encoding="utf-8")
         staging = stub / "staging" / "m215-cand" / "spark_ds41" / "tilelang"
@@ -158,7 +166,7 @@ def check(skip_exec: frozenset[str] = frozenset(),
                "OUT": str(stub / "out"),
                "NAME": NAME,
                "PAIRS": "2"}
-        r = subprocess.run(["bash", str(script_path)],
+        r = subprocess.run(["bash", str(script_path), *argv],
                            env=env, capture_output=True, text=True, timeout=120)
         state = json_load(stub / "state.json")
         return r, state
@@ -481,6 +489,81 @@ def check(skip_exec: frozenset[str] = frozenset(),
                                            (HERE / "kit_check.py").read_text())):
         facts.append(f"kit_check.py imports {hit}")
     pin("kit-check-no-encoder-import", not facts, "; ".join(facts[:2]))
+
+    # ---- v3 sidecar mode pins: README §5's "selftest before the A/B" must
+    # exist in the script, EXECUTED under the stub -- not as a literal. The ab
+    # exec string is pinned byte-exact to what 968b866b9's L46 produced
+    # (PAIRS=2, skip-gate off), so any character drift in the A/B launch bites.
+    AB_EXEC_REF = ("exec /usr/bin/python3.12 /probe/ab_interleave.py"
+                   " --pairs 2  --out /probe/out")
+
+    def sidecar_run(argv: tuple[str, ...]):
+        stub = make_stub_dir()
+        try:
+            r, state = run_side_container(stub, HERE / "side_container.sh", argv)
+            calls = (stub / "docker-calls.log").read_text().splitlines()
+            return r, state, calls
+        finally:
+            shutil.rmtree(stub, ignore_errors=True)
+
+    def create_c_string(calls) -> str | None:
+        """The create line's -c value, parsed from the stub's calls log (state
+        cannot carry it: the final rm pops created/started/exit_code)."""
+        creates = [c for c in calls if c.startswith("create")]
+        if not creates or " -c " not in creates[0]:
+            return None
+        return creates[0].split(" -c ", 1)[1]
+
+    if "kit-sidecar-has-selftest-mode" in skip_exec:
+        pin("kit-sidecar-has-selftest-mode", True, "not exercised (not this mutation's target)")
+    else:
+        notes = []
+        r, _state, calls = sidecar_run(("selftest",))
+        c = create_c_string(calls)
+        if r.returncode != 0:
+            notes.append(f"selftest mode rc={r.returncode}")
+        if c is None or "selftest_scales.py" not in c:
+            notes.append(f"-c string lacks the selftest: {str(c)[:60]!r}")
+        elif "ab_interleave.py" in c:
+            notes.append("selftest mode still execs the A/B driver")
+        cp_hits = sum(1 for cp in calls if cp.startswith("cp")
+                      and "selftest_scales.py" in cp)
+        if cp_hits != 1:
+            notes.append(f"{cp_hits} docker cp of selftest_scales.py, want exactly 1")
+        pin("kit-sidecar-has-selftest-mode", not notes, "; ".join(notes[:3]))
+
+    if "kit-sidecar-ab-mode-unchanged" in skip_exec:
+        pin("kit-sidecar-ab-mode-unchanged", True, "not exercised (not this mutation's target)")
+    else:
+        notes = []
+        for argv in (("ab",), ()):
+            r, _state, calls = sidecar_run(argv)
+            c = create_c_string(calls)
+            if r.returncode != 0:
+                notes.append(f"argv={argv or '<none>'} rc={r.returncode}")
+            if c != AB_EXEC_REF:
+                notes.append(f"argv={argv or '<none>'}: -c is "
+                             f"{str(c)[:70]!r}, want the 968b866b9 string")
+        pin("kit-sidecar-ab-mode-unchanged", not notes, "; ".join(notes[:3]))
+
+    if "kit-sidecar-rejects-unknown-mode" in skip_exec:
+        pin("kit-sidecar-rejects-unknown-mode", True, "not exercised (not this mutation's target)")
+    else:
+        notes = []
+        r, _state, calls = sidecar_run(("foo",))
+        if r.returncode != 2:
+            notes.append(f"rc={r.returncode}, want 2")
+        if calls:
+            notes.append(f"{len(calls)} docker calls before refusal, want 0")
+        pin("kit-sidecar-rejects-unknown-mode", not notes, "; ".join(notes[:2]))
+
+    notes = []
+    pre_first = ((HERE / "precheck.sh").read_text()).splitlines()[:1]
+    if pre_first != ["#!/bin/bash"]:
+        notes.append(f"precheck.sh shebang is {pre_first!r}, want #!/bin/bash")
+    if "bash scripts/precheck.sh" not in readme:
+        notes.append("README §5 does not call it as bash scripts/precheck.sh")
+    pin("kit-precheck-is-bash", not notes, "; ".join(notes[:2]))
     return results
 
 
@@ -724,6 +807,21 @@ MUTATIONS = {
         "import tempfile\nfrom pathlib import Path",
         "import tempfile\nfrom pathlib import Path\n"
         "from vllm.models.deepseek_v4_1.tilelang import scale_codes  # noqa"),
+    "kit-sidecar-selftest-cp-removed": (
+        "if [ \"$MODE\" = selftest ]; then\n"
+        "  docker cp \"$HERE/selftest_scales.py\" \"$NAME:/probe/selftest_scales.py\"\n"
+        "fi\n",
+        ""),
+    "kit-sidecar-ab-c-char-changed": (
+        "12 /probe/ab_interleave.py --pairs",
+        "12 /probe/ab_interleavf.py --pairs"),
+    "kit-sidecar-mode-validation-removed": (
+        "MODE=\"${1:-ab}\"\n"
+        "if [ \"$MODE\" != ab ] && [ \"$MODE\" != selftest ]; then\n"
+        "  echo \"usage: side_container.sh [ab|selftest] (default ab; got: $MODE)\"\n"
+        "  exit 2\n"
+        "fi\n",
+        "MODE=\"${1:-ab}\"\n"),
 }
 
 # which pin each built-in mutation must bite, exactly (default: its own name)
@@ -741,6 +839,9 @@ BITES = {
     "kit-driver-guard-after-tilelang": "kit-driver-guard-before-tilelang",
     "kit-selftest-guard-deleted": "kit-selftest-guard-before-tilelang",
     "kit-check-encoder-import-added": "kit-check-no-encoder-import",
+    "kit-sidecar-selftest-cp-removed": "kit-sidecar-has-selftest-mode",
+    "kit-sidecar-ab-c-char-changed": "kit-sidecar-ab-mode-unchanged",
+    "kit-sidecar-mode-validation-removed": "kit-sidecar-rejects-unknown-mode",
 }
 
 
@@ -773,7 +874,10 @@ def run_mutation(name: str) -> tuple[bool, str]:
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
             try:
-                got = check(frozenset({"kit-docker-form-executed"}))
+                got = check(frozenset({"kit-docker-form-executed",
+                                       "kit-sidecar-has-selftest-mode",
+                                       "kit-sidecar-ab-mode-unchanged",
+                                       "kit-sidecar-rejects-unknown-mode"}))
             finally:
                 shutil.move(str(target.with_suffix(".py.bak")), str(target))
         else:
@@ -803,11 +907,15 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
     saved[name] = real.read_bytes()
     real.write_bytes(side.read_bytes())
     try:
-        # the exec pin sees the hosted copy only when it runs, so for its own
-        # mutation nothing is skipped; for the others it is skipped because the
-        # exec run would double-bite (e.g. the injected prod verb also reaches
-        # the stub) -- its own mutation proves it instead
-        skip = set() if name == "kit-docker-form-executed" else {"kit-docker-form-executed"}
+        # The exec pins see the hosted copy only when they run. All of them are
+        # skipped EXCEPT the one this mutation must bite: a sidecar mutation's
+        # name is not a pin name, so the exempt pin comes from BITES -- its own
+        # mutation proves it, the other exec runs would double-bite or measure
+        # the wrong pin.
+        exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
+                     "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode"}
+        expected = BITES.get(name, name)
+        skip = exec_pins - {expected}
         return check(frozenset(skip))
     finally:
         real.write_bytes(saved[name])

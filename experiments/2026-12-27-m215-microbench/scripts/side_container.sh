@@ -22,6 +22,16 @@
 # NAME (default m215-ab), OUT (default /tmp/m215-ab), SKIP_GATE=1 (record-only gate).
 set -euo pipefail
 
+# Mode (v3), first gate of the script: "ab" (default) runs the interleaved A/B
+# driver; "selftest" is the window's step 0 (README §5): one prepare_weights
+# per side on the real checkpoint scales -- the A/B must not fire before it
+# printed ok. Anything else is refused (rc 2) before env or docker is touched.
+MODE="${1:-ab}"
+if [ "$MODE" != ab ] && [ "$MODE" != selftest ]; then
+  echo "usage: side_container.sh [ab|selftest] (default ab; got: $MODE)"
+  exit 2
+fi
+
 IMAGE="${IMAGE:-spark-ds41f:copy31-image-1}"
 NAME="${NAME:-m215-ab}"
 CAND_DIR="${CAND_DIR:?staging step must build the candidate tree: cp -r <1221 checkout>/packages/spark_ds41 /tmp/m215-cand/ then point CAND_DIR at /tmp/m215-cand/spark_ds41}"
@@ -40,11 +50,19 @@ for f in "$HERE/ab_interleave.py" "$CAND_DIR/spark_ds41/tilelang/moe.py"; do
 done
 
 docker rm -f "$NAME" >/dev/null 2>&1 || true
+if [ "$MODE" = selftest ]; then
+  EXEC="exec /usr/bin/python3.12 /probe/selftest_scales.py --out /probe/out/selftest.json"
+else
+  EXEC="exec /usr/bin/python3.12 /probe/ab_interleave.py --pairs $PAIRS $([ "${SKIP_GATE:-0}" = 1 ] && echo --skip-gate || true) --out /probe/out"
+fi
 docker create --name "$NAME" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \
   --entrypoint bash -w /probe \
   -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand \
-  "$IMAGE" -c "exec /usr/bin/python3.12 /probe/ab_interleave.py --pairs $PAIRS $([ "${SKIP_GATE:-0}" = 1 ] && echo --skip-gate) --out /probe/out"
+  "$IMAGE" -c "$EXEC"
 docker cp "$HERE/ab_interleave.py" "$NAME:/probe/ab_interleave.py"
+if [ "$MODE" = selftest ]; then
+  docker cp "$HERE/selftest_scales.py" "$NAME:/probe/selftest_scales.py"
+fi
 docker cp "$CAND_DIR" "$NAME:/probe/cand"
 docker start "$NAME"
 docker wait "$NAME"

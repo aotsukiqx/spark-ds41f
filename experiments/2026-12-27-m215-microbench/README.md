@@ -110,10 +110,12 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
   编码器不过就不开 A/B（2026-12-27 基线 `prepare_weights` 死于合成 scale 的教训）。
 - **运行顺序**（与脚本逐字一致）：
   1. `python3.12 scripts/kit_check.py`（离线钉 + 内建变异全绿才进窗口）；
-  2. `python3.12 scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑）；
+  2. `bash scripts/precheck.sh`（生产 API 只读自检，health/gauge 不过不开跑；脚本是 bash）；
   3. 暂存候选包（节点侧 /tmp）：`rm -rf /tmp/m215-cand && cp -r packages/spark_ds41 /tmp/m215-cand/`；
-  4. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh`（窗口内
-     `selftest_scales.py` 先于 A/B 驱动；CAND_DIR = 暂存后的**包根**——脚本守卫查
+  4. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh selftest`
+     （**第 0 步，先于一切 A/B**；两侧各打印 `ok` 才许继续）；
+  5. `CAND_DIR=/tmp/m215-cand/spark_ds41 bash /tmp/m215-ab/side_container.sh ab`
+     （默认模式即 `ab`；CAND_DIR = 暂存后的**包根**——脚本守卫查
      `$CAND_DIR/spark_ds41/tilelang/moe.py`，驱动 `sys.path` 插的也是它）。
 - **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落
   `_receipts/m215-ab/local/`；节点侧**不写 `~/`、不写检出内未跟踪文件**（clean-repo
@@ -141,6 +143,10 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-selftest-guard-before-tilelang` | ast 钉 selftest_scales.py：平台守卫（`sys.platform not in ("linux","linux2")` → rc 3）所在行号 < 每一个 tilelang import 的行号 |
 | `kit-driver-guard-before-tilelang` | ast 钉 ab_interleave.py：同上——守卫必须在第一个 tilelang import 之前（v2 唯一代码改动） |
 | `kit-check-no-encoder-import` | ast 钉 kit_check.py 自身：import 列表无 `scale_codes`、`prepare_weights`、无任何 `.tilelang` 结尾模块 |
+| `kit-sidecar-has-selftest-mode` | 拒绝桩上真跑 `side_container.sh selftest`：create 的 `-c` 串 exec 的是 `selftest_scales.py`（不含 `ab_interleave.py`），`docker cp` 参数恰一次携带 `selftest_scales.py` |
+| `kit-sidecar-ab-mode-unchanged` | 拒绝桩上真跑 `ab` 与无参：`-c` 串与 968b866b9 的 L46 逐字相同（PAIRS=2 展开后的字节） |
+| `kit-sidecar-rejects-unknown-mode` | 拒绝桩上真跑 `foo`：rc=2 且桩零调用 |
+| `kit-precheck-is-bash` | `precheck.sh` 首行 shebang = `#!/bin/bash`，README §5 调用行写 `bash scripts/precheck.sh` |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 
