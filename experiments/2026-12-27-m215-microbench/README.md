@@ -164,6 +164,7 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-selftest-checkpoint-one-source`（v4 K3） | checkpoint 路径单一 env 源 `M215_CHECKPOINT_DIR`：驱动顶层绑定从它读；selftest 的 `--checkpoint` 只许在 `load_module` 之前桥接导出，否则即第二真相 |
 | `kit-sidecar-env-crosses-docker`（v5 K4） | 拒绝桩上真跑 `selftest`（调用方导出 `M215_CHECKPOINT_DIR`）：create argv 恰 1 次且携带 `-e M215_CHECKPOINT_DIR=` 后接调用方的非空值——ast 钉守不到的容器边界一跳（`-e` 段在 `side_container.sh` 的 create 行，不在任何 .py 里）；内建变异 = 改名 `-e M215_DISABLED=`、整段删除，各恰咬本钉 |
 | `kit-sidecar-hub-bind`（v6 K5） | 拒绝桩上真跑 `selftest` 与 `ab` 两模式（同一 create 行，一处改动两侧覆盖）：每模式 create 恰 1 次、argv 里 `-v`/`--volume` 的值恰有 1 个且逐字等于 `/home/colin/nvmodels:/hub:ro`（生产容器同一 bind，只读——476 GB checkpoint 不能 docker cp，唯一修法是挂载）。内建变异四条：`:rw`、同一 bind 两次、错源 `/home/colin/other`、挂载挪进 selftest-only 分支（ab 失挂），各恰咬本钉 |
+| `kit-synth-scales-row-guard`（v8 K7） | synth_scales 行守卫的**语义**钉（ast 取守卫 test，独立 `n_rows` 求值，`_ShapeOnly` 替身片不 import torch）：六行求值表全过——真 w13 `[2304,2304]` 对调用方 4608 **放行**（cat 后才是 4608 行）；缺片 `[2304]`、尾截 `[2304,2303]`、多一行 `[2304,2305]`、调用方要错（`[2304,2304]` 对 2304）**各咬**。守卫若从片自身推导 `n_rows`（恒真式）钉直接红。内建变异三条：r3 原 `any(...)` 形、`max(...)` 塌缩形、守卫删除——各恰咬本钉 |
 | `kit-driver-closure-toplevel`（v7 K6） | 纯 ast 传递闭包钉（不 import 任何东西）：E = selftest 真读的驱动顶层函数（`driver.<attr>`），沿函数体里的模块级调用传递闭包走到底；闭包里每个函数的每个 Name load 必须在其作用域解析——函数局部（参数含 `*a`/`**kw`、赋值/推导式目标、except-as、递归自名）或模块顶层名或内建。**函数体内的 `import` 不算局部**（r2c 的死因：提上去的名字不提它闭包的依赖）。修后树必须报 `{}`；内建变异两条 = 收敛表第 1 行（r2c 缺陷形：两 import 都回函数内 → 报 `{'read_scale_bytes': ['safe_open', 'torch']}`）与第 3 行（只提 torch → 报 `{'read_scale_bytes': ['safe_open']}`，这行钉存在的理由：修上次死的那条 ≠ 修整条链），各恰咬本钉 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
@@ -190,6 +191,14 @@ argv[1] = 外部变异副本（放被改文件旁）。
 
 不上节点、不跑微基准、不改任何内核源码、不 push、不动 fork/`site/on-main`/
 `config/cluster.json`/`releases/`/根 lock。
+
+**known limits：第 0 步不证 A/B 驱动的输入构造（v8 K7 补记）**：`selftest_scales.py`
+只走两侧的 `prepare_weights`（编码器），**不经过** 驱动的 `synth_scales`——第 0 步
+`ok` 只证「真 checkpoint scale 过编码器」，不证 A/B 驱动自己的输入构造正确。r2–r3
+四轮「第 0 步 ok、A/B 轮死」的结构性原因之一即此（r3 死于 `synth_scales` 的 4608 行
+守卫矛盾，该守卫语义现由 `kit-synth-scales-row-guard` 钉住，但覆盖缺口本身仍在：
+驱动输入构造的下一处错依旧只有真跑 A/B 才暴露）。修法（selftest 增设穿过
+`synth_scales` 的档）留给下一个候选窗口的设计，不在 K7 范围。
 
 ## 9. v2 验收（协调员可亲跑；以下原文为 2026-12-27 本机产出）
 

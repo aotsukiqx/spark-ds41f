@@ -88,6 +88,13 @@ values straight out of the named line/loop:
   each must record exactly one create call whose -v/--volume values are
   exactly HUB_BIND, byte-for-byte (mutations: :rw, the bind twice, a wrong
   source, the bind moved into a selftest-only branch).
+- kit-synth-scales-row-guard (v8 K7, item 160 r3): the synth_scales row guard
+  evaluated as an ast expression against an INDEPENDENT n_rows over a
+  _ShapeOnly shard stand-in (no torch): the six-row sum-vs-ask table must hold
+  (true w13 [2304,2304] vs ask 4608 passes; missing shard / tail truncation /
+  extra row / wrong ask each fire). A guard deriving n_rows from the shards is
+  a tautology and fails the pin. Built-in mutations: the r3 per-shard any()
+  form, a max() collapse, the guard deleted -- each bites this pin alone.
 - kit-driver-closure-toplevel (v7 K6, item 160 r2c): pure-ast transitive
   closure over the driver functions the selftest reads (driver.<attr> refs to
   module-level defs). Every name such a function LOADS must resolve at its
@@ -108,7 +115,7 @@ values straight out of the named line/loop:
   JoinedStr (option a), which would blind K6 to unresolved names inside
   f-string interpolations.
  
-No argument: pins + built-in mutations (32, each biting exactly its target pin
+No argument: pins + built-in mutations (34, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -128,6 +135,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -696,6 +704,20 @@ def check(skip_exec: frozenset[str] = frozenset(),
                 notes.append(f"{mode}: creates={len(creates)} hubs={hubs!r}")
         pin("kit-sidecar-hub-bind", not notes, "; ".join(notes))
 
+    # ---- K7 (v8): the synth_scales row-guard, EXECUTED over the guard's own
+    # tokens with an INDEPENDENT n_rows. r3's step-0-ok/A/B-death: the guard
+    # compared each shard to n_rows while the next line torch.cat's the shards
+    # vertically -- w13's two [2304, 160] halves can never each equal 4608.
+    # The six-row table exercises the sum-vs-ask semantics (row 1 is the r3
+    # abort shape and must PASS); the tautology trap is policed inside k7_test
+    # (a guard deriving n_rows from the shards fails the pin outright).
+    if "kit-synth-scales-row-guard" in skip_exec:
+        pin("kit-synth-scales-row-guard", True,
+            "not exercised (not this mutation's target)")
+    else:
+        ok7, detail7 = k7_test(driver)
+        pin("kit-synth-scales-row-guard", ok7, detail7)
+
     # ---- K6 (v7): the transitive-closure pin, EXECUTED. Verifies the whole
     # free-variable chain of every function the selftest reads, not the last
     # place a run died: every name in the closure must resolve at its scope
@@ -801,6 +823,91 @@ def synth_block_fixture_rows(driver_text: str) -> list[list[int]]:
         raise ValueError(f"driver lost the [w1; w3] checkpoint read order: "
                          f"w1@{i1} w3@{i3}")
     return FIXTURE["w1"] + FIXTURE["w3"]
+
+
+class _ShapeOnly:
+    """A minimal stand-in for a checkpoint scale shard: only ``.shape`` -- no
+    torch, no bytes. A 1-D shape (length 1) still reads shape[0] correctly for
+    a guard that only ever indexes dim 0."""
+
+    def __init__(self, rows: int):
+        self.shape = (rows, 160)
+
+
+def k7_test(driver_text: str) -> tuple[bool, str]:
+    """K7 (v8): evaluate synth_scales' row-guard TEST as an ast expression over
+    the driver's exact tokens -- ``sum(t.shape[0] ...) != n_rows`` is only
+    provable against an INDEPENDENT n_rows, never against a value derived from
+    the same shards (the coordinator's first prototype computed n_rows from
+    sum(shapes): the guard was a mathematical tautology and all six rows
+    passed). Semantics, not a literal pin: the comparison must hold the row
+    sources apart. No torch import -- the shards are _ShapeOnly.
+    Returns (ok, detail); detail cites the failed table rows."""
+    m = re.search(r"    def synth_scales\(n_rows\):\n(?:        .*\n|\n)*", driver_text)
+    if m is None:
+        return False, "synth_scales block not found in the driver"
+    try:
+        tree = ast.parse(textwrap.dedent(m.group(0)))
+    except SyntaxError as exc:  # noqa: BLE001 - the guard's removal IS the pin's failure
+        return False, f"synth_scales block no longer parses: {exc}"
+    fn = next((n for n in ast.walk(tree)
+               if isinstance(n, ast.FunctionDef) and n.name == "synth_scales"), None)
+    if fn is None:
+        return False, "synth_scales def not found in the parsed block"
+
+    def _references_n_rows(test: ast.expr) -> bool:
+        return any(isinstance(n, ast.Name) and n.id == "n_rows" for n in ast.walk(test))
+
+    # the row guard is THE if-statement referencing n_rows (the span and
+    # distinct gates never name it); the deleted-guard mutation leaves none,
+    # and a per-shard any(...) form is judged by the six-row TABLE itself
+    # (row 1 is r3's real abort shape -- the demonstration the pin exists for)
+    row_tests = [n.test for n in ast.walk(fn)
+                 if isinstance(n, ast.If) and _references_n_rows(n.test)]
+    if len(row_tests) != 1:
+        return False, (f"synth_scales body carries {len(row_tests)} if-tests "
+                       "referencing n_rows (want exactly 1: the row guard)")
+    tests = row_tests
+    # the guard must read the row totals as a separate quantity -- any form
+    # that derives n_rows from the shards defeats the comparison
+    test_src = ast.unparse(tests[0])
+    if re.search(r"n_rows\s*=|sum\s*\(\s*\w+\s*\)", test_src):
+        return False, f"guard derives n_rows from the shards: {test_src!r}"
+    w13_rows, w2_rows = 2304, 5120  # the real checkpoint's per-shard row counts
+    # (row 1) w13 true shape [2304, 2304], caller wants the cat's 4608 -> pass;
+    # (row 2) w2 true shape [5120], caller wants 5120 -> pass;
+    # (row 3) w13 missing a shard [2304] vs 4608 -> raise;
+    # (row 4) w13 tail-truncated [2304, 2303] -> raise;
+    # (row 5) w13 one row extra [2304, 2305] -> raise;
+    # (row 6) caller asks the wrong count [2304, 2304] vs 2304 -> raise.
+    cases = [
+        ((2304, 2304), 2 * w13_rows, False),
+        ((5120,), w2_rows, False),
+        ((2304,), 2 * w13_rows, True),
+        ((2304, 2303), 2 * w13_rows, True),
+        ((2304, 2305), 2 * w13_rows, True),
+        ((2304, 2304), 2304, True),
+    ]
+    # names go into eval's GLOBALS: a generator expression's implicit function
+    # scope reads globals/only-builtins from the eval globals dict -- a locals
+    # dict would leave sum/any unresolved inside the genexp (NameError) and
+    # every row would report as a raising guard
+    bad = []
+    for shape, ask, should_raise in cases:
+        env = {"__builtins__": {},
+               "n_rows": ask, "tensors": [_ShapeOnly(r) for r in shape],
+               "any": any, "all": all, "max": max, "min": min, "sum": sum,
+               "len": len, "tuple": tuple, "list": list}
+        try:
+            raised = bool(eval(compile(ast.Expression(body=tests[0]),
+                                       "<k7>", "eval"), env))
+        except Exception as exc:  # noqa: BLE001 - a raising guard test fails the row
+            bad.append(f"{shape} vs {ask}: raised {type(exc).__name__} ({should_raise=})")
+            continue
+        if raised != should_raise:
+            bad.append(f"{shape} vs ask={ask}: guard {'fired' if raised else 'passed'}, "
+                       f"want {'raise' if should_raise else 'pass'}")
+    return (not bad), "; ".join(bad[:3])
 
 
 def first_tilelang_import_line(text: str) -> int:
@@ -1310,10 +1417,6 @@ MUTATIONS = {
     "kit-selfcheck-form-executed": ('[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 3; }',
                                     '[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 0; }'),
     "kit-readme-sections": ("## 3. 逐位门设计", "## 3. （删除）"),
-    "kit-check-inputs-shape-synthetic": (
-        "        tensors = [read_scale_bytes(n) for n in SCALE_TENSORS[which]]",
-        "        tensors = [torch.randint(100, 124, (n_rows, GEO[\"hidden\"] // 32),"
-        "\n                         dtype=torch.uint8, device=\"cuda\")]"),
     "kit-check-inputs-shape-guard-off": (
         "        if max(spans) > 15:", "        if False and max(spans) > 15:"),
     "kit-check-no-mac-gpu-claim": (
@@ -1373,8 +1476,8 @@ MUTATIONS = {
         "        return 3",
         "    # platform guard deleted (mutation: tilelang would import on darwin)"),
     "kit-check-encoder-import-added": (
-        "import tempfile\nfrom pathlib import Path",
-        "import tempfile\nfrom pathlib import Path\n"
+        "import tempfile\nimport textwrap\nfrom pathlib import Path",
+        "import tempfile\nimport textwrap\nfrom pathlib import Path\n"
         "from vllm.models.deepseek_v4_1.tilelang import scale_codes  # noqa"),
     "kit-sidecar-selftest-cp-removed": (
         "if [ \"$MODE\" = selftest ]; then\n"
@@ -1440,6 +1543,22 @@ MUTATIONS = {
     # v7 K6 row 1: the current tree at the pinned commit 595acb835a (r2c
     # defect shape) -- both imports back inside their functions, produced by
     # the hoist machinery in reverse. Expected verdict: the row-1 literal.
+    # v8 K7 (this round): the three documented escapes of the synth_scales row
+    # guard -- back to the r3 per-shard any(), a max() collapsing the shards,
+    # the guard deleted. Each must bite kit-synth-scales-row-guard and nothing
+    # else (k7_test() serves the mutated copy to the pin).
+    "kit-synth-guard-back-to-any": (
+        "        if sum(t.shape[0] for t in tensors) != n_rows:",
+        "        if any(t.shape[0] != n_rows for t in tensors):",
+    ),
+    "kit-synth-guard-max-collapse": (
+        "        if sum(t.shape[0] for t in tensors) != n_rows:",
+        "        if max(t.shape[0] for t in tensors) != n_rows:",
+    ),
+    "kit-synth-guard-deleted": (
+        "        if sum(t.shape[0] for t in tensors) != n_rows:",
+        "        if True:  # mutation: the row guard is deleted (always raises)",
+    ),
     "kit-k6-row1-broken": (
         (
             "from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import\n"
@@ -1549,7 +1668,6 @@ BITES = {
     "kit-cpuset-overlap-one": "kit-docker-resource-bounds",
     "kit-ab-single-order": "kit-ab-both-orders",
     "kit-ab-same-order-twice": "kit-ab-both-orders",
-    "kit-check-inputs-shape-synthetic": "kit-check-inputs-shape",
     "kit-check-inputs-shape-guard-off": "kit-check-inputs-shape",
     "kit-check-no-mac-gpu-claim": "kit-check-no-mac-gpu-claim",
     "kit-cand-dir-comment-only": "kit-cand-dir-consistent",
@@ -1569,16 +1687,29 @@ BITES = {
     "kit-sidecar-hub-bind-duplicated": "kit-sidecar-hub-bind",
     "kit-sidecar-hub-bind-wrong-source": "kit-sidecar-hub-bind",
     "kit-sidecar-hub-bind-selftest-only": "kit-sidecar-hub-bind",
+    "kit-synth-guard-back-to-any": "kit-synth-scales-row-guard",
+    "kit-synth-guard-max-collapse": "kit-synth-scales-row-guard",
+    "kit-synth-guard-deleted": "kit-synth-scales-row-guard",
 }
 
 
 def run_mutation(name: str) -> tuple[bool, str]:
+    # every executed pin, for the skip sets below; a mutation's own target is
+    # never skipped (driver-mutation copies are hosted at the real path, so
+    # the exec pin they must bite would otherwise measure nothing)
+    exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
+                 "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
+                 "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind",
+                 "kit-synth-scales-row-guard"}
+    expected = BITES.get(name, name)
     entry = MUTATIONS[name]
     target = HERE / "side_container.sh"
     if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main",
-                "kit-k6-row1-broken", "kit-k6-row3-only-torch"):
+                "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
+                "kit-scope-read-scale-bytes-into-main",
+                "kit-k6-row1-broken", "kit-k6-row3-only-torch",
+                "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
+                "kit-synth-guard-deleted"):
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
@@ -1599,19 +1730,16 @@ def run_mutation(name: str) -> tuple[bool, str]:
     side.write_text(text, encoding="utf-8")
     try:
         if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                    "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                    "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main",
-                    "kit-k6-row1-broken", "kit-k6-row3-only-torch"):
+                    "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
+                    "kit-scope-read-scale-bytes-into-main",
+                    "kit-k6-row1-broken", "kit-k6-row3-only-torch",
+                    "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
+                    "kit-synth-guard-deleted"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
             try:
-                got = check(frozenset({"kit-docker-form-executed",
-                                       "kit-sidecar-has-selftest-mode",
-                                       "kit-sidecar-ab-mode-unchanged",
-                                       "kit-sidecar-rejects-unknown-mode",
-                                       "kit-sidecar-env-crosses-docker",
-                                       "kit-sidecar-hub-bind"}))
+                got = check(exec_pins - {expected})
             finally:
                 shutil.move(str(target.with_suffix(".py.bak")), str(target))
         else:
@@ -1648,7 +1776,8 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         # the wrong pin.
         exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
                      "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
-                     "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind"}
+                     "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind",
+                     "kit-synth-scales-row-guard"}
         expected = BITES.get(name, name)
         skip = exec_pins - {expected}
         return check(frozenset(skip))

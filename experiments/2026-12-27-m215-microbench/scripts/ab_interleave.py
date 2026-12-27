@@ -262,10 +262,16 @@ def main() -> int:
         misread) -- a result to report, never an input to fix or truncate."""
         which = "w13" if n_rows == 2 * GEO["intermediate"] else "w2"
         tensors = [read_scale_bytes(n) for n in SCALE_TENSORS[which]]
-        if any(t.shape[0] != n_rows for t in tensors):
+        # n_rows (the caller's ask) vs sum(shape[0]) (the shards' actual rows):
+        # two independent sources. The next line torch.cat's the shards
+        # vertically, so no single shard ever carries the full row count --
+        # w13 is two [intermediate, hidden/32] halves and the cat makes the
+        # 2*intermediate rows (r3's "[(2304, 160), (2304, 160)] != 4608" abort
+        # was the per-shard form of this guard).
+        if sum(t.shape[0] for t in tensors) != n_rows:
             raise RuntimeError(
-                f"checkpoint scale rows {[tuple(t.shape) for t in tensors]} "
-                f"!= expected {n_rows}")
+                f"checkpoint scale rows sum {sum(t.shape[0] for t in tensors)} "
+                f"({[tuple(t.shape) for t in tensors]}) != expected {n_rows}")
         u8 = torch.cat(tensors, dim=0) if len(tensors) > 1 else tensors[0]
         u8 = u8.unsqueeze(0).expand(GEO["num_experts"], -1, -1).contiguous()
         spans, distinct = row_int_stats(u8[0])
