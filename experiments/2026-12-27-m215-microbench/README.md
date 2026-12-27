@@ -138,6 +138,9 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-check-inputs-shape` | synth_scales 源码钉（纯文本 + 纯整数统计，不 import 编码器）：checkpoint 读取（`.view(torch.uint8)`）、SCALE_TENSORS 的 [w1; w3] 行拼映射、行跨度 ≤15 门过同口径 fixture 统计 |
 | `kit-check-no-mac-gpu-claim` | 全 kit 文本扫「CPU/Mac 验证」类宣称（真跑/验证/复刻 + 过）：命中即 FAIL（节点侧 selftest 措辞与如实免责声明放行） |
 | `kit-cand-dir-consistent` | CAND_DIR 三处同值钉：注释、`:?` 报错文案、README §5 都是 `/tmp/m215-cand/spark_ds41` 且守卫字面 `$CAND_DIR/spark_ds41/tilelang/moe.py` 在场（2026-12-27 第二个中止因：三处矛盾） |
+| `kit-selftest-guard-before-tilelang` | ast 钉 selftest_scales.py：平台守卫（`sys.platform not in ("linux","linux2")` → rc 3）所在行号 < 每一个 tilelang import 的行号 |
+| `kit-driver-guard-before-tilelang` | ast 钉 ab_interleave.py：同上——守卫必须在第一个 tilelang import 之前（v2 唯一代码改动） |
+| `kit-check-no-encoder-import` | ast 钉 kit_check.py 自身：import 列表无 `scale_codes`、`prepare_weights`、无任何 `.tilelang` 结尾模块 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 
@@ -163,3 +166,62 @@ argv[1] = 外部变异副本（放被改文件旁）。
 
 不上节点、不跑微基准、不改任何内核源码、不 push、不动 fork/`site/on-main`/
 `config/cluster.json`/`releases/`/根 lock。
+
+## 9. v2 验收（协调员可亲跑；以下原文为 2026-12-27 本机产出）
+
+**英文的『CPU 验过』类声明不由文字钉守，由 (F-a)(F-b)(F-c) 保证其不可成立**：
+selftest 与驱动在非 Linux 平台 rc 3 退出且先于一切 tilelang import，检查器自身
+不 import 编码器——声明在代码上不可兑现，文字无需识别。中文宣称方向扫描保持
+v1 现状一字未改：两条中文宣称样本（见下方回归代码块原文）插入 README 即咬。
+扫描只新增一处范围界定：三反引号围栏代码块（回执原文）不算宣称。
+
+三个事实钉（15 PASS 基线的对应行）：
+
+```
+PASS kit-selftest-guard-before-tilelang
+PASS kit-driver-guard-before-tilelang
+PASS kit-check-no-encoder-import
+```
+
+darwin 真跑（不带 --help；结论方向与节点相反，Mac 是对的地方）：
+
+```
+$ python3.12 selftest_scales.py
+selftest skipped: not a Linux side container (platform=darwin); TileLang prepare_weights runs on the node only
+rc=3
+
+$ python3.12 ab_interleave.py --out /tmp/m215-ab
+[2026-12-27T13:17:54+00:00] ABORT: not a Linux side container (platform=darwin); the TileLang kernels run on the node only
+rc=3
+```
+
+驱动落盘的 `00-abort.json` 原文（selftest 在 darwin 上**无回执**——守卫在
+`receipt` 创建之前，什么都没跑就没有收据；其 stdout 即上一代码块首行）：
+
+```json
+{
+ "reason": "not a Linux side container",
+ "platform": "darwin"
+}
+```
+
+`--help` 各一次（证明参数解析未被守卫破坏）：`ab_interleave.py --help` rc=0、
+`selftest_scales.py --help` rc=0。
+
+中文模式回归（两行临时插入 README → 全变咬 → 还原回绿）：
+
+```
+FAIL kit-check-no-mac-gpu-claim (README.md: 'Mac 真跑过'; README.md: 'Mac 上复刻过')
+rc=1；还原后 rc=0
+```
+
+内建变异表 v2 新增三条（各 MUTATION PASS）：
+
+```
+MUTATION PASS kit-driver-guard-after-tilelang: FAIL kit-driver-guard-before-tilelang
+MUTATION PASS kit-selftest-guard-deleted: FAIL kit-selftest-guard-before-tilelang
+MUTATION PASS kit-check-encoder-import-added: FAIL kit-check-no-encoder-import
+```
+
+仍然未核（不变）：F5 真 scale 字节统计、F9 容器身份、「真 scale 过编码器」——
+只能在节点上答，窗口第 0 步 `selftest_scales.py` 在侧容器里证。

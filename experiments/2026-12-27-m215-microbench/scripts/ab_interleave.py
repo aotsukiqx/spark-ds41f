@@ -71,6 +71,24 @@ def main() -> int:
     ap.add_argument("--skip-gate", action="store_true",
                     help="record the bitwise-gate receipt but never fail the run")
     args = ap.parse_args()
+
+    # Platform guard BEFORE any tilelang import (v2 fact pin
+    # kit-driver-guard-before-tilelang): the TileLang kernels run on the SM121
+    # node only; anywhere else this aborts cleanly (rc 3, receipt 00-abort.json)
+    # instead of dying inside the import.
+    if sys.platform not in ("linux", "linux2"):
+        log(f"ABORT: not a Linux side container (platform={sys.platform}); "
+            "the TileLang kernels run on the node only")
+        try:
+            abort_out = Path(args.out)
+            abort_out.mkdir(parents=True, exist_ok=True)
+            (abort_out / "00-abort.json").write_text(json.dumps(
+                {"reason": "not a Linux side container", "platform": sys.platform},
+                indent=1, ensure_ascii=False), encoding="utf-8")
+        except OSError as exc:
+            log(f"00-abort.json not writable ({exc}); aborting without receipt")
+        return 3
+
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 

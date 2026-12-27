@@ -44,13 +44,23 @@ values straight out of the named line/loop:
 - kit-check-no-mac-gpu-claim: scans every kit file for claims that the encode
   path (prepare_weights/编码器/逐位/内核) was proven 验证过/真跑过/复刻过 on a
   CPU/Mac -- such a claim is false by construction and FAILs the kit; the
-  node-only selftest wording and honest disclaimers stand.
+  node-only selftest wording and honest disclaimers stand. (English claims are
+  NOT policed by text patterns -- v1's English regex never converged; their
+  ownership moved to the v2 fact pins below.)
+- kit-selftest-guard-before-tilelang / kit-driver-guard-before-tilelang:
+  ast-assert the platform guard (sys.platform not in (linux, linux2) -> rc 3)
+  sits on an earlier line than every vllm./spark_ds41. tilelang import in
+  selftest_scales.py / ab_interleave.py -- off the node the encode path is
+  unreachable in code, so no prose can make it otherwise.
+- kit-check-no-encoder-import: ast asserts kit_check.py itself imports no
+  scale_codes / prepare_weights / *.tilelang module.
 
-No argument: pins + built-in mutations (16, each biting exactly its target pin
+No argument: pins + built-in mutations (19, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
-ab_interleave.py, precheck.sh, selftest_scales.py or README.md, recognised by
+ab_interleave.py, precheck.sh, selftest_scales.py, kit_check.py or README.md,
+recognised by
 content): the copy is checked in place of its original, in memory -- no kit
 file is touched; rc=1 iff some pin FAILs.
 """
@@ -421,7 +431,8 @@ def check(skip_exec: frozenset[str] = frozenset(),
             ("selftest_scales.py",
              (HERE / "selftest_scales.py").read_text(encoding="utf-8")))
     for fname, text in scan:
-        body = "\n".join(l for l in text.splitlines()
+        body = re.sub(r"```.*?```", "", text, flags=re.S)  # fenced receipts are evidence, not claims
+        body = "\n".join(l for l in body.splitlines()
                          if not l.strip().startswith("#"))
         for m2 in re.finditer(r"(?:CPU|Mac)[^.;\n]{0,12}(?:真跑|验证|复刻)过", body):
             claims.append(f"{fname}: {m2.group(0)[:48]!r}")
@@ -445,6 +456,31 @@ def check(skip_exec: frozenset[str] = frozenset(),
         cd.append(f"README names {want!r} {readme.count(want)}x, want >= 2 "
                   "(run-order + staging note)")
     pin("kit-cand-dir-consistent", not cd, "; ".join(cd[:3]))
+
+    # ---- v2 fact pins: the encode path is unreachable off the node. Ownership
+    # of the statement is the code's shape (guard line vs import line; checker
+    # imports), never a prose pattern -- v1's English regex was abandoned.
+    selftest_text = ov.get("selftest_scales.py",
+                           (HERE / "selftest_scales.py").read_text())
+    facts = []
+    guard, imp = platform_guard_line(selftest_text), first_tilelang_import_line(selftest_text)
+    if guard == -1 or imp == -1 or guard >= imp:
+        facts.append(f"selftest_scales.py guard@{guard} must precede first "
+                     f"tilelang import@{imp}")
+    pin("kit-selftest-guard-before-tilelang", not facts, "; ".join(facts[:2]))
+
+    facts = []
+    guard, imp = platform_guard_line(driver), first_tilelang_import_line(driver)
+    if guard == -1 or imp == -1 or guard >= imp:
+        facts.append(f"ab_interleave.py guard@{guard} must precede first "
+                     f"tilelang import@{imp}")
+    pin("kit-driver-guard-before-tilelang", not facts, "; ".join(facts[:2]))
+
+    facts = []
+    for hit in encoder_import_lines(ov.get("kit_check.py",
+                                           (HERE / "kit_check.py").read_text())):
+        facts.append(f"kit_check.py imports {hit}")
+    pin("kit-check-no-encoder-import", not facts, "; ".join(facts[:2]))
     return results
 
 
@@ -456,6 +492,7 @@ def match_original(copy_text: str) -> str | None:
                         ("ab_interleave.py", HERE / "ab_interleave.py"),
                         ("precheck.sh", HERE / "precheck.sh"),
                         ("selftest_scales.py", HERE / "selftest_scales.py"),
+                        ("kit_check.py", HERE / "kit_check.py"),
                         ("README.md", KIT / "README.md")):
         r = difflib.SequenceMatcher(None, copy_text,
                                     path.read_text(encoding="utf-8")).ratio()
@@ -507,6 +544,72 @@ def synth_block_fixture_rows(driver_text: str) -> list[list[int]]:
         raise ValueError(f"driver lost the [w1; w3] checkpoint read order: "
                          f"w1@{i1} w3@{i3}")
     return FIXTURE["w1"] + FIXTURE["w3"]
+
+
+def first_tilelang_import_line(text: str) -> int:
+    """Earliest line of any vllm./spark_ds41. tilelang import in ``text``'s
+    AST (-1 when none)."""
+    lines = []
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module or ""]
+        else:
+            continue
+        if any(".tilelang" in n or n.startswith("tilelang") for n in names):
+            lines.append(node.lineno)
+    return min(lines) if lines else -1
+
+
+def platform_guard_line(text: str) -> int:
+    """Line of the platform guard: ``if sys.platform not in ("linux", ...)`` (or
+    a name assigned from it) whose body returns 3 -- -1 when absent."""
+    tree = ast.parse(text)
+    platform_names = set()
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Attribute)
+                and node.value.attr == "platform"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id == "sys"):
+            platform_names.add(node.targets[0].id)
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.If) and isinstance(node.test, ast.Compare)):
+            continue
+        left = node.test.left
+        is_plat = ((isinstance(left, ast.Attribute) and left.attr == "platform"
+                    and isinstance(left.value, ast.Name) and left.value.id == "sys")
+                   or (isinstance(left, ast.Name) and left.id in platform_names))
+        if not is_plat or not any(isinstance(o, ast.NotIn) for o in node.test.ops):
+            continue
+        if not any(isinstance(c, (ast.Tuple, ast.List))
+                   and any(isinstance(e, ast.Constant) and e.value == "linux"
+                           for e in c.elts)
+                   for c in node.test.comparators):
+            continue
+        body_src = ast.unparse(ast.Module(body=node.body, type_ignores=[]))
+        if "return 3" in body_src or "sys.exit(3)" in body_src:
+            return node.lineno
+    return -1
+
+
+def encoder_import_lines(text: str) -> list[str]:
+    """Imported modules touching the encoder: scale_codes, prepare_weights, or
+    any module path ending in .tilelang (v2 fact F-c)."""
+    hits = []
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            names = [node.module or ""] + [a.name for a in node.names]
+        else:
+            continue
+        hits.extend(n for n in names
+                    if "scale_codes" in n or "prepare_weights" in n
+                    or n.endswith(".tilelang"))
+    return hits
 
 
 def main() -> int:
@@ -567,6 +670,60 @@ MUTATIONS = {
     "kit-cand-dir-comment-only": (
         "# Required env: CAND_DIR=/tmp/m215-cand/spark_ds41 (the candidate spark_ds41",
         "# Required env: CAND_DIR=/tmp/m215-cand (the candidate spark_ds41"),
+    "kit-driver-guard-after-tilelang": (
+        "        return 3\n\n    out = Path(args.out)\n"
+        "    out.mkdir(parents=True, exist_ok=True)\n\n"
+        "    def rec(name: str, obj: dict) -> None:\n"
+        "        (out / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding=\"utf-8\")\n"
+        "        log(\"rec\", name)\n\n"
+        "    mem = mem_available_gib()\n"
+        "    rec(\"00-mem.json\", {\"mem_available_gib\": round(mem, 2), \"mem_min_gb\": MEM_MIN_GB,\n"
+        "                        \"sizing\": \"inputs are the fixed M ladder (<=32 rows); the gate \"\n"
+        "                                  \"protects the box, not the ladder\"})\n"
+        "    if mem < MEM_MIN_GB:\n"
+        "        log(f\"ABORT: MemAvailable {mem:.2f} GiB < {MEM_MIN_GB}\")\n"
+        "        rec(\"00-abort.json\", {\"reason\": \"MemAvailable below gate\", \"mem_available_gib\": mem})\n"
+        "        return 3\n\n"
+        "    # ---- imports: baseline FIRST (in-image), then the candidate package ----\n"
+        "    t0 = time.time()\n"
+        "    import vllm.models.deepseek_v4_1.tilelang.moe as bmoe  # noqa: E402\n"
+        "    base_import_s = time.time() - t0\n"
+        "    log(\"BASELINE IMPORT OK\", bmoe.__file__, f\"{base_import_s:.1f}s\")",
+        "    out = Path(args.out)\n"
+        "    out.mkdir(parents=True, exist_ok=True)\n\n"
+        "    def rec(name: str, obj: dict) -> None:\n"
+        "        (out / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding=\"utf-8\")\n"
+        "        log(\"rec\", name)\n\n"
+        "    mem = mem_available_gib()\n"
+        "    rec(\"00-mem.json\", {\"mem_available_gib\": round(mem, 2), \"mem_min_gb\": MEM_MIN_GB,\n"
+        "                        \"sizing\": \"inputs are the fixed M ladder (<=32 rows); the gate \"\n"
+        "                                  \"protects the box, not the ladder\"})\n"
+        "    if mem < MEM_MIN_GB:\n"
+        "        log(f\"ABORT: MemAvailable {mem:.2f} GiB < {MEM_MIN_GB}\")\n"
+        "        rec(\"00-abort.json\", {\"reason\": \"MemAvailable below gate\", \"mem_available_gib\": mem})\n"
+        "        return 3\n\n"
+        "    # ---- imports: baseline FIRST (in-image), then the candidate package ----\n"
+        "    t0 = time.time()\n"
+        "    import vllm.models.deepseek_v4_1.tilelang.moe as bmoe  # noqa: E402\n"
+        "    base_import_s = time.time() - t0\n"
+        "    log(\"BASELINE IMPORT OK\", bmoe.__file__, f\"{base_import_s:.1f}s\")\n\n"
+        "    # platform guard moved AFTER the tilelang import (mutation: the darwin\n"
+        "    # trap -- a guard behind the import never runs)\n"
+        "    if sys.platform not in (\"linux\", \"linux2\"):\n"
+        "        log(f\"ABORT: not a Linux side container (platform={sys.platform}); \"\n"
+        "            \"the TileLang kernels run on the node only\")\n"
+        "        return 3"),
+    "kit-selftest-guard-deleted": (
+        "    plat = sys.platform\n"
+        "    if plat not in (\"linux\", \"linux2\"):\n"
+        "        print(f\"selftest skipped: not a Linux side container (platform={plat}); \"\n"
+        "              \"TileLang prepare_weights runs on the node only\")\n"
+        "        return 3",
+        "    # platform guard deleted (mutation: tilelang would import on darwin)"),
+    "kit-check-encoder-import-added": (
+        "import tempfile\nfrom pathlib import Path",
+        "import tempfile\nfrom pathlib import Path\n"
+        "from vllm.models.deepseek_v4_1.tilelang import scale_codes  # noqa"),
 }
 
 # which pin each built-in mutation must bite, exactly (default: its own name)
@@ -581,6 +738,9 @@ BITES = {
     "kit-check-inputs-shape-guard-off": "kit-check-inputs-shape",
     "kit-check-no-mac-gpu-claim": "kit-check-no-mac-gpu-claim",
     "kit-cand-dir-comment-only": "kit-cand-dir-consistent",
+    "kit-driver-guard-after-tilelang": "kit-driver-guard-before-tilelang",
+    "kit-selftest-guard-deleted": "kit-selftest-guard-before-tilelang",
+    "kit-check-encoder-import-added": "kit-check-no-encoder-import",
 }
 
 
@@ -588,12 +748,17 @@ def run_mutation(name: str) -> tuple[bool, str]:
     entry = MUTATIONS[name]
     target = HERE / "side_container.sh"
     if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off"):
+                "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
+                "kit-driver-guard-after-tilelang"):
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         target = HERE / "precheck.sh"
+    elif name == "kit-selftest-guard-deleted":
+        target = HERE / "selftest_scales.py"
+    elif name == "kit-check-encoder-import-added":
+        target = HERE / "kit_check.py"
     original = target.read_text(encoding="utf-8")
     old, new = entry
     if original.count(old) != 1:
@@ -602,7 +767,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
     side.write_text(original.replace(old, new), encoding="utf-8")
     try:
         if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                    "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off"):
+                    "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
+                    "kit-driver-guard-after-tilelang"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
@@ -630,6 +796,10 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         real = KIT / "README.md"
     elif name == "kit-selfcheck-form-executed":
         real = HERE / "precheck.sh"
+    elif name == "kit-selftest-guard-deleted":
+        real = HERE / "selftest_scales.py"
+    elif name == "kit-check-encoder-import-added":
+        real = HERE / "kit_check.py"
     saved[name] = real.read_bytes()
     real.write_bytes(side.read_bytes())
     try:
