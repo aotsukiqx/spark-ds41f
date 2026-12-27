@@ -430,8 +430,12 @@ gate_counts() { C=$1
     "$(printf "%s" "$C" | grep -cF -- "--long-prefill-token-threshold\",\"16270\"")" \
     "$(printf "%s" "$C" | grep -c DEV_MODE)"
 }
-PROD=$(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)
-ARM=$(./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)
+# render 的输出是空格分隔的 token 流；4.2 门数的是 docker Cmd 的 JSON 形态（"," 连写）。
+# 先转成同形态再喂 gate_counts：separators=(",",":") 是 Go 模板 {{json .Config.Cmd}} 的紧凑形态，
+# json.dumps 默认带空格会让七钉全 0。
+to_cmd() { python3 -c 'import json,sys; print(json.dumps(sys.argv[1:], separators=(",", ":")))' "$@"; }
+PROD=$(to_cmd $(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))
+ARM=$(to_cmd $(./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))
 echo "prod render: $(gate_counts "$PROD")"
 echo "arm  render: $(gate_counts "$ARM")"
 SYN=$(printf '%s' '["--max-model-len","600000","--max-num-seqs","19","--kv-cache-memory-bytes","11274289152","--gpu-memory-utilization","0.82","--max-cudagraph-capture-size","114","--long-prefill-token-threshold","16270"]')

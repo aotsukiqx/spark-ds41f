@@ -436,6 +436,68 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     pin("brief-kv-usage-sampled", len(kv_lines) == 1,
         f"{len(kv_lines)} lines grep a KV-usage gauge out of /metrics (expect exactly the 5.3 evidence line)")
 
+    # ---- D9: the 4.2b sanity block feeds gate_counts the SAME shape 4.2 reads ----
+    #      (the coordinator ran the raw-token version live: every pin counts 0 on the
+    #      render token stream, because the gate's patterns are docker-Cmd JSON form).
+    #      EXECUTE: copy the site node map from ../site-on-main/config/, run both
+    #      renders, wrap them through the brief's to_cmd (compact separators!), and
+    #      demand the arm row be all ones / prod row kv+kvrow only. Raw-token or
+    #      default-separator inputs fail with all-zero arm rows.
+    d9_render_lines = [l for l in brief.splitlines() if l.startswith("PROD=$(to_cmd $(")]
+    to_cmd_line = [l for l in brief.splitlines() if l.startswith("to_cmd() { python3 -c ")]
+    d9_ok = len(d9_render_lines) == 1 and len(to_cmd_line) == 1
+    d9_rows = ""
+    d9_note = ""
+    if d9_ok:
+        node_map = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/config/nodes-switched.local.json")
+        target_map = HERE.parents[1] / "config" / "nodes-switched.local.json"
+        copied = False
+        if not target_map.is_file() and node_map.is_file():
+            target_map.write_text(node_map.read_text(encoding="utf-8"), encoding="utf-8")
+            copied = True
+        try:
+            # run the BRIEF's own to_cmd line (not a re-implementation): a mutated
+            # separators or a dropped wrapper must change what the pin executes
+            to_cmd_src = to_cmd_line[0]
+            bash_snippet = (to_cmd_src + "\n"
+                            'printf "%s\\n" "$(' + "to_cmd " + '"$@"' + ')"')
+            def render_to_cmd(config):
+                toks = subprocess.run(["./bin/spark", "--cluster-config", config, "--shape",
+                                       "tp4-switched-eb1a", "render", "spark-eb1a"],
+                                      cwd=HERE.parents[1], capture_output=True, text=True)
+                if toks.returncode != 0:
+                    return None, toks.stderr.strip()[:60]
+                r = subprocess.run(["bash", "-c", bash_snippet, "to_cmd", *toks.stdout.split()],
+                                   capture_output=True, text=True)
+                if r.returncode != 0:
+                    return None, r.stderr.strip()[:60]
+                return gate_counts(r.stdout), None
+            arm_row, err = render_to_cmd("experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json")
+            prod_row, err2 = render_to_cmd("config/cluster.json")
+            d9_rows = f"arm={arm_row or err}; prod={prod_row or err2}"
+            if arm_row is None or prod_row is None:
+                d9_ok = False
+                d9_note = "render failed"
+            else:
+                arm_vals = dict(kv.split("=") for kv in arm_row.split())
+                prod_vals = dict(kv.split("=") for kv in prod_row.split())
+                six_ok = all(arm_vals[k] == "1" for k, _, _ in GATE_JSON_PINS)
+                dev_ok = arm_vals.get("dev") == "0"
+                prod_kv_ok = (prod_vals["kv"] == "1" and prod_vals["kvrow"] == "1"
+                              and prod_vals["len600k"] == "0" and prod_vals["cs114"] == "0"
+                              and prod_vals["thr16270"] == "0")
+                if not (six_ok and dev_ok and prod_kv_ok):
+                    d9_ok = False
+                    d9_note = ("arm row must be all-1/dev-0 and prod row kv+kvrow only; "
+                               f"got arm all-1={six_ok} dev0={dev_ok} prod-shape={prod_kv_ok}")
+        finally:
+            if copied and target_map.is_file():
+                target_map.unlink()
+    else:
+        d9_note = "4.2b must wrap both renders with to_cmd (one PROD= and one ARM= line)"
+    pin("d9-sanity-input-shape", d9_ok,
+        (d9_rows + "; " if d9_rows else "") + (d9_note or "render rows match the gate's JSON form (executed)"))
+
     # ---- the 20th-request queue probe (the capacity account's open question) ----
     pin("brief-queue-probe-present", "### 5.6 排队行为" in brief and "queue20.py" in brief,
         "the 5.6 section and its script must exist")
@@ -650,6 +712,15 @@ MUTATIONS = {
     "d8e-gate-accepts-two": ('[ "$N" = 1 ] ||',
                              '[ "$N" -ge 1 ] ||',
                              "d8b-mac-receipt-gate"),
+    # D9a: drop the to_cmd wrapper (the raw token stream feeds gate_counts: all zero)
+    "d9a-no-to-cmd": ('PROD=$(to_cmd $(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))',
+                      'PROD=$(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)',
+                      "d9-sanity-input-shape"),
+    # D9b: drop the separators kwarg entirely -- json.dumps' default separators put a
+    # space after each comma, so the gate's "flag","value" patterns miss every value
+    "d9b-default-separators": ("json.dumps(sys.argv[1:], separators=(\",\", \":\"))",
+                               "json.dumps(sys.argv[1:])",
+                               "d9-sanity-input-shape"),
 }
 
 

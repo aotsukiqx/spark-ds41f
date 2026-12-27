@@ -251,3 +251,40 @@ render 回归 285→285、差异恰 5 处（223/225/235/253/257）、臂 `git di
 **基线（本轮修完）**：`brief_check.py` rc 0、**62 PASS / 0 FAIL**、变异表 30 条内建（28 + d8d + d8e）全咬；
 拒绝桩下 rc 0、桩零调用（日志文件未创建）；brief `bash -n` 全绿（本轮未触碰）；render 本钉不涉渲染输入，未重跑（臂未动，
 前轮 285→285 恰 5 处的回归证据不受影响）。临时目录清理后 `git status` 仅 `brief_check.py` 与回执两文件。
+
+
+## 退回 3（4.2b 输入形态与模式不匹配 = 第 9 条，父 e977040d7e）
+
+**改动**：`window-brief.md` 仅 4.2b 块内两行 render 输入 + 一段注释（to_cmd 包装）；`brief_check.py` 新增执行型钉
+`d9-sanity-input-shape` + 两条内建变异；4.2 门本体、期望行、1.3c/7.1/7.0、臂全部未动。
+
+**修法**（照协调员定法）：4.2b 的 `PROD` / `ARM` 先经
+`to_cmd() { python3 -c 'import json,sys; print(json.dumps(sys.argv[1:], separators=(",", ":")))' "$@"; }`
+转成 docker `{{json .Config.Cmd}}` 的紧凑 JSON 形态再喂 `gate_counts`。`separators=(",", ":")` 必须显式：
+默认分隔符逗号后带空格，七钉全 0（实测）。
+
+**Mac 上三行 gate_counts 输出原文**（站点 node map 从 `../site-on-main/config/` 拷入、用完删；render argv 恰 285）：
+
+```
+prod render: len600k=0 seqs19=0 kv=1 kvrow=1 cs114=0 thr16270=0 dev=0      ← 与期望 L442 逐项同
+arm  render: len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0      ← 与期望 L443 逐项同
+（synthetic 行不变：全部 1、dev 0）
+```
+
+对照（同一 render，未包装 / 默认分隔符）：两行全 0——退回原因的形态失配被钉当场复现。
+
+**钉 `d9-sanity-input-shape`（执行型）**：在 Mac 上真跑两个 render（node map 自行拷贝/清理，不碰节点），
+并**执行 brief 自己的 to_cmd 行**（不是重实现——变异改了 separators 或去掉包装，钉跑的就是坏的），
+要求 arm 行六钉全 1 且 dev 0、prod 行恰 kv/kvrow 为 1 其余 0；任一失配把两行打进 FAIL。
+
+**变异原文**：
+
+- 内建 `d9a-no-to-cmd`（去掉 to_cmd 包装）：
+  `MUTATION PASS d9a-no-to-cmd: FAIL d9-sanity-input-shape (4.2b must wrap both renders with to_cmd (one PROD= and one ARM= line))`
+- 内建 `d9b-default-separators`（`json.dumps(sys.argv[1:], separators=(",", ":"))` → `json.dumps(sys.argv[1:])`）：
+  `MUTATION PASS d9b-default-separators: FAIL d9-sanity-input-shape (arm=len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0; prod=len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0; arm row must be all-1/dev-0 and prod row kv+kvrow only; got arm all-1=False dev0=True prod-shape=False)`
+- 外部 a（协调员 (a)，argv[1]）：去 to_cmd 包装 → rc 1、恰 1 FAIL d9。
+- 外部 b（协调员 (b)，argv[1]）：默认分隔符 → rc 1、恰 1 FAIL d9（同上内建行的形态，三行俱在）。
+
+**基线（本轮修完）**：rc 0、**63 PASS / 0 FAIL**、变异表 32 条内建（30 + d9a + d9b）全咬；四拒绝桩零调用；
+render 回归 285→285 恰 5 处（223/225/235/253/257），臂 `git diff` 空。
