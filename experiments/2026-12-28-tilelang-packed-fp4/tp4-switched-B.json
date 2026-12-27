@@ -1,0 +1,20 @@
+{
+  "notes": "Plan B (minimal pick): site 13 + upstream 0014 packed-fp4 SMEM + 0018 SM120 scale offsets (15 total; site snapshot VERSION patch and version string unchanged). vLLM/nccl/tile_kernels/sparknet trees are production's. Boot gate is flipped: image moves, weights do not.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:tilelang-pfp4-B-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "a3fc638f0867c49f88a97484b66815d8f4b75126",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+        "local.spark-ds41f.tilelang.tree": "36db66c4928409b994cb0dd097d63e63f6e12bf5",
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-28-tilelang-packed-fp4/upstreams-B.lock.json"
+  }
+}

@@ -1,0 +1,128 @@
+# 2026-12-28 tilelang-packed-fp4：上游 TileLang 摘取的镜像候选 kit（item 160）
+
+r4（2026-12-27，停产窗口）证明候选内核 `decode_w13_1bit`（`w13_fused_swiglu_1bit` 的 packed fp4 路径）在本站镜像
+的 TileLang v0.1.16（13 补丁栈）上编译期失败：`ValueError: … got b_dtype=float4_e2m1fn`
+（`gemm_mma_sm120.py::_make_mma_emitter`，`_receipts/1228a-m215-r4/5-ab.txt`）。本实验目录备好**新镜像候选**的
+全部离线件：分支 `aotsukiqx/tilelang-packed-fp4-prep`（基于 `fork/site/on-main` @ `05dc4e7f9`），两方案的 series、
+lock、臂、窗口任务书、离线检查器。**未 build、未 ssh、未开窗**（ssh/scp/sftp/rsync 拒绝桩全程在场，检查器从
+子进程证明桩日志 0 行）。
+
+## 文件
+
+| | |
+| --- | --- |
+| `tilelang-A/` | 方案 A（对齐上游 21）：本站 13 + 上游 1221 新增 9。含 0015（上游 snapshot VERSION）替换本站 0013 |
+| `tilelang-B/` | 方案 B（最小摘取 15）：本站 13 + 上游 0014 + 0018。0014 插在 snapshot 之前，本站 0013 与 version 串保留 |
+| `upstreams-A/B.lock.json` | 从 `releases/spark-ds41f-1214-copy31/upstreams.lock.json` 拷贝，只动 `sources.tilelang`（A 另动 `version`）+ `source_manifest`；`generated_from_baseline` 保持 `2026-12-16-spark-ds41f-1214-copy31` |
+| `source-A/B.json` | 从 release 的 source.json 拷贝，只动 tilelang 记录（series/count/head/tree/patchset/verification） |
+| `tp4-switched-{A,B}{,-dev}.json` | 候选臂 + dev 臂；`expected_labels` 五棵树只有 tilelang 变 |
+| `tp4-switched-prod-dev.json` | 同日生产 dev 对照（screen 用） |
+| `candidate-package/` | `spark-ds41f-1221:packages/spark_ds41` 的 371 个文件逐字节拷贝 + `MANIFEST.json`（sha256 全表）——编译探针的候选包 |
+| `scripts/compile_1bit.py` | 门②探针：容器内 import 候选包 → `MoeExpertsV41Plan(...).prepare_weights` → `declare_kernels()`（触发 decode_w13_1bit 编译）；非 Linux 直接 rc 3 |
+| `scripts/boot-arm.sh` / `boot-gate.sh` | 启动 + 启动门（方向：镜像动权重不动，`8/8/0/0`）；gate 带 DEV 0/1 参数 |
+| `scripts/det_record.py`、`run-step.sh` | 与 `experiments/2026-12-16-copy31-image/scripts/` 逐字节相同（`cmp` 验过） |
+| `scripts/brief_check.py` | 离线检查器（见下） |
+| `window-brief.md` | 停产窗口任务书（12-16 候选窗口同型；编译探针是主目的门） |
+
+## 事实（全部复核过，命令可复跑）
+
+- 两边 pin 相同：`640fdcae3cd93620e5fcf98d36ee0ef7e17ae1f1`（v0.1.16）。
+- 12 个共有补丁 blob 逐个相同（0001–0011、0013-rendezvous；`git rev-parse <rev>:<path>` 两边相等）。
+- 上游新增 9 个；0014 改 `gemm_mma_sm120.py`、`mma_sm120_macro_generator.py`、`ldsm.h` + 2 测试，0018 改
+  `mma_sm120_macro_generator.py`；0014 与 VERSION 零命中（`grep -c VERSION` = 0）。
+- 两个 snapshot 补丁互斥实证：都从 `0.1.16` 改 VERSION 同一行，目标串不同（`571c406f…` vs `1e7d4783…`）；
+  `git apply --check` 上游 0015 在「本站 13」树上 rc 1（`error: patch failed: VERSION:1`）。
+
+### 手做 prepare（GitHub 不通，skill `spark-ds41f-candidate-kit-offline` §3 预案）
+
+本地基座 `/Volumes/LLM2/Projects/spark-ds41f/.work/upstreams/tilelang`（含 pin 的完整闭包，`rev-list
+--objects --missing=print` 0 missing），`PATCH_COMMITTER` 与 `build.py` 相同，`git am
+--committer-date-is-author-date`：
+
+- **A**：12 共有 → 0013-avoid-ws → 0014 → 0015 → 0016…0021 ⇒ patch_head `a68050d3c5ebde2ac4645f637e186323ae8bf781`、
+  tree `8a2a6bc6baa90703ce70297d3ee3de577a9cb37e`——**与上游 1221 lock 的 patch_head/expected_tree 完全相等**
+  （同一 series、同一基座、同一 committer 的复现证明）。`git diff --check` 干净。
+- **B**：12 共有 → 0014 → 0018 → 本站 snapshot ⇒ patch_head `af2bb1cb4bbc37a34c1342855f452c16f94770d5`、
+  tree `36db66c4928409b994cb0dd097d63e63f6e12bf5`。`git diff --check` 干净。
+- **B 前提**（任务书 §2 的两问）：0014 + 0018 叠在「本站 13」树上 `git am` 逐个干净（无 hunk 冲突）；0018 的 hunk
+  上下文不依赖 0016/0017（两者无共同文件：0014/0018 动 gemm/macro_generator/ldsm.h，0016/0017 动 barrier.h），
+  语义依赖同样由 am 成功证明。
+- `patchset_sha256`：A `8eb7353017e82c3b427ecbb709c955a66f6465f9c41e1d03113b40b833bdb233`、
+  B `3687f95f714ac8201edf3b20c81b425c817f350b841913e29c198e796a0fe429`——由仓库自己的
+  `build.patchset_sha256` 算（含 `series-include-v1` 的多文件 series 指纹）。
+- `read_series` 展开：A 21 条、B 15 条，全部文件存在。
+
+### 臂与 render
+
+- `bin/spark --cluster-config <臂> render spark-eb1a`（站点 node map 从 `site-on-main` worktree 拷入，用后未删——
+  它是 git-ignored，见偏离表）：候选臂对 `config/cluster.json` 的 token Counter 差**恰为镜像名 1 处**；
+  dev 臂恰多 `--env` + `VLLM_SERVER_DEV_MODE=1` 两处；生产 dev 对照臂同理两处。
+- `bin/spark doctor`：四个候选/dev 臂 `configuration OK`；`tp4-switched-prod-dev.json`
+  `configuration OK with 15 warnings`（WARN 行是 qualified-config-drift 提示，12-16 的 dev 臂同类）。
+
+### lock 字段
+
+- `sync_lock_and_arms`（build.py:754）只对齐 patch_series/patchset_sha256/patch_head/expected_tree（manifest →
+  lock），**不重写 `version`**——所以 A 的 version 直接写上游串、B 不动，`--lock` 在窗口里不会翻它。
+- `--lock` 会重写 `source_manifest` 指向的 manifest——两方案的 lock 都指向自己的
+  `source-A/B.json`（12-16 先例：候选 lock 对 release lock 的 diff 恰为 tilelang 块 + source_manifest）。
+
+## 检查器
+
+`python3 experiments/2026-12-28-tilelang-packed-fp4/scripts/brief_check.py`（ refusing 桩在 PATH 前，rc 0 = 全绿；
+基线输出与变异表在 `runs/`）。覆盖：39 个 sh 块 bash -n、4 个 PY heredoc 编译、stdin 收尾、sudo 0、`--apply` 逐行、
+停产门 5 场景真跑（drain 停 / 三种不停 / 已停跳过）、boot 门 9 用例真跑（含 dev 0/1 两向）、pack 函数对 placeholder
+fork 真跑（tip 校验/祖先校验/缺文件咬合）、det_record 对 12-15 真回执（12/12 + 一位变异咬合）、lock diff 逐字段、
+blob 身份、render Counter、任务书钉句。
+
+## 两方案的取舍
+
+- **A 的好处**：与上游 1221 完全对齐（以后 TileLang 侧 diff = 0），6 个独立修复（barrier 正确性 ×2、JIT race、
+  eager lookup、WS pass ×2）顺带拿到；**代价**：改动面 9 补丁约 10 文件，snapshot 串与缓存命名空间都变，
+  归因面大。
+- **B 的好处**：改动面最小（2 补丁 4 文件），snapshot 串不变（JIT 缓存命名空间是否变化取决于 TileLang 自己的
+  cache key——11-26 先例的 namespace 是 VERSION 串 + 树；**B 也变树，所以冷启动同样预期**）；**代价**：本站栈
+  与上游分叉继续存在，0015/0016/0017/0019–0021 的修复不在。
+- B 的前提已验：`git am` 干净、与 0016/0017 无共同文件、am 成功即无上下文依赖。
+- **业主选**；任务书按 `PFP4_PLAN` 跑其中一个。
+
+## 未核（只有窗口能答）
+
+1. 门②：`decode_w13_1bit` 在新栈上**真的编译过**（Mac 无 SM121，编码器行为只能节点上验——业主 12-27 纠正）。
+2. TileLang wheel 重编时长（估 15–20 分钟/节点，超时线 55 分钟）与 apt 静默段。
+3. 冷启动时长（11-26 先例 699 s；6.1 超时线 12 分钟启动线）。
+4. screen 套件在新栈上的数字（只记录不设线）。
+5. `det_record` 对 12-15 记录的 DIFF 行数（预期 12 行全 DIFF；只记录）。
+6. 确定性哈希是否与生产栈相同（预期不同；`det_compare` 两次启动互比才是硬门）。
+
+## 协调员可打的变异（≥3，README 点名）
+
+1. **boot 门方向钉**：把 `scripts/boot-gate.sh` 的 `[ "$RT" = 8 ] && [ "$WZ" = 8 ]` 行改成
+   `[ "$RT" = 0 ] && [ "$WZ" = 0 ]`（或把任务书 6.1 期望行 `reused_true=8` 改成 `reused_false=8`）→ 检查器
+   boot 门用例必须 FAIL。
+2. **lock 字段钉**：把 `upstreams-A.lock.json` 的 `generated_from_baseline` 改成任何别的串 → 检查器
+   `lock A: generated_from_baseline` FAIL。
+3. **series 数钉**：从 `tilelang-B/series` 删一行（如 0018）→ `series B: resolves to 15` FAIL（14 ≠ 15）。
+4. **patch blob 钉**：给 `tilelang-A/0014-….patch` 加一行空行 → `patch A/0014…: byte-identical` FAIL。
+5. **任务书钉句**：删任务书 §0 即停条件 3（编译探针 rc=4）里的 `不重试` → 钉句检查 FAIL（措辞钉）。
+6. **停产门**：把任务书 2.3 块的 `exit 2`（in_flight 非零）改成 `exit 0` → 检查器 stop 场景
+   `non-zero in-flight` 咬合失败。
+
+## 偏离任务书处
+
+| 偏离 | 原因 | 复现 |
+| --- | --- | --- |
+| `config/nodes-switched.local.json`、`config/site.json` 已拷入工作树用于 render（git-ignored，未提交，会留在检出里） | render/doctor 需要 | `git status --ignored config/ | grep local`；协调员 render 自己的检出需自行拷入（任务书 render 步骤前提） |
+| `prepare --lock` 没有跑官方命令，而是手做 `prepare_project` 的步骤（fetch 本地基座 + am + diff --check） | GitHub 从本机 SERVFAIL/TLS reset（skill §3 记录的 SNI 阻断） | 上面"手做 prepare"节；`git show spark-ds41f-1221:<lock>` 的值与 A 产物相等即证明 |
+| `det_record.py`、`run-step.sh` 直接从 `2026-12-16-copy31-image/scripts/` 拷贝（`cmp` 相等），没有重写 | 同一工具同一形态，任务书引用它 | `cmp <(git show HEAD:experiments/2026-12-16-copy31-image/scripts/det_record.py) experiments/2026-12-28-tilelang-packed-fp4/scripts/det_record.py` |
+| 检查器的 pack 动态用例把 `sleep 10` 换成 `sleep 0.2`（模拟专用，任务书字节不动） | 12 轮排空等待在 Mac 上 6 分钟超时 | brief_check.py simulate_stop 内 `check(body_text.count("sleep 10") == 1, …)` 先钉任务书里的 `sleep 10`，再替换后跑 |
+| 窗口任务书的门②在**第一次启动后**立刻跑（6.1→6.2），而 12-16 同型把套件放最后 | 编译探针是本窗口主目的，失败要尽早恢复 | window-brief.md §6 |
+| `runs/` 目录（检查器基线输出 + 变异表）在提交里 | 任务书 §3.7 要求交付 | `ls experiments/2026-12-28-tilelang-packed-fp4/runs/` |
+
+## 用法（协调员）
+
+```sh
+bin/spark --cluster-config experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json render spark-eb1a   # 需 site node map
+python3 experiments/2026-12-28-tilelang-packed-fp4/scripts/brief_check.py
+# 派工：分支 tip 的完整 SHA + PFP4_PLAN=A|B + WINDOW_HARD_MIN（默认 170）
+```

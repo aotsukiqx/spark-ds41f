@@ -1,0 +1,26 @@
+# 2026-12-28 tilelang-packed-fp4, plan A: align upstream spark-ds41f-1221 (21 patches).
+# Site 13 + 9 upstream patches; replaces the site's 0013-compiler-snapshot-version with
+# upstream 0015-compiler-snapshot-version (mutually exclusive: both edit the same VERSION
+# line, different snapshot strings). The 12 shared patches are referenced from the site's
+# existing files by relative path (byte-identical, not copied). Paths relative to this file.
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0001-sm120-mxf8f6f4-block-scaled-mma.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0002-sm120-mxfp4-block-scaled-mma.patch
+../../2026-10-26-spark-ds41f-candidate/candidate-77/tilelang/0003-jit-prepare-and-frozen-kernel-cache.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0004-iket-extended-ranges-and-payloads.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0005-preserve-mx-scale-byte-selectors.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0006-async-waits.patch
+../../2026-10-26-spark-ds41f-candidate/candidate-77/tilelang/0007-cache-bypass.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0008-producer-stores.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0009-consumer-fences.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0010-shared-alignment.patch
+../../2026-10-26-spark-ds41f-candidate/candidate-77/tilelang/0011-explicit-preparation-with-disabled-cache.patch
+../../2026-10-26-spark-ds41f-candidate/1107/tilelang/0013-rendezvous-multi-warp-tma-producers.patch
+0013-avoid-ws-cp-async-mbarrier-double-arrive.patch
+0014-sm120-packed-fp4-smem-mxf8f6f4.patch
+0015-compiler-snapshot-version.patch
+0016-BugFix-CUDA-Initialize-the-test_wait-predicate-and-s.patch
+0017-BugFix-CUDA-Add-memory-clobbers-to-barrier-inline-as.patch
+0018-CUDA-Fix-SM120-block-scaled-GEMM-scale-offsets-acros.patch
+0019-JIT-Fix-_CallFormCache-race-by-removing-redundant-la.patch
+0020-JIT-Speed-up-eager-kernel-lookup-and-phase-2-key-ext.patch
+0021-CUDA-Use-synchronous-mbarrier-arrive-for-WS-SIMT-pro.patch

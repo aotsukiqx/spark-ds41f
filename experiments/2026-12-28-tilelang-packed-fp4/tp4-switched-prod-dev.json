@@ -1,0 +1,12 @@
+{
+ "notes": "Same-day control arm: production (config/cluster.json, the copy31 release image and its lock) plus VLLM_SERVER_DEV_MODE=1 for the screen suite's engine grid. Against config/cluster.json its render differs by dev's two tokens only.",
+ "extends": {
+  "config": "config/cluster.json",
+  "shape": "tp4-switched-eb1a"
+ },
+ "set": {
+  "environment": {
+   "VLLM_SERVER_DEV_MODE": "1"
+  }
+ }
+}

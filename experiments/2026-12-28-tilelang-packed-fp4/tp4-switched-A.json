@@ -1,0 +1,20 @@
+{
+  "notes": "Plan A (upstream alignment): site 13 + 9 upstream spark-ds41f-1221 TileLang patches (21 total; site snapshot VERSION patch replaced by upstream 0015). TileLang tree equals upstream experiments/2026-12-18-tilelang-prefill expected_tree; vLLM/nccl/tile_kernels/sparknet trees are production's. Boot gate is flipped: image moves, weights do not.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "container": {
+      "image": "spark-ds41f:tilelang-pfp4-A-1",
+      "expected_labels": {
+        "local.spark-ds41f.vllm.tree": "a3fc638f0867c49f88a97484b66815d8f4b75126",
+        "local.spark-ds41f.nccl.tree": "6af10aa730a64fcee8781d62340a9c9184e79469",
+        "local.spark-ds41f.tilelang.tree": "8a2a6bc6baa90703ce70297d3ee3de577a9cb37e",
+        "local.spark-ds41f.tile_kernels.tree": "cb2fa41c8af290204c81c547ed678ebf957cca53",
+        "local.spark-ds41f.sparknet.tree": "984254146ae2ccbfff6378800b628a4816606eb7"
+      }
+    },
+    "upstreams_config": "experiments/2026-12-28-tilelang-packed-fp4/upstreams-A.lock.json"
+  }
+}
