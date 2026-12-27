@@ -1,0 +1,42 @@
+++ date '+%H:%M:%S %z'
++ echo '=== step2 cluster stop, start 06:24:51 +0800 ==='
+=== step2 cluster stop, start 06:24:51 +0800 ===
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 'cd ~/projects/spark-ds41f && bin/spark --cluster-config config/cluster.json cluster stop --apply'
+live: running: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from config/cluster.json
+spark-eb1a: stop exact container spark-ds41f and stop its memguard
+spark-141e: stop exact container spark-ds41f and stop its memguard
+spark-a89f: stop exact container spark-ds41f and stop its memguard
+spark-2fe7: stop exact container spark-ds41f and stop its memguard
++ echo '=== stop rc=0 ==='
+=== stop rc=0 ===
+++ date '+%H:%M:%S %z'
++ echo '=== post-stop verify 06:25:11 +0800 ==='
+=== post-stop verify 06:25:11 +0800 ===
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.23 ---'
+--- 192.168.2.23 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 'systemctl is-active spark-ds41f-memguard.service; docker ps -a --format "{{.Names}} {{.Status}}" | grep -v "^m215" || echo "(no non-m215 containers)"; docker ps -q | wc -l'
+inactive
+spark-ds41f Exited (0) 17 seconds ago
+0
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.20 ---'
+--- 192.168.2.20 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.20 'systemctl is-active spark-ds41f-memguard.service; docker ps -a --format "{{.Names}} {{.Status}}" | grep -v "^m215" || echo "(no non-m215 containers)"; docker ps -q | wc -l'
+inactive
+spark-ds41f Exited (0) 12 seconds ago
+0
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.21 ---'
+--- 192.168.2.21 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.21 'systemctl is-active spark-ds41f-memguard.service; docker ps -a --format "{{.Names}} {{.Status}}" | grep -v "^m215" || echo "(no non-m215 containers)"; docker ps -q | wc -l'
+inactive
+spark-ds41f Exited (0) 6 seconds ago
+0
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.22 ---'
+--- 192.168.2.22 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.22 'systemctl is-active spark-ds41f-memguard.service; docker ps -a --format "{{.Names}} {{.Status}}" | grep -v "^m215" || echo "(no non-m215 containers)"; docker ps -q | wc -l'
+inactive
+spark-ds41f Exited (0) 1 second ago
+0

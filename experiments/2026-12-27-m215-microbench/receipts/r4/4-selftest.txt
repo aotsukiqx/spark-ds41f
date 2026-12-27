@@ -1,0 +1,57 @@
+++ date '+%H:%M:%S %z'
++ echo '=== step4 selftest start 06:25:38 +0800 ==='
+=== step4 selftest start 06:25:38 +0800 ===
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\nset -o pipefail\ncd ~/projects/spark-ds41f && git log --format=%H -1 > /dev/null\n# refresh hold heartbeat\npython3 - <<"EOF"\nimport json,datetime\np="/home/colin/spark-hold.json"\ntry:\n    d=json.load(open(p))\n    d["heartbeat"]=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")\n    json.dump(d,open(p,"w"))\nexcept Exception as e:\n    print("heartbeat refresh failed:",e)\nEOF\nrm -f /tmp/m215-mem.log /tmp/m215-memsampler.pid\n( while :; do echo "$(date +%s) $(grep MemAvailable /proc/meminfo)"; sleep 1; done ) > /tmp/m215-mem.log 2>&1 &\necho $! > /tmp/m215-memsampler.pid\necho "sampler pid $(cat /tmp/m215-memsampler.pid)"\nCAND_DIR=/tmp/m215-ab/spark_ds41 M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214 bash /tmp/m215-ab/side_container.sh selftest\nRC=$?\nkill "$(cat /tmp/m215-memsampler.pid)" 2>/dev/null\necho "selftest rc=$RC"\necho "--selftest.json--"\ncat /tmp/m215-ab/out/selftest.json 2>/dev/null || echo "NO selftest.json read back"\necho "--mem samples (first5/last5, count)--"\nhead -5 /tmp/m215-mem.log; echo ...; tail -5 /tmp/m215-mem.log; wc -l /tmp/m215-mem.log\nexit $RC\n'
+sampler pid 1059604
+prod id=de958e792e3bc646fe25e9ba113ac35efee2caa36290c135fdbd776873b7c694 started=2026-12-27T21:43:50.830091385Z running=false
+f61e5ae212a6cbffe3f58c911637c5eb5d3e63ebaf99d910987fba55f8421481
+m215-ab
+0
+ok
+m215-ab
+prod id=de958e792e3bc646fe25e9ba113ac35efee2caa36290c135fdbd776873b7c694 started=2026-12-27T21:43:50.830091385Z running=false
+side container removed; node receipts in /tmp/m215-ab
+total 4
+-rw-r--r-- 1 colin colin 542 Dec 28 06:26 selftest.json
+selftest rc=0
+--selftest.json--
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "scale_rows": 9728,
+ "scale_span_max": 3,
+ "scale_bytes": {
+  "w13_sha256": "f0eec67c779ca49d60a4f62fba2da744692604b1765498a2aa0a226573e8337d",
+  "w3_sha256": "8b962b183216c88aec22d1d309fa08b13371ed8884857805f4f7a7256d73bd09",
+  "w2_sha256": "a15d223b410858da406ebb05db8a6679adc18ac727278ae1841465becdbcea95"
+ },
+ "scales_gpu": {
+  "w13": [
+   384,
+   4608,
+   160
+  ],
+  "w2": [
+   384,
+   5120,
+   72
+  ]
+ },
+ "baseline_prepare_s": 10.3,
+ "candidate_prepare_s": 4.2
+}--mem samples (first5/last5, count)--
+1798410338 MemAvailable:   122614284 kB
+1798410339 MemAvailable:   122310840 kB
+1798410340 MemAvailable:   122180068 kB
+1798410341 MemAvailable:   114912568 kB
+1798410342 MemAvailable:   114848696 kB
+...
+1798410369 MemAvailable:   106510816 kB
+1798410370 MemAvailable:   106479304 kB
+1798410371 MemAvailable:   106478956 kB
+1798410372 MemAvailable:   101885092 kB
+1798410373 MemAvailable:   101884708 kB
+36 /tmp/m215-mem.log
+++ date '+%H:%M:%S %z'
++ echo '=== ssh rc=0 end 06:26:14 +0800 ==='
+=== ssh rc=0 end 06:26:14 +0800 ===

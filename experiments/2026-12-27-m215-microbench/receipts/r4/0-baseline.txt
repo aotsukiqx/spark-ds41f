@@ -1,0 +1,114 @@
+++ date '+%Y-%m-%d %H:%M:%S %z'
++ echo '=== baseline 2026-12-28 06:24:19 +0800 (Mac time) ==='
+=== baseline 2026-12-28 06:24:19 +0800 (Mac time) ===
++ echo '--- head spark-eb1a (192.168.2.23) ---'
+--- head spark-eb1a (192.168.2.23) ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\nhostname\necho "--prod container--"\ndocker inspect spark-ds41f --format "{{.Id}} {{.State.StartedAt}} running={{.State.Running}}" 2>/dev/null || echo "NO PROD CONTAINER"\necho "--docker ps--"\ndocker ps --format "{{.ID}} {{.Names}} {{.Image}} {{.Status}}"\necho "--checkout--"\ngit -C ~/projects/spark-ds41f log --format="%H %s" -1 2>/dev/null\ngit -C ~/projects/spark-ds41f status --porcelain 2>/dev/null | wc -l\necho "--mem--"\ngrep MemAvailable /proc/meminfo\necho "--hold--"\ncat ~/spark-hold.json 2>/dev/null || echo "no hold file"\necho "--memguard--"\nsystemctl is-active spark-ds41f-memguard.service\n'
+spark-eb1a
+--prod container--
+de958e792e3bc646fe25e9ba113ac35efee2caa36290c135fdbd776873b7c694 2026-12-27T21:43:50.830091385Z running=true
+--docker ps--
+de958e792e3b spark-ds41f spark-ds41f:copy31-image-1 Up 40 minutes
+--checkout--
+66b8c5539cf9e0aff3a1624f25c83298500cd1a5 docker: take the NCCL version from the lock's tag
+0
+--mem--
+MemAvailable:   21657732 kB
+--hold--
+no hold file
+--memguard--
+active
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.20 ---'
+--- node 192.168.2.20 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.20 $'\nhostname\ndocker inspect spark-ds41f --format "{{.Id}} {{.State.StartedAt}} running={{.State.Running}}" 2>/dev/null || echo "NO PROD CONTAINER"\ndocker ps --format "{{.ID}} {{.Names}} {{.Image}} {{.Status}}"\ngit -C ~/projects/spark-ds41f log --format="%H" -1 2>/dev/null\ngit -C ~/projects/spark-ds41f status --porcelain 2>/dev/null | wc -l\ngrep MemAvailable /proc/meminfo\nsystemctl is-active spark-ds41f-memguard.service\n'
+spark-141e
+0841d44b0883736625aba4fc607377d862d338341f0cd59bf21090a0232b5fb5 2026-12-27T21:43:50.037128147Z running=true
+0841d44b0883 spark-ds41f spark-ds41f:copy31-image-1 Up 40 minutes
+0
+MemAvailable:   22710692 kB
+active
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.21 ---'
+--- node 192.168.2.21 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.21 $'\nhostname\ndocker inspect spark-ds41f --format "{{.Id}} {{.State.StartedAt}} running={{.State.Running}}" 2>/dev/null || echo "NO PROD CONTAINER"\ndocker ps --format "{{.ID}} {{.Names}} {{.Image}} {{.Status}}"\ngit -C ~/projects/spark-ds41f log --format="%H" -1 2>/dev/null\ngit -C ~/projects/spark-ds41f status --porcelain 2>/dev/null | wc -l\ngrep MemAvailable /proc/meminfo\nsystemctl is-active spark-ds41f-memguard.service\n'
+spark-a89f
+fb9d47829d0adb5fe38833ba062c26ce6667ad080392091b9b931635cb631ccb 2026-12-27T21:43:50.100575787Z running=true
+fb9d47829d0a spark-ds41f spark-ds41f:copy31-image-1 Up 40 minutes
+0
+MemAvailable:   22865212 kB
+active
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.22 ---'
+--- node 192.168.2.22 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.22 $'\nhostname\ndocker inspect spark-ds41f --format "{{.Id}} {{.State.StartedAt}} running={{.State.Running}}" 2>/dev/null || echo "NO PROD CONTAINER"\ndocker ps --format "{{.ID}} {{.Names}} {{.Image}} {{.Status}}"\ngit -C ~/projects/spark-ds41f log --format="%H" -1 2>/dev/null\ngit -C ~/projects/spark-ds41f status --porcelain 2>/dev/null | wc -l\ngrep MemAvailable /proc/meminfo\nsystemctl is-active spark-ds41f-memguard.service\n'
+spark-2fe7
+ecdeb6b756191d8a2e05269899f10ef80112dcec6971079cbfa643bb9d345e61 2026-12-27T21:43:49.95834732Z running=true
+ecdeb6b75619 spark-ds41f spark-ds41f:copy31-image-1 Up 40 minutes
+0
+MemAvailable:   22863444 kB
+active
++ echo '=== baseline extras: image id + env (head) ==='
+=== baseline extras: image id + env (head) ===
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\necho "--image id--"; docker images spark-ds41f --format "{{.Repository}}:{{.Tag}} {{.ID}} {{.CreatedAt}}"\necho "--container Image sha--"; docker inspect spark-ds41f --format "{{.Image}}"\necho "--DEV_MODE env--"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -i "DEV_MODE" || echo "DEV_MODE not set (empty)"\necho "--restart policy--"; docker inspect spark-ds41f --format "{{.HostConfig.RestartPolicy.Name}}"\n'
+--image id--
+spark-ds41f:s2-deadline-2 7f29eb3c4371 2026-12-18 09:46:46 +0800 CST
+spark-ds41f:s2-deadline-1 951876313994 2026-12-18 08:19:31 +0800 CST
+spark-ds41f:decode-d1-d2-1 8def8931b63f 2026-12-18 03:53:25 +0800 CST
+spark-ds41f:prefill-p1a-1 3c54ed611418 2026-12-17 23:58:24 +0800 CST
+spark-ds41f:copy31-image-1 b159c80f8a3a 2026-12-16 07:23:52 +0800 CST
+spark-ds41f:1201 c289f4feda3f 2026-12-01 09:26:15 +0800 CST
+spark-ds41f:sched-yield-2 c289f4feda3f 2026-12-01 09:26:15 +0800 CST
+spark-ds41f:1129 e77f2d146d5c 2026-11-29 14:41:36 +0800 CST
+spark-ds41f:onmain-c77-1 e77f2d146d5c 2026-11-29 14:41:36 +0800 CST
+--container Image sha--
+sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+--DEV_MODE env--
+DEV_MODE not set (empty)
+--restart policy--
+no
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.20 image+env ---'
+--- node 192.168.2.20 image+env ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.20 'docker images spark-ds41f --format "{{.Repository}}:{{.Tag}} {{.ID}}"; docker inspect spark-ds41f --format "{{.Image}}"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -i DEV_MODE || echo "DEV_MODE not set"'
+spark-ds41f:s2-deadline-2 7f29eb3c4371
+spark-ds41f:s2-deadline-1 951876313994
+spark-ds41f:decode-d1-d2-1 8def8931b63f
+spark-ds41f:prefill-p1a-1 3c54ed611418
+spark-ds41f:copy31-image-1 b159c80f8a3a
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+DEV_MODE not set
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.21 image+env ---'
+--- node 192.168.2.21 image+env ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.21 'docker images spark-ds41f --format "{{.Repository}}:{{.Tag}} {{.ID}}"; docker inspect spark-ds41f --format "{{.Image}}"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -i DEV_MODE || echo "DEV_MODE not set"'
+spark-ds41f:s2-deadline-2 7f29eb3c4371
+spark-ds41f:s2-deadline-1 951876313994
+spark-ds41f:decode-d1-d2-1 8def8931b63f
+spark-ds41f:prefill-p1a-1 3c54ed611418
+spark-ds41f:copy31-image-1 b159c80f8a3a
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+DEV_MODE not set
++ for N in 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- node 192.168.2.22 image+env ---'
+--- node 192.168.2.22 image+env ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.22 'docker images spark-ds41f --format "{{.Repository}}:{{.Tag}} {{.ID}}"; docker inspect spark-ds41f --format "{{.Image}}"; docker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -i DEV_MODE || echo "DEV_MODE not set"'
+spark-ds41f:s2-deadline-2 7f29eb3c4371
+spark-ds41f:s2-deadline-1 951876313994
+spark-ds41f:decode-d1-d2-1 8def8931b63f
+spark-ds41f:prefill-p1a-1 3c54ed611418
+spark-ds41f:copy31-image-1 b159c80f8a3a
+spark-ds41f:1201 c289f4feda3f
+spark-ds41f:sched-yield-2 c289f4feda3f
+spark-ds41f:1129 e77f2d146d5c
+spark-ds41f:onmain-c77-1 e77f2d146d5c
+sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+DEV_MODE not set

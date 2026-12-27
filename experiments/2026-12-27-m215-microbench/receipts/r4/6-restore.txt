@@ -1,0 +1,121 @@
+=== step6 restore start 06:27:53 +0800 ===
+hb pid 1062204
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from config/cluster.json
+plan:    4 nodes, TP4, context 1,048,576, KV 10.5 GiB, image spark-ds41f:1107
+shape:   CHANGES context
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+ERROR: this start changes the engine's context (4 nodes, TP4, context 716,800, KV 10.5 GiB -> 4 nodes, TP4, context 1,048,576, KV 10.5 GiB); pass --change-shape if that is intended
+restore rc=1
+=== restore rc=1 end 06:27:53 +0800 ===
+m215-restore2 [service] — exited — up 1m34s — persistent
+ready=true mode=persist exit=0
+WARN: spark-eb1a: serving profile recommends 7.0.0-1019-nvidia / 4096-byte pages; running '7.0.0-1027-nvidia' / 4096
+WARN: spark-141e: serving profile recommends 7.0.0-1019-nvidia / 4096-byte pages; running '7.0.0-1027-nvidia' / 4096
+WARN: spark-a89f: serving profile recommends 7.0.0-1019-nvidia / 4096-byte pages; running '7.0.0-1027-nvidia' / 4096
+WARN: spark-2fe7: serving profile recommends 7.0.0-1019-nvidia / 4096-byte pages; running '7.0.0-1027-nvidia' / 4096
+profile: config/cluster.json on spark-eb1a, spark-141e, spark-a89f, spark-2fe7
+live:    stopped: 4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1, started from config/cluster.json
+plan:    4 nodes, TP4, context 716,800, KV 10.5 GiB, image spark-ds41f:copy31-image-1
+shape:   unchanged
+start plan (fail-closed startup memory guards):
+  every node: drop clean caches and compact memory (host.defragment_before_start)
+  spark-a89f: pre-arm startup memguard, launch rank 1
+  spark-2fe7: pre-arm startup memguard, launch rank 2
+  spark-141e: pre-arm startup memguard, launch rank 3
+  spark-eb1a: pre-arm startup memguard, launch rank 0
+  wait for API/JIT readiness, then switch every node to steady memguard
+spark-eb1a: MemAvailable 116.7 GiB after the old engine stopped
+spark-141e: MemAvailable 116.8 GiB after the old engine stopped
+spark-a89f: MemAvailable 116.9 GiB after the old engine stopped
+spark-2fe7: MemAvailable 116.9 GiB after the old engine stopped
+spark-a89f: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-2fe7: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-141e: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-a89f: launched 4e419a656da5cd14b48108a865936916c6e1bc0baefd9c76dbe961e79781d1e5 (+7.0s)
+spark-2fe7: launched 0c00c8c00bf3d00710081942afa08123612d12a7a94992e8e921253f31b8b486 (+7.0s)
+spark-141e: launched 3d41a7c0c5c3001f96c1080b15b26a56cbc4c061461768d60020264ccb8de66c (+7.1s)
+spark-eb1a: startup memguard active for spark-ds41f (threshold 5 GiB, interval 0.25s, no warn line, mode prelaunch)
+spark-eb1a: launched 8b833c4d2220eaa71b584a17be84e5f7df4d9db280400f171ad551742f48577b (+7.7s)
+waiting up to 3600s for spark-eb1a API readiness
+API ready; JIT/autotuning startup has completed
+API ready at +81.9s
+spark-a89f: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-eb1a: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-2fe7: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+spark-141e: steady memguard active for spark-ds41f (threshold 3 GiB, interval 2s, no warn line, mode running)
+cluster ready; memory guards are active on all nodes (+82.3s)
+restore rc=0++ date '+%H:%M:%S %z'
++ echo '=== step6 identity verify 06:31:57 +0800 ==='
+=== step6 identity verify 06:31:57 +0800 ===
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.23 ---'
+--- 192.168.2.23 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\nhostname\ndocker ps --format "{{.Names}} {{.Image}} {{.Status}}"\ndocker inspect spark-ds41f --format "img={{.Image}} started={{.State.StartedAt}}"\ndocker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -ci "^DEV_MODE" || echo "DEV_MODE=0(unset)"\nsystemctl is-active spark-ds41f-memguard.service\ngit -C ~/nvmodels/spark-ds41f log --format=%h -1\ngit -C ~/nvmodels/spark-ds41f status --porcelain | wc -l\ngrep MemAvailable /proc/meminfo\n'
+spark-eb1a
+spark-ds41f spark-ds41f:copy31-image-1 Up About a minute
+img=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 started=2026-12-27T22:30:26.837750264Z
+0
+DEV_MODE=0(unset)
+active
+5fce41e4b
+0
+MemAvailable:   21469072 kB
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.20 ---'
+--- 192.168.2.20 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.20 $'\nhostname\ndocker ps --format "{{.Names}} {{.Image}} {{.Status}}"\ndocker inspect spark-ds41f --format "img={{.Image}} started={{.State.StartedAt}}"\ndocker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -ci "^DEV_MODE" || echo "DEV_MODE=0(unset)"\nsystemctl is-active spark-ds41f-memguard.service\ngit -C ~/nvmodels/spark-ds41f log --format=%h -1\ngit -C ~/nvmodels/spark-ds41f status --porcelain | wc -l\ngrep MemAvailable /proc/meminfo\n'
+spark-141e
+spark-ds41f spark-ds41f:copy31-image-1 Up About a minute
+img=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 started=2026-12-27T22:30:26.304815333Z
+0
+DEV_MODE=0(unset)
+active
+5fce41e4b
+0
+MemAvailable:   22584140 kB
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.21 ---'
+--- 192.168.2.21 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.21 $'\nhostname\ndocker ps --format "{{.Names}} {{.Image}} {{.Status}}"\ndocker inspect spark-ds41f --format "img={{.Image}} started={{.State.StartedAt}}"\ndocker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -ci "^DEV_MODE" || echo "DEV_MODE=0(unset)"\nsystemctl is-active spark-ds41f-memguard.service\ngit -C ~/nvmodels/spark-ds41f log --format=%h -1\ngit -C ~/nvmodels/spark-ds41f status --porcelain | wc -l\ngrep MemAvailable /proc/meminfo\n'
+spark-a89f
+spark-ds41f spark-ds41f:copy31-image-1 Up About a minute
+img=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 started=2026-12-27T22:30:26.164321661Z
+0
+DEV_MODE=0(unset)
+active
+5fce41e4b
+0
+MemAvailable:   22743544 kB
++ for N in 192.168.2.23 192.168.2.20 192.168.2.21 192.168.2.22
++ echo '--- 192.168.2.22 ---'
+--- 192.168.2.22 ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.22 $'\nhostname\ndocker ps --format "{{.Names}} {{.Image}} {{.Status}}"\ndocker inspect spark-ds41f --format "img={{.Image}} started={{.State.StartedAt}}"\ndocker inspect spark-ds41f --format "{{range .Config.Env}}{{println .}}{{end}}" | grep -ci "^DEV_MODE" || echo "DEV_MODE=0(unset)"\nsystemctl is-active spark-ds41f-memguard.service\ngit -C ~/nvmodels/spark-ds41f log --format=%h -1\ngit -C ~/nvmodels/spark-ds41f status --porcelain | wc -l\ngrep MemAvailable /proc/meminfo\n'
+spark-2fe7
+spark-ds41f spark-ds41f:copy31-image-1 Up About a minute
+img=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 started=2026-12-27T22:30:26.119669243Z
+0
+DEV_MODE=0(unset)
+active
+5fce41e4b
+0
+MemAvailable:   22710560 kB
++ echo '--- head: /tmp cleanup check ---'
+--- head: /tmp cleanup check ---
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 'ls -d /tmp/m215-ab /tmp/m215-* 2>/dev/null; docker ps -a --format "{{.Names}}" | grep m215 || echo "no m215 containers"'
+/tmp/m215-ab
+/tmp/m215-ab
+/tmp/m215-cand
+/tmp/m215-hb.pid
+/tmp/m215-mem-ab.log
+/tmp/m215-mem.log
+/tmp/m215-memsampler.pid
+/tmp/m215-restore
+/tmp/m215-st
+no m215 containers

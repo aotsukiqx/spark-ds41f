@@ -1,0 +1,38 @@
+++ date '+%H:%M:%S %z'
++ echo '=== step3 stage 06:25:21 +0800 ==='
+=== step3 stage 06:25:21 +0800 ===
++ echo --ref--
+--ref--
++ git -C /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main rev-parse spark-ds41f-1221
+2c3ad0c7faec79245115a78cc210a426408e99d1
++ git -C /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main archive spark-ds41f-1221 packages/spark_ds41
++ ls -l /tmp/m215-cand.tar
+-rw-r--r-- 1 colin wheel 10690560 Dec 28 06:25 /tmp/m215-cand.tar
++ echo '--mac script shas--'
+--mac script shas--
++ shasum -a 256 experiments/2026-12-27-m215-microbench/scripts/side_container.sh experiments/2026-12-27-m215-microbench/scripts/selftest_scales.py experiments/2026-12-27-m215-microbench/scripts/ab_interleave.py experiments/2026-12-27-m215-microbench/scripts/precheck.sh
+95ef82682395208bdc9284cb4446c6366a9edcb9070941651df233fb025b7fe9  experiments/2026-12-27-m215-microbench/scripts/side_container.sh
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  experiments/2026-12-27-m215-microbench/scripts/selftest_scales.py
+0dfc6ef67bb231d0c7a9faae482de98e96cb03eb4617e1ab3aa0f5bae69572d3  experiments/2026-12-27-m215-microbench/scripts/ab_interleave.py
+e2ca97654b5b6adccb74bc509a0bacc5b2241bd663abfeca63ab5fe7aecd5ee7  experiments/2026-12-27-m215-microbench/scripts/precheck.sh
++ scp -o ConnectTimeout=8 -o BatchMode=yes /tmp/m215-cand.tar colin@192.168.2.23:/tmp/m215-cand.tar
++ scp -o ConnectTimeout=8 -o BatchMode=yes experiments/2026-12-27-m215-microbench/scripts/side_container.sh experiments/2026-12-27-m215-microbench/scripts/selftest_scales.py experiments/2026-12-27-m215-microbench/scripts/ab_interleave.py experiments/2026-12-27-m215-microbench/scripts/precheck.sh colin@192.168.2.23:/tmp/m215-ab-staging/
+++ date '+%H:%M:%S %z'
++ echo '=== node unpack+verify 06:25:26 +0800 ==='
+=== node unpack+verify 06:25:26 +0800 ===
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\nset -e\nrm -rf /tmp/m215-ab && mkdir -p /tmp/m215-ab\ntar -xf /tmp/m215-cand.tar -C /tmp/m215-ab --strip-components=1\nmv /tmp/m215-ab-staging/*.sh /tmp/m215-ab-staging/*.py /tmp/m215-ab/\nrmdir /tmp/m215-ab-staging\ntest -f /tmp/m215-ab/spark_ds41/spark_ds41/tilelang/moe.py && echo staged-ok\nrm /tmp/m215-cand.tar\necho "--node script shas--"\ncd /tmp/m215-ab && sha256sum side_container.sh selftest_scales.py ab_interleave.py precheck.sh\necho "--tree--"\nls /tmp/m215-ab/\nls /tmp/m215-ab/spark_ds41/ | head -8\n'
+staged-ok
+--node script shas--
+95ef82682395208bdc9284cb4446c6366a9edcb9070941651df233fb025b7fe9  side_container.sh
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  selftest_scales.py
+0dfc6ef67bb231d0c7a9faae482de98e96cb03eb4617e1ab3aa0f5bae69572d3  ab_interleave.py
+e2ca97654b5b6adccb74bc509a0bacc5b2241bd663abfeca63ab5fe7aecd5ee7  precheck.sh
+--tree--
+ab_interleave.py
+precheck.sh
+selftest_scales.py
+side_container.sh
+spark_ds41
+pyproject.toml
+spark_ds41
+tests

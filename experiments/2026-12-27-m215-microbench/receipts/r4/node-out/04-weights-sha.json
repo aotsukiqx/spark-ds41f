@@ -1,0 +1,9 @@
+{
+ "w13_scale_sha256": "1cf08b107fb101118ab6b8fac1a9ae96e53287c147ecdb764aa711d3b97edf85",
+ "w2_scale_sha256": "82b4985d715d315f6ac6d472a1f44a4cfcea506ed0210e117268a5ab7372cded",
+ "w13_fp4_bytes_sha256": "237eeb8bb71b8e366a880cbbbbfa2f927a86adbeb27750c6da9012d453a228b4",
+ "w2_fp4_bytes_sha256": "f3286c123e6b8f429df36164e791e6b1ecab1c9fd458c0d2e170204a9eca1656",
+ "w13_gib": 4.22,
+ "w2_gib": 2.11,
+ "note": "UE8M0 scale = 2^(e-127); fp4 bytes random; one tensor pair shared by both plans"
+}

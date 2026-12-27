@@ -1,0 +1,70 @@
+++ date '+%H:%M:%S %z'
++ echo '=== step5 A/B start 06:26:28 +0800 ==='
+=== step5 A/B start 06:26:28 +0800 ===
++ ssh -o ConnectTimeout=8 -o BatchMode=yes colin@192.168.2.23 $'\npython3 - <<"EOF"\nimport json,datetime\np="/home/colin/spark-hold.json"\nd=json.load(open(p)); d["heartbeat"]=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); json.dump(d,open(p,"w"))\nEOF\nrm -f /tmp/m215-mem-ab.log /tmp/m215-memsampler.pid\n( while :; do echo "$(date +%s) $(grep MemAvailable /proc/meminfo)"; sleep 1; done ) > /tmp/m215-mem-ab.log 2>&1 &\necho $! > /tmp/m215-memsampler.pid\nCAND_DIR=/tmp/m215-ab/spark_ds41 M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214 bash /tmp/m215-ab/side_container.sh ab\nRC=$?\nkill "$(cat /tmp/m215-memsampler.pid)" 2>/dev/null\necho "ab rc=$RC"\necho "--out dir--"\nls -l /tmp/m215-ab/out/\nexit $RC\n'
+prod id=de958e792e3bc646fe25e9ba113ac35efee2caa36290c135fdbd776873b7c694 started=2026-12-27T21:43:50.830091385Z running=false
+2b8b2b4df1081c55f2eb68f8e014239fa9b9852604dce8ede29cb843d45ddf87
+m215-ab
+1
+    return self._lower(mod, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/pipeline.py", line 171, in CUDAPassPipelineBody
+    mod = CUDAPassPipelineBodyPrologue(mod, target)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/pipeline.py", line 134, in CUDAPassPipelineBodyPrologue
+    mod = tilelang.transform.LayoutInference()(mod)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/3rdparty/tvm/python/tvm/ir/transform.py", line 171, in __call__
+    return _ffi_transform_api.RunPass(self, mod)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+  File "<unknown>", line 0, in tvm::transform::Pass::operator()(tvm::IRModule) const
+  File "<unknown>", line 0, in tvm::transform::Pass::operator()(tvm::IRModule, tvm::transform::PassContext const&) const
+  File "<unknown>", line 0, in tvm::tirx::transform::PrimFuncPassNode::operator()(tvm::IRModule, tvm::transform::PassContext const&) const
+  File "<unknown>", line 0, in tvm::tl::LayoutInferencer::Substitute(tvm::tirx::PrimFunc)
+  File "<unknown>", line 0, in tvm::tl::BufferUseDefCollector::Run()
+  File "<unknown>", line 0, in tvm::tl::BufferUseDefCollector::RunInferStep(int, tvm::tl::InferLevel, bool, tvm::ffi::Map<tvm::tirx::Buffer, tvm::tl::Layout, void>&, tvm::ffi::Map<tvm::tirx::Buffer, tvm::tl::Layout, void> const&, std::deque<int, std::allocator<int> >&, std::vector<bool, std::allocator<bool> >&, int)
+  File "<unknown>", line 0, in tvm::tl::GemmNode::InferLayout(tvm::tl::LayoutInferArgs const&, tvm::tl::InferLevel) const
+  File "<unknown>", line 0, in TVMFFIPyCallback(void*, TVMFFIAny const*, int, TVMFFIAny*)
+  File "<unknown>", line 0, in TVMFFICyErrorSetRaisedFromPyError(_object*)
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/tileop/gemm/__init__.py", line 15, in gemm_infer_layout
+    return gemm.infer_layout(target, thread_nums)
+
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/tileop/gemm/__init__.py", line 105, in infer_layout
+    return impl_class(self).infer_layout(target, thread_nums)
+
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/op/gemm/gemm_mma_sm120.py", line 114, in infer_layout
+    layouts = super().infer_layout(target, thread_nums)
+
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/op/gemm/gemm_mma.py", line 43, in infer_layout
+    mma_emitter = self._make_mma_emitter(target, thread_nums)
+
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/op/gemm/gemm_mma_sm120.py", line 93, in _make_mma_emitter
+    return self.intrin_emitter_cls(
+
+  File "/usr/local/lib/python3.12/dist-packages/tilelang/cuda/intrinsics/macro/mma_sm120_macro_generator.py", line 379, in __init__
+    raise ValueError(
+
+ValueError: mxf8f6f4 expects a_dtype and b_dtype in ('e4m3', 'e5m2', 'e2m1') (E2M1 as float4_e2m1_unpacked shared storage), accum_dtype=float32; got a_dtype=float8_e4m3fn, b_dtype=float4_e2m1fn, accum_dtype=float32
+m215-ab
+prod id=de958e792e3bc646fe25e9ba113ac35efee2caa36290c135fdbd776873b7c694 started=2026-12-27T21:43:50.830091385Z running=false
+side container removed; node receipts in /tmp/m215-ab
+total 24
+-rw-r--r-- 1 colin colin 151 Dec 28 06:26 00-mem.json
+-rw-r--r-- 1 colin colin 316 Dec 28 06:26 01-import.json
+-rw-r--r-- 1 colin colin 224 Dec 28 06:26 02-plans.json
+-rw-r--r-- 1 colin colin 206 Dec 28 06:26 03-cand-facts.json
+-rw-r--r-- 1 colin colin 491 Dec 28 06:27 04-weights-sha.json
+-rw-r--r-- 1 colin colin 542 Dec 28 06:26 selftest.json
+ab rc=0
+--out dir--
+total 24
+-rw-r--r-- 1 colin colin 151 Dec 28 06:26 00-mem.json
+-rw-r--r-- 1 colin colin 316 Dec 28 06:26 01-import.json
+-rw-r--r-- 1 colin colin 224 Dec 28 06:26 02-plans.json
+-rw-r--r-- 1 colin colin 206 Dec 28 06:26 03-cand-facts.json
+-rw-r--r-- 1 colin colin 491 Dec 28 06:27 04-weights-sha.json
+-rw-r--r-- 1 colin colin 542 Dec 28 06:26 selftest.json
+++ date '+%H:%M:%S %z'
++ echo '=== ssh rc=0 end 06:27:32 +0800 ==='
+=== ssh rc=0 end 06:27:32 +0800 ===

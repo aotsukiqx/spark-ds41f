@@ -1,0 +1,247 @@
++ unset -v AGENT
++ unset -v ANTHROPIC_AUTH_TOKEN
++ unset -v ANTHROPIC_BASE_URL
++ unset -v ANTHROPIC_DEFAULT_OPUS_MODEL
++ unset -v ANTHROPIC_DEFAULT_SONNET_MODEL
++ unset -v AWS_PAGER
++ unset -v BAT_PAGER
++ unset -v BUN_INSTALL
++ unset -v BUN_OPTIONS
++ unset -v CARGO_TERM_PROGRESS_WHEN
++ unset -v CI
++ unset -v CLAUDECODE
++ unset -v CLOUDSDK_CORE_DISABLE_PROMPTS
++ unset -v COMMAND_MODE
++ unset -v COMPOSER_NO_INTERACTION
++ unset -v CONDA_EXE
++ unset -v CONDA_PYTHON_EXE
++ unset -v CONDA_SHLVL
++ unset -v COPYFILE_DISABLE
++ unset -v DEBIAN_FRONTEND
++ unset -v DELTA_PAGER
++ unset -v EDITOR
++ unset -v FPATH
++ unset -v GCM_INTERACTIVE
++ unset -v GH_PAGER
++ unset -v GH_PROMPT_DISABLED
++ unset -v GIT_EDITOR
++ unset -v GIT_PAGER
++ unset -v GIT_SEQUENCE_EDITOR
++ unset -v GIT_TERMINAL_PROMPT
++ unset -v GLAB_PAGER
++ unset -v GPG_TTY
++ unset -v HA_TOKEN
++ unset -v HA_URL
++ unset -v HF_ENDPOINT
++ unset -v HOME
++ unset -v HOMEBREW_CELLAR
++ unset -v HOMEBREW_PAGER
++ unset -v HOMEBREW_PREFIX
++ unset -v HOMEBREW_REPOSITORY
++ unset -v INFOPATH
++ unset -v LANG
++ unset -v LC_ALL
++ unset -v LC_COLLATE
++ unset -v LC_CTYPE
++ unset -v LC_MESSAGES
++ unset -v LC_MONETARY
++ unset -v LC_NUMERIC
++ unset -v LC_TIME
++ unset -v LESS
++ unset -v LOGNAME
++ unset -v LSCOLORS
++ unset -v LS_COLORS
++ unset -v MAMBA_EXE
++ unset -v MAMBA_ROOT_PREFIX
++ unset -v MANPAGER
++ unset -v MINERU_TOOLS_CONFIG_JSON
++ unset -v MYSQL_PAGER
++ unset -v MallocNanoZone
++ unset -v NODE_OPTIONS
++ unset -v NO_COLOR
++ unset -v OMPCODE
++ unset -v OMP_BASH_SESSION
++ unset -v ORCA_AGENT_SESSION_ID
++ unset -v ORCA_AGENT_SESSION_SPAWN_TOKEN
++ unset -v ORCA_APP_VERSION
++ unset -v ORCA_CHAT_SCRATCH_DIR
++ unset -v ORCA_CLI_BIN_DIR
++ unset -v ORCA_CLI_COMMAND
++ unset -v ORCA_ENVIRONMENT
++ unset -v ORCA_PAIRING_CODE
++ unset -v ORCA_PI_STATUS_OWNED
++ unset -v ORCA_PROVIDER_TREE
++ unset -v ORCA_REMOTE_PAIRING
++ unset -v ORCA_STRUCTURED_SESSION
++ unset -v ORCA_TERMINAL_HANDLE
++ unset -v ORCA_USER_DATA_PATH
++ unset -v ORCA_WSL_HOSTS_GATE_STATE
++ unset -v OSLogRateLimit
++ unset -v PAGER
++ unset -v PATH
++ unset -v PIP_DISABLE_PIP_VERSION_CHECK
++ unset -v PIP_NO_INPUT
++ unset -v PI_CODING_AGENT_DIR
++ unset -v PI_NO_PTY
++ unset -v PI_NO_TITLE
++ unset -v PI_SESSION_FILE
++ unset -v PI_SESSION_ID
++ unset -v PI_TOOL_CALL_ID
++ unset -v PI_TOUCH_ID
++ unset -v PI_TOUCH_SOCK
++ unset -v PI_TOUCH_SYNC
++ unset -v PNPM_DISABLE_SELF_UPDATE_CHECK
++ unset -v PNPM_UPDATE_NOTIFIER
++ unset -v PSQL_PAGER
++ unset -v PWD
++ unset -v PYTHONPATH
++ unset -v PYTHONUNBUFFERED
++ unset -v SCIVERSE_API_TOKEN
++ unset -v SHLVL
++ unset -v SSH_ASKPASS
++ unset -v SSH_AUTH_SOCK
++ unset -v SYSTEMD_PAGER
++ unset -v TERM
++ unset -v TF_INPUT
++ unset -v TF_IN_AUTOMATION
++ unset -v TMPDIR
++ unset -v USER
++ unset -v VISUAL
++ unset -v XINFERENCE_HOME
++ unset -v XPC_FLAGS
++ unset -v XPC_SERVICE_NAME
++ unset -v YARN_ENABLE_PROGRESS_BARS
++ unset -v YARN_ENABLE_TELEMETRY
++ unset -v ZSH
++ unset -v _
++ unset -v _CE_CONDA
++ unset -v _CE_M
++ unset -v _CONDA_EXE
++ unset -v _CONDA_ROOT
++ unset -v __CFBundleIdentifier
++ unset -v __CF_USER_TEXT_ENCODING
++ unset -v npm_config_audit
++ unset -v npm_config_fund
++ unset -v npm_config_progress
++ unset -v npm_config_update_notifier
++ unset -v npm_config_yes
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v BASH
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v BASHOPTS
++ export -n BASHOPTS
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v BASH_VERSINFO
++ export -n BASH_VERSINFO
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v BASH_VERSION
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v EUID
++ export -n EUID
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v GROUPS
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v HOSTNAME
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v HOSTTYPE
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v IFS
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v OLDPWD
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v OPTERR
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v OPTIND
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v OSTYPE
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v PPID
++ export -n PPID
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v PS2
++ for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
++ unset -v PS4
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v RC
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v SHELLOPTS
+export -n SHELLOPTS
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v STUBDIR
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v UID
+export -n UID
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v env
+for __pi_var in ${!A@} ${!B@} ${!C@} ${!D@} ${!E@} ${!F@} ${!G@} ${!H@} ${!I@} ${!J@} ${!K@} ${!L@} ${!M@} ${!N@} ${!O@} ${!P@} ${!Q@} ${!R@} ${!S@} ${!T@} ${!U@} ${!V@} ${!W@} ${!X@} ${!Y@} ${!Z@} ${!a@} ${!b@} ${!c@} ${!d@} ${!e@} ${!f@} ${!g@} ${!h@} ${!i@} ${!j@} ${!k@} ${!l@} ${!m@} ${!n@} ${!o@} ${!p@} ${!q@} ${!r@} ${!s@} ${!t@} ${!u@} ${!v@} ${!w@} ${!x@} ${!y@} ${!z@} ${!_@}
+unset -v t
+unset -v __pi_var
+declare -F
+read -r _ _ __pi_fn
+'[' -n '' ']'
+read -r _ _ __pi_fn
+unset -v __pi_fn
+export PATH=/tmp/m215-kitstubs.OTbL9lNZ:/usr/bin:/bin
+exec -a /opt/homebrew/bin/python3.12 -- /opt/homebrew/bin/python3.12 experiments/2026-12-27-m215-microbench/scripts/kit_check.py
+PASS kit-no-prod-container-verbs
+PASS kit-docker-form-executed
+PASS kit-docker-resource-bounds
+PASS kit-docker-create-single-line
+PASS kit-receipt-paths
+PASS kit-ab-driver-shape
+PASS kit-ab-both-orders
+PASS kit-selfcheck-form-executed
+PASS kit-readme-sections
+PASS kit-check-inputs-shape
+PASS kit-check-no-mac-gpu-claim
+PASS kit-cand-dir-consistent
+PASS kit-selftest-guard-before-tilelang
+PASS kit-driver-guard-before-tilelang
+PASS kit-selftest-reads-module-scope
+PASS kit-selftest-no-driver-attr-write
+PASS kit-selftest-checkpoint-one-source
+PASS kit-check-no-encoder-import
+PASS kit-sidecar-has-selftest-mode
+PASS kit-sidecar-ab-mode-unchanged
+PASS kit-sidecar-rejects-unknown-mode
+PASS kit-sidecar-env-crosses-docker
+PASS kit-sidecar-hub-bind
+PASS kit-synth-scales-row-guard
+PASS kit-driver-closure-toplevel
+PASS kit-precheck-is-bash
+-- baseline: 26 PASS, 0 FAIL --
+MUTATION PASS kit-no-prod-container-verbs: FAIL kit-no-prod-container-verbs
+MUTATION PASS kit-docker-form-executed: FAIL kit-docker-form-executed
+MUTATION PASS kit-mem-removed: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-mem-16g: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-cpuset-serving-cores: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-cpuset-overlap-one: FAIL kit-docker-resource-bounds
+MUTATION PASS kit-receipt-paths: FAIL kit-receipt-paths
+MUTATION PASS kit-ab-driver-shape: FAIL kit-ab-driver-shape
+MUTATION PASS kit-ab-single-order: FAIL kit-ab-both-orders
+MUTATION PASS kit-ab-same-order-twice: FAIL kit-ab-both-orders
+MUTATION PASS kit-selfcheck-form-executed: FAIL kit-selfcheck-form-executed
+MUTATION PASS kit-readme-sections: FAIL kit-readme-sections
+MUTATION PASS kit-check-inputs-shape-guard-off: FAIL kit-check-inputs-shape
+MUTATION PASS kit-check-no-mac-gpu-claim: FAIL kit-check-no-mac-gpu-claim
+MUTATION PASS kit-cand-dir-comment-only: FAIL kit-cand-dir-consistent
+MUTATION PASS kit-driver-guard-after-tilelang: FAIL kit-driver-guard-before-tilelang
+MUTATION PASS kit-selftest-guard-deleted: FAIL kit-selftest-guard-before-tilelang
+MUTATION PASS kit-check-encoder-import-added: FAIL kit-check-no-encoder-import
+MUTATION PASS kit-sidecar-selftest-cp-removed: FAIL kit-sidecar-has-selftest-mode
+MUTATION PASS kit-sidecar-ab-c-char-changed: FAIL kit-sidecar-ab-mode-unchanged
+MUTATION PASS kit-sidecar-mode-validation-removed: FAIL kit-sidecar-rejects-unknown-mode
+MUTATION PASS kit-sidecar-env-renamed-to-disabled: FAIL kit-sidecar-env-crosses-docker
+MUTATION PASS kit-sidecar-env-deleted: FAIL kit-sidecar-env-crosses-docker
+MUTATION PASS kit-sidecar-hub-bind-rw: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-duplicated: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-wrong-source: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-sidecar-hub-bind-selftest-only: FAIL kit-sidecar-hub-bind
+MUTATION PASS kit-synth-guard-back-to-any: FAIL kit-synth-scales-row-guard
+MUTATION PASS kit-synth-guard-max-collapse: FAIL kit-synth-scales-row-guard
+MUTATION PASS kit-synth-guard-deleted: FAIL kit-synth-scales-row-guard
+MUTATION PASS kit-k6-row1-broken: FAIL kit-driver-closure-toplevel
+MUTATION PASS kit-k6-row3-only-torch: FAIL kit-driver-closure-toplevel
+MUTATION PASS kit-scope-read-scale-bytes-into-main: FAIL kit-selftest-reads-module-scope
+MUTATION PASS kit-selftest-driver-attr-write-added: FAIL kit-selftest-no-driver-attr-write
+-- total: 0 problems --
