@@ -1,15 +1,28 @@
 #!/usr/bin/env python3
 """Offline checker for the item-160 microbench kit (experiments/2026-12-27-m215-microbench).
 
-Executing pins -- every pin runs the line/block it names, on a throwaway repo,
+Pins -- the executing ones run the line/block they name, on a throwaway repo,
 under ssh/scp/sftp/rsync stubs first on PATH (exit 97; the run must leave the
-stub log at 0 lines, proven from a Python subprocess):
+stub log at 0 lines, proven from a Python subprocess); the parsing pins read
+values straight out of the named line/loop:
 
 - kit-docker-form: side_container.sh's create/cp/start/wait/logs/cp/rm sequence is
   executed under a docker stub whose commands are simulated on a state object;
   the stub records every docker invocation and the pin asserts: no
-  start/kill/rm of spark-ds41f, --gpus/--cpuset-cpus=0-4,10-14/--memory=8g
-  present on create, the script's own rm targets $NAME only.
+  start/kill/rm of spark-ds41f, --gpus/--entrypoint bash present on create
+  (the resource VALUES are kit-docker-resource-bounds' job), the script's own
+  rm targets $NAME only.
+- kit-docker-resource-bounds: the docker create logical line parses to
+  --memory=<N>g with N <= 8 and a --cpuset-cpus set (ranges expanded to
+  integers, so 0-4,10-14 == 0,1,2,3,4,10,11,12,13,14) whose intersection with
+  the serving cores {5..9, 15..19} is empty.
+- kit-docker-create-single-line: exactly one `docker create` logical line
+  (backslash continuations joined) and every --gpus/--cpuset-cpus/--memory
+  occurrence in the script lives on it -- nothing to delete outside the
+  parsed line.
+- kit-ab-both-orders: the timing loop's `for order in (...)` tuple is exactly
+  ("AB", "BA") and the loop body still picks the sequence by
+  `if order == "AB" else` (order effect is a paired statistic).
 - kit-no-prod-container-verbs: greps the script for production container verbs.
 - kit-receipt-paths: every written path literal in side_container.sh and
   ab_interleave.py is /tmp/m215-*, $PROBE_OUT (=/probe/out), $OUT or a bare
@@ -22,12 +35,18 @@ stub log at 0 lines, proven from a Python subprocess):
   /health failing -> exit 3. (Its assertions are executable, so a broken
   precheck fails the kit checker rather than a window.)
 
-No argument: pins + built-in mutations (each bites exactly its own pin).
-argv[1]: the mutated copy of a file, sitting next to the original.
+No argument: pins + built-in mutations (12, each biting exactly its target pin
+via the BITES map -- the two new parse pins are proven by the value mutations
+they own; kit-docker-create-single-line guards the moved-flag shape).
+argv[1]: path to a mutated copy of one kit file (side_container.sh,
+ab_interleave.py, precheck.sh or README.md, recognised by content): the copy
+is checked in place of its original, in memory -- no kit file is touched;
+rc=1 iff some pin FAILs.
 """
 from __future__ import annotations
 
 import ast
+import difflib
 import os
 import re
 import shutil
@@ -44,15 +63,17 @@ PROD_NAME = "spark-ds41f"
 NAME = "m215-ab"
 
 
-def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]:
+def check(skip_exec: frozenset[str] = frozenset(),
+          overrides: dict[str, str] | None = None) -> list[tuple[str, str, str]]:
     results: list[tuple[str, str, str]] = []
 
     def pin(name: str, ok: bool, detail: str = "") -> None:
         results.append((name, "PASS" if ok else "FAIL", detail))
 
-    script = (HERE / "side_container.sh").read_text(encoding="utf-8")
-    driver = (HERE / "ab_interleave.py").read_text(encoding="utf-8")
-    readme = (KIT / "README.md").read_text(encoding="utf-8")
+    ov = overrides or {}
+    script = ov.get("side_container.sh", (HERE / "side_container.sh").read_text(encoding="utf-8"))
+    driver = ov.get("ab_interleave.py", (HERE / "ab_interleave.py").read_text(encoding="utf-8"))
+    readme = ov.get("README.md", (KIT / "README.md").read_text(encoding="utf-8"))
 
     # ---- kit-no-prod-container-verbs ----
     prod_verbs = []
@@ -104,7 +125,7 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
         (stub / "docker").chmod(0o755)
         return stub
 
-    def run_side_container(stub: Path) -> tuple[subprocess.CompletedProcess, dict]:
+    def run_side_container(stub: Path, script_path: Path) -> tuple[subprocess.CompletedProcess, dict]:
         (stub / "state.json").write_text("{}", encoding="utf-8")
         (stub / "docker-calls.log").write_text("", encoding="utf-8")
         staging = stub / "staging" / "m215-cand" / "spark_ds41" / "tilelang"
@@ -116,7 +137,7 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
                "OUT": str(stub / "out"),
                "NAME": NAME,
                "PAIRS": "2"}
-        r = subprocess.run(["bash", str(HERE / "side_container.sh")],
+        r = subprocess.run(["bash", str(script_path)],
                            env=env, capture_output=True, text=True, timeout=120)
         state = json_load(stub / "state.json")
         return r, state
@@ -130,9 +151,20 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
             return {}
 
     def docker_form() -> tuple[bool, str]:
+        script_path = HERE / "side_container.sh"
+        override_dir: Path | None = None
+        if "side_container.sh" in ov:
+            override_dir = Path(tempfile.mkdtemp(prefix="m215-scov-"))
+            script_path = override_dir / "side_container.sh"
+            script_path.write_text(ov["side_container.sh"], encoding="utf-8")
+            # the copy's $HERE must hold the kit's driver (the script copies it
+            # into the container); the mutation never touches the driver, so
+            # serving the ORIGINAL ab_interleave.py keeps the exec pin's
+            # verdict about side_container.sh alone
+            shutil.copy2(HERE / "ab_interleave.py", override_dir / "ab_interleave.py")
         stub = make_stub_dir()
         try:
-            r, state = run_side_container(stub)
+            r, state = run_side_container(stub, script_path)
             calls = (stub / "docker-calls.log").read_text().splitlines()
             creates = [c for c in calls if c.startswith("create")]
             starts = [c for c in calls if c.startswith("start")]
@@ -150,8 +182,9 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
                    for c in calls if c.startswith(("rm", "start", "kill"))):
                 bad.append("a prod verb reached docker")
             create_str = " ".join(creates)
-            for need in ("--gpus all", "--cpuset-cpus=0-4,10-14", "--memory=8g",
-                         "--entrypoint bash", "python3.12"):
+            # the resource VALUES are kit-docker-resource-bounds' job; this pin
+            # guards the executed FORM only
+            for need in ("--gpus all", "--entrypoint bash", "python3.12"):
                 if need not in create_str:
                     bad.append(f"create lacks {need}")
             cps = " ".join(" ".join(c) for c in state.get("cps", []))
@@ -160,11 +193,76 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
             return (not bad), "; ".join(bad[:4])
         finally:
             shutil.rmtree(stub, ignore_errors=True)
+            if override_dir is not None:
+                shutil.rmtree(override_dir, ignore_errors=True)
     if "kit-docker-form-executed" in skip_exec:
         pin("kit-docker-form-executed", True, "not exercised (not this mutation's target)")
     else:
         ok, detail = docker_form()
         pin("kit-docker-form-executed", ok, detail)
+
+    # ---- kit-docker-resource-bounds + kit-docker-create-single-line ----
+    def logical_lines(text: str) -> list[str]:
+        lines: list[str] = []
+        acc = ""
+        for raw in text.splitlines():
+            s = raw.strip()
+            if not s or s.startswith("#"):
+                continue
+            if s.endswith("\\"):
+                acc += s[:-1].rstrip() + " "
+                continue
+            lines.append((acc + s).strip())
+            acc = ""
+        if acc:
+            lines.append(acc.rstrip())
+        return lines
+
+    def parse_cpuset(spec: str) -> set[int]:
+        cores: set[int] = set()
+        for part in spec.split(","):
+            if "-" in part:
+                lo, hi = part.split("-", 1)
+                cores.update(range(int(lo), int(hi) + 1))
+            else:
+                cores.add(int(part))
+        return cores
+
+    serving_cores = set(range(5, 10)) | set(range(15, 20))
+    creates = [l for l in logical_lines(script) if l.startswith("docker create")]
+    bounds: list[str] = []
+    single: list[str] = []
+    if len(creates) != 1:
+        bounds.append(f"{len(creates)} 'docker create' logical lines, want 1")
+        single.append(f"{len(creates)} 'docker create' logical lines, want 1")
+    else:
+        create_line = creates[0]
+        m_mem = re.search(r"--memory=(\d+)g\b", create_line)
+        m_cpu = re.search(r"--cpuset-cpus=([0-9,-]+)", create_line)
+        if m_mem is None:
+            bounds.append("create line parses no --memory=<N>g")
+        elif int(m_mem.group(1)) > 8:
+            bounds.append(f"--memory={m_mem.group(1)}g above the 8g cap")
+        if m_cpu is None:
+            bounds.append("create line parses no --cpuset-cpus=<set>")
+        else:
+            overlap = sorted(parse_cpuset(m_cpu.group(1)) & serving_cores)
+            if overlap:
+                bounds.append(f"cpuset {m_cpu.group(1)} overlaps serving cores (e.g. {overlap[0]})")
+        body = "\n".join(l for l in script.splitlines()
+                         if l.strip() and not l.strip().startswith("#"))
+        for flag in ("--gpus", "--cpuset-cpus=", "--memory="):
+            if body.count(flag) != create_line.count(flag):
+                single.append(f"{flag}: {body.count(flag)}x in the script "
+                              f"but {create_line.count(flag)}x on the create logical line")
+    if "kit-docker-resource-bounds" in skip_exec:
+        pin("kit-docker-resource-bounds", True, "not exercised (not this mutation's target)")
+    else:
+        pin("kit-docker-resource-bounds", not bounds, "; ".join(bounds[:2]))
+    if "kit-docker-create-single-line" in skip_exec:
+        pin("kit-docker-create-single-line", True, "not exercised (not this mutation's target)")
+    else:
+        pin("kit-docker-create-single-line", not single, "; ".join(single[:2]))
 
     # ---- kit-receipt-paths ----
     offenders = []
@@ -185,7 +283,9 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
     src_consts = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)]
     if "MS = (1, 2, 4, 8, 15, 16, 32)" not in driver:
         bad.append("MS ladder missing")
-    if "for pair_idx in range(args.pairs)" not in driver or 'for order in ("AB", "BA")' not in driver:
+    order_loops = [n for n in ast.walk(tree) if isinstance(n, ast.For)
+                   and isinstance(n.target, ast.Name) and n.target.id == "order"]
+    if "for pair_idx in range(args.pairs)" not in driver or not order_loops:
         bad.append("interleave loop shape missing")
     if "torch.multinomial" not in driver:
         bad.append("routing is not the histogram population (multinomial)")
@@ -199,9 +299,39 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
         bad.append("candidate 1-bit arm assertion missing")
     pin("kit-ab-driver-shape", not bad, "; ".join(bad[:3]))
 
+    # ---- kit-ab-both-orders: the timing loop carries exactly both orders ----
+    orders: list[str] = []
+    if len(order_loops) != 1:
+        orders.append(f"{len(order_loops)} 'for order' loops, want 1")
+    else:
+        loop = order_loops[0]
+        elts = list(loop.iter.elts) if isinstance(loop.iter, ast.Tuple) else []
+        names = [e.value for e in elts
+                 if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+        if len(elts) != 2 or len(names) != 2 or sorted(names) != ["AB", "BA"]:
+            orders.append(f"order tuple is {names!r}, want exactly ('AB', 'BA')")
+        holder = ast.Module(body=loop.body, type_ignores=[])
+        by_order = [n for n in ast.walk(holder) if isinstance(n, ast.IfExp)
+                    and isinstance(n.test, ast.Compare)
+                    and isinstance(n.test.left, ast.Name) and n.test.left.id == "order"
+                    and any(isinstance(o, ast.Eq) for o in n.test.ops)
+                    and len(n.test.comparators) == 1
+                    and isinstance(n.test.comparators[0], ast.Constant)
+                    and n.test.comparators[0].value == "AB"]
+        if not by_order:
+            orders.append("loop body no longer branches on if order == 'AB' else")
+    pin("kit-ab-both-orders", not orders, "; ".join(orders[:2]))
+
     # ---- kit-selfcheck-form: run scripts/precheck.sh under a python3 stub ----
     pre = HERE / "precheck.sh"
+    pre_tmp: Path | None = None
+    if "precheck.sh" in ov:
+        pre_tmp = Path(tempfile.mkdtemp(prefix="m215-preov-")) / "precheck.sh"
+        pre_tmp.write_text(ov["precheck.sh"], encoding="utf-8")
+        pre = pre_tmp
     if not pre.is_file():
+        if pre_tmp is not None:
+            shutil.rmtree(pre_tmp.parent, ignore_errors=True)
         pin("kit-selfcheck-form-executed", False, "scripts/precheck.sh missing")
     else:
         stub = Path(tempfile.mkdtemp(prefix="m215-pre-"))
@@ -230,6 +360,8 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
                 notes.append(f"mode={mode}: rc={r.returncode} want {want_rc} "
                              f"({(r.stdout + r.stderr).strip()[:80]})")
         shutil.rmtree(stub, ignore_errors=True)
+        if pre_tmp is not None:
+            shutil.rmtree(pre_tmp.parent, ignore_errors=True)
         pin("kit-selfcheck-form-executed", not notes, "; ".join(notes))
 
     # ---- README shape ----
@@ -240,22 +372,45 @@ def check(skip_exec: frozenset[str] = frozenset()) -> list[tuple[str, str, str]]
     return results
 
 
+def match_original(copy_text: str) -> str | None:
+    """Which kit file does an argv[1] mutated copy replace? Nearest content wins."""
+    best: str | None = None
+    best_r = 0.0
+    for fname, path in (("side_container.sh", HERE / "side_container.sh"),
+                        ("ab_interleave.py", HERE / "ab_interleave.py"),
+                        ("precheck.sh", HERE / "precheck.sh"),
+                        ("README.md", KIT / "README.md")):
+        r = difflib.SequenceMatcher(None, copy_text,
+                                    path.read_text(encoding="utf-8")).ratio()
+        if r > best_r:
+            best, best_r = fname, r
+    return best if best is not None and best_r > 0.5 else None
+
+
 def main() -> int:
     arg = sys.argv[1] if len(sys.argv) > 1 else None
+    if arg:
+        text = Path(arg).read_text(encoding="utf-8")
+        target = match_original(text)
+        if target is None:
+            print(f"FAIL argv[1] {arg}: copy resembles no kit file")
+            return 2
+        results = check(overrides={target: text})
+        problems = 0
+        for name, status, detail in results:
+            print(f"{status} {name}" + (f" ({detail})" if status == "FAIL" else ""))
+            if status == "FAIL":
+                problems += 1
+        return 1 if problems else 0
     results = check()
     problems = 0
     for name, status, detail in results:
         print(f"{status} {name}" + (f" ({detail})" if status == "FAIL" else ""))
         if status == "FAIL":
             problems += 1
-    if arg:
-        return 1 if problems else 0
     print(f"-- baseline: {len(results) - problems} PASS, {problems} FAIL --")
-    for name, status, detail in results:
-        if status != "PASS":
-            continue
-        mutated = run_mutation(name)
-        died, line = mutated
+    for name in MUTATIONS:
+        died, line = run_mutation(name)
         print(f"MUTATION {'PASS' if died else 'FAIL'} {name}: {line}")
         if not died:
             problems += 1
@@ -266,19 +421,35 @@ def main() -> int:
 MUTATIONS = {
     "kit-no-prod-container-verbs": ("prod_identity\nmkdir -p \"$OUT\"",
                                     "prod_identity\ndocker kill spark-ds41f || true\nmkdir -p \"$OUT\""),
-    "kit-docker-form-executed": ("--cpuset-cpus=0-4,10-14", "--cpuset-cpus=0-7"),
+    "kit-docker-form-executed": ("--entrypoint bash", ""),
+    "kit-mem-removed": (" --memory=8g \\", " \\"),
+    "kit-mem-16g": ("--memory=8g", "--memory=16g"),
+    "kit-cpuset-serving-cores": ("--cpuset-cpus=0-4,10-14", "--cpuset-cpus=5-9,15-19"),
+    "kit-cpuset-overlap-one": ("--cpuset-cpus=0-4,10-14", "--cpuset-cpus=0-4,10-14,19"),
     "kit-receipt-paths": ('OUT="${OUT:-/tmp/m215-ab}"', 'OUT="${OUT:-~/m215-ab}"'),
     "kit-ab-driver-shape": ("MS = (1, 2, 4, 8, 15, 16, 32)", "MS = (1, 2, 4, 8, 15, 16)"),
+    "kit-ab-single-order": ('for order in ("AB", "BA"):', 'for order in ("AB",):'),
+    "kit-ab-same-order-twice": ('for order in ("AB", "BA"):', 'for order in ("AB", "AB"):'),
     "kit-selfcheck-form-executed": ('[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 3; }',
                                     '[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 0; }'),
     "kit-readme-sections": ("## 3. 逐位门设计", "## 3. （删除）"),
+}
+
+# which pin each built-in mutation must bite, exactly (default: its own name)
+BITES = {
+    "kit-mem-removed": "kit-docker-resource-bounds",
+    "kit-mem-16g": "kit-docker-resource-bounds",
+    "kit-cpuset-serving-cores": "kit-docker-resource-bounds",
+    "kit-cpuset-overlap-one": "kit-docker-resource-bounds",
+    "kit-ab-single-order": "kit-ab-both-orders",
+    "kit-ab-same-order-twice": "kit-ab-both-orders",
 }
 
 
 def run_mutation(name: str) -> tuple[bool, str]:
     entry = MUTATIONS[name]
     target = HERE / "side_container.sh"
-    if name == "kit-ab-driver-shape":
+    if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice"):
         target = HERE / "ab_interleave.py"
     elif name == "kit-readme-sections":
         target = KIT / "README.md"
@@ -291,7 +462,7 @@ def run_mutation(name: str) -> tuple[bool, str]:
     side = target.with_name(f"{target.stem}.{name}.mutation-copy{target.suffix}")
     side.write_text(original.replace(old, new), encoding="utf-8")
     try:
-        if name == "kit-ab-driver-shape":
+        if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
@@ -302,7 +473,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
         else:
             got = check_with_override(name, side)
         fails = [r for r in got if r[1] == "FAIL"]
-        died = len(fails) == 1 and fails[0][0] == name
+        expected = BITES.get(name, name)
+        died = len(fails) == 1 and fails[0][0] == expected
         line = f"FAIL {fails[0][0]}" if fails else "FAIL <nothing>"
         return died, line
     finally:
@@ -321,8 +493,12 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
     saved[name] = real.read_bytes()
     real.write_bytes(side.read_bytes())
     try:
-        return check(frozenset() if name == "kit-docker-form-executed"
-                     else frozenset({"kit-docker-form-executed"}))
+        # the exec pin sees the hosted copy only when it runs, so for its own
+        # mutation nothing is skipped; for the others it is skipped because the
+        # exec run would double-bite (e.g. the injected prod verb also reaches
+        # the stub) -- its own mutation proves it instead
+        skip = set() if name == "kit-docker-form-executed" else {"kit-docker-form-executed"}
+        return check(frozenset(skip))
     finally:
         real.write_bytes(saved[name])
         del saved[name]
