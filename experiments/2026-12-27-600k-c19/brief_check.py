@@ -16,6 +16,13 @@ Return-round r7 (2026-12-27, seven blocker defects, see receipts/writeback/): ev
 defect carried by the delivered brief now has an EXECUTING pin -- the pin must run the
 line (or its extracted block) and read the result, not merely assert a substring.
 
+Writeback r1 (2026-12-27, item 169): the seven A''-window temporary corrections are
+landed in the brief; six N11 pins carry them -- the 4.0 clean-repo gate EXECUTED under
+an ssh stub over 0/1/3 untracked inputs, the parked/shasum/unpark/manifest/pull/rm
+ordering, the running+waiting saturation gate EXECUTED against three metric fixtures
+(HELP lines included, so the line-anchored awk is load-bearing), the five scripts
+byte-identical to parked-scripts, the three head markers, truncated=true.
+
 usage: brief_check.py [PATH]
 
 PATH defaults to this file's sibling window-brief.md. A mutation run passes a mutated
@@ -31,6 +38,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,7 +47,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NESTED = os.environ.get("BRIEF_CHECK_NESTED") == "1"
 
-SH_BLOCKS_REQUIRED = 20  # the brief's ```sh blocks (the delivered count; a dropped block fails)
+SH_BLOCKS_REQUIRED = 25  # the writeback-r1 delivered count (23 + 4.0 + the 7.0 split); a dropped block fails
 
 # the D1 forwarding form: every RH block opener starts with this node-side assignment
 # (the node's $HOME expands); the 1.3b variant appends WINDOW_SHA=$WINDOW_SHA after it
@@ -522,6 +530,198 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     pin("d9-sanity-input-shape", d9_ok,
         (d9_rows + "; " if d9_rows else "") + (d9_note or "the brief's own 4.2b lines, executed: rows match the gate's JSON form"))
 
+    # ---- N11 (item 169 writeback r1): the seven A''-window corrections, executing pins ----
+    wl = brief.splitlines()
+
+    # N11-clean: EXECUTE the 4.0 gate block verbatim, under an ssh stub, over three
+    # repo states (0/1/3 untracked files in a throwaway ~/nvmodels/spark-ds41f):
+    # 0 passes, 1 and 3 abort rc 3 with the brief's-own-receipts message, and the
+    # stub is never called.
+    f40 = next((k for k, l in enumerate(wl) if l.strip() == "```sh"
+                and k + 1 < len(wl) and wl[k + 1].startswith("ssh sparkeb1a 'bash -s'")
+                and "4-0-park.txt" in wl[k + 1]), None)
+    clean_bad = "4.0 gate block not located"
+    if f40 is not None:
+        body40 = []
+        for l2 in wl[f40 + 2:]:
+            if l2.strip() == "EOF":
+                break
+            body40.append(l2)
+        stub = Path(tempfile.mkdtemp(prefix="n11-clean-"))
+        (stub / "ssh").write_text('#!/bin/sh\necho "SSH-BLOCKED $*" >> ' + str(stub / "log") + "\nexit 97\n")
+        (stub / "ssh").chmod(0o755)
+        repo = stub / "nvmodels" / "spark-ds41f"
+        repo.mkdir(parents=True)
+        def _git(*a: str) -> None:
+            subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True)
+        _git("init", "-q")
+        _git("config", "user.email", "check@example.invalid")
+        _git("config", "user.name", "checker")
+        (repo / "README").write_text("tracked\n", encoding="utf-8")
+        _git("add", "README")
+        _git("commit", "-q", "-m", "base")
+        notes = []
+        for n, names in ((0, []), (1, ["stray-0"]),
+                         (3, ["hold.py", "nodes-head.txt", "prod-sha.txt"])):
+            for nm in names:
+                (repo / nm).write_text("untracked\n", encoding="utf-8")
+            env = {**os.environ, "HOME": str(stub), "PATH": f"{stub}:{os.environ.get('PATH', '')}"}
+            rr = subprocess.run(["bash", "-c", "\n".join(body40) + "\n"], env=env,
+                                capture_output=True, text=True)
+            calls = (stub / "log").read_text().splitlines() if (stub / "log").exists() else []
+            if calls:
+                notes.append(f"n={n}: ssh stub called {len(calls)}x")
+            (stub / "log").unlink(missing_ok=True)
+            if rr.returncode != (0 if n == 0 else 3):
+                notes.append(f"n={n}: rc={rr.returncode}")
+            if ("untracked_all=0" in rr.stdout) != (n == 0):
+                notes.append(f"n={n}: untracked_all line wrong ({rr.stdout.strip()[:40]!r})")
+            if ("任务书自己的回执挡住了启动" in rr.stdout) != (n > 0):
+                notes.append(f"n={n}: gate message wrong")
+            for nm in names:
+                (repo / nm).unlink()
+        clean_bad = "; ".join(notes)
+        shutil.rmtree(stub, ignore_errors=True)
+    pin("n11-clean-gate-executed", clean_bad == "", clean_bad)
+
+    # N11-park-order: parked shasum < unpark mv < node manifest < pull scp < mac-side
+    # manifest compare < node rm. Unpark sits between the parked verification and the
+    # pull (DEVIATION constraint 4, the order the A'' receipts prove); the rm comes last.
+    unpark = [i for i, l in enumerate(wl) if "mv ~/spark-167-parked/" in l]
+    pver = [i for i, l in enumerate(wl) if "shasum -a 256 ~/spark-167-parked/" in l]
+    manifest = [i for i, l in enumerate(wl) if "xargs sha256sum | sha256sum" in l]
+    pull_l = [i for i, l in enumerate(wl) if "scp -r -q sparkeb1a:nvmodels" in l]
+    macv = [i for i, l in enumerate(wl) if "MAC_MANIFEST=$(cd" in l]
+    prm = [i for i, l in enumerate(wl) if "rm -rf" in l and "receipts/head" in l
+           and "~/spark-167-parked" in l and not l.strip().startswith("#") and "`" not in l]
+    order_ok = (len(unpark) == 1 and len(pver) == 1 and len(manifest) == 1
+                and len(pull_l) == 1 and len(macv) == 1 and len(prm) == 1
+                and pver[0] < unpark[0] < manifest[0] < pull_l[0] < macv[0] < prm[0])
+    pin("n11-park-unpark-order", order_ok,
+        f"shasum{pver} unpark{unpark} manifest{manifest} pull{pull_l} mac-verify{macv} rm{prm}")
+
+    # N11-sat: EXECUTE the 5.6 saturation poll lines verbatim against three metric
+    # fixtures. The fixtures carry HELP/TYPE lines, so a non-line-anchored awk picks
+    # them up and the gate goes NOSAT: (1,18) and (19,0) must SAT, (1,5) must not.
+    f56 = next((k for k, l in enumerate(wl) if l.strip() == "```sh"
+                and k + 1 < len(wl) and "5-6-queue.txt" in wl[k + 1]), None)
+    sat_bad = "5.6 block not located"
+    if f56 is not None:
+        body56 = []
+        for l2 in wl[f56 + 2:]:
+            if l2.strip() == "EOF":
+                break
+            body56.append(l2)
+        run_l = next((l for l in body56 if l.strip().startswith("RUN=$(curl")), None)
+        wait_l = next((l for l in body56 if l.strip().startswith("WAIT=$(curl")), None)
+        total_l = next((l for l in body56 if l.strip().startswith("TOTAL=$(python3")), None)
+        if_l = next((l for l in body56 if l.strip().startswith('if [ "$TOTAL" -ge 19 ]')), None)
+        if not (run_l and wait_l and total_l and if_l):
+            sat_bad = "saturation poll lines not found in the 5.6 block"
+        elif "$1 ~ /^vllm:num_requests_running\\{/ {print $NF}" not in run_l:
+            sat_bad = "RUN awk is not line-anchored ($1 ~ /^vllm:...{/)"
+        else:
+            stub = Path(tempfile.mkdtemp(prefix="n11-sat-"))
+            (stub / "curl").write_text("#!/bin/sh\ncat " + str(stub / "metrics.txt") + "\n")
+            (stub / "curl").chmod(0o755)
+            script = "\n".join(l.strip() for l in (run_l, wait_l, total_l)) + "\n" \
+                + 'if [ "$TOTAL" -ge 19 ] 2>/dev/null; then echo "SAT"; else echo "NOSAT"; fi\n'
+            notes = []
+            for r, w, want in ((1, 18, "SAT"), (1, 5, "NOSAT"), (19, 0, "SAT")):
+                (stub / "metrics.txt").write_text(
+                    "# HELP vllm:num_requests_running Number of running batches.\n"
+                    "# TYPE vllm:num_requests_running gauge\n"
+                    f'vllm:num_requests_running{{model_name="d"}} {r}.0\n'
+                    "# HELP vllm:num_requests_waiting Number of waiting batches.\n"
+                    "# TYPE vllm:num_requests_waiting gauge\n"
+                    f'vllm:num_requests_waiting{{model_name="d"}} {w}.0\n', encoding="utf-8")
+                env = {**os.environ, "PATH": f"{stub}:{os.environ.get('PATH', '')}"}
+                rr = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+                got = rr.stdout.strip()
+                if got != want:
+                    notes.append(f"({r},{w}): got {got!r} want {want} (rc={rr.returncode})")
+            sat_bad = "; ".join(notes)
+            shutil.rmtree(stub, ignore_errors=True)
+    pin("n11-sat-running-plus-waiting", sat_bad == "", sat_bad)
+
+    # N11-scripts: the five measurement scripts in scripts/ are byte-identical to the
+    # parked copies the A'' window actually ran (DEVIATION-attempt2 section 1.5). The
+    # parked dir and the five names are read out of the brief's byte-source sentence,
+    # so a redirected sentence or a one-byte script edit bites here.
+    parked = re.findall(r"_receipts/[\w-]+/local/parked-scripts", brief)
+    src_line = next((l for l in wl if "parked-scripts" in l and "cmp" in l and "{" in l), "")
+    m_names = re.search(r"\{([^{}]+)\}", src_line)
+    wanted = ["c19_step.py", "memprobe_600k_x19.py", "prefill32k.py", "probe_600k.py", "queue20.py"]
+    cmp_bad = []
+    if len(parked) != 1 or not m_names:
+        cmp_bad.append(f"byte-source sentence not located (parked mentions {len(parked)})")
+    else:
+        names = [n2.strip() for n2 in m_names.group(1).split(",")]
+        root = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f") / parked[0]
+        if sorted(names) != wanted:
+            cmp_bad.append(f"enumerated {sorted(names)} != {wanted}")
+        else:
+            for n2 in names:
+                a, b = HERE / "scripts" / n2, root / n2
+                if not a.is_file() or not b.is_file():
+                    cmp_bad.append(f"{n2}: missing (repo={a.is_file()} parked={b.is_file()})")
+                elif a.read_bytes() != b.read_bytes():
+                    cmp_bad.append(f"{n2}: repo copy differs from parked copy")
+    pin("n11-scripts-byte-identical", not cmp_bad, "; ".join(cmp_bad[:3]))
+
+    # N11-markers: the parked reference bytes (what the window actually ran) must parse
+    # and carry the per-run/per-stream head markers; repo copies inherit marker presence
+    # through N11-scripts' byte identity, so a marker deleted from one side bites
+    # exactly one pin. The parked path is the ledger's own location (independent of the
+    # scripts pin's sentence lookup), and the brief must enumerate the three scripts.
+    mark_seg = next((l for l in wl if "N11-markers" in l), "")
+    mark_names: set[str] = set()
+    if "钉在" in mark_seg and "N11-markers" in mark_seg:
+        span = mark_seg[mark_seg.find("钉在"):mark_seg.find("N11-markers")]
+        mark_names = set(re.findall(r"[A-Za-z_0-9]+\.py", span))
+    need = {"probe_600k.py", "prefill32k.py", "memprobe_600k_x19.py"}
+    mk_bad = []
+    if mark_names != need:
+        mk_bad.append(f"marker enumeration {sorted(mark_names)} != {sorted(need)}")
+    else:
+        import ast as _ast
+        root = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/parked-scripts")
+        for n2 in sorted(need):
+            if not (root / n2).is_file():
+                mk_bad.append(f"{n2}: parked reference missing")
+                continue
+            src = (root / n2).read_text(encoding="utf-8")
+            try:
+                tree = _ast.parse(src)
+            except SyntaxError as e:
+                mk_bad.append(f"{n2}: parked reference does not parse (line {e.lineno})")
+                continue
+            has_mark = False
+            for node in _ast.walk(tree):
+                if not isinstance(node, _ast.JoinedStr):
+                    continue
+                seg = _ast.get_source_segment(src, node) or ""
+                if "time.time_ns()" in seg or "_RUN_MARK" in seg:
+                    has_mark = True
+                    break
+            if not has_mark:
+                mk_bad.append(f"{n2}: parked reference carries no f-string head marker")
+            if n2 == "memprobe_600k_x19.py" and not re.search(r"_RUN_MARK = time\.time_ns\(\)", src):
+                mk_bad.append("memprobe: module-level _RUN_MARK = time.time_ns() missing")
+    pin("n11-markers-head-marks", not mk_bad, "; ".join(mk_bad[:3]))
+
+    # N11-truncated: the 5.2 expectation states truncated=true (max_tokens=1 semantics,
+    # DEVIATION section 1.6), the probe computes truncated = finish == "length" and
+    # writes the key, and the brief's printer reads it back.
+    trunc_true = brief.count("`truncated=true`")
+    trunc_false = brief.count("`truncated=false`")
+    probe_src = (HERE / "scripts" / "probe_600k.py").read_text(encoding="utf-8")
+    sem_ok = ('truncated = finish == "length"' in probe_src
+              and '"truncated": truncated' in probe_src)
+    printer_ok = 'd.get("truncated")' in brief
+    pin("n11-truncated-true", trunc_true == 1 and trunc_false == 0 and sem_ok and printer_ok,
+        f"true={trunc_true} false={trunc_false} probe-semantics={sem_ok} printer-reads={printer_ok}")
+
     # ---- the 20th-request queue probe (the capacity account's open question) ----
     pin("brief-queue-probe-present", "### 5.6 排队行为" in brief and "queue20.py" in brief,
         "the 5.6 section and its script must exist")
@@ -665,8 +865,9 @@ MUTATIONS = {
                            "任一节点任一次采样 `MemAvailable < 2.0 GiB`、或 `gpu_cache_usage_perc`\n峰值 > 2.0"),
     "brief-tokenize-first": ("（**不按字符估**）", "（**按字符估**）"),
     "brief-285-total": ("token 总数\n285 不变", "token 总数\n286 不变"),
-    "brief-kv-usage-sampled": ('grep -E "^(gpu_cache_usage_perc|kv_cache_usage_perc|gpu_cache_usage|kv_cache_usage)[{ ]"',
-                               'grep -E "^(no_such_gauge_family)[{ ]"'),
+    # r8: the 5.3 evidence grep is now the anchored single-gauge form (writeback r1)
+    "brief-kv-usage-sampled": ('grep -E "^vllm:kv_cache_usage_perc[{ ]"',
+                               'grep -E "^no_such_gauge_family[{ ]"'),
     "brief-queue-probe-present": ("### 5.6 排队行为：满载时发第 20 个请求（queue_time 与是否被拒）", "### 5.6 （删除）"),
     "brief-docker-start-kill-rm-0": ("git checkout -q --detach $PROD_SHA; git update-ref",
                                      "git checkout -q --detach $PROD_SHA; docker start spark-ds41f; git update-ref"),
@@ -754,6 +955,32 @@ MUTATIONS = {
     "d9b-default-separators": ("json.dumps(sys.argv[1:], separators=(\",\", \":\"))",
                                "json.dumps(sys.argv[1:])",
                                "d9-sanity-input-shape"),
+    # ---- r8: one built-in mutation per N11 pin ----
+    # N11-clean: the gate's exit 3 becomes true (an untracked receipt would pass)
+    "n11-clean-exit-true": ('[ "$UNTRACKED" = 0 ] || { echo "ABORT: clean-repo 门未过：untracked_all=$UNTRACKED —— 任务书自己的回执挡住了启动（账本第 4 条）"; exit 3; }',
+                            '[ "$UNTRACKED" = 0 ] || { echo "ABORT: clean-repo 门未过：untracked_all=$UNTRACKED —— 任务书自己的回执挡住了启动（账本第 4 条）"; true; }',
+                            "n11-clean-gate-executed"),
+    # N11-park-order: a second unpark INSERTED after the node rm (the destructive order)
+    "n11-park-unpark-after-rm": ("ssh sparkeb1a 'rm -rf ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head ~/spark-167-parked' </dev/null; echo \"node receipts rm rc=$?\"",
+                                 "ssh sparkeb1a 'rm -rf ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head ~/spark-167-parked' </dev/null; echo \"node receipts rm rc=$?\"\n  ssh sparkeb1a 'mv ~/spark-167-parked/hold.py ~/spark-167-parked/nodes-head.txt ~/spark-167-parked/prod-sha.txt experiments/2026-12-27-600k-c19/receipts/head/' </dev/null",
+                                 "n11-park-unpark-order"),
+    # N11-sat: the gate stops summing waiting (a running-only threshold never fires on
+    # the A'' shape, Running=1 + Waiting=18)
+    "n11-sat-threshold": ('if [ "$TOTAL" -ge 19 ] 2>/dev/null; then SAT=1; break; fi',
+                          'if [ "${RUN%%.*}" = "19" ] 2>/dev/null; then SAT=1; break; fi',
+                          "n11-sat-running-plus-waiting"),
+    # N11-scripts: the byte-source sentence redirects to a dir that is not parked-scripts
+    "n11-scripts-wrong-dir": ('与 `_receipts/1227b-600k-c19/local/parked-scripts/` 逐字节 cmp 相等才跑',
+                              '与 `_receipts/1227b-600k-c19/local/writeback-r1/` 逐字节 cmp 相等才跑',
+                              "n11-scripts-byte-identical"),
+    # N11-markers: the sentence stops enumerating memprobe (its 19-way payload marker)
+    "n11-markers-drop-memprobe": ('头标记钉在 probe_600k.py、prefill32k.py、memprobe_600k_x19.py 的 19 路载荷',
+                                  '头标记钉在 probe_600k.py、prefill32k.py 的 19 路载荷',
+                                  "n11-markers-head-marks"),
+    # N11-truncated: the expectation flips back to the unsatisfiable truncated=false
+    "n11-truncated-false": ('`max_tokens=1` 必然 `finish=length` 故 `truncated=true`',
+                            '`max_tokens=1` 必然 `finish=length` 故 `truncated=false`',
+                            "n11-truncated-true"),
 }
 
 

@@ -32,6 +32,7 @@ def main() -> int:
     sentence = "The committee reviewed the proposal and asked for one more revision. "
     words_per_call = args.tokens
     text = sentence * (words_per_call // 8 + 2)
+    text = f"[run {time.time_ns()}]\n" + text  # per-stream head marker: block hashes diverge from block 0 (no prefix-cache absorption)
     req = urllib.request.Request(args.url + "/tokenize",
                                  data=json.dumps({"model": "deepseek-v4.1-flash",
                                                   "messages": [{"role": "user", "content": text}]}).encode(),
@@ -82,11 +83,12 @@ def main() -> int:
            "prefill_tps": round(n / ttft, 1) if ttft else None,
            "finish_reason": finish,
            "truncated": truncated}
+    result = dict(out)
     out = Path(os.environ.get("RH", "."))
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "probe-600k.json", "w") as f:
-        json.dump(out, f, indent=1)
-    print("summary: " + json.dumps(out))
+        json.dump(result, f, indent=1)
+    print("summary: " + json.dumps(result))
     return 0
 
 

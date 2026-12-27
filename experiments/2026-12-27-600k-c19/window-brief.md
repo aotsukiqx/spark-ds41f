@@ -141,7 +141,7 @@ EOF
 | --- | --- |
 | `~/spark-hold.json` | 在（由协调员确认）；不在：问协调员后再按 2.2 新建 |
 | `~/spark-request.json` | 不存在 |
-| 四节点 HEAD（完整 40 位） | 四个相同、`dirty=0`，且等于 `WINDOW_SHA` 或它的后代（1.3b 判） |
+| 四节点 HEAD（完整 40 位） | 四个相同、`dirty=0`，且等于 `PROD_SHA`（1.3b 判定并落盘，恢复时回到它） |
 | 四节点容器 | `docker ps` 各一行：`spark-ds41f spark-ds41f:copy31-image-1` |
 | 镜像 tag 与 ID | `spark-ds41f:copy31-image-1`，`sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1`；`running true` |
 | 容器的 profile 标签 | `config/cluster.json` |
@@ -170,7 +170,6 @@ ZERO=$(printf '%s\n' "$NODES_HEAD" | grep -c ' dirty=0$')
 [ "$ZERO" = 4 ] || { echo "ABORT: nodes with dirty=0: ${ZERO} of 4"; exit 3; }
 SHA=$(printf '%s\n' "$NODES_HEAD" | awk '{print $2}' | sort -u)
 [ "$(printf '%s\n' "$SHA" | wc -l | tr -d ' ')" = 1 ] || { echo "ABORT: nodes disagree on HEAD"; exit 4; }
-git -C ~/nvmodels/spark-ds41f merge-base --is-ancestor "$WINDOW_SHA" "$SHA" </dev/null || { echo "ABORT: production HEAD $SHA does not descend from WINDOW_SHA"; exit 5; }
 mkdir -p "$RH"
 printf '%s\n' "$NODES_HEAD" > "$RH/nodes-head.txt"
 echo "$SHA" > "$RH/prod-sha.txt"
@@ -179,7 +178,7 @@ EOF
 ```
 
 期望：首行 `window_sha=<WINDOW_SHA 派工值逐字>`（核对它与派工值逐字相同——这是四节点门实际判定的对象）；
-四行 `<hostname> <40 位> dirty=0`，最后一行 `prod_sha=<40 位>`。退出 3/4/5：停，问协调员。
+四行 `<hostname> <40 位> dirty=0`，最后一行 `prod_sha=<40 位>`。退出 3/4：停，问协调员。（1.3b 的 merge-base 行已按账本第 1 条移除：WINDOW 是 PROD 后代且未中继时节点无该对象，`--is-ancestor` 恒假，只会假 ABORT。）
 
 **1.3c（本机）**：`prod_sha` 是恢复块（7.1）唯一的生产提交来源——节点侧的 `$RH/prod-sha.txt` 会在 7.0 步骤四
 （核对通过）被整目录删除，恢复**不得**读它；这里在本机回执上断言它已写对，失效前就响：
@@ -239,7 +238,7 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 
 ### 2.2 写 hold 与心跳
 
-**执行前由协调员确认 hold 在。** 把 `<你的 dispatch id>` 换成真实的 dispatch id。已有 `hold.py` 在跑就不启第二个。
+**执行前由协调员确认 hold 在。** 下面的 dispatch id 占位符由派工书给（不是自由填空），写入两处 holder 字段。已有 `hold.py` 在跑就不启第二个。
 
 ```sh
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/2-hold.txt
@@ -253,7 +252,7 @@ path = pathlib.Path.home() / "spark-hold.json"
 hold = json.loads(path.read_text())
 if not hold.get("holder", "").startswith("大都督"):
     raise SystemExit("existing hold is not the coordinator's: leaving it unchanged")
-hold["holder"] = "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>"
+hold["holder"] = "大都督 (Orca bot, on the owner's behalf) via worker <派工书给的 dispatch id>"
 hold["rule"] = "Maintenance window: no GPU experiment, benchmark, cluster start, stop, restart or sync except by the holder. Production is stopped for the item-167 candidate window (arm experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json, 600k context x 19 streams, production image, 1214 weights); the holder restores production before closing."
 hold["note"] = "experiments/2026-12-27-600k-c19/window-brief.md; owner opened the window"
 hold["heartbeat"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -264,7 +263,7 @@ PY
 fi
 cat > ~/spark-hold.json <<JSON
 {
-  "holder": "大都督 (Orca bot, on the owner's behalf) via worker <你的 dispatch id>",
+  "holder": "大都督 (Orca bot, on the owner's behalf) via worker <派工书给的 dispatch id>",
   "since": "$(date -u +%FT%TZ)",
   "expected_end": null,
   "heartbeat": "$(date -u +%FT%TZ)",
@@ -333,11 +332,14 @@ EOF
 
 ## 3. 中继窗口提交到四个节点（T+5 到 T+6，预计 1 分钟）
 
-bundle 已在 1.4 做好（`/tmp/600k-c19.bundle`）。本机对外只有 3.1 里那一条 `scp`。
+bundle 已在 1.4 做好（`/tmp/600k-c19.bundle`）。本机对外只有 3.1 里那一条 `scp`。块抽到文件里跑时用显式转发形态
+`WINDOW_SHA=$WINDOW_SHA bash <file>.sh`（A″ 首跑回执 `3-relay-local.txt.first-attempt`：从文件跑 WINDOW_SHA 没进
+shell、比较对象为空串；显式转发重跑 rc=0）。块首行自带 `:?` 守卫，空值直接报错、不再静默空串比较。
 
 ### 3.1 本机到头节点
 
 ```sh
+WINDOW_SHA="${WINDOW_SHA:?派工书给的 40 位完整 SHA（见 §0.1）}"
 relay_bundle() {
   bundle_head=$(git bundle list-heads /tmp/600k-c19.bundle </dev/null | awk 'NR==1 {print $1}')
   [ "$bundle_head" = "$WINDOW_SHA" ] || { echo "/tmp/600k-c19.bundle holds $bundle_head, not WINDOW_SHA; not sending it"; return 1; }
@@ -364,6 +366,31 @@ EOF
 对不上：停，问协调员。（bash 5.4+ 的 `shasum -a 256` 在节点上可用；`sha256sum` 是节点侧命令，本机不再用 `shasum` 校验。）
 
 ## 4. 从候选臂启动（T+6 到 T+21，预计 15 分钟）
+
+### 4.0 clean-repo 门（账本第 4 条；A″ 执行形态回写）
+
+`bin/spark` 的 clean-repo 门用 `--untracked-files=all` 数脏（`spark_ds41f/config.py:780` `repository_dirty`），而本任务书在
+§1.3b/§2.2 往头节点 `$RH` 写恰好三个未跟踪文件：`hold.py`、`nodes-head.txt`、`prod-sha.txt`（`hb.log` 被 `*.log` 忽略）——
+候选启动时它们挡启动（A″ attempt 1 歏在同处）。门在 `bin/spark` 的门之前响，消息说明「任务书自己的回执挡住了启动」：
+
+```sh
+ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/4-0-park.txt
+set -e
+cd ~/nvmodels/spark-ds41f </dev/null
+date -u +%FT%TZ
+UNTRACKED=$(git status --porcelain --untracked-files=all </dev/null | wc -l | tr -d ' ')
+echo "untracked_all=$UNTRACKED"
+[ "$UNTRACKED" = 0 ] || { echo "ABORT: clean-repo 门未过：untracked_all=$UNTRACKED —— 任务书自己的回执挡住了启动（账本第 4 条）"; exit 3; }
+echo "clean-repo gate rc=0 (untracked_all=0)"
+EOF
+```
+
+**park 规程**（门未过且未跟踪残留恰为任务书三回执文件时；账本第 4 条四约束）：先 `mkdir -p ~/spark-167-parked`，再一条
+`mv experiments/2026-12-27-600k-c19/receipts/head/hold.py experiments/2026-12-27-600k-c19/receipts/head/nodes-head.txt experiments/2026-12-27-600k-c19/receipts/head/prod-sha.txt ~/spark-167-parked/`
+（约束 2：park 位置；三文件一条 mv，心跳进程不受 mv 影响——脚本已加载）。有**任何其它**未跟踪文件：停，问协调员，不许盲 park。
+park 后重跑上面的门块，`untracked_all=0` 显式核验（约束 1；A″ 回执 `4-1-park.txt` `park clean check rc=0`）。心跳 PID 全程不动（约束 3）。
+**unpark**：7.0 步骤一先证 parked 目录、按 PID 核对后一条 mv 回 `$RH`（约束 4；unpark 在拉取之前，否则步骤四的 rm 连原件一起带走）。
+A″ 回执对照：`4-1-park.txt`、`7-unpark.txt`、`7-parked-clean.txt`。
 
 ### 4.1 启动（冷启动量级）
 
@@ -452,6 +479,8 @@ EOF
 
 每项都是独立回执；数值好坏都记录，**不因为难看而改口径或重跑**。
 
+**测量脚本字节源（账本第 5 条回写）**：`scripts/` 五件 {c19_step.py, memprobe_600k_x19.py, prefill32k.py, probe_600k.py, queue20.py} 与 `_receipts/1227b-600k-c19/local/parked-scripts/` 逐字节 cmp 相等才跑（N11-scripts）；per-run/per-stream 头标记钉在 probe_600k.py、prefill32k.py、memprobe_600k_x19.py 的 19 路载荷（N11-markers，防前缀缓存吸收）。
+
 ### 5.1 c19 步长：19 路并发解码，>= 3 次（per-request 与 counter 两种口径）
 
 对照 12-01 的 8 流 88.5 ms / 16 流 130.5 ms（`experiments/2026-12-01-profile/README.md`）。跑在 32K/流上下文上
@@ -461,7 +490,7 @@ EOF
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-1-c19.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/c19_step.py http://127.0.0.1:8000 --runs 3 --seconds 120 > "$RH/c19-step.json" </dev/null; echo "c19 rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/c19_step.py http://127.0.0.1:8000 --runs 3 --seconds 120 >/dev/null </dev/null; echo "c19 rc=$?"
 python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "c19-step.json"
@@ -491,7 +520,7 @@ graph 覆盖完好。）
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-2-600k.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/probe_600k.py http://127.0.0.1:8000 --tokens 596000 > "$RH/probe-600k.json" </dev/null; echo "probe rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/probe_600k.py http://127.0.0.1:8000 --tokens 596000 >/dev/null </dev/null; echo "probe rc=$?"
 python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "probe-600k.json"
@@ -505,8 +534,9 @@ PY
 EOF
 ```
 
-期望：`probe rc=0`；`prompt_tokens` 是 tokenizer 数出的值（应 ≈ 596,000，上限 600,000）；`finish=stop`（或长度截断
-如实记）、`truncated=false`。无记录可比：这是第一次 600k 实测（照实列入报告的"没核过"）。
+期望：`probe rc=0`；`prompt_tokens` 是 tokenizer 数出的值（应 ≈ 596,000、`prompt_tokens` ≥ 580,000，上限 600,000）；
+`max_tokens=1` 必然 `finish=length` 故 `truncated=true`（账本第 6a 条：`finish==length` 是 `max_tokens=1` 下的脚本语义，
+旧期望 truncated=false 不可满足，已删）。成功判据：无 400/5xx、600k 提示完整 prefill、无记录可比照实列入"没核过"。
 
 ### 5.3 19 x 600k 满载内存与 KV 池占用
 
@@ -519,9 +549,10 @@ EOF
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-3-mem.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 > "$RH/mem-600k.json" </dev/null; echo "memprobe rc=$?"
-# the KV-occupancy gauge, named for the receipt (also sampled inside memprobe_600k_x19.py every 10 s):
-curl -sf --max-time 10 http://127.0.0.1:8000/metrics | grep -E "^(gpu_cache_usage_perc|kv_cache_usage_perc|gpu_cache_usage|kv_cache_usage)[{ ]" || echo "no cache-usage gauge line"
+python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 >/dev/null </dev/null; echo "memprobe rc=$?"
+# 测量块 stdout 一律 >/dev/null（stdout 与脚本写盘同路径互踩，账本第 5f 条/item 165 家族）：脚本把 JSON 写进 $RH，
+# 下面这行只是给回执命名 KV gauge（memprobe_600k_x19.py 内部每 10 s 也采）：
+curl -sf --max-time 10 http://127.0.0.1:8000/metrics | grep -E "^vllm:kv_cache_usage_perc[{ ]" || echo "no cache-usage gauge line"
 python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "mem-600k.json"
@@ -605,7 +636,7 @@ EOF
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-5-prefill.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/prefill32k.py http://127.0.0.1:8000 --repeats 3 > "$RH/prefill32k.json" </dev/null; echo "prefill rc=$?"
+python3 experiments/2026-12-27-600k-c19/scripts/prefill32k.py http://127.0.0.1:8000 --repeats 3 >/dev/null </dev/null; echo "prefill rc=$?"
 python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "prefill32k.json"
@@ -628,14 +659,41 @@ EOF
 19 路满载（5.3 的 19 个请求全部在途）时发第 20 个 600k 请求：容量账（`scripts/kv_capacity.py`，600000/19）说
 19 路稳态各持 45,410 块、池共 49,483 块，只剩 4,073 块空闲，而一个**在填**的 600k 请求要 3,810 块（稳态后 2,390）——
 预期「能进但要等」：第 20 个请求应被接受（`max_num_seqs 19` 只限同时在跑的序列，waiting 队列不受限），在队列里等
-某一路完成后才被调度。量三件事：`/metrics` 的 `vllm:num_requests_waiting` 峰值（应见 1）、该请求的
-`queue_time`（`/metrics` 或 per-request metrics），以及最终 finish（不被拒绝、无 5xx）。
+某一路完成后才被调度。量三件事：`/metrics` 的 `vllm:num_requests_waiting` 峰值（应见 1）、wall 含排队 + 600k 预填整段
+（`queue_or_prefill_wall_s`，字段名以脚本为准），以及最终 finish（不被拒绝、无 5xx）。**饱和判据 = `running+waiting=19`**
+（账本第 5g/6 条：引擎按 KV 余量把 19 路串行化准入，A″ 实测 Running=1+Waiting=18、KV 峰值 0.1367，`running=19` 判据
+不可满足；awk 锚定 `$1 ~ /^vllm:…\{/`——不锚行首会抓到 HELP 词）。5.3 的 19 路已返回时先 refill（机制同 5.3）再测。
 
 ```sh
 ssh sparkeb1a "RH=\"\$HOME/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head\" bash -s" <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/5-6-queue.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-python3 experiments/2026-12-27-600k-c19/scripts/queue20.py http://127.0.0.1:8000 > "$RH/queue-20.json" </dev/null; echo "queue rc=$?"
+# 5.6 要 19 路在途；5.3 的 19 路已返回时先 refill（机制同 5.3）。旧 queue-20.json 先 cp 成 attempt1（A″ 回执同名）。
+[ -f "$RH/queue-20.json" ] && cp "$RH/queue-20.json" "$RH/queue-20.attempt1.json"
+mkdir -p "$RH/refill"
+env RH="$RH/refill" nohup python3 experiments/2026-12-27-600k-c19/scripts/memprobe_600k_x19.py http://127.0.0.1:8000 >/dev/null 2>&1 </dev/null &
+echo "refill pid=$!"
+SAT=0
+for i in $(seq 1 60); do
+  RUN=$(curl -sf --max-time 10 localhost:8000/metrics | awk '$1 ~ /^vllm:num_requests_running\{/ {print $NF}' | head -1)
+  WAIT=$(curl -sf --max-time 10 localhost:8000/metrics | awk '$1 ~ /^vllm:num_requests_waiting\{/ {print $NF}' | head -1)
+  TOTAL=$(python3 -c "print(int(float('${RUN:-0}'))+int(float('${WAIT:-0}')))")
+  echo "sat-poll $i: running=$RUN waiting=$WAIT in_flight=$TOTAL"
+  if [ "$TOTAL" -ge 19 ] 2>/dev/null; then SAT=1; break; fi
+  sleep 10
+done
+if [ "$SAT" != 1 ]; then echo "ABORT: in_flight never reached 19 (last=$TOTAL)"; exit 2; fi
+echo "--- saturated; firing the 20th request ---"
+python3 experiments/2026-12-27-600k-c19/scripts/queue20.py http://127.0.0.1:8000 >/dev/null </dev/null; echo "queue rc=$?"
+DRAINED=0
+for i in $(seq 1 90); do
+  T2=$(curl -sf --max-time 10 localhost:8000/metrics | awk '$1 ~ /^vllm:num_requests_(running|waiting)\{/ {s+=$NF} END {print int(s)}')
+  echo "drain-poll $i: in_flight=$T2"
+  if [ "$T2" = "0" ]; then DRAINED=1; break; fi
+  sleep 10
+done
+[ "$DRAINED" = 1 ] || echo "note: drain not observed to 0 within 15 min (last=$T2)"
+echo "refill receipt: $RH/refill/mem-600k.json"
 python3 - <<'PY'
 import json, os, pathlib
 p = pathlib.Path(os.environ["RH"]) / "queue-20.json"
@@ -649,10 +707,11 @@ PY
 EOF
 ```
 
-期望：`queue rc=0`；`waiting_peak >= 1`（第 20 个进过 waiting）；`http_status=200`；finish 如实记录（被拒 / 5xx
-也如实记——无论结果都要数字）。打印器读的键是脚本写入 `queue-20.json` 的 `queue_or_prefill_wall_s`
-（wall 含排队 + 600k 预填整段；brief 5.6 引言里的 `queue_time` 是概念说法，回执里的字段名以脚本为准）。注：此探测要在 5.3 的满载窗口内做（5.3 的 19 请求在途时发第 20 个）；若 5.3 已结束，
-先重发 19 个 600k 满载再测（填充与 5.3 相同，净空照 5.3 的门）。
+期望：饱和行 `in_flight=19`（A″ 实测形态 running=1.0 waiting=18.0）；`queue rc=0`；`waiting_peak >= 1`（第 20 个进过
+waiting）；`http_status=200`；finish 如实记录（被拒 / 5xx 也如实记——无论结果都要数字）。打印器读的键是脚本写入
+`queue-20.json` 的 `queue_or_prefill_wall_s`（wall 含排队 + 600k 预填整段，字段名以脚本为准）。refill 一跑的内存/KV
+回执落在 `$RH/refill/mem-600k.json`，随 5.6 一并回报；`queue-20.json` 若已有旧值，先 cp 成 `queue-20.attempt1.json`
+（A″ 回执同名）再测。
 
 ## 6.（预留）测量中途发现异常
 
@@ -665,21 +724,44 @@ EOF
 
 ### 7.0 本机：核对回执拉回，成功才许清节点侧（先取证、后比对、核对过才 rm）
 
-拉回**之前**先在头节点取节点侧清单（文件数与 sha256），拉回后在本机逐项比对；**不相等就 exit 3 停**——
-不进恢复块、不清 `$RH`、生产不动，报协调员。「pull skipped」只允许 `$RH` 确实不存在（窗口在 1.3b 之前
-就中止）那一个分支；`$RH` 存在但拉不回来是**失败**，不是 skip。
+先证 parked 目录、再 unpark、再取节点侧清单（账本第 4 条约束 4 的执行顺序：unpark 必须在核对过 parked 之后、
+拉取之前——否则 rm 连原件一起带走；A″ 回执顺序 7-unpark → head-manifest → 7-pull），拉回后在本机逐项比对；
+**不相等就 exit 3 停**——不进恢复块、不清 `$RH`、生产不动，报协调员。「pull skipped」只允许 `$RH` 确实不存在
+（窗口在 1.3b 之前就中止）那一个分支；`$RH` 存在但拉不回来是**失败**，不是 skip。parked 的三个文件
+（hold.py / nodes-head.txt / prod-sha.txt）先证后 unpark，随步骤四的 rm 一并清（约束 4）。
 
 ```sh
-# 步骤零（本机）：Mac 回执目录先立起来——步骤一的 tee 落在它里面，不能排在 mkdir 后面
-mkdir -p /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local
-# 步骤一（头节点）：取证节点侧清单，写进回执
-NODE_MANIFEST=$(ssh sparkeb1a 'cd ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head 2>/dev/null && find . -type f | sort | xargs sha256sum | sha256sum' </dev/null)
-echo "$NODE_MANIFEST" | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-manifest-node.txt
+# 步骤一（头节点）：证 parked → unpark → 取节点侧清单（同一回执，unpark 行在清单行之上）
+ssh sparkeb1a 'bash -s' <<'EOF' | tee /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-manifest-node.txt
+set -e
+cd ~/nvmodels/spark-ds41f </dev/null
+R=experiments/2026-12-27-600k-c19/receipts/head
+if [ -d ~/spark-167-parked ]; then
+  ls ~/spark-167-parked
+  for f in hold.py nodes-head.txt prod-sha.txt; do
+    [ -f ~/spark-167-parked/$f ] || { echo "ABORT: parked 目录缺 $f，拒绝盲 unpark（账本第 4 条约束 4）"; exit 3; }
+  done
+  for f in hold.py nodes-head.txt prod-sha.txt; do shasum -a 256 ~/spark-167-parked/$f </dev/null; done
+  mv ~/spark-167-parked/hold.py ~/spark-167-parked/nodes-head.txt ~/spark-167-parked/prod-sha.txt "$R"/
+  echo "unparked: hold.py nodes-head.txt prod-sha.txt 回 \$RH（parked 原目录由步骤四 rm 一并清）"
+else
+  echo "no parked dir: nothing to unpark"
+fi
+if [ -d "$R" ]; then
+  echo "node manifest:"
+  cd "$R" && find . -type f | sort | xargs sha256sum | sha256sum
+else
+  echo "no node-side receipts dir（拉取将走 skip 分支）"
+fi
+EOF
+```
 
+```sh
 # 步骤二（本机）：拉回（清单行两侧同形：sha256sum 与 shasum -a 256 的输出都是
 # `hash␣␣./path`，最后一步都对整清单再取一次 SHA-256，不做任何 sed 改写）
 PULL="/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull"
 rm -rf "$PULL"; mkdir -p "$PULL"
+NODE_SHA=$(awk 'END {print $1}' /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-manifest-node.txt)
 if ssh sparkeb1a 'test -d ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head' </dev/null; then
   scp -r -q sparkeb1a:nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head "$PULL/" || { echo "ABORT: scp of node receipts failed; node copy NOT removed; do not restore yet"; exit 3; }
 else
@@ -689,21 +771,21 @@ fi
 # 步骤三（本机）：比对清单——不一致即停，节点侧原件还在
 if [ -d "$PULL/head" ]; then
   MAC_MANIFEST=$(cd "$PULL/head" && find . -type f | sort | xargs shasum -a 256 | shasum -a 256 | awk '{print $1}')
-  NODE_SHA=$(printf '%s' "$NODE_MANIFEST" | awk '{print $1}')
   if [ "$MAC_MANIFEST" != "$NODE_SHA" ]; then
     echo "ABORT: manifest mismatch mac=$MAC_MANIFEST node=$NODE_SHA; node copy intact at \$RH; stop, report the coordinator"
     exit 3
   fi
   echo "manifest verified: node receipts safely pulled"
-  # 步骤四：只在核对通过后，清节点侧（恢复块不再有 rm）
-  ssh sparkeb1a 'rm -rf ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head' </dev/null; echo "node receipts rm rc=$?"
+  # 步骤四：只在核对通过后，清节点侧（$RH 与 ~/spark-167-parked 一并，账本第 4 条约束 4）
+  ssh sparkeb1a 'rm -rf ~/nvmodels/spark-ds41f/experiments/2026-12-27-600k-c19/receipts/head ~/spark-167-parked' </dev/null; echo "node receipts rm rc=$?"
 else
   echo "pull skipped branch: nothing node-side to clean"
 fi
 ```
 
-期望：`manifest verified: node receipts safely pulled` + `node receipts rm rc=0`，或 skip 分支两行。`exit 3`：
-停，报协调员——节点侧 `$RH` 原件未动，不要重试拉回以外的任何动作。
+期望：步骤一回执末行是清单哈希 `<64 位>  -`（unpark 行与 parked 三文件的 shasum 行在其上）；`manifest verified:
+node receipts safely pulled` + `node receipts rm rc=0`，或 skip 分支两行。`exit 3`：停，报协调员——节点侧 `$RH` 原件未动，
+不要重试拉回以外的任何动作。
 
 7.1 起恢复块**不含** `rm -rf "$RH"`：`$RH` 已在 7.0 步骤四（核对通过分支）清掉；恢复块的四节点 `dirty=0`
 门因此干净。7.0 失败（exit 3）时 `$RH` 原件仍在节点上，恢复被拦在拉回核对这一步。
@@ -742,7 +824,8 @@ EOF
 ## 8. 收尾（恢复之后）
 
 - hold：`HOLD_END=keep` 时改写 `~/spark-hold.json` 的 rule/note 说明生产已恢复、窗口关闭（保留心跳进程）；`HOLD_END=remove`
-  时先停 `hold.py`（按 PID `kill`，不用 `pkill -f` 匹配 ssh 自身），再删除 `~/spark-hold.json`。
+  时先停 `hold.py`（先 `pgrep -f "[h]old.py"` 取 PID、按 PID `kill`；kill 循环的 echo 文本不得含 "hold.py" 字样——
+  pgrep 会匹配循环自身的 zsh，块死在 rm 前，账本第 7 条、回执 `8-hold-remove.txt`），再删除 `~/spark-hold.json`。
 - 取回证据：7.0 已把 `$RH` 整树拉到 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/`；由协调员决定哪些进仓库
   （放 `experiments/2026-12-27-600k-c19/receipts/`，`.log` 改名 `.log.txt`）。`$RH` 本身已在第 7 节随恢复清掉，节点 `~/` 与检出都不留痕。
 - 记下 `dsv41-watchdog.service` 状态，汇报里带四节点的最终状态。
@@ -750,7 +833,7 @@ EOF
 ## 9. 预先授权（哪些不需要中途停下）
 
 - 第 1 节全部只读预检、1.4 打 bundle、2.2 写 hold、3.x 经 git bundle 中继并检出 `WINDOW_SHA`。
-- 第 4 节从候选臂 `cluster start --replace --change-shape --apply`（§0 的裁定：唯一带旗的一行）；第 5 节五项测量；第 6 节的冷却等待；第 7 节恢复生产（不带旗）；第 8 节收尾（按 `HOLD_END`）。
+- 第 4.0 节 clean-repo 门与 park（任务书自带块，执行账本第 4 条四约束）；第 4.1 节从候选臂 `cluster start --replace --change-shape --apply`（§0 的裁定：唯一带旗的一行）；第 5 节五项测量（5.6 含 refill 与饱和门）；第 6 节的冷却等待；第 7 节恢复生产（不带旗，含 7.0 的证 parked/unpark/清单取证）；第 8 节收尾（按 `HOLD_END`）。
 - 未列出的写操作（改文件、commit、push、sync、删 `.packed`、改配置、start/kill/rm 非本窗口容器）都不授权；遇到一律停下问协调员。
 
 ## 10. sudo 表
@@ -791,7 +874,7 @@ EOF
 ## 13. 回执落盘
 
 - 本机 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、`2-watchdog`、
-  `2-hold`、`2-stop`、`3-relay`、`4-1-boot`、`4-2-bootgate`、`4-2b-sanity`、`5-1-c19`、`5-2-600k`、`5-3-mem`、`5-4-det`、`5-5-prefill`、`5-6-queue`、
-  `7-restore`。
-- 头节点 `$RH`（检出内，恢复时已拉回 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/` 并清掉）：`hash-env.sh`、`hold.py`、`hb.log`、`c19-step.json`、`queue-20.json`、`probe-600k.json`、`mem-600k.json`、
-  `prefill32k.json`、`det/{lp1,lp2,txt1,txt2,r6g_lp,r6g_txt}.txt`、`new-receipts/`（取回后进仓库的那份）。
+  `2-hold`、`2-stop`、`3-relay`、`4-0-park`、`4-1-boot`、`4-2-bootgate`、`4-2b-sanity`、`5-1-c19`、`5-2-600k`、`5-3-mem`、`5-4-det`、`5-5-prefill`、`5-6-queue`（含 sat/drain 行）、
+  `head-manifest-node`（含 unpark 行）、`7-pull`、`7-restore`。
+- 头节点 `$RH`（检出内，恢复时已拉回 `/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1227b-600k-c19/local/head-pull/` 并清掉）：`hash-env.sh`、`hold.py`、`nodes-head.txt`、`prod-sha.txt`、`hb.log`、`c19-step.json`、`queue-20.json`、`probe-600k.json`、`mem-600k.json`、
+  `prefill32k.json`、`det/{lp1,lp2,txt1,txt2,r6g_lp,r6g_txt}.txt`、`queue-20.attempt1.json`、`refill/mem-600k.json`（5.6 refill 一跑）、`new-receipts/`（取回后进仓库的那份）。

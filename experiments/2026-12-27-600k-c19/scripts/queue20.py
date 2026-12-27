@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import json
+import os
 import sys
 import threading
 import time
@@ -61,6 +62,7 @@ def build_text(tokens: int) -> str:
     shared = "The committee reviewed the proposal and asked for one more revision. "
     unique = "This twentieth request carries its own distinct figures, deadlines and names. "
     text = (shared + unique) * (tokens // 8 + 2)
+    text = f"[run {time.time_ns()}]\n" + text  # per-stream head marker: block hashes diverge from block 0 (no prefix-cache absorption)
     n = tokenize_len(_url, text)
     while n > tokens:
         cut = max(1, int(len(text.split()) * (tokens / n) * 0.98))

@@ -26,6 +26,7 @@ import sys
 import threading
 import time
 import urllib.request
+from pathlib import Path
 
 NODES = ("spark-eb1a", "spark-141e", "spark-a89f", "spark-2fe7")
 
@@ -47,8 +48,8 @@ def node_sample(host: str) -> dict:
            "ava=$(awk '/MemAvailable/{printf \"%.2f\", $2/1048576}' /proc/meminfo); "
            "pid=$(docker inspect spark-ds41f --format '{{.State.Pid}}' 2>/dev/null); "
            "cg=''; if [ -n \"$pid\" ]; then cg=$(awk '{printf \"%.2f\", $1/1073741824}' "
-           "/proc/$pid/root/sys/fs/cgroup/memory.current 2>/dev/null || "
-           "awk '{printf \"%.2f\", $1/1073741824}' /sys/fs/cgroup/memory/memory.usage_in_bytes 2>/dev/null); fi; "
+           "/sys/fs/cgroup/system.slice/docker-$pid.scope/memory.current 2>/dev/null || "
+           "awk '{printf \"%.2f\", $1/1073741824}' /proc/$pid/root/sys/fs/cgroup/memory.current 2>/dev/null); fi; "
            "echo \"$ava $cg\""]
     out = subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip()
     parts = out.split()
@@ -69,8 +70,9 @@ def kv_sample(url: str) -> dict:
             text = r.read().decode()
     except Exception as e:  # noqa: BLE001 - a missed sample is recorded, not fatal
         return {"kv_error": str(e)}
-    names = ("gpu_cache_usage_perc", "gpu_cache_usage%", "kv_cache_usage_perc",
-             "kv_cache_usage%", "cache_usage_perc", "gpu_cache_usage")
+    names = ("vllm:gpu_cache_usage_perc", "vllm:kv_cache_usage_perc", "gpu_cache_usage_perc",
+             "gpu_cache_usage%", "kv_cache_usage_perc", "kv_cache_usage%",
+             "cache_usage_perc", "gpu_cache_usage")
     vals: list[float] = []
     seen: list[str] = []
     for line in text.splitlines():
@@ -101,6 +103,9 @@ def sampler(stop: threading.Event, interval: int, samples: list, url: str | None
         stop.wait(interval)
 
 
+_RUN_MARK = time.time_ns()
+
+
 def distinct_text(tokens: int, streams: int) -> list[str]:
     """Per-stream distinct text: one shared sentence plus one stream-unique sentence,
     repeated. Distinctness defeats the prefix cache (A' D8: byte-identical payloads
@@ -109,7 +114,7 @@ def distinct_text(tokens: int, streams: int) -> list[str]:
     per = "Stream {} of this review carries its own distinct sentences, figures and deadlines. "
     pieces: list[str] = []
     for s in range(streams):
-        chunk = shared + per.format(s)
+        chunk = f"[run {_RUN_MARK} stream {s}]\n" + shared + per.format(s)
         reps = max(2, (tokens * 4) // len(chunk) + 2)
         pieces.append(chunk * reps)
     return pieces

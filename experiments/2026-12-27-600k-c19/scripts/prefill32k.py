@@ -50,8 +50,9 @@ def main() -> int:
     samples = []
     failures = 0
     for i in range(args.repeats):
+        rtext = f"[repeat {i} {time.time_ns()}]\n" + text  # per-run head marker: block hashes diverge from block 0 (no prefix-cache absorption)
         payload = {"model": "deepseek-v4.1-flash", "stream": True, "max_tokens": 1,
-                   "messages": [{"role": "user", "content": text}],
+                   "messages": [{"role": "user", "content": rtext}],
                    "chat_template_kwargs": {"thinking": False}}
         req = urllib.request.Request(args.url + "/v1/chat/completions",
                                      data=json.dumps(payload).encode(),
@@ -83,11 +84,12 @@ def main() -> int:
            "reference_mean_tps": 9321.8, "reference_band": [8855.7, 9787.9]}
     if out["mean_tps"]:
         out["inside_band"] = 8855.7 <= out["mean_tps"] <= 9787.9
+    result = dict(out)
     out = Path(os.environ.get("RH", "."))
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "prefill32k.json", "w") as f:
-        json.dump(out, f, indent=1)
-    print("summary: " + json.dumps(out))
+        json.dump(result, f, indent=1)
+    print("summary: " + json.dumps(result))
     return 0
 
 
