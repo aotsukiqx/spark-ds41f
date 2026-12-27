@@ -288,3 +288,37 @@ arm  render: len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0      ← �
 
 **基线（本轮修完）**：rc 0、**63 PASS / 0 FAIL**、变异表 32 条内建（30 + d9a + d9b）全咬；四拒绝桩零调用；
 render 回归 285→285 恰 5 处（223/225/235/253/257），臂 `git diff` 空。
+
+
+## 退回 4（d9 只守 PROD= 一行、ARM= 可拆而不报 = 第 10 条，父 9adf571c98）
+
+**改动**：仅 `brief_check.py`（brief 未动）。d9 重构为两段：
+
+- **守卫**：`PROD=` 与 `ARM=` 两行都须以 `$(to_cmd $(` 开头、各恰 1（出现裸 `$(./bin/spark … render` 行即 FAIL），
+  note 指名哪一行（`PROD=0 wrapped, 1 bare` / `ARM=0 wrapped, 1 bare`）；`to_cmd() {` 定义恰 1。
+- **执行**：按 `gate_counts() {` 唯一定位 4.2b 块，把块内 **`gate_counts` 定义 + `to_cmd` 定义 + `PROD=` + `ARM=` 四段
+  逐字节原文**拼进一个 `bash -c`，末尾 `printf '%s\n' "prod: $(gate_counts "$PROD")"` / `arm:`——检查器不再自行构造
+  任何 `to_cmd` 调用，节点上喂 `gate_counts` 的形态就是这两行跑出来的形态。判定不变（arm 六钉全 1 dev 0、
+  prod 恰 kv/kvrow），FAIL 行带两行原文。站点 node map 拷入/用完删，树干净。
+
+**基线两行 gate_counts 输出**（Mac，render argv 恰 285）：
+
+```
+prod render argv=285: len600k=0 seqs19=0 kv=1 kvrow=1 cs114=0 thr16270=0 dev=0
+arm render argv=285: len600k=1 seqs19=1 kv=1 kvrow=1 cs114=1 thr16270=1 dev=0
+```
+
+**四个 d9 变异的 FAIL 行原文**（全部恰 1 FAIL 且是 d9）：
+
+```
+MUTATION PASS d9a-no-to-cmd: FAIL d9-sanity-input-shape (PROD=0 wrapped, 1 bare) [62 PASS, 1 FAIL]
+MUTATION PASS d9c-arm-unwrapped: FAIL d9-sanity-input-shape (ARM=0 wrapped, 1 bare) [62 PASS, 1 FAIL]
+MUTATION PASS d9d-prod-unwrapped: FAIL d9-sanity-input-shape (PROD=0 wrapped, 1 bare) [62 PASS, 1 FAIL]
+MUTATION PASS d9b-default-separators: FAIL d9-sanity-input-shape (arm=len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0; prod=len600k=0 seqs19=0 kv=0 kvrow=0 cs114=0 thr16270=0 dev=0; arm row must be all-1/dev-0 and prod row kv+kvrow only; got arm all-1=False dev0=True prod-shape=False) [62 PASS, 1 FAIL]
+```
+
+**协调员变异（argv[1] 副本、任务书旁）**：拆 `ARM=` 包装 → **rc 1**，
+`FAIL d9-sanity-input-shape (ARM=0 wrapped, 1 bare)`——退回 3 时这条 63 全绿的洞闭合。
+
+**基线（本轮修完）**：rc 0、**63 PASS / 0 FAIL**、变异表 34 条内建（32 + d9c + d9d）全咬；四拒绝桩零调用；
+render 回归 285→285 恰 5 处（223/225/235/253/257），臂 `git diff` 空。

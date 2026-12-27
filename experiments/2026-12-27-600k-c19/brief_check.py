@@ -443,60 +443,84 @@ def check(arm_path: Path, brief_path: Path) -> list[tuple[str, str, str]]:
     #      renders, wrap them through the brief's to_cmd (compact separators!), and
     #      demand the arm row be all ones / prod row kv+kvrow only. Raw-token or
     #      default-separator inputs fail with all-zero arm rows.
-    d9_render_lines = [l for l in brief.splitlines() if l.startswith("PROD=$(to_cmd $(")]
+    # GUARD: BOTH render-feeding lines must carry the wrapper, each exactly once;
+    # the to_cmd definition must exist. The coordinator's ARM-unwrapping mutation
+    # passed 63 green under a guard that only counted the PROD= line.
+    d9_bad = []
+    for var in ("PROD", "ARM"):
+        wrapped = [l for l in brief.splitlines() if l.startswith(f"{var}=$(to_cmd $(")]
+        bare = [l for l in brief.splitlines()
+                if l.startswith(f"{var}=$(./bin/spark") and f"render spark-eb1a" in l]
+        if len(wrapped) != 1 or bare:
+            d9_bad.append(f"{var}=" + (f"{len(wrapped)} wrapped, {len(bare)} bare" if bare else f"{len(wrapped)} wrapped"))
     to_cmd_line = [l for l in brief.splitlines() if l.startswith("to_cmd() { python3 -c ")]
-    d9_ok = len(d9_render_lines) == 1 and len(to_cmd_line) == 1
+    if len(to_cmd_line) != 1:
+        d9_bad.append(f"to_cmd() {{ definitions: {len(to_cmd_line)}")
+    d9_ok = not d9_bad
     d9_rows = ""
     d9_note = ""
     if d9_ok:
-        node_map = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/config/nodes-switched.local.json")
-        target_map = HERE.parents[1] / "config" / "nodes-switched.local.json"
-        copied = False
-        if not target_map.is_file() and node_map.is_file():
-            target_map.write_text(node_map.read_text(encoding="utf-8"), encoding="utf-8")
-            copied = True
-        try:
-            # run the BRIEF's own to_cmd line (not a re-implementation): a mutated
-            # separators or a dropped wrapper must change what the pin executes
-            to_cmd_src = to_cmd_line[0]
-            bash_snippet = (to_cmd_src + "\n"
-                            'printf "%s\\n" "$(' + "to_cmd " + '"$@"' + ')"')
-            def render_to_cmd(config):
-                toks = subprocess.run(["./bin/spark", "--cluster-config", config, "--shape",
-                                       "tp4-switched-eb1a", "render", "spark-eb1a"],
-                                      cwd=HERE.parents[1], capture_output=True, text=True)
-                if toks.returncode != 0:
-                    return None, toks.stderr.strip()[:60]
-                r = subprocess.run(["bash", "-c", bash_snippet, "to_cmd", *toks.stdout.split()],
+        # EXECUTE the brief 4.2b block's own lines: locate the block by its fence,
+        # take to_cmd() + PROD= + ARM= + gate_counts() VERBATIM, run them in bash,
+        # and print both rows -- the checker must not construct any to_cmd call of
+        # its own, so a mutated line is what actually runs.
+        block_lines = brief.splitlines()
+        # the block: ```sh ... <<'EOF' ... gate_counts() { ... } ... to_cmd/PROD/ARM
+        gc_idx = [i for i, l in enumerate(block_lines) if l.startswith("gate_counts() {")]
+        if len(gc_idx) != 1:
+            d9_ok = False
+            d9_note = f"gate_counts() {{ definitions: {len(gc_idx)} (expect the 4.2b block's one)"
+        else:
+            f0 = gc_idx[0]
+            seg = []
+            for l in block_lines[f0:]:
+                seg.append(l)
+                if l == "}":
+                    break
+            take = [l for l in block_lines[f0:f0 + 30]
+                    if (l.startswith("to_cmd() {") or l.startswith("PROD=$(to_cmd $(")
+                        or l.startswith("ARM=$(to_cmd $("))]
+            snippet = "\n".join(seg + take) + (
+                '\nprintf \'%s\\n\' "prod: $(gate_counts "$PROD")"\n'
+                'printf \'%s\\n\' "arm: $(gate_counts "$ARM")"\n')
+            node_map = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/site-on-main/config/nodes-switched.local.json")
+            target_map = HERE.parents[1] / "config" / "nodes-switched.local.json"
+            copied = False
+            if not target_map.is_file() and node_map.is_file():
+                target_map.write_text(node_map.read_text(encoding="utf-8"), encoding="utf-8")
+                copied = True
+            try:
+                r = subprocess.run(["bash", "-c", snippet], cwd=HERE.parents[1],
                                    capture_output=True, text=True)
-                if r.returncode != 0:
-                    return None, r.stderr.strip()[:60]
-                return gate_counts(r.stdout), None
-            arm_row, err = render_to_cmd("experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json")
-            prod_row, err2 = render_to_cmd("config/cluster.json")
-            d9_rows = f"arm={arm_row or err}; prod={prod_row or err2}"
-            if arm_row is None or prod_row is None:
-                d9_ok = False
-                d9_note = "render failed"
-            else:
-                arm_vals = dict(kv.split("=") for kv in arm_row.split())
-                prod_vals = dict(kv.split("=") for kv in prod_row.split())
-                six_ok = all(arm_vals[k] == "1" for k, _, _ in GATE_JSON_PINS)
-                dev_ok = arm_vals.get("dev") == "0"
-                prod_kv_ok = (prod_vals["kv"] == "1" and prod_vals["kvrow"] == "1"
-                              and prod_vals["len600k"] == "0" and prod_vals["cs114"] == "0"
-                              and prod_vals["thr16270"] == "0")
-                if not (six_ok and dev_ok and prod_kv_ok):
+                prod_row = arm_row = None
+                for out_l in r.stdout.splitlines():
+                    if out_l.startswith("prod: "):
+                        prod_row = out_l[len("prod: "):]
+                    elif out_l.startswith("arm: "):
+                        arm_row = out_l[len("arm: "):]
+                d9_rows = f"arm={arm_row or (r.stderr.strip()[:60] or 'no arm row')}; prod={prod_row or 'no prod row'}"
+                if r.returncode != 0 or not arm_row or not prod_row:
                     d9_ok = False
-                    d9_note = ("arm row must be all-1/dev-0 and prod row kv+kvrow only; "
-                               f"got arm all-1={six_ok} dev0={dev_ok} prod-shape={prod_kv_ok}")
-        finally:
-            if copied and target_map.is_file():
-                target_map.unlink()
+                    d9_note = f"the brief's own 4.2b lines failed (rc={r.returncode})"
+                else:
+                    arm_vals = dict(kv.split("=") for kv in arm_row.split())
+                    prod_vals = dict(kv.split("=") for kv in prod_row.split())
+                    six_ok = all(arm_vals.get(k) == "1" for k, _, _ in GATE_JSON_PINS)
+                    dev_ok = arm_vals.get("dev") == "0"
+                    prod_kv_ok = (prod_vals.get("kv") == "1" and prod_vals.get("kvrow") == "1"
+                                  and prod_vals.get("len600k") == "0" and prod_vals.get("cs114") == "0"
+                                  and prod_vals.get("thr16270") == "0")
+                    if not (six_ok and dev_ok and prod_kv_ok):
+                        d9_ok = False
+                        d9_note = ("arm row must be all-1/dev-0 and prod row kv+kvrow only; "
+                                   f"got arm all-1={six_ok} dev0={dev_ok} prod-shape={prod_kv_ok}")
+            finally:
+                if copied and target_map.is_file():
+                    target_map.unlink()
     else:
-        d9_note = "4.2b must wrap both renders with to_cmd (one PROD= and one ARM= line)"
+        d9_note = "; ".join(d9_bad)
     pin("d9-sanity-input-shape", d9_ok,
-        (d9_rows + "; " if d9_rows else "") + (d9_note or "render rows match the gate's JSON form (executed)"))
+        (d9_rows + "; " if d9_rows else "") + (d9_note or "the brief's own 4.2b lines, executed: rows match the gate's JSON form"))
 
     # ---- the 20th-request queue probe (the capacity account's open question) ----
     pin("brief-queue-probe-present", "### 5.6 排队行为" in brief and "queue20.py" in brief,
@@ -716,6 +740,15 @@ MUTATIONS = {
     "d9a-no-to-cmd": ('PROD=$(to_cmd $(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))',
                       'PROD=$(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)',
                       "d9-sanity-input-shape"),
+    # D9c: unwrap ONLY the ARM= line (the coordinator's round-4 mutation: a guard
+    # that counts only PROD= passed this 63 green while the arm row went all-zero)
+    "d9c-arm-unwrapped": ('ARM=$(to_cmd $(./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))',
+                          'ARM=$(./bin/spark --cluster-config experiments/2026-12-27-600k-c19/tp4-switched-600k-c19.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)',
+                          "d9-sanity-input-shape"),
+    # D9d: unwrap ONLY the PROD= line
+    "d9d-prod-unwrapped": ('PROD=$(to_cmd $(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null))',
+                           'PROD=$(./bin/spark --cluster-config config/cluster.json --shape tp4-switched-eb1a render spark-eb1a </dev/null)',
+                           "d9-sanity-input-shape"),
     # D9b: drop the separators kwarg entirely -- json.dumps' default separators put a
     # space after each comma, so the gate's "flag","value" patterns miss every value
     "d9b-default-separators": ("json.dumps(sys.argv[1:], separators=(\",\", \":\"))",
