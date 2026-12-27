@@ -37,6 +37,9 @@ import random
 import sys
 import time
 from pathlib import Path
+from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import
+import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body
+               # needs it at selftest step 0, before main() ever runs
 
 MEM_MIN_GB = 8.0   # abort below this MemAvailable before building weights
 MS = (1, 2, 4, 8, 15, 16, 32)
@@ -73,9 +76,11 @@ def read_scale_bytes(name):
     """One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer
     load). float8_e8m0fnu .to(torch.int32) converts through float and
     truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw
-    bytes."""
+    bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest
+    calls this function before main() runs, so a deferred import anywhere in
+    this body raises NameError at step 0 -- hoisting a name does not hoist
+    its body's dependencies)."""
     import json
-    from safetensors import safe_open
     with open(os.path.join(CHECKPOINT_DIR, "model.safetensors.index.json")) as f:
         index = json.load(f)
     shard = index["weight_map"].get(name)
@@ -113,7 +118,9 @@ def main() -> int:
     # Platform guard BEFORE any tilelang import (v2 fact pin
     # kit-driver-guard-before-tilelang): the TileLang kernels run on the SM121
     # node only; anywhere else this aborts cleanly (rc 3, receipt 00-abort.json)
-    # instead of dying inside the import.
+    # instead of dying inside the import. torch/safetensors themselves are
+    # module-top imports (v7) and load fine off the node -- the guard stays
+    # ahead of the tilelang imports only.
     if sys.platform not in ("linux", "linux2"):
         log(f"ABORT: not a Linux side container (platform={sys.platform}); "
             "the TileLang kernels run on the node only")
@@ -152,7 +159,6 @@ def main() -> int:
     t0 = time.time()
     import spark_ds41.tilelang.moe as cmoe  # noqa: E402
     log("CANDIDATE IMPORT OK", cmoe.__file__, f"{time.time() - t0:.1f}s")
-    import torch  # noqa: E402
     rec("01-import.json", {
         "baseline": {"module": "vllm.models.deepseek_v4_1.tilelang.moe", "file": bmoe.__file__,
                      "seconds": round(base_import_s, 1)},

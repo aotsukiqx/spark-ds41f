@@ -88,8 +88,27 @@ values straight out of the named line/loop:
   each must record exactly one create call whose -v/--volume values are
   exactly HUB_BIND, byte-for-byte (mutations: :rw, the bind twice, a wrong
   source, the bind moved into a selftest-only branch).
-
-No argument: pins + built-in mutations (30, each biting exactly its target pin
+- kit-driver-closure-toplevel (v7 K6, item 160 r2c): pure-ast transitive
+  closure over the driver functions the selftest reads (driver.<attr> refs to
+  module-level defs). Every name such a function LOADS must resolve at its
+  scope: a function local (params incl. *args/**kwargs, assignment targets,
+  comprehension targets, except-as, the function's own name for recursion),
+  a module-top-level name, or a builtin. Function-local `import` does NOT
+  bind into the local set -- a deferred import inside a hoisted function is
+  exactly r2c's defect. Roots = the selftest's driver.<attr> reads that are
+  module-level defs; callees followed transitively (E is the selftest's real
+  surface -- log/sha stay out, see the vararg note below). Failure form
+  {func: {name: first_load_line}}. r2c bites: read_scale_bytes loads
+  torch (L87-ish, import left inside main()) and safe_open (the
+  safetensors import inside the body) -- NameError("name 'torch' is not
+  defined") at selftest step 0. r2c-attribution: with *args not registered
+  as locals, the same rule reports log: ['a'] (L102's *a parameter) --
+  the coordinator's prototype false-positive; E scoping to the selftest's
+  real surface (option b) keeps log out of the baseline instead of skipping
+  JoinedStr (option a), which would blind K6 to unresolved names inside
+  f-string interpolations.
+ 
+No argument: pins + built-in mutations (32, each biting exactly its target pin
 via the BITES map -- the parse pins are proven by the value mutations they
 own; kit-docker-create-single-line guards the moved-flag shape).
 argv[1]: path to a mutated copy of one kit file (side_container.sh,
@@ -101,6 +120,7 @@ file is touched; rc=1 iff some pin FAILs.
 from __future__ import annotations
 
 import ast
+import builtins
 import difflib
 import os
 import re
@@ -676,6 +696,41 @@ def check(skip_exec: frozenset[str] = frozenset(),
                 notes.append(f"{mode}: creates={len(creates)} hubs={hubs!r}")
         pin("kit-sidecar-hub-bind", not notes, "; ".join(notes))
 
+    # ---- K6 (v7): the transitive-closure pin, EXECUTED. Verifies the whole
+    # free-variable chain of every function the selftest reads, not the last
+    # place a run died: every name in the closure must resolve at its scope
+    # (function local, module top level, or builtin) -- a deferred import
+    # inside a hoisted function does NOT resolve (r2c). E = the selftest's
+    # real surface (option b): log/sha stay out (log's *a parameter would
+    # false-report as log: ['a'] -- the coordinator's prototype false
+    # positive; the *a rule itself is exercised by the convergence-table
+    # replay in RESULTS v7, not by a live pin, so the pin keeps zero false
+    # bites on the repaired tree). The convergence table's three rows are
+    # re-verified by the built-in mutations kit-k6-row1-broken /
+    # kit-k6-row3-only-torch: the fixed tree must come out {} (row 2), the
+    # exact broken shapes are pinned as the rows demand.
+    if "kit-driver-closure-toplevel" in skip_exec:
+        pin("kit-driver-closure-toplevel", True, "not exercised (not this mutation's target)")
+    else:
+        selftest_text = ov.get("selftest_scales.py",
+                               (HERE / "selftest_scales.py").read_text())
+        report = k6_closure_unresolved(driver, selftest_text)
+        fmt = str({f: sorted(d) for f, d in report.items()})
+        # the closure probe lands beside the kit as a throwaway receipt of
+        # what the pin saw (deleted by the finally below)
+        probe_dir = Path(tempfile.mkdtemp(prefix="m215-k6-tl-"))
+        try:
+            (probe_dir / "probe.py").write_text(
+                "# K6 transitive-closure probe (v7, item 160 r2c): pure-ast free-variable\n"
+                "# resolution over the functions selftest_scales.py reads off the driver;\n"
+                "# nothing here is imported by the kit -- see kit_check.k6_closure_unresolved.\n"
+                "# verdict on the served tree: " + fmt + "\n",
+                encoding="utf-8")
+            pin("kit-driver-closure-toplevel", fmt == "{}",
+                f"unresolved free variables {fmt}" + (f" -- probe {probe_dir}" if fmt != "{}" else ""))
+        finally:
+            shutil.rmtree(probe_dir, ignore_errors=True)
+
     notes = []
     pre_first = ((HERE / "precheck.sh").read_text()).splitlines()[:1]
     if pre_first != ["#!/bin/bash"]:
@@ -1039,6 +1094,176 @@ def encoder_import_lines(text: str) -> list[str]:
     return hits
 
 
+def _k6_toplevel_names(dtree: ast.Module) -> set[str]:
+    names: set[str] = set()
+
+    def collect(stmt: ast.stmt) -> None:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(stmt.name)
+        elif isinstance(stmt, ast.Assign):
+            for t in stmt.targets:
+                names.update(n.id for n in ast.walk(t) if isinstance(n, ast.Name))
+        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+            names.add(stmt.target.id)
+        elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
+            for a in stmt.names:
+                names.add(a.asname or a.name.split(".")[0])
+        elif isinstance(stmt, (ast.If, ast.Try, ast.TryStar, ast.With,
+                               ast.For, ast.While)):
+            for s in list(stmt.body) + list(getattr(stmt, "orelse", [])) \
+                    + list(getattr(stmt, "finalbody", [])):
+                collect(s)
+
+    for s in dtree.body:
+        collect(s)
+    return names
+
+
+def _k6_module_functions(dtree: ast.Module) -> dict[str, ast.AST]:
+    return {n.name: n for n in dtree.body
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def _k6_function_locals(fnode: ast.AST, fname: str) -> set[str]:
+    """Params (incl. *args/**kwargs -- log's `a` is *a, the r2c-attribution),
+    assignment/comprehension targets, except-as, nested def/class names, and
+    the function's own name (recursion). Deliberately NOT function-local
+    `import`s: a deferred import inside a hoisted function is exactly what
+    r2c died on."""
+    loc = {fname}
+
+    def add_args(a: ast.arguments) -> None:
+        for x in list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs):
+            loc.add(x.arg)
+        if a.vararg is not None:
+            loc.add(a.vararg.arg)
+        if a.kwarg is not None:
+            loc.add(a.kwarg.arg)
+
+    for n in ast.walk(fnode):
+        a = None
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            loc.add(n.name)
+            a = n.args
+        elif isinstance(n, ast.Lambda):
+            a = n.args
+        if a is not None:
+            add_args(a)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)):
+            loc.add(n.id)
+        elif isinstance(n, ast.comprehension):
+            for t in ast.walk(n.target):
+                if isinstance(t, ast.Name):
+                    loc.add(t.id)
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            loc.add(n.name)
+    return loc
+
+
+def k6_closure_unresolved(driver_text: str, selftest_text: str) -> dict[str, dict[str, int]]:
+    """K6: for every driver function the selftest reads (transitive closure
+    over module-level callee calls), each Name load must resolve at its
+    scope: function local (K6 locals, no deferred imports), module top
+    level, or builtin. Returns {func: {unresolved_name: first_load_line}}."""
+    dtree, stree = ast.parse(driver_text), ast.parse(selftest_text)
+    top = _k6_toplevel_names(dtree)
+    funcs = _k6_module_functions(dtree)
+    binding = None
+    for node in ast.walk(stree):
+        if (isinstance(node, ast.Assign) and node.targets
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name)
+                and node.value.func.id == "load_module"):
+            binding = node.targets[0].id
+            break
+    roots: set[str] = set()
+    if binding is not None:
+        for n in ast.walk(stree):
+            if (isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                    and n.value.id == binding and n.attr in funcs):
+                roots.add(n.attr)
+    seen: set[str] = set()
+    frontier = sorted(roots)
+    while frontier:
+        fname = frontier.pop()
+        if fname in seen:
+            continue
+        seen.add(fname)
+        for n in ast.walk(funcs[fname]):
+            if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                    and n.func.id in funcs and n.func.id not in seen):
+                frontier.append(n.func.id)
+    builtins_set = set(dir(builtins)) | {"__name__", "__file__", "__doc__",
+                                         "__package__", "__spec__",
+                                         "__loader__", "__builtins__"}
+    report: dict[str, dict[str, int]] = {}
+    for fname in sorted(seen):
+        loc = _k6_function_locals(funcs[fname], fname)
+        first: dict[str, int] = {}
+        for n in ast.walk(funcs[fname]):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+                if n.id not in loc and n.id not in top and n.id not in builtins_set:
+                    first.setdefault(n.id, n.lineno)
+        if first:
+            report[fname] = first
+    return report
+
+
+def k6_transitive_closure_lines(driver_text: str) -> dict[str, dict[str, int]]:
+    """Row 1's load lines for RESULTS/README quoting (L84 safe_open,
+    L87 torch at the pinned tree 595acb835a)."""
+    dtree = ast.parse(driver_text)
+    funcs = _k6_module_functions(dtree)
+    top = _k6_toplevel_names(dtree)
+    builtins_set = set(dir(builtins))
+    out: dict[str, dict[str, int]] = {}
+    loc = _k6_function_locals(funcs["read_scale_bytes"], "read_scale_bytes")
+    first: dict[str, int] = {}
+    for n in ast.walk(funcs["read_scale_bytes"]):
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+            if n.id not in loc and n.id not in top and n.id not in builtins_set:
+                first.setdefault(n.id, n.lineno)
+    if first:
+        out["read_scale_bytes"] = first
+    return out
+
+
+def hoist_imports(text: str, which: frozenset[str]) -> str:
+    """Synthetic fix for the convergence table: move the named function-local
+    imports (torch from main(), safetensors.safe_open from read_scale_bytes)
+    to module top. Statement ranges come from the AST (lineno/end_lineno),
+    never text slicing (§2.4)."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    ins_at = 1 + max(n.end_lineno for n in tree.body
+                     if isinstance(n, (ast.Import, ast.ImportFrom)))
+    cuts: set[int] = set()
+    ins: list[str] = []
+    for n in ast.walk(tree):
+        if n.col_offset == 0:
+            continue  # already at module top
+        if isinstance(n, ast.Import):
+            if "torch" in which and any(a.name == "torch" and not a.asname
+                                        for a in n.names):
+                cuts.update(range(n.lineno, n.end_lineno + 1))
+                ins.append("import torch")
+        elif isinstance(n, ast.ImportFrom):
+            if "safe_open" in which and n.module == "safetensors" \
+                    and any(a.name == "safe_open" for a in n.names):
+                cuts.update(range(n.lineno, n.end_lineno + 1))
+                ins.append("from safetensors import safe_open")
+    if not cuts:
+        return text
+    out: list[str] = []
+    for i, l in enumerate(lines, 1):
+        if i == ins_at:
+            out.extend(ins)
+        if i not in cuts:
+            out.append(l)
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
 def main() -> int:
     arg = sys.argv[1] if len(sys.argv) > 1 else None
     if arg:
@@ -1212,15 +1437,60 @@ MUTATIONS = {
     # top-level def is REMOVED from the module and re-inserted INSIDE main()
     # (v3's shape), so K1 must report read_scale_bytes as a main() local with
     # the def's line.
+    # v7 K6 row 1: the current tree at the pinned commit 595acb835a (r2c
+    # defect shape) -- both imports back inside their functions, produced by
+    # the hoist machinery in reverse. Expected verdict: the row-1 literal.
+    "kit-k6-row1-broken": (
+        (
+            "from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import\n"
+            "import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body\n"
+            "               # needs it at selftest step 0, before main() ever runs\n",
+            "",
+        ),
+        (
+            "\"\"\"\n    import json\n",
+            "\"\"\"\n    import json\n    from safetensors import safe_open\n",
+        ),
+        (
+            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
+            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
+            "    import torch  # noqa: E402\n",
+        ),
+    ),
+    # v7 K6 row 3: only torch hoisted (the §2.2 row that pins why this pin
+    # exists -- fixing the name r2c died on leaves safe_open unresolved, the
+    # next run's death). Rebuild the row from the fixed tree: put BOTH
+    # module-top imports back into their bodies, then re-hoist torch alone.
+    # Verdict must be exactly the row-3 literal
+    # {'read_scale_bytes': ['safe_open']}.
+    "kit-k6-row3-only-torch": (
+        (
+            "from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import\n"
+            "import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body\n"
+            "               # needs it at selftest step 0, before main() ever runs\n",
+            "import torch  # row-3 replay: only torch hoisted\n",
+        ),
+        (
+            "\"\"\"\n    import json\n",
+            "\"\"\"\n    import json\n    from safetensors import safe_open\n",
+        ),
+        (
+            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
+            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
+            "    import torch  # noqa: E402\n",
+        ),
+    ),
     "kit-scope-read-scale-bytes-into-main": (
         (
             "def read_scale_bytes(name):\n"
             "    \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
             "    load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
             "    truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
-            "    bytes.\"\"\"\n"
+            "    bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest\n"
+            "    calls this function before main() runs, so a deferred import anywhere in\n"
+            "    this body raises NameError at step 0 -- hoisting a name does not hoist\n"
+            "    its body's dependencies).\"\"\"\n"
             "    import json\n"
-            "    from safetensors import safe_open\n"
             "    with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
             "        index = json.load(f)\n"
             "    shard = index[\"weight_map\"].get(name)\n"
@@ -1242,7 +1512,10 @@ MUTATIONS = {
             "        \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
             "        load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
             "        truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
-            "        bytes.\"\"\"\n"
+            "        bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest\n"
+            "        calls this function before main() runs, so a deferred import anywhere in\n"
+            "        this body raises NameError at step 0 -- hoisting a name does not hoist\n"
+            "        its body's dependencies).\"\"\"\n"
             "        import json\n"
             "        from safetensors import safe_open\n"
             "        with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
@@ -1288,6 +1561,8 @@ BITES = {
     "kit-sidecar-mode-validation-removed": "kit-sidecar-rejects-unknown-mode",
     "kit-scope-read-scale-bytes-into-main": "kit-selftest-reads-module-scope",
     "kit-selftest-driver-attr-write-added": "kit-selftest-no-driver-attr-write",
+    "kit-k6-row1-broken": "kit-driver-closure-toplevel",
+    "kit-k6-row3-only-torch": "kit-driver-closure-toplevel",
     "kit-sidecar-env-renamed-to-disabled": "kit-sidecar-env-crosses-docker",
     "kit-sidecar-env-deleted": "kit-sidecar-env-crosses-docker",
     "kit-sidecar-hub-bind-rw": "kit-sidecar-hub-bind",
@@ -1302,7 +1577,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
     target = HERE / "side_container.sh"
     if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
                 "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main"):
+                "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main",
+                "kit-k6-row1-broken", "kit-k6-row3-only-torch"):
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
@@ -1324,7 +1600,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
     try:
         if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
                     "kit-check-inputs-shape-synthetic", "kit-check-inputs-shape-guard-off",
-                    "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main"):
+                    "kit-driver-guard-after-tilelang", "kit-scope-read-scale-bytes-into-main",
+                    "kit-k6-row1-broken", "kit-k6-row3-only-torch"):
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")

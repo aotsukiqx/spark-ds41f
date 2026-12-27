@@ -164,6 +164,7 @@ interleave 配对语义对齐（弱于同进程配对，如实标注）。这条
 | `kit-selftest-checkpoint-one-source`（v4 K3） | checkpoint 路径单一 env 源 `M215_CHECKPOINT_DIR`：驱动顶层绑定从它读；selftest 的 `--checkpoint` 只许在 `load_module` 之前桥接导出，否则即第二真相 |
 | `kit-sidecar-env-crosses-docker`（v5 K4） | 拒绝桩上真跑 `selftest`（调用方导出 `M215_CHECKPOINT_DIR`）：create argv 恰 1 次且携带 `-e M215_CHECKPOINT_DIR=` 后接调用方的非空值——ast 钉守不到的容器边界一跳（`-e` 段在 `side_container.sh` 的 create 行，不在任何 .py 里）；内建变异 = 改名 `-e M215_DISABLED=`、整段删除，各恰咬本钉 |
 | `kit-sidecar-hub-bind`（v6 K5） | 拒绝桩上真跑 `selftest` 与 `ab` 两模式（同一 create 行，一处改动两侧覆盖）：每模式 create 恰 1 次、argv 里 `-v`/`--volume` 的值恰有 1 个且逐字等于 `/home/colin/nvmodels:/hub:ro`（生产容器同一 bind，只读——476 GB checkpoint 不能 docker cp，唯一修法是挂载）。内建变异四条：`:rw`、同一 bind 两次、错源 `/home/colin/other`、挂载挪进 selftest-only 分支（ab 失挂），各恰咬本钉 |
+| `kit-driver-closure-toplevel`（v7 K6） | 纯 ast 传递闭包钉（不 import 任何东西）：E = selftest 真读的驱动顶层函数（`driver.<attr>`），沿函数体里的模块级调用传递闭包走到底；闭包里每个函数的每个 Name load 必须在其作用域解析——函数局部（参数含 `*a`/`**kw`、赋值/推导式目标、except-as、递归自名）或模块顶层名或内建。**函数体内的 `import` 不算局部**（r2c 的死因：提上去的名字不提它闭包的依赖）。修后树必须报 `{}`；内建变异两条 = 收敛表第 1 行（r2c 缺陷形：两 import 都回函数内 → 报 `{'read_scale_bytes': ['safe_open', 'torch']}`）与第 3 行（只提 torch → 报 `{'read_scale_bytes': ['safe_open']}`，这行钉存在的理由：修上次死的那条 ≠ 修整条链），各恰咬本钉 |
 | `kit-readme-sections` | README 五节齐全 |
 | `selftest_scales.py` | 窗口第 0 步（节点侧）：侧容器里两侧各真跑一次 `prepare_weights`（真 checkpoint scale），打印 `ok` 或异常原文——「过编码器」只有节点能证，Mac 不宣称 |
 

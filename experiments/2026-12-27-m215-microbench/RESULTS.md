@@ -359,3 +359,94 @@ nvmodels 有 1214 checkpoint）把失败层钉在**并排容器无 `/hub` 挂载
 非串线 sha256、偏离与未核清单全文见 `receipts/1227b-m215-r2b/RESULTS.md`；
 kit_check 23 PASS + 26 变异 0 problems（`1-kit_check.txt`），生产身份前后与 F5
 逐字同，节点零 `~/` 写入、零生产容器写动词。
+
+---
+
+# RESULTS 追加 — m215 kit v7: K6 传递闭包钉 + 按 K6 输出修（r2c 之后，2026-12-27）
+
+## 1. §2.2 收敛表复现（本 Mac、595acb835a 树、纯 ast /usr/bin/python3.12，原文）
+
+```
+== coordinator convergence table (§2.2) ==
+row1 current tree      : {'read_scale_bytes': ['safe_open', 'torch']}
+   with load lines     : {'read_scale_bytes': {'safe_open': 84, 'torch': 87}}
+row2 both hoisted      : {}
+row3 only torch hoisted: {'read_scale_bytes': ['safe_open']}
+== §2.3 false-positive handling (E extended with log/sha) ==
+naive (no f-string skip, no vararg): {'log': {'a': 102}, 'read_scale_bytes': {'safe_open': 84, 'torch': 87}}
+shipped (option b: E scoped + *a registered): {'read_scale_bytes': ['safe_open', 'torch']}
+TABLE-MATCH: YES
+```
+
+三行全部逐字对上协调员的表（§2.1 判据过，未触发时间盒停止条件）。行号取证：
+`safe_open` 载入于 L84（from safetensors import 在 L78 函数体内）、`torch` 载入于
+L87（import 在 main() L155 体内）——与协调员的事实清单一致。
+
+## 2. §2.3 假阳性：选 (b)，理由带归因
+
+归因实验（2×2：E 收不收 log/sha × `*a` 注册不注册）：
+
+```
+skip_fstrings=True  vararg=True  -> {'read_scale_bytes': ['safe_open', 'torch']}
+skip_fstrings=True  vararg=False -> {'log': ['a'], ...}     ← 红在 vararg
+skip_fstrings=False vararg=True  -> {'read_scale_bytes': ['safe_open', 'torch']}
+skip_fstrings=False vararg=False -> {'log': ['a'], ...}     ← 同上
+```
+
+协调员报的 `{log: ['a']}` **不是 f-string 隐式局部**：`a` 是 `log(*a)` 的 vararg
+形参（L101-102；JoinedStr-skip（方案 a）开着它照样红——那个 f-string 里根本没有
+未解析名，被 `ast.walk` 误当 load 的是形参本身）。方案 (a)（跳过 JoinedStr/
+FormattedValue）另有一个主动盲区：f-string 插值里真出现的未解析名会被跳过漏报。
+交付形态 = 方案 (b) **加** vararg/kwarg 形参注册为局部：E 只收 selftest 真调的
+函数（`driver.<attr>` 顶层 def），闭包沿函数体模块级调用传递展开；
+`*a`/`**kw` 形参按普通参数计入局部。两条都进 K6 规则（`k6_closure_unresolved`）。
+未带 `log: ['a']` 红进基线（25 PASS 里没有任何 log/sha 条目）。
+
+## 3. K6 报了什么、修了哪几个名字（§3.1）
+
+K6 在当前树报 `{read_scale_bytes: ['safe_open', 'torch']}`——恰两个名字，与协调员
+的表同，**没有第三个**。按 K6 输出修：
+1. `import torch`：main() 体内 L155 → 模块顶层（L41），`# noqa: E402` 去掉（顶层
+   不再 E402；main() 体内无第二处 `import torch`，无重复可删）；evidence 里
+   `01-import.json` 仍读 `torch.__version__`（同名模块全局）。
+2. `from safetensors import safe_open`：read_scale_bytes 体内 L78 → 模块顶层（L40）。
+
+修后 K6 复跑 = `{}`（kit_check.py `kit-driver-closure-toplevel` 钉在修后树断言
+`{}`，见 §4）。read_scale_bytes/synth_scales 调用点、SCALE_TENSORS、side_container.sh、
+ab 分支 `-c` 串（逐字节钉）全未动。
+
+## 4. 钉「执行」证据（§2.4）
+
+- K6 读 `ast.parse` 树；`hoist_imports` 变异按 `lineno`/`end_lineno` 搬语句
+  （协调员 §2.4 的教训：文本切会切漏）。收敛表第 1、3 行做成内建变异
+  `kit-k6-row1-broken` / `kit-k6-row3-only-torch`（从修后树按行重建坏形），
+  各恰咬 `kit-driver-closure-toplevel`；变异副本的 verdict 原文：
+  `{'read_scale_bytes': ['safe_open', 'torch']}`（row1）、
+  `{'read_scale_bytes': ['safe_open']}`（row3）——逐字 = 协调员表的行。
+- K6 走 argv[1] 副本：与 K4/K5 同一 `sidecar_run` 路径不适用（K6 是 ast 钉），
+  但 argv[1] 的 overrides 链（`ov.get("ab_interleave.py", …)`）是同一规则——
+  变异驱动副本喂进 `check(overrides=...)`，原始文件未动（`git status` 干净为证）。
+- 内建变异共 32 条全咬各自目标钉（BITES 映射 26 条具名，其余按变异名自身钉）（v4 的 `kit-scope-read-scale-bytes-into-main`
+  已随 docstring 更新，咬合形态不变：`FAIL kit-selftest-reads-module-scope`）。
+
+```
+-- baseline: 25 PASS, 0 FAIL --
+MUTATION PASS kit-k6-row1-broken: FAIL kit-driver-closure-toplevel
+MUTATION PASS kit-k6-row3-only-torch: FAIL kit-driver-closure-toplevel
+-- total: 0 problems --   （env -i HOME=/tmp PATH=/usr/bin:/bin python3.12 scripts/kit_check.py，桩日志 0 行）
+```
+
+`bash -n` side_container.sh / precheck.sh 过；`py_compile` 三 .py 过；`git status`
+干净（修后一次性提交，见 §5）。
+
+## 5. 提交
+
+分支 `aotsukiqx/600k-c19-prep`，父 `595acb835a`，只提交不推。改动：
+`scripts/ab_interleave.py`（修）、`scripts/kit_check.py`（K6 钉+2 变异）、
+`README.md`（§6 钉表行）。提交 sha 见交付行。
+
+## 6. Mac/节点分工一句
+
+K6 在 Mac 上验到：整条闭包链的名字解析（修前两行收敛表、修后 `{}`、变异咬合）；
+**只有节点能答**：修后 selftest 第 0 步真跑（`import torch`/`safe_open` 真加载 +
+两侧 `prepare_weights` 过编码器）与一切 GPU 时序——r2d 窗口（协调员起）是唯一路径。
