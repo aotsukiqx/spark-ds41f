@@ -1,0 +1,2 @@
+Sun Dec 27 23:54:04 CST 2026
+DEVIATION: task book named R=_receipts/1227b-m215-r2 but that dir is the r2b window's committed raw tee (files mtime 2026-12-27 21:40-22:43; skill precedent r2c); wrote sibling 1227b-m215-r2d.

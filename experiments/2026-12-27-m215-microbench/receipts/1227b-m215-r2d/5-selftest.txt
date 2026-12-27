@@ -1,0 +1,10 @@
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+7a8e97174564bee379594f9758baa72317ed2d821042b361b92e7378bd8b72e8
+m215-st
+0
+ok
+m215-st
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=false
+side container removed; node receipts in /tmp/m215-st
+total 4
+-rw-r--r-- 1 colin colin 542 Dec 27 23:56 selftest.json

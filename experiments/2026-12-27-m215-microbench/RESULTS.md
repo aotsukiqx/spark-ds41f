@@ -450,3 +450,85 @@ MUTATION PASS kit-k6-row3-only-torch: FAIL kit-driver-closure-toplevel
 K6 在 Mac 上验到：整条闭包链的名字解析（修前两行收敛表、修后 `{}`、变异咬合）；
 **只有节点能答**：修后 selftest 第 0 步真跑（`import torch`/`safe_open` 真加载 +
 两侧 `prepare_weights` 过编码器）与一切 GPU 时序——r2d 窗口（协调员起）是唯一路径。
+
+## 7. r2d 真跑（2026-12-27 23:54–23:58 CST，v7 @ d4f001ee8）：第 0 步首次 `ok`，随即生产容器被外来 `docker kill` 中止
+
+回执：Mac 侧 `_receipts/1227b-m215-r2d/`，仓内副本 `receipts/1227b-m215-r2d/`。
+任务书写的 `_receipts/1227b-m215-r2` 是 r2b 窗口的 raw tee（文件 mtime 21:40–22:43），
+按 r2c 先例写兄弟目录（偏离 1，0-date.txt 原文）。
+
+### 7.1 过程与第 0 步（§3.1–5 全绿）
+
+- kit_check（Mac 离线）：`-- baseline: 25 PASS, 0 FAIL --`、内建变异 32 条全咬、
+  `-- total: 0 problems --`。任务书 §3.1 的「19 PASS」是 v2 旧基线，v4–v7 各轮
+  新钉（K1–K6 及资源/双序钉）累计所致；「须全绿」按语义满足（偏离 2）。
+- precheck（节点只读）：`health 200` + running/waiting 两 gauge，`precheck OK`
+  rc 0；`MemAvailable 20.6 GiB`（= F6）。
+- 候选暂存：`git archive spark-ds41f-1221 packages/spark_ds41 | ssh … tar -x
+  --strip-components=1 -C /tmp/m215-cand` → `staged-ok`（F7 路径原样命中）。
+- 脚本送达 sha256 Mac↔节点逐字同：side_container.sh `95ef8268…`、
+  ab_interleave.py `e7fa54e5…`（v7 树）、selftest_scales.py `ac4ce640…`、
+  precheck.sh `e2ca9765…`（5-script-hash-compare.txt）。
+- **第 0 步 selftest（`NAME=m215-st`）rc 0，打 `ok`**（5-selftest.txt 原文）——
+  r1/r2/r2b/r2c 四窗以来编码器首次执行，真 checkpoint scale（F7 路径 +
+  `view(torch.uint8)`）过了两侧 `prepare_weights`。receipt（`5-selftest-receipt.json`）：
+
+```json
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "scale_rows": 9728,
+ "scale_span_max": 3,
+ "scale_bytes": {
+  "w13_sha256": "f0eec67c779ca49d60a4f62fba2da744692604b1765498a2aa0a226573e8337d",
+  "w3_sha256": "8b962b183216c88aec22d1d309fa08b13371ed8884857805f4f7a7256d73bd09",
+  "w2_sha256": "a15d223b410858da406ebb05db8a6679adc18ac727278ae1841465becdbcea95"
+ },
+ "scales_gpu": { "w13": [384, 4608, 160], "w2": [384, 5120, 72] },
+ "baseline_prepare_s": 10.3,
+ "candidate_prepare_s": 4.7
+}
+```
+
+  - span max 3 ≤ 15（F8 的 max 3–4 口径吻合）；9728 行 = 2304(w1)+2304(w3)+5120(w2)；
+    GPU 形状 [384,4608,160]=2I×H/32、[384,5120,72]=H×I/32 ✓；baseline 10.3 s、
+    candidate 4.7 s；墙钟 37 s（events `execDuration=36` 互证）。
+  - 任务书「只在节点才能答」三问，答其二：(a) 真 scale 过两侧编码器 = **是**；
+    (b) `docker cp "$CAND_DIR" → /probe/cand` 的容器内拼装 = **成立**（candidate
+    侧 import + prepare_weights 在 `PROBE_CAND` 路径真跑过；K4 的 run-layer
+    env 语义同问同答：`-e M215_CHECKPOINT_DIR` 的值到达了容器进程）；
+    (c) 逐位门与配对差 = **未答**（A/B 未跑）。
+
+### 7.2 生产被杀与硬门触发（§1 规则执行）
+
+- selftest 收尾的第二次 `prod_identity` 打 `running=false`（开场为 true）→
+  §1 硬门（生产容器身份变了）触发：**停**。未跑 A/B（第 6 步）、未做 F9 逐字
+  收尾（生产不可能逐字 = F5）、**未恢复生产**、只删过并排容器自己的名字
+  （m215-st 由脚本正常销毁）、节点现场保留（`/tmp/m215-{ab,cand,st}`）。
+- 只读取证（5b/5c forensics 原文）：
+  - `docker inspect spark-ds41f`：Id/StartedAt/Image 仍逐字 = F5，
+    `Running=false`、`FinishedAt=2026-12-27T15:56:51.238533602Z`（= 23:56:51 CST）、
+    `ExitCode=137`、`OOMKilled=false`、`Error=`、`Restarting=false`、`Restarts=0`、
+    `Policy=no`（无自动重启，health 现 000）。
+  - `docker events` 时间线：23:56:15 我方 m215-st create/extract/start；
+    **23:56:49 一次 `container kill` 直接作用于 329a7d53ed16（生产）**；
+    23:56:51 生产 die(exitCode 137) → 我方 die(exitCode 0) → readback(archive-path)
+    → destroy。kill 动词在我窗 tee 的任何一步都不存在（kit 的
+    `kit-no-prod-container-verbs` 每窗绿，本窗 tee 逐行可查）。
+  - journalctl 23:56:15–51：仅 overlayfs 警告与 veth 事件，无 OOM kill 记录；
+    事件后 host MemAvailable 117 GiB。
+  - `who`：节点有 colin@192.168.2.18 的 pts/0 登录（12-20 起）。kill 事件的
+    事件流不带调用方字段——**谁发的 kill 无法从只读证据定位**，未核。
+
+### 7.3 偏离清单
+
+1. 回执目录 `1227b-m215-r2d`（任务书 r2 目录已被 r2b 窗占用）。
+2. 任务书「19 PASS」按 25 PASS 基线执行（判据不变：全绿）。
+3. §3 第 6/7 步未执行：第 5 步后 §1 硬门优先于 §3 顺序。
+
+### 7.4 未核（下一窗）
+
+- A/B 全部：(c) 逐位门（两侧自稳 `torch.equal` + rel_p99/rel_max 对 TOL）、
+  配对差中位/95% 区间/order effect、M 阶梯时序、JIT 首调秒数——第 6 步未跑。
+- 生产恢复与 F9 逐字收尾（协调员职责）。
+- kill 来源（需宿主审计日志，超出本窗授权）。

@@ -1,0 +1,9 @@
+total 36
+-rwxr-xr-x 1 colin colin 20195 Dec 27 23:22 ab_interleave.py
+-rwxr-xr-x 1 colin colin  1144 Dec 27 21:42 precheck.sh
+-rwxr-xr-x 1 colin colin  5953 Dec 27 23:22 selftest_scales.py
+-rwxr-xr-x 1 colin colin  3690 Dec 27 23:22 side_container.sh
+health 200
+vllm:num_requests_running{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4.1-flash"} 0.0
+precheck OK

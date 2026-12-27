@@ -1,0 +1,10 @@
+HEAD d4f001ee8600447bdb9560cc1432af458a1e32f4
+branch aotsukiqx/600k-c19-prep
+fork-tip d4f001ee8600447bdb9560cc1432af458a1e32f4
+total 124
+drwxr-xr-x 6 colin staff   192 Dec 27 23:49 __pycache__
+-rwxr-xr-x 1 colin staff 20759 Dec 27 23:46 ab_interleave.py
+-rwxr-xr-x 1 colin staff 85349 Dec 27 23:49 kit_check.py
+-rwxr-xr-x 1 colin staff  1144 Dec 27 23:49 precheck.sh
+-rwxr-xr-x 1 colin staff  5953 Dec 27 23:49 selftest_scales.py
+-rwxr-xr-x 1 colin staff  3690 Dec 27 23:49 side_container.sh

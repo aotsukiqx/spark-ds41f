@@ -1,0 +1,43 @@
+=== inspect prod (full state fields) ===
+Id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 StartedAt=2026-12-27T09:25:39.476339588Z FinishedAt=2026-12-27T15:56:51.238533602Z Running=false ExitCode=137 OOMKilled=false Error= Restarting=false Restarts=0 Policy=no Image=sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1
+=== docker ps -a (prod + any m215 leftovers) ===
+spark-ds41f Exited (137) 56 seconds ago spark-ds41f:copy31-image-1
+=== health ===
+000
+curl-failed
+=== prod logs tail 30 (read-only) ===
+(APIServer pid=1) INFO:     192.168.2.50:59766 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:47404 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:55374 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:60424 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:50738 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:39522 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:33144 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:40084 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:40120 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:43124 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:45700 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:45614 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:41196 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:46660 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:32996 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:43476 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:43332 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:56066 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:38804 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:34736 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:56078 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:56094 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:56104 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     127.0.0.1:56118 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:58534 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:60832 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:39676 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:50378 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:55532 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1) INFO:     192.168.2.50:39732 - "GET /metrics HTTP/1.1" 200 OK
+=== dmesg GPU/XID hints (read-only) ===
+=== node mem + time ===
+Sun Dec 27 23:57:49 CST 2026
+MemAvailable:   122618384 kB
+ 23:57:49 up 7 days, 10:20,  2 users,  load average: 0.18, 0.17, 0.16
