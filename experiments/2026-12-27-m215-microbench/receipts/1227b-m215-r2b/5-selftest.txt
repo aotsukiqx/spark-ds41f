@@ -1,0 +1,11 @@
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+8ffec8f5122b013da685f550734fc3ae19fb39fafbb1ce8d629d2482bac185e4
+m215-st
+4
+selftest FAILED: FileNotFoundError(2, 'No such file or directory')
+m215-st
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+side container removed; node receipts in /tmp/m215-st
+total 4
+-rw-r--r-- 1 colin colin 139 Dec 27 22:39 selftest.json
+SELFTEST_RC=0

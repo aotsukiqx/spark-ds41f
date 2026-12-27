@@ -1,0 +1,6 @@
+329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 2026-12-27T09:25:39.476339588Z sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1 true
+spark-ds41f
+/tmp/m215-ab
+/tmp/m215-cand
+/tmp/m215-st
+HEALTH_OK

@@ -1,4 +1,4 @@
-# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下）
+# RESULTS — item 160 m215 kit v4（selftest 读驱动名字的作用域缺陷）…（v5 追加节见下；r2b 真跑中止见 receipts/1227b-m215-r2b/RESULTS.md）
 
 ---
 
@@ -169,3 +169,16 @@ MUTATION PASS kit-selftest-driver-attr-write-added: FAIL kit-selftest-no-driver-
   同默认路径、同一 env 名；`synth_scales` 调用点与 `SCALE_TENSORS` 内容未动），
   编码器侧的真实执行只有窗口能证——Mac 不宣称（`kit-check-no-mac-gpu-claim` 守着）。
 - 逐位门、`PAIRS`、交错逻辑、`side_container.sh` ab 分支未碰。
+
+---
+
+# RESULTS 追加 — item 160 重跑 r2b（kit v5 真跑，2026-12-27 22:39）
+
+第 0 步 selftest 仍非 `ok`，硬门停：`selftest FAILED: FileNotFoundError(2, 'No such
+file or directory')`（rc=4，receipt `ABORT-selftest-receipt.json`，A/B 未跑）。v3 的
+作用域缺陷已移出失败链（selftest 成功读到驱动顶层名、按默认解析 checkpoint 后死于
+第一次真实 I/O）；三行只读取证（create 行零挂载 / 生产 `Binds` 挂 `/hub` / 宿主
+nvmodels 有 1214 checkpoint）把失败层钉在**并排容器无 `/hub` 挂载**。执行序、
+非串线 sha256、偏离与未核清单全文见 `receipts/1227b-m215-r2b/RESULTS.md`；
+kit_check 23 PASS + 26 变异 0 problems（`1-kit_check.txt`），生产身份前后与 F5
+逐字同，节点零 `~/` 写入、零生产容器写动词。

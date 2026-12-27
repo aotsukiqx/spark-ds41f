@@ -1,0 +1,48 @@
+# ABORT — 窗口 1227b-m215-r2 于第 0 步 selftest 停（硬门）
+
+日期：2026-12-27T22:39+08:00（Mac date）
+中止点：任务书执行序第 5 步（selftest），A/B（第 6 步）未开跑。零 A/B 数据，同 r1。
+
+## stdout 原文（$R/5-selftest.txt 逐字）
+
+```
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+8ffec8f5122b013da685f550734fc3ae19fb39fafbb1ce8d629d2482bac185e4
+m215-st
+4
+selftest FAILED: FileNotFoundError(2, 'No such file or directory')
+m215-st
+prod id=329a7d53ed167b95dc70bae6f58857e5cae7acd8ccc283129c7a1b4e8b42d9e8 started=2026-12-27T09:25:39.476339588Z running=true
+side container removed; node receipts in /tmp/m215-st
+total 4
+-rw-r--r-- 1 colin colin 139 Dec 27 22:39 selftest.json
+SELFTEST_RC=0
+```
+
+- 容器退出码 = `4`（docker wait 行），side_container.sh 的 selftest 失败分支 rc。
+- `SELFTEST_RC=0` 是外层管道 tee 的 rc，不是脚本判定；判定按脚本「selftest FAILED」行 + wait=4。
+
+## receipt 原文（节点 /tmp/m215-st/out/selftest.json → $R/selftest-node-dir/out/selftest.json，sha256 见下）
+
+```json
+{
+ "checkpoint": "/hub/DeepSeek-V4.1-Flash-1214",
+ "platform": "linux",
+ "exception": "FileNotFoundError(2, 'No such file or directory')"
+}
+```
+
+## 差异 vs r1（1227b, 20:15）
+
+r1 的失败是合成 scale 被编码器拒（span 26 > 15，`selftest FAILED: <ValueError>`类），
+死在编码器语义层。本轮 kit v5 用真 checkpoint scale（F8：行跨度中位 1、max 3–4），
+失败点移到了更早的 **I/O 层：FileNotFoundError(2)** —— 没有 errno 路径名，receipt
+不记 traceback。异常对象只给了 errno，`selftest_scales.py` 的失败分支把它 str()
+出来就是这一行。哪一侧、哪个路径、checkpoint / shard / index / scale 张量哪个
+环节，节点上没有留下原文可查（无 traceback、无 stderr 落盘），Mac 不下结论。
+
+## 现场
+
+- 生产身份前后逐字相同（5-selftest.txt 首尾两行 + 9-final.txt），health OK，无 m215-* 容器残留。
+- 节点 /tmp/m215-{ab,cand,st} 在场（9-final.txt），只写 /tmp，未碰 ~/，未碰检出。
+- 停止原因类别：任务书硬门「非 ok → 停」，非限额、非生产异常。

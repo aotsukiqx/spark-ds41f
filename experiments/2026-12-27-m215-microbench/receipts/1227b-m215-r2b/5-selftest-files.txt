@@ -1,0 +1,1 @@
+-rw-r--r-- 1 colin colin 139 Dec 27 22:39 /tmp/m215-st/out/selftest.json

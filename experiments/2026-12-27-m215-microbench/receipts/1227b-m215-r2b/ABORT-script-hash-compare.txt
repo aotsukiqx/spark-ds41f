@@ -1,0 +1,9 @@
+b06b41900a788e82d5456746f3debc212a1cbaac6cfc1a7eabc988db83c12166  /tmp/m215-ab/ab_interleave.py
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  /tmp/m215-ab/selftest_scales.py
+761e0abfcd3213944cf1951fe8c98878b7f6d57efa29be4d35096f39c0232b3c  /tmp/m215-ab/side_container.sh
+---local-tree---
+b06b41900a788e82d5456746f3debc212a1cbaac6cfc1a7eabc988db83c12166  scripts/ab_interleave.py
+ac4ce64015313256bbbbc80591414be6623b93b143fa1889e2a7785c82b2c052  scripts/selftest_scales.py
+761e0abfcd3213944cf1951fe8c98878b7f6d57efa29be4d35096f39c0232b3c  scripts/side_container.sh
+---git-head---
+0a340ae155d838c319d6eb6bf0d9c93b86b661d8
