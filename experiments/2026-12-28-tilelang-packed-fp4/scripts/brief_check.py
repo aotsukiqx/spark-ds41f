@@ -591,6 +591,10 @@ def facts(text: str):
           "brief: the 6.0 container launch names pfp4-probe exactly once")
     check("docker exec spark-ds41f" not in text,
           "brief: no block execs into the candidate container spark-ds41f anymore")
+    # behaviour, not spelling: any docker exec line that names spark-ds41f (any flag order) is the probe
+    # going back into the candidate container.
+    exec_into_cand = [l.strip()[:120] for l in text.splitlines() if "docker exec" in l and re.search(r"\bspark-ds41f\b", l)]
+    check(not exec_into_cand, f"brief: no docker exec line names the candidate container spark-ds41f: {exec_into_cand[:2]}")
     flipped = len(re.findall(r"reused_true=8 written_zero=8", text))
     check(flipped == 2, f"brief: the flipped boot-gate numbers appear twice (intro and 6.1): {flipped}")
     check(text.count("~/projects/spark-ds41f") == 2, "brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)")
