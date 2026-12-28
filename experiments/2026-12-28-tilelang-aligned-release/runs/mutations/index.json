@@ -76,5 +76,23 @@
     "new": "if len(args) != 1:",
     "expect": "P-judge-real-table",
     "count": 1
+  },
+  "gate-rc-grep": {
+    "old": "grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' \"$R/rc/rel-b1.txt\"",
+    "new": "grep -q '^rc=0$' \"$R/rc/rel-b1.txt\"",
+    "expect": "P-gate-reads-real-rc-file",
+    "count": 1
+  },
+  "gate-shape-check": {
+    "old": "grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' \"$R/rc/rel-b1.txt\"",
+    "new": "true",
+    "expect": "P-gate-reads-real-rc-file",
+    "count": 1
+  },
+  "gate-log-path": {
+    "old": "\"$LOG\"",
+    "new": "\"$R/logs/../../suites/rel/cand/rel-b1.log\"",
+    "expect": "P-gate-reads-real-rc-file",
+    "count": 16
   }
 }

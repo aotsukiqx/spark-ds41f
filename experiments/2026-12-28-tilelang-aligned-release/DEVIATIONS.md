@@ -97,3 +97,20 @@
     执行钉 P-judge-real-table 对三份真表 + 真 det 回执跑 judge（release 出 +0.96/0.31 与
     +1.54/0.59 且 HARDGATE ok；sampled 同；ss 报 missing c16/c8）；变异 judge-det-gate（judge 的
     argv[2] 必选性删除）与空 det 文件路径都咬硬门。
+
+18. **r5 退回修正：release 门读 rc 数字 + puzzle 代码化**。协调员实测 `run-step.sh` 的 rc 文件内容是
+    `rc=0 start=… end=…` 一行；r4 门里的 `grep -q '^rc=0$'` 对它永不匹配 → 套件成功也 exit 4，真失败
+    也 exit 4，两种情况分不开；§0.1 的 puzzle 规则只是文字，无代码读 rc 数字与步 exit —— 不是
+    fail-closed。修正（两处 release 门同形）：门先核 rc 文件是 `run-step.sh` 的行形状
+    (`^rc=N start=<UTC> end=<UTC>$`，裸 `rc=0` 拒绝)，再 `cut` 出数字；rc==0 → 过；rc!=0 → **代码**
+    判 puzzle：日志含 `sonar suite` 汇总 + `suite_sha256=4dd968266ceb` + `"failed": []` 且无 `FAIL:`
+    → 打 `puzzle form: rc=N, every step exit 0, no FAIL line` 并继续；否则 exit 4。tail 路径改为
+    `$R/logs/rel-b1.log`（run-step.sh 的 `$D/logs/`，D=`~/rtpfp428rel/rel`；旧路径
+    `suites/rel/cand/../../rel/logs/` 不存在）。ss/sampled 的 §6.3/6.4/6.7 只有 wait_rc 无独立门块
+    （逐块核对过），无需同改；§7P 的 ctrl 门在 §7P.1/7P.2 形态里与 §6 同构，但本窗口 §7P 仅在
+    ±3% 触发后由 worker 按 §6 门形临摹执行（触发时协调员在场），未在 r5 改写。
+    新钉 **P-gate-reads-real-rc-file**：检查器真跑 `run-step.sh`（检出内 = WINDOW_SHA 的副本）生成
+    真 rc 文件，四场景：exit 0 → gate ok；exit 1 + 日志含 FAIL: → exit 4；exit 1 + 九步全 0 无
+    FAIL → 打 puzzle form 并过；裸 `rc=0` 文件 → exit 4（形状核对拒绝）。三条新变异：门改回
+    `^rc=0$`、门跳过形状核对、tail 路径改回旧值——全咬该钉。§8 说明的 `ACTION: NO-GO` 改为 judge
+    实际输出 `VERDICT: NO-GO (worsening step)`。

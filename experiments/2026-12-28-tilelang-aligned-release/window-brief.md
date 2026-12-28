@@ -480,12 +480,27 @@ wait_rc rel-b1 540 '~/rtpfp428rel/rel/rc/rel-b1.txt' | tee "$RCP/6-2-rel-b1-wait
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/6-2-rel-b1-gate.txt
 R=~/rtpfp428rel/rel
+LOG="$R/logs/rel-b1.log"
 cat "$R/rc/rel-b1.txt" 2>/dev/null || { echo "ABORT: no rc line for rel-b1"; exit 3; }
-tail -5 ~/rtpfp428rel/suites/rel/cand/../../rel/logs/rel-b1.log 2>/dev/null | head -3
-grep -q '^rc=0$' "$R/rc/rel-b1.txt" || { echo "rel-b1 rc not 0: see the puzzle rule in section 0.1 before stopping"; exit 4; }
-grep -q '"summary": "sonar suite"' ~/rtpfp428rel/rel/logs/rel-b1.log || { echo "ABORT: rel-b1 log has no suite summary line"; exit 5; }
-grep -q '"suite_sha256": "4dd968266ceb"' ~/rtpfp428rel/rel/logs/rel-b1.log || { echo "ABORT: rel-b1 ran a different suite than the 12-16 record (want 4dd968266ceb…)"; exit 6; }
-grep -q '"failed": \[\]' ~/rtpfp428rel/rel/logs/rel-b1.log || { echo "ABORT: rel-b1 reports failed steps"; exit 7; }
+tail -5 "$LOG" 2>/dev/null | head -3
+# run-step.sh writes one line: "rc=N start=<UTC> end=<UTC>" — read the NUMBER, never a whole-line grep
+grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' "$R/rc/rel-b1.txt" || { echo "ABORT: rc file is not run-step.sh's 'rc=N start=<UTC> end=<UTC>' line"; exit 4; }
+RC=$(cut -d' ' -f1 "$R/rc/rel-b1.txt" | cut -d= -f2)
+if [ "$RC" != "0" ]; then
+  # the puzzle form (section 0.1): rc!=0 but every step exited 0 and no FAIL line — judged, not worded
+  if grep -q '"summary": "sonar suite"' "$LOG" \
+     && grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" \
+     && grep -q '"failed": \[\]' "$LOG" \
+     && ! grep -q 'FAIL:' "$LOG"; then
+    echo "puzzle form: rc=$RC, every step exit 0, no FAIL line (section 0.1): record and continue"
+  else
+    echo "ABORT: rel-b1 rc=$RC with a failed step or FAIL line in the log"
+    exit 4
+  fi
+fi
+grep -q '"summary": "sonar suite"' "$LOG" || { echo "ABORT: rel-b1 log has no suite summary line"; exit 5; }
+grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" || { echo "ABORT: rel-b1 ran a different suite than the 12-16 record (want 4dd968266ceb…)"; exit 6; }
+grep -q '"failed": \[\]' "$LOG" || { echo "ABORT: rel-b1 reports failed steps"; exit 7; }
 echo "rel-b1 gate ok"
 EOF
 ```
@@ -564,11 +579,27 @@ wait_rc rel-b2 540 '~/rtpfp428rel/rel/rc/rel-b2.txt' | tee "$RCP/6-6-rel-b2-wait
 ```sh
 ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/6-6-rel-b2-gate.txt
 R=~/rtpfp428rel/rel
+LOG="$R/logs/rel-b2.log"
 cat "$R/rc/rel-b2.txt" 2>/dev/null || { echo "ABORT: no rc line for rel-b2"; exit 3; }
-grep -q '^rc=0$' "$R/rc/rel-b2.txt" || { echo "rel-b2 rc not 0: see the puzzle rule in section 0.1 before stopping"; exit 4; }
-grep -q '"summary": "sonar suite"' ~/rtpfp428rel/rel/logs/rel-b2.log || { echo "ABORT: rel-b2 log has no suite summary line"; exit 5; }
-grep -q '"suite_sha256": "4dd968266ceb"' ~/rtpfp428rel/rel/logs/rel-b2.log || { echo "ABORT: rel-b2 ran a different suite than the 12-16 record"; exit 6; }
-grep -q '"failed": \[\]' ~/rtpfp428rel/rel/logs/rel-b2.log || { echo "ABORT: rel-b2 reports failed steps"; exit 7; }
+tail -5 "$LOG" 2>/dev/null | head -3
+# run-step.sh writes one line: "rc=N start=<UTC> end=<UTC>" — read the NUMBER, never a whole-line grep
+grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' "$R/rc/rel-b2.txt" || { echo "ABORT: rc file is not run-step.sh's 'rc=N start=<UTC> end=<UTC>' line"; exit 4; }
+RC=$(cut -d' ' -f1 "$R/rc/rel-b2.txt" | cut -d= -f2)
+if [ "$RC" != "0" ]; then
+  # the puzzle form (section 0.1): rc!=0 but every step exited 0 and no FAIL line — judged, not worded
+  if grep -q '"summary": "sonar suite"' "$LOG" \
+     && grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" \
+     && grep -q '"failed": \[\]' "$LOG" \
+     && ! grep -q 'FAIL:' "$LOG"; then
+    echo "puzzle form: rc=$RC, every step exit 0, no FAIL line (section 0.1): record and continue"
+  else
+    echo "ABORT: rel-b2 rc=$RC with a failed step or FAIL line in the log"
+    exit 4
+  fi
+fi
+grep -q '"summary": "sonar suite"' "$LOG" || { echo "ABORT: rel-b2 log has no suite summary line"; exit 5; }
+grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" || { echo "ABORT: rel-b2 ran a different suite than the 12-16 record"; exit 6; }
+grep -q '"failed": \[\]' "$LOG" || { echo "ABORT: rel-b2 reports failed steps"; exit 7; }
 echo "rel-b2 gate ok"
 EOF
 ```
@@ -668,8 +699,8 @@ python3 "$E/scripts/judge.py" "$RCP/8-table-release.txt" "$RCP/6-4-det-gates.txt
   或表内任一 step failed 计数非 0 / 有 `FAIL:` 行 / `skipped: exit` —— 一票否决，输出后 `exit 3`；
 - `ABOVE3 c16=<pct> c8=<pct> THRESH=3.0`：c16 或 c8 的 |change| > 3.0 → **打印 `ACTION: RUN SECTION 7-PROD`**（§7P
   的预授权分支）；
-- `WORSEN-STEP <step> <pct>`：任一 prefill/poisson/stall 行 `worse` 且 change < −2.0 且 CI 不重叠 → 逐行打印；
-  存在任一行 → **`ACTION: NO-GO (worsening step)`**；
+- `WORSEN-STEP <step> <pct>`：任一 prefill/poisson/stall 行 `worse` 且 |change| > 2.0 且 CI 不含 0 → 逐行打印；
+  存在任一行 → **`VERDICT: NO-GO (worsening step)`**（judge 的实际输出行，exit 1）；
 - `VERDICT: GO|NO-GO|CONTROL-NEEDED`：c8 或 c16 `better` 且 change−CI > 0 → `GO`；两者皆非 better 或 CI 含 0 →
   `NO-GO`（`same` 不进）；`worse` → `NO-GO`。`WORSEN-STEP` 或 `ABOVE3` 存在时 verdict 行改 `CONTROL-NEEDED` / 
   `NO-GO`（worsen 优先）。

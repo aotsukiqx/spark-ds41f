@@ -66,6 +66,19 @@ MUTATIONS = {
     "judge-det-gate": ('if len(args) != 2:',
                        'if len(args) != 1:',
                        "P-judge-real-table", 1, "judge"),
+    # the release gate back to the whole-line grep: a real 'rc=0 start=... end=...' file never matches
+    "gate-rc-grep": ("grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' \"$R/rc/rel-b1.txt\"",
+                     "grep -q '^rc=0$' \"$R/rc/rel-b1.txt\"",
+                     "P-gate-reads-real-rc-file", 1),
+    # the gate stops checking the rc line's shape: a bare 'rc=0' file would be trusted
+    "gate-shape-check": ("grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' \"$R/rc/rel-b1.txt\"",
+                         "true",
+                         "P-gate-reads-real-rc-file", 1),
+    # the gate's log reads point back at the wrong directory (the r5 finding): the whole gate
+    # (tail AND the judging greps) reads the old non-existent path, so the real log never feeds
+    # the verdict — the suite-summary/suite_sha/failed checks must then fail
+    "gate-log-path": ('"$LOG"', '"$R/logs/../../suites/rel/cand/rel-b1.log"',
+                      "P-gate-reads-real-rc-file", 16),
 }
 
 

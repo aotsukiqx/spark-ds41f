@@ -591,6 +591,86 @@ def p3pct(text):
     shutil.rmtree(tmp.parent, ignore_errors=True)
 
 
+# --------------------------------------------- P-gate-reads-real-rc-file
+
+def gate_reads_real_rc(text):
+    """Run the real run-step.sh (from the checkout = WINDOW_SHA's copy) to produce a real rc
+    file, then run the brief's release gate block against it. run-step.sh writes exactly one
+    line 'rc=N start=<UTC> end=<UTC>'; the gate must read the NUMBER:
+      exit 0                      -> gate passes ('rel-b1 gate ok')
+      exit 1 + FAIL: in the log   -> gate exits 4, no gate ok
+      exit 1 + puzzle-shaped log  -> gate prints 'puzzle form: rc=1, ...' and passes."""
+    runstep = REPO / E2 / "scripts" / "run-step.sh"
+    gate = next(b for b in section_bodies(text, "### 6.2 release 套件，boot 1（T+13 到 T+70，预计 ~50 min，超时线 90 min）")
+                if "rc/rel-b1.txt" in b and "gate ok" in b)
+    # section_bodies keeps the ssh opener and the EOF closer — strip both (the exec-layer form:
+    # run the node-side body, not the outer line)
+    gate_lines = gate.splitlines()
+    stops = [i for i, l in enumerate(gate_lines) if l.strip() == "EOF"]
+    inner = "\n".join(gate_lines[1:stops[-1]])
+    home = Path(tempfile.mkdtemp(prefix="tlrel-gate2-"))
+    stubs = make_stubs(home / "refusing")
+    rec = home / "rec"
+    rec.mkdir()
+    node_rt = home / "rtpfp428rel"
+    (node_rt / "rel" / "rc").mkdir(parents=True)
+    (node_rt / "rel" / "logs").mkdir(parents=True)
+    # the gate's checkout path: ~/nvmodels/spark-ds41f with a bin/spark stub (unused here)
+    checkout = home / "nvmodels" / "spark-ds41f"
+    (checkout / "bin").mkdir(parents=True)
+    spark = checkout / "bin" / "spark"
+    spark.write_text("#!/bin/sh\nexit 0\n")
+    spark.chmod(spark.stat().st_mode | stat.S_IEXEC)
+
+    def run_gate(rc_line, log_text):
+        (node_rt / "rel" / "rc" / "rel-b1.txt").write_text(rc_line)
+        (node_rt / "rel" / "logs" / "rel-b1.log").write_text(log_text)
+        blk = home / "gate.sh"
+        # the gate body verbatim; ~/rtpfp428rel resolves inside the fixture HOME
+        blk.write_text(inner)
+        env = dict(os.environ, PATH=f"{rec}:{stubs}:{os.environ['PATH']}", HOME=str(home),
+                   RCP=str(home / "rcp"), STUB_LOG=str(stubs / "stub.log"),
+                   PROD_SHA=BASE, PROD_IMAGE_ID=PROD_IMAGE_ID)
+        (home / "rcp").mkdir(exist_ok=True)
+        r = subprocess.run(["bash", str(blk)], capture_output=True, text=True, env=env,
+                           stdin=subprocess.DEVNULL, cwd=str(home), timeout=60)
+        return r
+
+    good_log = ('{"summary": "sonar suite", "suite": "release", "suite_sha256": "4dd968266ceb"}\n'
+                '"failed": []\n')
+    puzzle_log = good_log  # every step exit 0, no FAIL line
+    fail_log = good_log + "FAIL: spark-141e spent 100.0 ms in thermal slowdown\n"
+
+    # scenario 1: real rc file from a real run-step.sh run, exit 0
+    r0 = subprocess.run(["bash", str(runstep), str(node_rt / "rel"), "rel-b1", "/usr/bin/true"],
+                        capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+    rc0_line = (node_rt / "rel" / "rc" / "rel-b1.txt").read_text()
+    check(r0.returncode == 0 and re.match(r"^rc=0 start=\S+ end=\S+$", rc0_line.strip()),
+          f"P-gate-reads-real-rc-file: run-step.sh produced a real rc file {rc0_line.strip()!r}")
+    g = run_gate(rc0_line, good_log)
+    check("rel-b1 gate ok" in g.stdout and g.returncode == 0,
+          f"P-gate-reads-real-rc-file: the gate passes the real rc=0 file (rc={g.returncode})")
+    # scenario 2: exit 1 with a FAIL line -> gate exits 4
+    r1 = subprocess.run(["bash", str(runstep), str(node_rt / "rel"), "rel-b1", "/bin/sh", "-c", "exit 1"],
+                        capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+    rc1_line = (node_rt / "rel" / "rc" / "rel-b1.txt").read_text()
+    check(r1.returncode == 1 and rc1_line.startswith("rc=1 "),
+          f"P-gate-reads-real-rc-file: run-step.sh produced a real rc=1 file {rc1_line.strip()!r}")
+    g2 = run_gate(rc1_line, fail_log)
+    check(g2.returncode == 4 and "gate ok" not in g2.stdout,
+          f"P-gate-reads-real-rc-file: rc=1 with a FAIL line bites (rc={g2.returncode})")
+    # scenario 3: exit 1 but a puzzle-shaped log -> judged, continues
+    g3 = run_gate(rc1_line, puzzle_log)
+    check(g3.returncode == 0 and "puzzle form: rc=1" in g3.stdout and "rel-b1 gate ok" in g3.stdout,
+          f"P-gate-reads-real-rc-file: rc=1 with every step 0 and no FAIL prints the puzzle form and passes "
+          f"(rc={g3.returncode}; tail {g3.stdout.strip().splitlines()[-2:]})")
+    # scenario 4: a bare 'rc=0' file (no start/end) -> the gate refuses to guess
+    g4 = run_gate("rc=0", good_log)
+    check(g4.returncode == 4 and "is not run-step.sh's" in g4.stdout,
+          f"P-gate-reads-real-rc-file: a bare rc=0 file (not run-step.sh's shape) bites (rc={g4.returncode})")
+    shutil.rmtree(home, ignore_errors=True)
+
+
 # ------------------------------------------------- P-judge-real-table
 
 DET_RECEIPT = REPO.parent / "_receipts/1228d-tilelang-pfp4/6-4-det-gates.txt"
@@ -821,6 +901,7 @@ def main() -> int:
     image_gate(text)
     restore_gate(text)
     rc_rule(text)
+    gate_reads_real_rc(text)
     p3pct(text)
     judge_real_table()
     pack_hashes(text)
