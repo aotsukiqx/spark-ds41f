@@ -84,9 +84,9 @@ def main() -> int:
         receipt["scale_rows"] = sum(t.shape[0] for t in (w13, w3, w2))
         receipt["scale_span_max"] = max(spans)
         receipt["scale_bytes"] = {
-            "w13_sha256": hashlib.sha256(w13.numpy().tobytes()).hexdigest(),
-            "w3_sha256": hashlib.sha256(w3.numpy().tobytes()).hexdigest(),
-            "w2_sha256": hashlib.sha256(w2.numpy().tobytes()).hexdigest(),
+            "w13_sha256": driver.sha(w13),
+            "w3_sha256": driver.sha(w3),
+            "w2_sha256": driver.sha(w2),
         }
         if max(spans) > 15:
             raise RuntimeError(f"a checkpoint scale row spans {max(spans)} > 15")
@@ -142,8 +142,8 @@ def main() -> int:
         per_token_cast(x, "e4m3", 32, round_sf=True, use_packed_ue8m0=True,
                        out=(b.values[:4], b.scales[:4]))
         receipt["x_rows"] = {
-            "values_sha256": hashlib.sha256(b.values[:4].cpu().numpy().tobytes()).hexdigest(),
-            "scales_sha256": hashlib.sha256(b.scales[:4].cpu().numpy().tobytes()).hexdigest(),
+            "values_sha256": driver.sha(b.values[:4]),
+            "scales_sha256": driver.sha(b.scales[:4]),
             "note": "A/B driver 10-input-m4.json x_rows_*_sha256 must equal these",
         }
 

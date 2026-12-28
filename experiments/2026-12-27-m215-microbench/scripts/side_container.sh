@@ -18,8 +18,10 @@
 #     --entrypoint bash  <IMAGE>  bash -c '... exec python3.12 /probe/<script> ...'
 # --entrypoint bash sits BEFORE the image tag: the image carries a vLLM
 # ENTRYPOINT, so without it every argument after the tag becomes a vLLM arg
-# (1228d D1). The container's bash -c string carries $? only as the literal
-# text the in-container shell expands -- the host shell never sees it.
+# (1228d D1); the CMD after the tag starts with -c (1228e DEVIATION-4: a CMD
+# first word `bash` is executed by the entrypoint as a script file, rc 126).
+# The -c string carries $? only as the literal text the in-container shell
+# expands -- the host shell never sees it.
 #
 # R5: TILELANG_CACHE_DIR is one required value shared by selftest and ab (a
 # silent default could fork the JIT cache and make the A/B re-pay compiles).
@@ -28,6 +30,12 @@
 # Receipt-path rule (item-167 writeback r1): node side writes ONLY under $OUT
 # (default /tmp/m215-ab; the window brief sets ~/rtm215e) -- never ~ of the
 # checkout. Mac side: the CALLER tees stdout into the project _receipts/ tree.
+#
+# CMD form (1228e DEVIATION-4, real docker 29.6.2): the command after the tag
+# must START WITH -c. With --entrypoint bash, a CMD first word `bash` is
+# PATH-resolved to /usr/bin/bash and handed to the entrypoint AS A SCRIPT FILE
+# -> "/usr/bin/bash: /usr/bin/bash: cannot execute binary file" rc 126. The
+# INNER travels as the single -c value.
 #
 # usage: side_container.sh [ab|selftest]   (mode is the only argument)
 # Required env: TILELANG_CACHE_DIR, CAND_DIR (the staged package root whose
@@ -82,7 +90,7 @@ docker run --rm --name "$NAME" --gpus all \
   -e PROBE_CAND=/probe/cand \
   -e TILELANG_CACHE_DIR="$TILELANG_CACHE_DIR" \
   -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \
-  "$IMAGE" bash -c "$INNER"
+  "$IMAGE" -c "$INNER"
 RC=$?
 
 echo "container rc=$RC (docker run --rm removed it)"

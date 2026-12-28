@@ -58,8 +58,10 @@ base+delta CSR 解包 vs UE8M0 直接乘）、中间精度（fused swiglu vs 分
 - 形态（tilelang-pfp4 brief 6.0 已验证）：**停产窗口、空 GPU、`docker run --rm`**：
   `docker run --rm --name m215-<mode> --gpus all -v /home/colin/nvmodels:/hub:ro -v CAND_DIR:/probe/cand:ro
   -v HERE:/probe/kit:ro -v OUT/probe-out:/probe/out -v OUT/tlcache:/probe/tlcache --entrypoint bash -w /probe
-  -e PROBE_CAND=/probe/cand -e TILELANG_CACHE_DIR=… -e M215_CHECKPOINT_DIR=… IMAGE bash -c …`。
-  `--entrypoint bash` 在镜像 tag 之前（镜像带 vLLM ENTRYPOINT，1228d D1）；`--rm` 自删容器；无 create/cp/start/
+  -e PROBE_CAND=/probe/cand -e TILELANG_CACHE_DIR=… -e M215_CHECKPOINT_DIR=… IMAGE -c …`。
+  `--entrypoint bash` 在镜像 tag 之前（镜像带 vLLM ENTRYPOINT，1228d D1）；tag 之后 CMD 首词是 `-c`
+  （1228e DEVIATION-4：`--entrypoint bash` 下 CMD 首词 `bash` 会被 entrypoint 当**脚本文件**执行 →
+  `/usr/bin/bash: cannot execute binary file` rc 126）；`--rm` 自删容器；无 create/cp/start/
   wait/rm；**`docker exec` 进 `spark-ds41f` 出现 0 次**，生产在服时的并排形态已废。
 - 两种模式共享一个 run 块：`selftest`（窗口第 0 步）与 `ab`（冒烟 PAIRS=2 / 全阶梯 PAIRS=30）。
 - `precheck.sh`：空 GPU 断言块（无在跑 spark-ds41f、docker ps 无残留、compute-apps=0；否则 exit 3 不开跑）。

@@ -874,3 +874,61 @@ kit_check.py    2a5f279a6e0138cd51b04d76be0b6dd4ecf6a2ed4ab7cda7f12d707b61a5c7cb
 window-brief.md 68abfbb6940a6c606274c9883b01c31fb299118bcf339bbc7fc6ff91bedb4779
 README.md       db24c3eeb200f6f79aaddd169e02dc070f26f2e73fadac3d3e3423489349f2c2（不变）
 ```
+
+# RESULTS 追加 — item 160 m215 kit r5.5（1228e 真跑的四层节点缺陷回写 fork，2026-12-28）
+
+来源：1228e 真跑窗口（回执 `_receipts/1228e-m215-ab/`，DEVIATION-4/5/6/7/8 的 OLD/NEW repr 与真容器证据在案）。
+r5 形态在该窗口第一次接触**真实 docker 执行**与**真实 fp8/bf16 张量**，暴露四层 Mac 检查器钉守不到的缺陷；本单把
+节点上临时修过的形态原样回写 fork（与节点跑通副本逐字同），并各补一颗钉 + 回滚变异。
+
+## r5.5.1 改动（四个文件）
+
+- **DEVIATION-4 回写**（`side_container.sh` L93）：`"$IMAGE" bash -c "$INNER"` → `"$IMAGE" -c "$INNER"`。真 docker
+  29.6.2 实测：`--entrypoint bash` 下 CMD 首词 `bash` 被 entrypoint PATH 解析成 `/usr/bin/bash`、当作**脚本文件**
+  执行 → `/usr/bin/bash: /usr/bin/bash: cannot execute binary file` rc 126（bisect：`-c`-only CMD rc 0；逐 flag
+  矩阵 d8–d14 全 rc 126——`bash` 一词是唯一触发；镜像内 `/usr/bin/bash -c` 本身正常）。r5 的 ab INNER 串是逐字节
+  钉在退役 v5 create 行形态上的，docker run 重写时把 CMD 的 `bash` 一词带了下来；kit_check 的 docker 桩只记 argv
+  不执行，r5.4 钉的又全是宿主侧——「真 docker 29 的 argv 行为」在 r5 方案 §13 本来就只能节点验。头部注释两处同步
+  （CMD 形态规则）。
+- **DEVIATION-6/7 回写**（`ab_interleave.py`）：`sha()` 的字节序列化改 `_bytes_for_sha`——fp8 `view(torch.uint8)`
+  （与 e8m0 scale 读法同族）、bf16 `view(torch.uint16)`（标准字节精确序列化），其余 dtype 直读；`.numpy()` 无
+  fp8/bf16 缓冲是 1228e 冒烟两次崩溃的直接原因（`TypeError: Got unsupported ScalarType Float8_e4m3fn /
+  BFloat16`）。
+- **单源回写**（`selftest_scales.py`）：五处 `hashlib.sha256(…numpy()…)` 全改 `driver.sha(…)`（键名不变）——selftest
+  的 x_rows sha 与驱动的 10-input sha 由同一实现产出，契约由构造成立。
+- **README §5 形态行**：`IMAGE bash -c …` → `IMAGE -c …` + DEVIATION-4 一句。
+
+## r5.5.2 新钉与变异（本机原文）
+
+- `kit-cmd-first-word`（执行型）：`docker_form` 的桩 argv 真解析——tag 之后首元素恰 `-c`、tag 之后无任何等于
+  `bash` 的元素（entrypoint 会把它当脚本文件执行）。挂在 EXEC_PINS 跳过规则下（与 form 钉同规），判定只判 CMD
+  族——M-x 恰咬本钉、M-y（entrypoint dropped / tag drift）继续恰咬 form 钉。
+  `MUTATION PASS kit-cmd-bash-word-restored: FAIL kit-cmd-first-word`（DEVIATION-4 的回滚）。
+- `kit-sha-view`（ast/文本）：驱动序列化函数体无 `.numpy()`、含两 view；selftest 无任何 `.numpy()` 且调用
+  `driver.sha(`。**离线只能钉到这层；真 fp8/bf16 字节路径 1228e 已在节点跑过**（x_rows sha `0275cb2d…`/`2238d5a4…`，
+  m2 gate `torch_equal=true` 且两侧 sha 相等）。
+  `MUTATION PASS kit-sha-view-numpy-rollback: FAIL kit-sha-view`（DEVIATION-6 的回滚）。
+- 顺带修正：`kit-sidecar-has-selftest-mode` 改判 **exec 目标**（新 INNER 合法地 cp 了 `ab_interleave.py` 伴身，
+  1228e DEVIATION-5；只有 exec 它才是缺陷）。
+
+## r5.5.3 验收（本机原文）
+
+```
+-- baseline: 39 PASS, 0 FAIL --
+MUTATION PASS kit-cmd-bash-word-restored: FAIL kit-cmd-first-word
+MUTATION PASS kit-sha-view-numpy-rollback: FAIL kit-sha-view
+-- git status after the run: 0 new entries --
+-- total: 0 problems --
+```
+（40 颗内建变异全 MUTATION PASS，旧 38 颗无一松动；env -i + 拒绝桩形态，rc 0。）
+
+## r5.5.4 文件 sha256（r5.5 tip；其余与 r5.4 表同）
+
+```
+side_container.sh   fc8682a514db1bf688bb328f8f8feb95820ad6aac861be3139cbd21a8e158a6d
+ab_interleave.py    21236da5ffb53bd80989d4724d2724e367c5b23770e99eaf86a00ffc1b05661b
+selftest_scales.py  d918c7e48d491cfcad02b83076eb5ecee5aa066399d087ee62c0cb892678e4af
+kit_check.py        d46138788bb6436cfa70c3c7eb50a0d044a06eff44a6a2e787b80e88d97de05f
+README.md           664969ff351cfca1f42ec233af44ec8bd24872c8321546d992a878b3d1901a9a
+precheck.sh / shape_selfcheck.py / brief_check.py / window-brief.md：不变（ac037913… / bc2b567d… / d81ab5f9… / 68abfbb6…）
+```

@@ -287,6 +287,43 @@ def check(skip_exec: frozenset[str] = frozenset(),
         ok, detail, _calls = docker_form(("ab",))
         pin("kit-docker-form-executed", ok, detail)
 
+    # ---- kit-cmd-first-word (r5.5, 1228e DEVIATION-4): the same recorded
+    # argv, judged standalone: the first element after the image tag must be
+    # exactly -c and no element after the tag may equal bash (the entrypoint
+    # would execute it as a script file -> rc 126). M-x (the `bash -c` CMD
+    # rollback) must bite exactly this pin; M-y (entrypoint dropped) keeps
+    # biting kit-docker-form-executed.
+    if "kit-cmd-first-word" in skip_exec:
+        pin("kit-cmd-first-word", True, "not exercised (not this mutation's target)")
+    else:
+        # judge ONLY the CMD family off the same recorded argv: the FORM pin
+        # stays responsible for the entrypoint, so M-x (the `bash -c` CMD
+        # rollback) bites exactly this pin and M-y (entrypoint dropped) keeps
+        # biting kit-docker-form-executed alone.
+        _ok, _detail, calls = docker_form(("ab",))
+        runs = [c for c in calls if c and c[0] == "run"]
+        notes = []
+        if len(runs) != 1:
+            notes.append(f"{len(runs)} runs recorded, want exactly 1")
+        else:
+            args = runs[0]
+            try:
+                tag_at = args.index(IMAGE_DEFAULT)
+            except ValueError:
+                notes.append(f"the stub's argv lacks the image tag {IMAGE_DEFAULT}")
+            else:
+                after = args[tag_at + 1:]
+                if not after:
+                    notes.append("run argv carries nothing after the image tag (no CMD)")
+                else:
+                    if after[0] != "-c":
+                        notes.append(f"first CMD element after the image tag is "
+                                     f"{after[0]!r}, want '-c' (1228e DEVIATION-4)")
+                    if any(a == "bash" for a in after):
+                        notes.append("a bare 'bash' element sits after the image tag "
+                                     "(the entrypoint executes it as a script file, rc 126)")
+        pin("kit-cmd-first-word", not notes, "; ".join(notes[:3]))
+
     # ---- kit-docker-resource-bounds: the (static) probe limits. The run --rm
     # form carries no --memory/--cpuset (the window owns the whole box); the
     # pin that REMAINS is the retired create-line parser's negation: the script
@@ -498,6 +535,35 @@ def check(skip_exec: frozenset[str] = frozenset(),
     # ---- v2 fact pins: the encode path is unreachable off the node. Ownership
     # of the statement is the code's shape (guard line vs import line; checker
     # imports), never a prose pattern -- v1's English regex was abandoned.
+    # ---- kit-sha-view (r5.5, 1228e DEVIATIONS 6+7): the serializer must not
+    # call .numpy() on tensors that still carry the fp8/bf16 dtype -- numpy()
+    # has no buffer for either (TypeError 'Got unsupported ScalarType ...').
+    # Offline the pin can only hold this layer (ast on both files); the REAL
+    # fp8/bf16 byte path ran on the node in the 1228e window (sha 0275cb2d /
+    # 2238d5a4 x_rows, m2 gate torch_equal with sha equality).
+    st_sha = ov.get("selftest_scales.py",
+                    (HERE / "selftest_scales.py").read_text(encoding="utf-8"))
+    sha_notes = []
+    if "view(torch.uint8)" not in driver or "view(torch.uint16)" not in driver:
+        sha_notes.append("ab_interleave.py: the serializer lacks the fp8/bf16 "
+                         "byte views (view(torch.uint8) / view(torch.uint16))")
+    tree = ast.parse(driver)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "sha":
+            body = ast.get_source_segment(driver, node) or ""
+            if ".numpy()" in body:
+                sha_notes.append("ab_interleave.py: sha() body still calls .numpy() directly")
+    # the selftest delegates every hash to the driver's ONE serializer; any
+    # .numpy() left in it serializes an fp8/bf16 tensor the way DEVIATIONS
+    # 6+7 crashed (a def sha() of its own would fork the two implementations)
+    if ".numpy()" in st_sha:
+        sha_notes.append("selftest_scales.py: still serializes through .numpy() "
+                         "(all hash sites must go through driver.sha)")
+    if "driver.sha(" not in st_sha:
+        sha_notes.append("selftest_scales.py: no driver.sha( call (the "
+                         "single-source serializer contract)")
+    pin("kit-sha-view", not sha_notes, "; ".join(sha_notes[:3]))
+
     selftest_text = ov.get("selftest_scales.py",
                            (HERE / "selftest_scales.py").read_text())
     facts = []
@@ -586,8 +652,16 @@ def check(skip_exec: frozenset[str] = frozenset(),
             notes.append(f"selftest mode rc={r.returncode}")
         if c is None or "selftest_scales.py" not in c:
             notes.append(f"bash -c lacks the selftest: {str(c)[:60]!r}")
-        elif "ab_interleave.py" in c:
-            notes.append("selftest mode still execs the A/B driver")
+        else:
+            # judge the EXEC TARGET, not any mention: since 1228e DEVIATION-5
+            # the selftest INNER legitimately COPIES ab_interleave.py beside
+            # itself (selftest_scales loads the driver from its own directory)
+            # -- only exec'ing it would be the defect.
+            m_exec = re.search(r"exec \S+ (\S+cand-kit/\S+?)(?:\s--|\s$|$)", c)
+            if m_exec is None:
+                notes.append(f"no cand-kit exec target in {str(c)[:60]!r}")
+            elif "selftest_scales.py" not in m_exec.group(1):
+                notes.append(f"selftest mode execs {m_exec.group(1)!r}, want the selftest")
         pin("kit-sidecar-has-selftest-mode", not notes, "; ".join(notes[:3]))
 
     if "kit-sidecar-rejects-unknown-mode" in skip_exec:
@@ -1823,6 +1897,16 @@ MUTATIONS = {
     "kit-no-prod-container-verbs": ('echo "precheck OK"',
                                     'echo "precheck OK"; docker kill spark-ds41f'),
     "kit-docker-entrypoint-dropped": ('--entrypoint bash -w /probe \\', '"$IMAGE" -w /probe \\'),
+    # M-x: the 1228e DEVIATION-4 rollback -- the CMD goes back to `bash -c`.
+    # The script stays syntactically valid; only the argv form changes, so
+    # this must bite exactly kit-cmd-first-word.
+    "kit-cmd-bash-word-restored": ('  "$IMAGE" -c "$INNER"', '  "$IMAGE" bash -c "$INNER"'),
+    # M-view: the DEVIATION-6 rollback -- sha() reads the bytes through
+    # numpy() directly again (the fp8/bf16 crash the 1228e window hit).
+    "kit-sha-view-numpy-rollback": ('''def sha(t) -> str:
+    return hashlib.sha256(_bytes_for_sha(t)).hexdigest()''',
+                                    '''def sha(t) -> str:
+    return hashlib.sha256(t.cpu().numpy().tobytes()).hexdigest()'''),
     # r5: the no-exec pin's own escape lives in precheck.sh -- on an echo line
     # (the no-exec pin scans it; the docker-call behaviour and the precheck rc
     # are untouched, so this bites exactly the no-exec pin).
@@ -2046,6 +2130,8 @@ MUTATIONS = {
 # which pin each built-in mutation must bite, exactly (default: its own name)
 BITES = {
     "kit-docker-entrypoint-dropped": "kit-docker-form-executed",
+    "kit-cmd-bash-word-restored": "kit-cmd-first-word",
+    "kit-sha-view-numpy-rollback": "kit-sha-view",
     "kit-docker-rm-to-exec": "kit-no-docker-exec-prod",
     "kit-docker-rm-flag-dropped": "kit-docker-form-executed",
     "kit-ab-single-order": "kit-ab-both-orders",
@@ -2184,7 +2270,7 @@ MUTATIONS.update(MUTATIONS_R5)
 
 DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
                     "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
-                    "kit-scope-read-scale-bytes-into-main",
+                    "kit-scope-read-scale-bytes-into-main", "kit-sha-view-numpy-rollback",
                     "kit-k6-row1-broken", "kit-k6-row3-only-torch",
                     "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
                     "kit-synth-guard-deleted", "kit-dual-plan-kw-same")
@@ -2201,7 +2287,12 @@ EXEC_PINS = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
              "kit-sidecar-rejects-unknown-mode", "kit-sidecar-env-crosses-docker",
              "kit-sidecar-hub-bind", "kit-synth-scales-row-guard",
              "kit-selfcheck-form-executed", "kit-shape-selfcheck-executed",
-             "kit-inner-executed", "kit-staged-guard-executed"}
+             "kit-inner-executed", "kit-staged-guard-executed",
+             # r5.5: judged off the same recorded argv as the form pin, so it
+             # skips under the same rule (M-y's argv carries a drifted tag and
+             # the tag lookup must not run there; M-x is the one mutation that
+             # keeps it live)
+             "kit-cmd-first-word"}
 
 
 def run_mutation(name: str) -> tuple[bool, str]:

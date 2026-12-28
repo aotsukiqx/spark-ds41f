@@ -112,8 +112,21 @@ def read_scale_bytes(name):
         return f.get_tensor(name).view(torch.uint8).cpu().contiguous()
 
 
+def _bytes_for_sha(t) -> bytes:
+    # numpy() has no buffer for float8_e4m3fn or bfloat16: both are read
+    # through a same-memory unsigned view (1228e DEVIATIONS 6+7 -- the fp8
+    # view is the .view(torch.uint8) family the checkpoint-scale reader uses;
+    # bf16's view(torch.uint16) is the standard byte-exact serialization).
+    # Every other dtype serializes directly.
+    if t.dtype == torch.float8_e4m3fn:
+        t = t.view(torch.uint8)
+    elif t.dtype == torch.bfloat16:
+        t = t.view(torch.uint16)
+    return t.cpu().contiguous().numpy().tobytes()
+
+
 def sha(t) -> str:
-    return hashlib.sha256(t.cpu().numpy().tobytes()).hexdigest()
+    return hashlib.sha256(_bytes_for_sha(t)).hexdigest()
 
 
 def mem_available_gib() -> float:
