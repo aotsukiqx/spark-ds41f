@@ -185,8 +185,9 @@ def static(text):
     flags_bad = [l[:110] for l in suite_lines
                  if not ("--compare none" in l and "--allow-mismatch" in l and "--cool-below 0" in l)]
     check(not flags_bad, f"P-static: every suite line carries the site flags ({flags_bad[:2]})")
-    check(not [l for l in suite_lines if "run-step.sh" in l and "; echo rc=$?" in l],
-          "P-static: no suite launch line ends with '; echo rc=$?' (rc goes through the rc file)")
+    rc_tails = [l[:110] for l in suite_lines
+                if "run-step.sh" in l and re.search(r"echo [\"']rc=\$\?", l)]
+    check(not rc_tails, f"P-static: no suite launch line echoes an rc (rc goes through the rc file) ({rc_tails[:2]})")
     labels = sorted(re.search(r"--label (\S+)", l).group(1) for l in suite_lines if "--label" in l)
     check(labels == ["cand", "cand", "cand", "cand-again", "cand-again", "cand-again", "ctrl", "ctrl", "ctrl", "ctrl-again"],
           f"P-static: the suite labels are cand x3, cand-again x3, ctrl x3, ctrl-again ({labels})")
@@ -314,6 +315,16 @@ def node_deps(text):
         return False
     absent = [p for p in relayed if not in_table(p)]
     check(not absent, f"P-node-deps: relay manifest covers every file absent from PROD_SHA ({absent})")
+    unmarked = []
+    for p_ in relayed:
+        short = p_.replace("experiments/2026-12-28-tilelang-packed-fp4", "$E2").replace(
+            "experiments/2026-12-28-tilelang-aligned-release", "$E")
+        for row in table.splitlines():
+            if (p_ in row or short in row) and "| " in row:
+                if "中继" not in row:
+                    unmarked.append(short)
+                break
+    check(not unmarked, f"P-node-deps: relay-manifest rows name their transport as bundle relay ({unmarked})")
     # and the single-stream record absence is stated (never again a silent ✘)
     check("single-stream" in table and "✘" in table, "P-node-deps: §1.5 marks the single-stream record's absence")
 
@@ -622,6 +633,25 @@ def git_bytes(*args) -> bytes:
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=True).stdout
 
 
+# ------------------------------------------------------- P-boot-dev + P-fetch-path
+
+def boot_dev(text):
+    """The four boot lines forward DEV=1 (the 1228d DEVIATION: boot-gate judged dev off the
+    boot-arm argv, not off the brief's prose)."""
+    boots = [l.strip() for _, b in blocks(text) for l in b.splitlines()
+             if "boot-arm.sh" in l and l.strip().startswith("bash ~/nvmodels")]
+    check(len(boots) == 4, f"P-boot-dev: four boot-arm lines (b1/b2, ctrl-b1/b2): {len(boots)}")
+    bad = [l[:100] for l in boots if not re.search(r'"(\$IMAGE|spark-ds41f:copy31-image-1)" 1 </dev/null', l)]
+    check(not bad, f"P-boot-dev: every boot line passes DEV=1 as the 4th arg ({bad[:2]})")
+
+
+def fetch_path(text):
+    """The pack fetch names the fork branch exactly (bundle head = WINDOW_SHA depends on it)."""
+    fetches = [l.strip() for _, b in blocks(text) for l in b.splitlines() if "git fetch fork" in l]
+    check(fetches == ["git fetch fork +aotsukiqx/tilelang-packed-fp4-prep:refs/tlrel/head </dev/null || { echo \"fetch failed\"; return 1; }"],
+          f"P-fetch-path: the one pack fetch line names the fork branch ({fetches})")
+
+
 # ---------------------------------------------------------------- P-lit
 
 def literals(text):
@@ -644,6 +674,7 @@ def literals(text):
         ("--no-reference-repeat", "the recorded-reference table flag"),
         ("greedy responses identical", "the model-behaviour gate line"),
         ("HOLD_END", None),
+        ('HOLD_END="${HOLD_END:-keep}"', "the hold-keep dispatch constant with its only supported value"),
     ]
     for needle, what in wants:
         check(needle in text, f"P-lit: the brief carries the {what or needle}")
@@ -672,7 +703,12 @@ def no_home_mac(text):
                 continue
             if "ssh " in l or "scp " in l:
                 continue  # the ssh line itself is the transport, its body is node-side
+            # the RCP default line is an assignment whose value contains ~/ -- not a write
+            if "RCP=" in l:
+                continue
             if re.match(r"\s*(mkdir|tee|cp|mv|touch|cat >|cat >>)", l) and re.search(r"(?<![\w/])~/", l):
+                mac_writes.append(l.strip()[:100])
+            if re.search(r"\| tee [\"']?~/", l):
                 mac_writes.append(l.strip()[:100])
     check(not mac_writes, f"P-no-home-mac: no Mac-side write line carries ~/ ({mac_writes[:3]})")
     off = []
@@ -724,6 +760,8 @@ def main() -> int:
     pack_hashes(text)
     literals(text)
     no_home_mac(text)
+    boot_dev(text)
+    fetch_path(text)
     judge_selfcheck()
     refused = STUB_LOG.read_text().splitlines() if STUB_LOG.exists() else []
     print(f"calls refused by the session-level stubs: {len(refused)}")

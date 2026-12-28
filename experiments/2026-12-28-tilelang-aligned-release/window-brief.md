@@ -51,6 +51,8 @@ RCP="${RCP:-/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1229
 WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/tilelang-packed-fp4-prep 的 tip}"
 WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-260}"
 HARD_ESCALATE="${HARD_ESCALATE:-420}"
+HOLD_END="${HOLD_END:-keep}"   # 恢复后 hold 改写继续（协调员核对四节点后撤）；only 'keep' supported
+case "$HOLD_END" in keep) ;; *) echo "ABORT: HOLD_END must be keep (the coordinator lifts the hold after the four-node check): $HOLD_END"; exit 2 ;; esac
 E=experiments/2026-12-28-tilelang-aligned-release
 E2=experiments/2026-12-28-tilelang-packed-fp4
 IMAGE="spark-ds41f:tilelang-pfp4-A-1"
@@ -66,7 +68,7 @@ REF_SS=manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched-single-s
 REF_SM=manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched-sampled
 NODE_RT='~/rtpfp428rel'
 mkdir -p "$RCP"
-{ echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HARD_ESCALATE=$HARD_ESCALATE"; echo "IMAGE=$IMAGE"; echo "IMAGE_ID=$IMAGE_ID"; echo "TREE=$TREE"; echo "PROD_SHA=$PROD_SHA"; echo "PROD_IMAGE_ID=$PROD_IMAGE_ID"; echo "RCP=$RCP"; uname -s; } | tee "$RCP/0-dispatch.txt"
+{ echo "WINDOW_SHA=$WINDOW_SHA"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "HARD_ESCALATE=$HARD_ESCALATE"; echo "HOLD_END=$HOLD_END"; echo "IMAGE=$IMAGE"; echo "IMAGE_ID=$IMAGE_ID"; echo "TREE=$TREE"; echo "PROD_SHA=$PROD_SHA"; echo "PROD_IMAGE_ID=$PROD_IMAGE_ID"; echo "RCP=$RCP"; uname -s; } | tee "$RCP/0-dispatch.txt"
 ```
 
 `wait_rc` 在 §1.4 之后定义一次（本机函数，不碰节点），第 6/7 节复用：

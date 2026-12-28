@@ -1,0 +1,68 @@
+{
+  "boot-dev-arg": {
+    "old": "boot-arm.sh \"$CAND_ARM\" rel-b1 \"$IMAGE\" 1 </dev/null",
+    "new": "boot-arm.sh \"$CAND_ARM\" rel-b1 \"$IMAGE\" </dev/null",
+    "expect": "P-boot-dev",
+    "count": 1
+  },
+  "fetch-branch": {
+    "old": "git fetch fork +aotsukiqx/tilelang-packed-fp4-prep:refs/tlrel/head",
+    "new": "git fetch fork +aotsukiqx/tilelang-packed-fp4-wrong:refs/tlrel/head",
+    "expect": "P-fetch-path",
+    "count": 1
+  },
+  "cool-flag": {
+    "old": "--suite release --compare none --allow-mismatch --cool-below 0 --label cand --output ~/rtpfp428rel/suites/rel/cand",
+    "new": "--suite release --compare none --allow-mismatch --cool-below 60 --label cand --output ~/rtpfp428rel/suites/rel/cand",
+    "expect": "P-static",
+    "count": 1
+  },
+  "rc-tail": {
+    "old": "--output ~/rtpfp428rel/suites/rel/cand >/dev/null 2>&1 </dev/null &",
+    "new": "--output ~/rtpfp428rel/suites/rel/cand >/dev/null 2>&1 </dev/null & echo \"rc=$?\" &",
+    "expect": "P-static",
+    "count": 1
+  },
+  "thresh-3-to-30": {
+    "old": "THRESH_PCT = 3.0",
+    "new": "THRESH_PCT = 30.0",
+    "expect": "P-lit",
+    "count": 1
+  },
+  "image-id": {
+    "old": "IMAGE_ID=\"sha256:24bf64b3e1ec7b6af556578706ae68c8df40d6eff3dabf14915407cac8941323\"",
+    "new": "IMAGE_ID=\"sha256:24bf64b3e1ec7b6af556578706ae68c8df40d6eff3dabf14915407cac8941324\"",
+    "expect": "P-lit",
+    "count": 1
+  },
+  "prod-sha": {
+    "old": "PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a",
+    "new": "PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53b",
+    "expect": "P-lit",
+    "count": 1
+  },
+  "relay-row": {
+    "old": "| `$E2/upstreams-A.lock.json` | **✘** | bundle 中继",
+    "new": "| `$E2/upstreams-A.lock.json` | ✔ | 无需",
+    "expect": "P-node-deps",
+    "count": 1
+  },
+  "tee-home": {
+    "old": "| tee \"$RCP/6-2-rel-b1-wait.txt\"",
+    "new": "| tee ~/6-2-rel-b1-wait.txt",
+    "expect": "P-no-home-mac",
+    "count": 1
+  },
+  "apply-line": {
+    "old": "cluster start --replace --apply </dev/null; echo \"restore start rc=$?\"",
+    "new": "cluster start --replace </dev/null; echo \"restore start rc=$?\"",
+    "expect": "P-static",
+    "count": 1
+  },
+  "suite-label": {
+    "old": "--label cand --output ~/rtpfp428rel/suites/rel/cand",
+    "new": "--label ctrl --output ~/rtpfp428rel/suites/rel/cand",
+    "expect": "P-static",
+    "count": 1
+  }
+}
