@@ -1,27 +1,48 @@
 #!/usr/bin/env python3
-"""Interleaved A/B decode microbench, baseline (single grouped GEMM) vs candidate
-(decode_w13_1bit 1-bit family), M in {1,2,4,8,15,16,32}, real routing.
+"""Interleaved A/B decode microbench, candidate (decode 1-bit family) vs baseline
+(the candidate package's own False branch), M in {1,2,3,4,8,15,16,32}, real routing.
 
-Runs inside the side container (see scripts/side_container.sh): baseline from the
-in-image tree (/opt/spark-ds41f/candidate/vllm, import before the sys.path insert),
-candidate from /probe/cand (the spark-ds41f-1221 packages/spark_ds41 copy). Both
-plans receive THE SAME weight objects (prepare_weight views, never copies), the
-same MXFP8 input rows, the same topk ids/weights; only the plan implementation
-differs.
+r5 form (item 160 round 2 redesign, coordinator ruling on the 2026-12-28 plan):
+ONE candidate package import, TWO plans built from the same geo/kw with the kw
+switch narrow_codes True/False. The r2-r4 side-by-side form (baseline from the
+in-image vllm tree + candidate from /probe/cand via a sys.path insert) is
+retired: both sides now share the same TileLang stack (the A-1 image's 21-patch
+series), so the only remaining causal difference is the plan's own decode tier.
+
+- candidate plan: kw narrow_codes=True  -> has_decode_1bit True -> run() routes
+  to decode_mega_1bit (M=2,3), decode_w13_1bit_m1 + decode_w2_1bit (M=1, >=16)
+  or decode_w13_1bit + decode_w2_1bit (M=4..15) -- candidate-package moe.py
+  7980-7990 (arm), 8532-8615 (bind), 9081-9343 (dispatch).
+- baseline plan: kw narrow_codes=False -> has_decode_1bit False -> run() falls
+  through to the grouped-GEMM tiers (moe.py 8644-8659 _kernels_for); with
+  use_ws_mid False its mid_min_routes is 16*384=6144 (moe.py 7866-7873), so
+  every M<=15 call keeps tile_height 16 -- the same tile height as the
+  candidate on this whole ladder.
+Both plans receive THE SAME weight objects (prepare_weight views, never
+copies), the same MXFP8 input rows, the same topk ids/weights; only the plan
+implementation differs. The x_rows producer is single-source from the
+candidate package too (spark_ds41.tilelang.linear.empty_mxfp8 + pdl wrapper
+per_token_cast) -- R3: one producer, its sha256 recorded per M.
 
 Per M the driver records a bitwise-gate receipt (see README, "Bitwise gate"): both
 sides must be bit-deterministic across repeated calls (torch.equal on a rerun);
 cross-implementation equality is NOT expected and the tolerance verdict uses the
 designed bounds. Timing: >= N pairs forward + >= N pairs reversed, same input
-within a pair, cuda-synchronised perf_counter (the lamprey 3.x proven form);
-diff_us = candidate - baseline in every row (the script's own branch semantics).
+within a pair, cuda-synchronised perf_counter; diff_us = candidate - baseline in
+every row. JIT first-call seconds are recorded per M (R6: the mega variant's
+run-time first compile is unproven; the smoke M uses PAIRS=2 and the caller
+stops on the first non-PASS gate).
+
+TILELANG_CACHE_DIR (R5): read once at module top; the container launch passes
+one value and the receipt records it with an entry count -- selftest and A/B
+must share it or the A/B re-pays every JIT compile.
 
 Host-memory sizing: MemAvailable gates the run (weights ~6.3 GiB GPU-resident,
 host staging small; below MEM_MIN_GB the driver aborts before building weights)
 and every receipt carries the observed value.
 
 Node-side receipts land ONLY under $PROBE_OUT (the container's /probe/out, read
-back by docker cp into /tmp/m215-ab/) -- never ~, never the checkout (the item-167
+back by docker into $OUT) -- never ~, never the checkout (the item-167
 writeback's receipt-path rule).
 
 usage (in-container): python3.12 /probe/ab_interleave.py --pairs 30 --out /probe/out
@@ -37,34 +58,36 @@ import random
 import sys
 import time
 from pathlib import Path
-from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import
-import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body
-               # needs it at selftest step 0, before main() ever runs
+from safetensors import safe_open  # module top (v7, r2c): the hoisted read_scale_bytes body needs it
+import torch  # module top (v7, r2c)
 
 MEM_MIN_GB = 8.0   # abort below this MemAvailable before building weights
-MS = (1, 2, 4, 8, 15, 16, 32)
+MS = (1, 2, 3, 4, 8, 15, 16, 32)
 GEO = dict(num_experts=384, topk=6, hidden=5120, intermediate=2304)
-PLAN_KW = dict(swiglu_limit=10.0, max_rows=90, out_dtype="bf16",
-               narrow_codes=True, slot_map=False)
+# the ONE causal difference between the two plans (r5): only narrow_codes moves
+PLAN_KW_TRUE = dict(swiglu_limit=10.0, max_rows=90, out_dtype="bf16",
+                    narrow_codes=True, slot_map=False)
+PLAN_KW_FALSE = dict(PLAN_KW_TRUE, narrow_codes=False)
 
 # the bitwise gate's designed bounds (README "Bitwise gate"); a per-M verdict uses
 # the same denominator form the lamprey gate used (clamp_min(1e-3) on |base|)
 TOL = dict(rel_p99=0.01, rel_max=0.05, abs_floor=1e-3)
+
+# R5: one JIT cache directory for selftest AND A/B. Single source: this module
+# binding is the only place the name is read; side_container.sh passes it in -e.
+TILELANG_CACHE_DIR = os.environ.get("TILELANG_CACHE_DIR") or "/probe/tlcache"
 
 # scale tensors come from the real checkpoint (not synthesized): layer 3, expert
 # 0..3, w1/w3/w2 .scale, read by tensor name with safetensors.safe_open. The
 # 2026-12-27 run died in BASELINE prepare_weights on synthesized scales: every
 # row spanned 26 distinct exponents (randint(100,124)+3), while the checkpoint's
 # real scales span at most 4 (coordinator-measured in the side container:
-# distinct {119..122} or {121..124}, per-row span median 1 / p99 2 / max 4,
-# distinct-per-row median 2 / max 5; NOT re-verified from this Mac -- no node
-# access in this task's authorization).
-# Module scope (v4, after the r2 selftest AttributeError): the selftest loads
-# this file as a module and reads CHECKPOINT_DIR / SCALE_TENSORS /
-# read_scale_bytes directly -- they must not live inside main(). The checkpoint
-# path crosses processes ONLY as the M215_CHECKPOINT_DIR env (the side
-# container gets it via side_container.sh's -e; the selftest exports it before
-# load_module).
+# distinct {119..122} or {121..124}, per-row span median 1 / p99 2 / max 4;
+# NOT re-verified from this Mac -- no node access in this task's authorization).
+# Module scope (v4): the selftest loads this file as a module and reads
+# CHECKPOINT_DIR / SCALE_TENSORS / read_scale_bytes directly -- they must not
+# live inside main(). The checkpoint path crosses processes ONLY as the
+# M215_CHECKPOINT_DIR env (the container launch passes it via -e).
 CHECKPOINT_DIR = os.environ.get("M215_CHECKPOINT_DIR") or "/hub/DeepSeek-V4.1-Flash-1214"
 SCALE_TENSORS = {  # w13 rows = w1 rows stacked on w3 rows ([w1; w3])
     "w13": ["layers.3.ffn.experts.0.w1.scale", "layers.3.ffn.experts.0.w3.scale"],
@@ -76,10 +99,7 @@ def read_scale_bytes(name):
     """One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer
     load). float8_e8m0fnu .to(torch.int32) converts through float and
     truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw
-    bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest
-    calls this function before main() runs, so a deferred import anywhere in
-    this body raises NameError at step 0 -- hoisting a name does not hoist
-    its body's dependencies)."""
+    bytes. Both torch and safe_open bind at module top (v7, r2c)."""
     import json
     with open(os.path.join(CHECKPOINT_DIR, "model.safetensors.index.json")) as f:
         index = json.load(f)
@@ -150,24 +170,21 @@ def main() -> int:
         rec("00-abort.json", {"reason": "MemAvailable below gate", "mem_available_gib": mem})
         return 3
 
-    # ---- imports: baseline FIRST (in-image), then the candidate package ----
+    # ---- ONE candidate-package import; both plans come from it (r5) ----
     t0 = time.time()
-    import vllm.models.deepseek_v4_1.tilelang.moe as bmoe  # noqa: E402
-    base_import_s = time.time() - t0
-    log("BASELINE IMPORT OK", bmoe.__file__, f"{base_import_s:.1f}s")
     sys.path.insert(0, os.environ.get("PROBE_CAND") or "/probe/cand")
-    t0 = time.time()
     import spark_ds41.tilelang.moe as cmoe  # noqa: E402
-    log("CANDIDATE IMPORT OK", cmoe.__file__, f"{time.time() - t0:.1f}s")
+    log("PACKAGE IMPORT OK", cmoe.__file__, f"{time.time() - t0:.1f}s")
     rec("01-import.json", {
-        "baseline": {"module": "vllm.models.deepseek_v4_1.tilelang.moe", "file": bmoe.__file__,
-                     "seconds": round(base_import_s, 1)},
-        "candidate": {"module": "spark_ds41.tilelang.moe", "file": cmoe.__file__},
+        "module": "spark_ds41.tilelang.moe (both plans; r5 kw switch)",
+        "file": cmoe.__file__,
+        "seconds": round(time.time() - t0, 1),
         "torch": torch.__version__,
+        "tilelang_cache_dir": TILELANG_CACHE_DIR,
     })
 
-    from vllm.models.deepseek_v4_1.tilelang.linear import empty_mxfp8  # noqa: E402
-    from vllm.models.deepseek_v4_1.tilelang.pdl import per_token_cast  # noqa: E402
+    from spark_ds41.tilelang.linear import empty_mxfp8  # noqa: E402  (R3: single x_rows producer)
+    from spark_ds41.tilelang.pdl import per_token_cast  # noqa: E402
 
     SF_BLOCK = 32
     out_dtype = torch.bfloat16
@@ -214,28 +231,47 @@ def main() -> int:
         w = (w / w.sum(-1, keepdim=True)).float()
         return ids.to(torch.int32).cuda(), w.cuda()
 
-    # ---- plans: same kwargs both sides (the 0.3b proven form) ----
-    kw = dict(PLAN_KW)
-    kw["out_dtype"] = out_dtype
-    plans, prepped = {}, {}
-    for tag, cm in (("base", bmoe), ("cand", cmoe)):
-        plans[tag] = cm.MoeExpertsV41Plan(**GEO, **kw)
-    rec("02-plans.json", {"geo": GEO, "kw": {k: (str(v) if k == "out_dtype" else v)
-                                            for k, v in kw.items()}})
+    # ---- plans: same kwargs both sides EXCEPT narrow_codes (the r5 switch) ----
+    kw_t = dict(PLAN_KW_TRUE)
+    kw_t["out_dtype"] = out_dtype
+    kw_f = dict(PLAN_KW_FALSE)
+    kw_f["out_dtype"] = out_dtype
+    plans = {
+        "cand": cmoe.MoeExpertsV41Plan(**GEO, **kw_t),
+        "base": cmoe.MoeExpertsV41Plan(**GEO, **kw_f),
+    }
+    rec("02-plans.json", {"geo": GEO,
+                          "kw_cand": {k: (str(v) if k == "out_dtype" else v) for k, v in kw_t.items()},
+                          "kw_base": {k: (str(v) if k == "out_dtype" else v) for k, v in kw_f.items()}})
     facts = {}
-    for attr in ("has_decode_1bit", "has_mega_decode_1bit", "decode_block_M",
-                 "block_N", "narrow_codes", "slot_map"):
-        facts[attr] = getattr(plans["cand"], attr, None)
-    facts["tile_height_rows32"] = plans["cand"].tile_height(32)
+    for tag, plan in plans.items():
+        d = {}
+        for attr in ("has_decode_1bit", "has_mega_decode_1bit", "decode_block_M",
+                     "block_N", "narrow_codes", "slot_map", "late_trigger_rows",
+                     "mid_min_routes", "prefill_min_routes"):
+            d[attr] = getattr(plan, attr, None)
+        d["tile_height_rows32"] = plan.tile_height(32)
+        d["kernel_names_bound"] = sorted(
+            n for n in ("decode_w13_1bit", "decode_w13_1bit_m1", "decode_w2_1bit",
+                        "decode_mega_1bit", "gate_up", "swiglu", "down",
+                        "late_gate_up", "late_down", "mid_gate_up", "mid_swiglu",
+                        "mid_down", "prefill_gate_up", "prefill_swiglu", "prefill_down")
+            if hasattr(plan, n))
+        facts[tag] = d
     facts["DECODE_1BIT_MAX_ROWS_routes"] = 768
     rec("03-cand-facts.json", facts)
-    assert plans["cand"].has_decode_1bit, \
-        "candidate plan did not arm the 1-bit decode family (has_decode_1bit False): " \
-        "the microbench would measure the wrong path"
+    if not plans["cand"].has_decode_1bit:
+        log("ABORT: candidate plan did not arm the 1-bit decode family "
+            "(has_decode_1bit False): the microbench would measure the wrong path")
+        rec("00-abort.json", {"reason": "candidate has_decode_1bit False"})
+        return 3
+    if plans["base"].has_decode_1bit:
+        log("ABORT: baseline plan armed the 1-bit decode family "
+            "(has_decode_1bit True at narrow_codes=False): the switch is dead")
+        rec("00-abort.json", {"reason": "baseline has_decode_1bit True"})
+        return 3
 
     # ---- weights: one pair of tensors fed to BOTH prepare_weights (views, no copy) ----
-    # (CHECKPOINT_DIR / SCALE_TENSORS / read_scale_bytes live at module scope --
-    # v4 hoist; the selftest reads them off the loaded module)
     torch.manual_seed(0)
 
     def row_int_stats(u8):
@@ -303,14 +339,15 @@ def main() -> int:
         "w13_scale_sha256": sha(w13_scale), "w2_scale_sha256": sha(w2_scale),
         "w13_fp4_bytes_sha256": sha(w13_u8), "w2_fp4_bytes_sha256": sha(w2_u8),
         "w13_gib": round(w13_u8.numel() / 2**30, 2), "w2_gib": round(w2_u8.numel() / 2**30, 2),
-        "note": "UE8M0 scale = 2^(e-127); fp4 bytes random; one tensor pair shared by both plans",
+        "note": "UE8M0 scale = 2^(e-127); fp4 bytes random; ONE tensor pair fed to both plans (r5)",
     })
-    for tag in ("base", "cand"):
+    prepped = {}
+    for tag in ("cand", "base"):
         t0 = time.time()
         prepped[tag] = plans[tag].prepare_weights(w13_u8, w13_scale, w2_u8, w2_scale)
         torch.cuda.synchronize()
         log(tag, f"prepare_weights {time.time() - t0:.1f}s")
-    for tag in ("base", "cand"):
+    for tag in ("cand", "base"):
         t0 = time.time()
         plans[tag].declare_kernels()
         torch.cuda.synchronize()
@@ -328,14 +365,20 @@ def main() -> int:
         x = torch.randn(m, GEO["hidden"], dtype=torch.bfloat16, device="cuda")
         x_rows = mxfp8_rows(x)
         rec(f"10-input-m{m}.json", {"rows": m, "x_sha256": sha(x),
-                                    "ids_sha256": sha(ids), "w_sha256": sha(w)})
+                                    "x_rows_values_sha256": sha(x_rows.values),
+                                    "x_rows_scales_sha256": sha(x_rows.scales),
+                                    "ids_sha256": sha(ids), "w_sha256": sha(w),
+                                    "max_routes_per_expert": int(ids.unique(return_counts=True)[1].max())})
         outs = {tag: torch.zeros(m, GEO["hidden"], dtype=out_dtype, device="cuda")
-                for tag in ("base", "cand")}
-        for tag in ("base", "cand"):
+                for tag in ("cand", "base")}
+        first = {}
+        for tag in ("cand", "base"):
             t0 = time.time()
             one_call(tag, x_rows, ids, w, outs[tag])
             torch.cuda.synchronize()
-            log(f"m{m}", tag, f"first call {time.time() - t0:.1f}s (JIT if slow)")
+            first[tag] = round(time.time() - t0, 1)
+            log(f"m{m}", tag, f"first call {first[tag]}s (JIT if slow)")
+        rec(f"09-firstcall-m{m}.json", first)  # R6: mega/m1/main variant JIT is unproven
 
         # ---- bitwise gate (README): self-stability must be exact; cross-side uses
         # the designed tolerance, never torch.equal
@@ -349,16 +392,16 @@ def main() -> int:
             "sha_base": sha(outs["base"]), "sha_cand": sha(outs["cand"]),
         })
         stable = {}
-        for tag in ("base", "cand"):
+        for tag in ("cand", "base"):
             o2 = torch.zeros_like(outs[tag])
             one_call(tag, x_rows, ids, w, o2)
             torch.cuda.synchronize()
             stable[tag] = bool(torch.equal(o2, outs[tag]))
         gate["self_stable"] = stable
-        gate["verdict"] = ("PASS" if (stable["base"] and stable["cand"]
+        gate["verdict"] = ("PASS" if (stable["cand"] and stable["base"]
                                       and gate["rel_p99"] <= TOL["rel_p99"]
                                       and gate["rel_max"] <= TOL["rel_max"])
-                           else ("SELF-UNSTABLE" if not (stable["base"] and stable["cand"])
+                           else ("SELF-UNSTABLE" if not (stable["cand"] and stable["base"])
                                  else "TOLERANCE-EXCEEDED"))
         rec(f"11-gate-m{m}.json", gate)
         if gate["verdict"] != "PASS" and not args.skip_gate:
@@ -368,8 +411,8 @@ def main() -> int:
             return 4
 
         for _ in range(5):
-            one_call("base", x_rows, ids, w, outs["base"])
             one_call("cand", x_rows, ids, w, outs["cand"])
+            one_call("base", x_rows, ids, w, outs["base"])
         torch.cuda.synchronize()
 
         # ---- interleaved pairs, both orders, same input within a pair ----
@@ -377,7 +420,7 @@ def main() -> int:
         for pair_idx in range(args.pairs):
             for order in ("AB", "BA"):
                 ts = {}
-                for v in (("base", "cand") if order == "AB" else ("cand", "base")):
+                for v in (("cand", "base") if order == "AB" else ("base", "cand")):
                     torch.cuda.synchronize()
                     t1 = time.perf_counter()
                     one_call(v, x_rows, ids, w, outs[v])
@@ -398,15 +441,17 @@ def main() -> int:
             lo, hi = d[max(0, int(n * 0.025))], d[min(n - 1, int(n * 0.975))]
             return {"n": n, "median_us": round(med, 2),
                     "p2.5_us": round(lo, 2), "p97.5_us": round(hi, 2)}
-        # order effect: median(second - first) per pair, the paired statistic
+        # order effect: median(second-first) per pair, the paired statistic.
+        # AB runs cand first, BA runs base first, so ba.us_base - ba.us_cand is
+        # cand-when-first minus cand-when-second -- the same sign convention as us.
         oe = []
         for i in range(args.pairs):
             ab = next(r for r in rows if r["pair_idx"] == i and r["order"] == "AB")
             ba = next(r for r in rows if r["pair_idx"] == i and r["order"] == "BA")
-            oe.append(min(ba["us_base"], ba["us_cand"]) * 0 + (ba["us_base"] - ba["us_cand"]))
+            oe.append(ba["us_base"] - ba["us_cand"])
         summaries[m] = {
             "gate_verdict": gate["verdict"],
-            "AB_base_first": stats("AB"), "BA_cand_first": stats("BA"),
+            "AB_cand_first": stats("AB"), "BA_base_first": stats("BA"),
             "order_effect_median_us": round(sorted(oe)[len(oe) // 2], 2),
             "pairs_per_order": args.pairs,
         }
@@ -416,7 +461,7 @@ def main() -> int:
     rec("20-summary.json", {
         "ms": list(MS), "pairs_per_order": args.pairs,
         "per_m": {str(k): v for k, v in summaries.items()},
-        "note": "us = candidate - baseline in every row; AB = base first, BA = cand first",
+        "note": "us = candidate - baseline in every row; AB = cand first, BA = base first",
     })
     log("DONE", out)
     return 0

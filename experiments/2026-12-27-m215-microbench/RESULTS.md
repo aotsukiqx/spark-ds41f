@@ -616,3 +616,54 @@ A/B 轮第一次真跑即撞上。r2d 已标注的「回执不带文件名与栈
 - 生产为何两次在同一 selftest 窗口被外来 kill（r2d 23:56:49、r3 05:38:55）：
   events 无调用者归属；需要协调员/业主在集群侧查（我侧零生产容器动词）。
 - synth_scales 缺陷修复属 kit 变更：等协调员裁定（不在我本轮范围）。
+
+# RESULTS 追加 — item 160 m215 kit r5（第二轮：独立容器重设计，纯 Mac，2026-12-28）
+
+只读轮方案（`/Users/colin/.orca/bots/bot-2/reports/2026-12-28-m215-ab-redesign/plan.md`）协调员裁定后改 kit。
+**形态**：并排容器 + 同进程双 import 作废；两侧 = 同一候选包（`spark_ds41.tilelang.moe`）kw 开关
+`narrow_codes=True/False` 造两 plan（Q1 命题成立；裁定修正：基线 `mid_min_routes = 16×384 = 6144`，
+narrow_codes=False → use_ws_mid=False，M≤15 全落 16 行 tile——方案初稿的 513 是 narrow=True 的 `_CHUNK+1`）；
+窗口形态 = 停产 + `docker run --rm --entrypoint bash --gpus all` 独立容器（tilelang-pfp4 brief 6.0 已验证形态）。
+新文件：`scripts/shape_selfcheck.py`（torch-free 14 处构造 + git 对象契约锚）、`scripts/brief_check.py`（窗口任务书
+离线检查：bash -n 全块、PY heredoc 编译、sudo=0、--change-shape=0、smoke/restore 块在 ssh+docker 桩上真跑、
+`--entrypoint bash` 在镜像 tag 前（stub argv 断言）、R5 空缓存拒绝/有效值穿越、./bin/spark 收到逐字恢复行、
+时间表 8 行 62 分钟）、`window-brief.md`（hold→停产→staging→selftest 第 0 步→M=2 PAIRS=2 冒烟 gate→全阶梯
+M{1,2,3,4,8,15,16,32}→恢复→HOLD_END=keep；硬线默认 90）。
+
+## r5.1 验收（本机原文，2026-12-28）
+
+- `bash -n` 全部 sh + brief 每块：过（brief_check 静态节）；`py_compile` 全部 py：过。
+- `kit_check.py` 基线：28 PASS / 0 FAIL，33 颗内建变异各恰咬本钉（`-- total: 0 problems --`）；
+  env -i + 拒绝桩形态复跑 rc 0、桩日志 0 行、真 `_receipts/` 未碰（repo stub.log 0 行）。
+- `shape_selfcheck.py` 直跑 rc 0：14 处构造全部可 exec、形状对契约表逐条过；契约锚从 git 对象现场解析——
+  `packages/spark_ds41/spark_ds41/tilelang/moe.py:4879`（w13_fused_swiglu_1bit）、`:5932`（w2_fused_combine_1bit）、
+  `:8907`（run 契约）、`scale_codes.py:336`（encode_scale_codes_1bit，ndim==3 + block_N=128 守卫）。
+- 变异必含五条的咬合：删 `--entrypoint bash` → kit-docker-form-executed；`docker run`→`docker exec spark-ds41f`
+  → kit-no-docker-exec-prod；kw 开关失效（narrow_codes=True 双侧）→ kit-dual-plan-geo；shape 契约表去 w2_u8
+  → kit-shape-selfcheck-executed；Mac 侧 tee 改回 `~/` → kit-receipt-paths。
+- launch 块字节展开（refusing-ssh 桩 + HOME 重定向 + docker 桩记 argv）：docker 收到恰 1 次 run，
+  argv 前 18 段 `run --rm --name m215-ab --gpus all -v /home/colin/nvmodels:/hub:ro -v …cand/spark_ds41:/probe/cand:ro
+  … --entrypoint bash …`（entrypoint@16 < image@26）；宿主侧挂载源全部绝对路径、无 `~`；三种输入：空缓存
+  rc 1 + 单源文案拒（launcher 直测原文 `TILELANG_CACHE_DIR: export TILELANG_CACHE_DIR (one shared JIT cache…)`）、
+  差一位缓存值 rc 0 且 `-e TILELANG_CACHE_DIR=/…cacheX` 原值穿越（docker 桩 argv 原文）、有效值 rc 0。
+- 时间表：8 行合计 62 分钟，硬线默认 T+90（brief_check 时间表钉过）。
+
+## r5.2 文件 sha256（本轮 tip）
+
+```
+ab_interleave.py    61b946d6946d64ac0ec4cde0c380c412c3d5511ce5f75e79edc0c62f5e826ba9
+selftest_scales.py  97506ad6a47ea3981a729376caad266c2f254060f57333246148f7fec84e5f6c
+side_container.sh   52148dd23923962e76bf7fb707a0afa5e64bddfad655cb98ad02046f975b72a4
+shape_selfcheck.py  bc2b567d6978901367b2db20873bc6ce72d578da8bd5e925344fe1ef9b9d304b
+brief_check.py      aac74f25dd5faf74da99522b1c1b77f0607186d670dd613d8cbf990cd69f7716
+precheck.sh         ac03791350d6550440d133a9bb16d3fcd4c2551ea5b405dcc31f97ed32f01472
+kit_check.py        45569fc43b628d5c65cb373a917446ee3dfc22ba145d681fd282a6cf3ee29116
+window-brief.md     a81796e5e5b685273238eedd5465a64c79a92e073879c9a5d24d39fb49b7b21d
+README.md           ba3e24ff39d3bcf4f79734b440be7fe9f4368c232d3cb56edf00f317b13e3201
+```
+
+## r5.3 未核（只能窗口答，照 r5 方案「只能节点验」栏）
+
+真 checkpoint scale 字节与两 plan prepare_weights（第 0 步）；`has_decode_1bit`/`_has_swiglu_fusion` 运行期真值；
+per-M 候选内核档清单；真 docker 29 的 argv 行为；dtype 契约 run 期编译（冒烟档，R1）；timing 本体（配对差、
+JIT 首调、L2/SM）；R4 narrow_codes=False 的 prepare 真跑；停产顺序、空 GPU 断言、hold/watchdog、恢复与四节点验证。

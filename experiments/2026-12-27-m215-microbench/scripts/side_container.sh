@@ -1,77 +1,90 @@
 #!/bin/bash
-# Side-container A/B for the item-160 M=2..15 decode microbench (sparkeb1a node).
+# Standalone-container A/B for the item-160 M=2..15 decode microbench (sparkeb1a
+# head node). r5 form (round-2 ruling): a stopped-production window, an EMPTY
+# GPU, and one `docker run --rm` container from the candidate image -- the
+# tilelang-pfp4 brief 6.0 shape. The r2-r4 side-by-side form (docker create/cp/
+# start/wait/cp/rm next to a serving container, baseline imported from the
+# in-image vllm tree) is retired: the probe can never share a GPU with the
+# engine (1228c OOM) and nothing here may `docker exec` into spark-ds41f.
 #
-# Form (skill spark-ds41f-side-container-kernel-screen, the docker-29 ENOEXEC
-# workaround): docker create (with the production /hub read bind, v6) -> docker cp -> docker start; outputs
-# read back with docker cp; the side container is removed after the readback.
-# The production container spark-ds41f is never started/killed/removed here; its
-# identity is read BEFORE and AFTER (read-only docker inspect) so the coordinator
-# can prove no interference.
+# Form, per mode (selftest = window step 0, ab = the microbench):
+#   docker run --rm --name m215-<mode> --gpus all \
+#     -v /home/colin/nvmodels:/hub:ro          (the production container's own read bind;
+#                                               the 476 GB checkpoint cannot be docker cp'd)
+#     -v <CAND_DIR>:/probe/cand:ro             (the staged candidate package, read-only)
+#     -v <OUT>:/probe/out                      (receipts land on the node through this bind;
+#                                               --rm removes the container, so the only
+#                                               way out is a mounted host directory)
+#     --entrypoint bash  <IMAGE>  bash -c '... exec python3.12 /probe/<script> ...'
+# --entrypoint bash sits BEFORE the image tag: the image carries a vLLM
+# ENTRYPOINT, so without it every argument after the tag becomes a vLLM arg
+# (1228d D1). The container's bash -c string carries $? only as the literal
+# text the in-container shell expands -- the host shell never sees it.
 #
-# Receipt-path rule (item-167 writeback r1, applied to this kit):
-#   - node side: ONLY /tmp/m215-cand and /tmp/m215-ab (never ~, never the
-#     checkout -- untracked files would break the next clean-repo gate);
-#   - Mac side: stdout of every ssh block is tee'd into
-#     _receipts/m215-ab/local/<N>-name.txt by the CALLER, not by this script.
+# R5: TILELANG_CACHE_DIR is one required value shared by selftest and ab (a
+# silent default could fork the JIT cache and make the A/B re-pay compiles).
+# No docker cp in either direction; the script has no create/start/rm verbs.
 #
-# Required env: CAND_DIR=/tmp/m215-cand/spark_ds41 (the candidate spark_ds41
-# package root, staged from the spark-ds41f-1221 checkout:
-# cp -r packages/spark_ds41 /tmp/m215-cand/ -- CAND_DIR is the copy's inner
-# package root, the same path the guard and the driver's sys.path insert want).
-# Optional env: PAIRS (default 30), IMAGE (default spark-ds41f:copy31-image-1),
-# NAME (default m215-ab), OUT (default /tmp/m215-ab), SKIP_GATE=1 (record-only gate).
+# Receipt-path rule (item-167 writeback r1): node side writes ONLY under $OUT
+# (default /tmp/m215-ab; the window brief sets ~/rtm215e) -- never ~ of the
+# checkout. Mac side: the CALLER tees stdout into the project _receipts/ tree.
+#
+# usage: side_container.sh [ab|selftest]   (mode is the only argument)
+# Required env: TILELANG_CACHE_DIR, CAND_DIR (the staged package root whose
+#   child is spark_ds41/), and for ab: OUT.
+# Optional env: PAIRS (default 30), IMAGE (default spark-ds41f:tilelang-pfp4-A-1),
+#   OUT (default /tmp/m215-ab), SKIP_GATE=1 (record-only gate).
 set -euo pipefail
 
-# Mode (v3), first gate of the script: "ab" (default) runs the interleaved A/B
-# driver; "selftest" is the window's step 0 (README §5): one prepare_weights
-# per side on the real checkpoint scales -- the A/B must not fire before it
-# printed ok. Anything else is refused (rc 2) before env or docker is touched.
+# Mode: first gate of the script. Anything else is refused (rc 2) before env
+# or docker is touched.
 MODE="${1:-ab}"
 if [ "$MODE" != ab ] && [ "$MODE" != selftest ]; then
   echo "usage: side_container.sh [ab|selftest] (default ab; got: $MODE)"
   exit 2
 fi
 
-IMAGE="${IMAGE:-spark-ds41f:copy31-image-1}"
-NAME="${NAME:-m215-ab}"
-CAND_DIR="${CAND_DIR:?staging step must build the candidate tree: cp -r <1221 checkout>/packages/spark_ds41 /tmp/m215-cand/ then point CAND_DIR at /tmp/m215-cand/spark_ds41}"
+IMAGE="${IMAGE:-spark-ds41f:tilelang-pfp4-A-1}"
+NAME="m215-${MODE}"
 OUT="${OUT:-/tmp/m215-ab}"
 PAIRS="${PAIRS:-30}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-prod_identity() {
-  docker inspect spark-ds41f --format 'prod id={{.Id}} started={{.State.StartedAt}} running={{.State.Running}}' 2>/dev/null \
-    || echo "prod container spark-ds41f NOT PRESENT"
-}
-prod_identity
-mkdir -p "$OUT"
-for f in "$HERE/ab_interleave.py" "$CAND_DIR/spark_ds41/tilelang/moe.py"; do
+# R5 single JIT cache value: required, never defaulted. The kit's kit_check
+# pins that this script contains exactly one TILELANG_CACHE_DIR default-less
+# requirement and the driver reads the same env name at module top.
+TILELANG_CACHE_DIR="${TILELANG_CACHE_DIR:?export TILELANG_CACHE_DIR (one shared JIT cache for selftest and ab, e.g. \$OUT/tlcache)}"
+CAND_DIR="${CAND_DIR:?staging must build the candidate tree (window brief 3: git archive spark-ds41f-1221 packages/spark_ds41 | tar -x --strip-components=2 into the node run dir) then point CAND_DIR at rtm215e/cand/spark_ds41}"
+
+mkdir -p "$OUT" "$OUT/probe-out" "$OUT/tlcache"
+for f in "$CAND_DIR/spark_ds41/tilelang/moe.py" "$HERE/ab_interleave.py" "$HERE/selftest_scales.py"; do
   [ -e "$f" ] || { echo "ABORT: missing $f"; exit 3; }
 done
 
-docker rm -f "$NAME" >/dev/null 2>&1 || true
 if [ "$MODE" = selftest ]; then
-  EXEC="exec /usr/bin/python3.12 /probe/selftest_scales.py --out /probe/out/selftest.json"
+  SCRIPT="selftest_scales.py"
+  INNER='mkdir -p /probe/out && cp /probe/kit/selftest_scales.py /probe/cand-kit/selftest_scales.py && exec /usr/bin/python3.12 /probe/cand-kit/selftest_scales.py --out /probe/out/selftest.json'
 else
-  EXEC="exec /usr/bin/python3.12 /probe/ab_interleave.py --pairs $PAIRS $([ "${SKIP_GATE:-0}" = 1 ] && echo --skip-gate || true) --out /probe/out"
+  SCRIPT="ab_interleave.py"
+  INNER='mkdir -p /probe/out && cp /probe/kit/ab_interleave.py /probe/cand-kit/ab_interleave.py && exec /usr/bin/python3.12 /probe/cand-kit/ab_interleave.py --pairs '"$PAIRS"' --out /probe/out'"${SKIP_GATE:+ --skip-gate}"
 fi
-docker create --name "$NAME" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \
+
+# /probe/kit carries the script read-only (bind, not cp); /probe/cand-kit is a
+# container-internal copy so the script's __file__ sits beside the package it
+# imports from (the selftest loads the driver from its own directory).
+docker run --rm --name "$NAME" --gpus all \
   -v /home/colin/nvmodels:/hub:ro \
+  -v "$CAND_DIR":/probe/cand:ro \
+  -v "$HERE":/probe/kit:ro \
+  -v "$OUT/probe-out":/probe/out \
+  -v "$OUT/tlcache":/probe/tlcache \
   --entrypoint bash -w /probe \
-  -e PROBE_OUT=/probe/out -e PROBE_CAND=/probe/cand \
+  -e PROBE_CAND=/probe/cand \
+  -e TILELANG_CACHE_DIR="$TILELANG_CACHE_DIR" \
   -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \
-  "$IMAGE" -c "$EXEC"
-docker cp "$HERE/ab_interleave.py" "$NAME:/probe/ab_interleave.py"
-if [ "$MODE" = selftest ]; then
-  docker cp "$HERE/selftest_scales.py" "$NAME:/probe/selftest_scales.py"
-fi
-docker cp "$CAND_DIR" "$NAME:/probe/cand"
-docker start "$NAME"
-docker wait "$NAME"
-docker logs --tail 40 "$NAME" || true
-mkdir -p "$OUT"
-docker cp "$NAME:/probe/out" "$OUT/" || echo "WARN: no /probe/out to read back"
-docker rm -f "$NAME"
-prod_identity
-echo "side container removed; node receipts in $OUT"
-ls -l "$OUT/out" | head -30 || true
+  "$IMAGE" bash -c "$INNER"
+RC=$?
+
+echo "container rc=$RC (docker run --rm removed it)"
+ls -l "$OUT/probe-out" | head -20 || true
+exit "$RC"

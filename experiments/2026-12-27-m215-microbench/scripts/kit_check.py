@@ -143,10 +143,18 @@ KIT = HERE.parent  # the kit root (README.md lives there; the scripts sit in HER
 STUB_LOG = Path("/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/m215-ab/local/stub.log")
 SSH_STUB_BODY = '#!/bin/sh\necho "%s $*" >> ' + str(STUB_LOG) + "\nexit 97\n"
 PROD_NAME = "spark-ds41f"
-NAME = "m215-ab"
-CKPT_DEFAULT = "/hub/DeepSeek-V4.1-Flash-1214"  # the caller-side export K4 passes in
-HUB_BIND = "/home/colin/nvmodels:/hub:ro"  # the production container's own bind (K5)
+NAME_AB = "m215-ab"
+NAME_SELFTEST = "m215-selftest"
+IMAGE_DEFAULT = "spark-ds41f:tilelang-pfp4-A-1"
+CKPT_DEFAULT = "/hub/DeepSeek-V4.1-Flash-1214"  # the launch passes it in -e (unchanged rule)
+HUB_BIND = "/home/colin/nvmodels:/hub:ro"  # the production container's own read bind (K5, kept)
 
+
+
+# ast.TryStar existed 3.10-3.13; 3.14+ folds it into ast.Try. Resolve once so
+# the checker runs on any interpreter (the kit's own python version is not
+# pinned to the node's 3.12).
+TryStar = getattr(ast, "TryStar", ast.Try)
 
 def check(skip_exec: frozenset[str] = frozenset(),
           overrides: dict[str, str] | None = None) -> list[tuple[str, str, str]]:
@@ -160,17 +168,24 @@ def check(skip_exec: frozenset[str] = frozenset(),
     driver = ov.get("ab_interleave.py", (HERE / "ab_interleave.py").read_text(encoding="utf-8"))
     readme = ov.get("README.md", (KIT / "README.md").read_text(encoding="utf-8"))
 
-    # ---- kit-no-prod-container-verbs ----
+    # ---- kit-no-prod-container-verbs: no node-side script may combine a
+    # container verb with the production container's name (r5: precheck
+    # inspect's the prod container, so the whole combination is policed across
+    # the three scripts, not just the launcher).
     prod_verbs = []
-    for i, l in enumerate(script.splitlines(), 1):
-        s = l.strip()
-        if s.startswith("#"):
-            continue
-        if re.search(r"docker\s+(start|kill|rm -f|rm)\b", s) and PROD_NAME in s:
-            prod_verbs.append(f"L{i}: {s[:60]}")
+    for fname, text in (("side_container.sh", script),
+                        ("ab_interleave.py", driver),
+                        ("precheck.sh", ov.get("precheck.sh",
+                                               (HERE / "precheck.sh").read_text(encoding="utf-8")))):
+        for i, l in enumerate(text.splitlines(), 1):
+            s = l.strip()
+            if s.startswith("#"):
+                continue
+            if re.search(r"docker\s+(start|kill|rm -f|rm)\b", s) and PROD_NAME in s:
+                prod_verbs.append(f"{fname}:L{i}: {s[:60]}")
     pin("kit-no-prod-container-verbs", not prod_verbs, "; ".join(prod_verbs[:2]))
 
-    # ---- kit-docker-form: EXECUTE side_container.sh under a simulated docker stub ----
+    # ---- the docker stub: records every docker call's argv (run --rm form) ----
     def make_stub_dir() -> tuple[Path, Path]:
         stub = Path(tempfile.mkdtemp(prefix="m215-stub-"))
         for tool in ("ssh", "scp", "sftp", "rsync"):
@@ -178,108 +193,89 @@ def check(skip_exec: frozenset[str] = frozenset(),
             (stub / tool).chmod(0o755)
         (stub / "docker").write_text(
             "#!/usr/bin/env python3\n"
-            "import json, os, sys\n"
-            "state = json.load(open('" + str(stub / 'state.json') + "'))\n"
+            "import sys\n"
             "args = sys.argv[1:]\n"
-            "log = open('" + str(stub / 'docker-calls.log') + "', 'a'); log.write(' '.join(args) + '\\n'); log.close()\n"
-            "def out(s):\n    print(s)\n"
-            "cmd = args[0]\n"
-            "if cmd == 'inspect':\n"
-            "    name = args[-1]\n"
-            "    if name == 'spark-ds41f':\n"
-            "        out('prod id=x started=t running=true')\n"
-            "    else:\n"
-            "        sys.exit(1)\n"
-            "elif cmd == 'create':\n"
-            "    state['created'] = args\n"
-            "elif cmd == 'cp':\n"
-            "    state.setdefault('cps', []).append(args)\n"
-            "elif cmd == 'start':\n"
-            "    state['started'] = args[-1]\n"
-            "    state['exit_code'] = 0\n"
-            "elif cmd == 'wait':\n"
-            "    out(str(state.get('exit_code', 0)))\n"
-            "elif cmd == 'logs':\n"
-            "    state.setdefault('logs', []).append(args)\n"
-            "elif cmd in ('rm',):\n"
-            "    state.setdefault('rms', []).append(args)\n"
-            "    for k in ('created', 'started', 'exit_code'):\n"
-            "        state.pop(k, None)\n"
-            "json.dump(state, open('" + str(stub / 'state.json') + "', 'w'))\n"
+            "log = open('" + str(stub / 'docker-calls.log') + "', 'a')\n"
+            "log.write('\\x1f'.join(args) + '\\n')\n"
+            "log.close()\n"
             "sys.exit(0)\n", encoding="utf-8")
         (stub / "docker").chmod(0o755)
+        # the staging layout the window brief 3 builds: CAND_DIR names the
+        # staged tree whose CHILD is the spark_ds41 package
+        # (cand/spark_ds41/tilelang/moe.py -- strip-components=2 form)
+        staging = stub / "staging" / "cand" / "spark_ds41" / "tilelang"
+        staging.mkdir(parents=True, exist_ok=True)
+        (staging / "moe.py").write_text("# candidate\n", encoding="utf-8")
         return stub
 
     def run_side_container(stub: Path, script_path: Path,
                            argv: tuple[str, ...] = (),
-                           extra: dict[str, str] | None = None) -> tuple[subprocess.CompletedProcess, dict]:
-        (stub / "state.json").write_text("{}", encoding="utf-8")
+                           extra: dict[str, str] | None = None) -> tuple[subprocess.CompletedProcess, list]:
         (stub / "docker-calls.log").write_text("", encoding="utf-8")
-        staging = stub / "staging" / "m215-cand" / "spark_ds41" / "tilelang"
-        staging.mkdir(parents=True, exist_ok=True)
-        (staging / "moe.py").write_text("# candidate\n", encoding="utf-8")
         env = {**os.environ,
                "PATH": f"{stub}:{os.environ.get('PATH', '')}",
-               "CAND_DIR": str(stub / "staging" / "m215-cand"),
+               "CAND_DIR": str(stub / "staging" / "cand"),
                "OUT": str(stub / "out"),
-               "NAME": NAME,
-               "PAIRS": "2"}
+               "PAIRS": "2",
+               "TILELANG_CACHE_DIR": str(stub / "out" / "tlcache")}
         if extra:
             env.update(extra)
         r = subprocess.run(["bash", str(script_path), *argv],
                            env=env, capture_output=True, text=True, timeout=120)
-        state = json_load(stub / "state.json")
-        return r, state
+        calls = [l.split("\x1f") for l in
+                 (stub / "docker-calls.log").read_text().splitlines() if l]
+        return r, calls
 
-    import json as _json
-
-    def json_load(p: Path) -> dict:
-        try:
-            return _json.loads(p.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001 - a broken stub state is the pin's failure
-            return {}
-
-    def docker_form() -> tuple[bool, str]:
+    def docker_form(argv: tuple[str, ...] = ()) -> tuple[bool, str, list]:
+        """Run side_container.sh under the stub and judge the run --rm FORM:
+        exactly one docker call; it is `run --rm`; --entrypoint bash sits
+        BEFORE the image tag; the probe image is the tag; no prod verb.
+        Returns (ok, detail, calls)."""
         script_path = HERE / "side_container.sh"
         override_dir: Path | None = None
         if "side_container.sh" in ov:
             override_dir = Path(tempfile.mkdtemp(prefix="m215-scov-"))
             script_path = override_dir / "side_container.sh"
             script_path.write_text(ov["side_container.sh"], encoding="utf-8")
-            # the copy's $HERE must hold the kit's driver (the script copies it
-            # into the container); the mutation never touches the driver, so
-            # serving the ORIGINAL ab_interleave.py keeps the exec pin's
-            # verdict about side_container.sh alone
-            shutil.copy2(HERE / "ab_interleave.py", override_dir / "ab_interleave.py")
         stub = make_stub_dir()
         try:
-            r, state = run_side_container(stub, script_path)
-            calls = (stub / "docker-calls.log").read_text().splitlines()
-            creates = [c for c in calls if c.startswith("create")]
-            starts = [c for c in calls if c.startswith("start")]
-            rms = [c for c in calls if c.startswith("rm")]
+            r, calls = run_side_container(stub, script_path, argv)
             bad = []
-            if r.returncode != 0:
+            if r.returncode != 0 and "usage" not in r.stdout:
                 bad.append(f"rc={r.returncode}: {(r.stderr or r.stdout).strip()[:120]}")
-            if len(creates) != 1:
-                bad.append(f"{len(creates)} creates")
-            if len(starts) != 1:
-                bad.append(f"{len(starts)} starts")
-            if len(rms) != 2 or any(not c.startswith("rm -f " + NAME) for c in rms):
-                bad.append(f"rms {[c[:30] for c in rms]} (expect exactly two 'rm -f {NAME}': pre-clean + post-readback)")
-            if any("spark-ds41f" in c.split()[0:2][1] if len(c.split()) > 1 else False
-                   for c in calls if c.startswith(("rm", "start", "kill"))):
-                bad.append("a prod verb reached docker")
-            create_str = " ".join(creates)
-            # the resource VALUES are kit-docker-resource-bounds' job; this pin
-            # guards the executed FORM only
-            for need in ("--gpus all", "--entrypoint bash", "python3.12"):
-                if need not in create_str:
-                    bad.append(f"create lacks {need}")
-            cps = " ".join(" ".join(c) for c in state.get("cps", []))
-            if "ab_interleave.py" not in cps or "cand" not in cps:
-                bad.append(f"cp sequence missing script or candidate tree: {cps[:60]}")
-            return (not bad), "; ".join(bad[:4])
+            runs = [c for c in calls if c and c[0] == "run"]
+            if len(calls) != 1 or len(runs) != 1:
+                bad.append(f"{len(calls)} docker calls ({[c[:1] for c in calls]}), want exactly 1 run")
+            else:
+                run_args = runs[0]
+                joined = " ".join(run_args)
+                if "--rm" not in run_args:
+                    bad.append("run lacks --rm (a dead container would hold the GPU)")
+                if "--gpus all" not in joined:
+                    bad.append("run lacks --gpus all")
+                # 1228d D1: --entrypoint bash must precede the image tag, or
+                # everything after the tag becomes a vLLM argument
+                try:
+                    ep_at = run_args.index("--entrypoint")
+                    image_at = next(i for i, a in enumerate(run_args) if a == IMAGE_DEFAULT)
+                    if ep_at > image_at:
+                        bad.append("--entrypoint comes after the image tag (vLLM ENTRYPOINT trap)")
+                    if run_args[ep_at + 1] != "bash":
+                        bad.append(f"--entrypoint value is {run_args[ep_at + 1]!r}, want bash")
+                except (ValueError, IndexError):
+                    bad.append("run argv lacks --entrypoint bash or the image tag")
+                if IMAGE_DEFAULT not in run_args:
+                    bad.append(f"run does not use the probe image {IMAGE_DEFAULT}")
+                binds = [run_args[i + 1] for i, a in enumerate(run_args)
+                         if a in ("-v", "--volume") and i + 1 < len(run_args)]
+                if HUB_BIND not in binds:
+                    bad.append(f"binds {binds!r} lack the checkpoint mount {HUB_BIND}")
+                envs = [run_args[i + 1] for i, a in enumerate(run_args)
+                        if a == "-e" and i + 1 < len(run_args)]
+                if not any(e.startswith("M215_CHECKPOINT_DIR=") and e.split("=", 1)[1]
+                           for e in envs):
+                    bad.append(f"-e values {envs!r} carry no M215_CHECKPOINT_DIR")
+            return (not bad), "; ".join(bad[:4]), calls
         finally:
             shutil.rmtree(stub, ignore_errors=True)
             if override_dir is not None:
@@ -287,71 +283,20 @@ def check(skip_exec: frozenset[str] = frozenset(),
     if "kit-docker-form-executed" in skip_exec:
         pin("kit-docker-form-executed", True, "not exercised (not this mutation's target)")
     else:
-        ok, detail = docker_form()
+        ok, detail, _calls = docker_form(("ab",))
         pin("kit-docker-form-executed", ok, detail)
 
-    # ---- kit-docker-resource-bounds + kit-docker-create-single-line ----
-    def logical_lines(text: str) -> list[str]:
-        lines: list[str] = []
-        acc = ""
-        for raw in text.splitlines():
-            s = raw.strip()
-            if not s or s.startswith("#"):
-                continue
-            if s.endswith("\\"):
-                acc += s[:-1].rstrip() + " "
-                continue
-            lines.append((acc + s).strip())
-            acc = ""
-        if acc:
-            lines.append(acc.rstrip())
-        return lines
-
-    def parse_cpuset(spec: str) -> set[int]:
-        cores: set[int] = set()
-        for part in spec.split(","):
-            if "-" in part:
-                lo, hi = part.split("-", 1)
-                cores.update(range(int(lo), int(hi) + 1))
-            else:
-                cores.add(int(part))
-        return cores
-
-    serving_cores = set(range(5, 10)) | set(range(15, 20))
-    creates = [l for l in logical_lines(script) if l.startswith("docker create")]
-    bounds: list[str] = []
-    single: list[str] = []
-    if len(creates) != 1:
-        bounds.append(f"{len(creates)} 'docker create' logical lines, want 1")
-        single.append(f"{len(creates)} 'docker create' logical lines, want 1")
-    else:
-        create_line = creates[0]
-        m_mem = re.search(r"--memory=(\d+)g\b", create_line)
-        m_cpu = re.search(r"--cpuset-cpus=([0-9,-]+)", create_line)
-        if m_mem is None:
-            bounds.append("create line parses no --memory=<N>g")
-        elif int(m_mem.group(1)) > 8:
-            bounds.append(f"--memory={m_mem.group(1)}g above the 8g cap")
-        if m_cpu is None:
-            bounds.append("create line parses no --cpuset-cpus=<set>")
-        else:
-            overlap = sorted(parse_cpuset(m_cpu.group(1)) & serving_cores)
-            if overlap:
-                bounds.append(f"cpuset {m_cpu.group(1)} overlaps serving cores (e.g. {overlap[0]})")
-        body = "\n".join(l for l in script.splitlines()
-                         if l.strip() and not l.strip().startswith("#"))
-        for flag in ("--gpus", "--cpuset-cpus=", "--memory="):
-            if body.count(flag) != create_line.count(flag):
-                single.append(f"{flag}: {body.count(flag)}x in the script "
-                              f"but {create_line.count(flag)}x on the create logical line")
+    # ---- kit-docker-resource-bounds: the (static) probe limits. The run --rm
+    # form carries no --memory/--cpuset (the window owns the whole box); the
+    # pin that REMAINS is the retired create-line parser's negation: the script
+    # must carry no --memory= / --cpuset-cpus= limits at all (a limit would
+    # resurrect the cgroup trap; the whole-node probe needs the whole GPU).
+    mem_hits = [l.strip()[:60] for l in script.splitlines()
+                if "--memory=" in l or "--cpuset-cpus=" in l]
     if "kit-docker-resource-bounds" in skip_exec:
         pin("kit-docker-resource-bounds", True, "not exercised (not this mutation's target)")
     else:
-        pin("kit-docker-resource-bounds", not bounds, "; ".join(bounds[:2]))
-    if "kit-docker-create-single-line" in skip_exec:
-        pin("kit-docker-create-single-line", True, "not exercised (not this mutation's target)")
-    else:
-        pin("kit-docker-create-single-line", not single, "; ".join(single[:2]))
+        pin("kit-docker-resource-bounds", not mem_hits, "; ".join(mem_hits[:2]))
 
     # ---- kit-receipt-paths ----
     offenders = []
@@ -375,8 +320,14 @@ def check(skip_exec: frozenset[str] = frozenset(),
     bad = []
     tree = ast.parse(driver)
     src_consts = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)]
-    if "MS = (1, 2, 4, 8, 15, 16, 32)" not in driver:
-        bad.append("MS ladder missing")
+    # the r5 ladder: 1,2,3,4,8,15,16,32 (M=3 is the mega variant's upper edge)
+    ms_ok = False
+    for n in ast.walk(tree):
+        if (isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                and n.targets[0].id == "MS" and isinstance(n.value, ast.Tuple)):
+            ms_ok = [e.value for e in n.value.elts] == [1, 2, 3, 4, 8, 15, 16, 32]
+    if not ms_ok:
+        bad.append("MS ladder missing or wrong (want 1,2,3,4,8,15,16,32)")
     order_loops = [n for n in ast.walk(tree) if isinstance(n, ast.For)
                    and isinstance(n.target, ast.Name) and n.target.id == "order"]
     if "for pair_idx in range(args.pairs)" not in driver or not order_loops:
@@ -416,7 +367,10 @@ def check(skip_exec: frozenset[str] = frozenset(),
             orders.append("loop body no longer branches on if order == 'AB' else")
     pin("kit-ab-both-orders", not orders, "; ".join(orders[:2]))
 
-    # ---- kit-selfcheck-form: run scripts/precheck.sh under a python3 stub ----
+    # ---- kit-selfcheck-form: run scripts/precheck.sh under docker/nvidia-smi
+    # stubs -- the r5 empty-GPU block. Three scenarios must land: clean -> rc 0,
+    # a running spark-ds41f -> rc 3, a leftover probe container -> rc 3, a busy
+    # GPU -> rc 3.
     pre = HERE / "precheck.sh"
     pre_tmp: Path | None = None
     if "precheck.sh" in ov:
@@ -432,23 +386,31 @@ def check(skip_exec: frozenset[str] = frozenset(),
         for tool in ("ssh", "scp", "sftp", "rsync"):
             (stub / tool).write_text(SSH_STUB_BODY % tool, encoding="utf-8")
             (stub / tool).chmod(0o755)
-        # curl stub: /health answers 200 (mode up) or fails (mode down), /metrics
-        # carries the two gauges -- the script's branching decides both outcomes
-        (stub / "curl").write_text(
+        # docker stub keyed off PRECHECK_MODE; nvidia-smi likewise
+        (stub / "docker").write_text(
             "#!/usr/bin/env python3\n"
             "import os, sys\n"
-            "mode = os.environ.get('PRECHECK_MODE', 'up')\n"
             "args = ' '.join(sys.argv[1:])\n"
-            "if mode == 'down':\n    sys.exit(22)\n"
-            "if '/health' in args:\n    print('200')\n"
-            "elif '/metrics' in args:\n"
-            "    print('vllm:num_requests_running{model_name=\"d\"} 0.0')\n"
-            "    print('vllm:num_requests_waiting{model_name=\"d\"} 0.0')\n", encoding="utf-8")
-        (stub / "curl").chmod(0o755)
+            "mode = os.environ.get('PRECHECK_MODE', 'clean')\n"
+            "if 'inspect' in args:\n"
+            "    print('false' if mode in ('clean', 'gpu-busy', 'leftover') else 'true')\n"
+            "    sys.exit(0)\n"
+            "if 'ps' in args.split()[0:1]:\n"
+            "    if mode == 'leftover':\n"
+            "        print('m215-leftover junk')\n"
+            "    sys.exit(0)\n"
+            "sys.exit(0)\n", encoding="utf-8")
+        (stub / "docker").chmod(0o755)
+        (stub / "nvidia-smi").write_text(
+            "#!/usr/bin/env python3\n"
+            "import os\n"
+            "print('1234' if os.environ.get('PRECHECK_MODE') == 'gpu-busy' else '')\n", encoding="utf-8")
+        (stub / "nvidia-smi").chmod(0o755)
         notes = []
-        for mode, want_rc in (("up", 0), ("down", 3)):
+        for mode, want_rc in (("clean", 0), ("prod-running", 3),
+                              ("leftover", 3), ("gpu-busy", 3)):
             env = {**os.environ, "PATH": f"{stub}:{os.environ.get('PATH', '')}",
-                   "PRECHECK_MODE": mode, "AB_URL": "http://127.0.0.1:8000"}
+                   "PRECHECK_MODE": mode}
             r = subprocess.run(["bash", str(pre)], env=env, capture_output=True, text=True, timeout=60)
             if r.returncode != want_rc:
                 notes.append(f"mode={mode}: rc={r.returncode} want {want_rc} "
@@ -458,10 +420,10 @@ def check(skip_exec: frozenset[str] = frozenset(),
             shutil.rmtree(pre_tmp.parent, ignore_errors=True)
         pin("kit-selfcheck-form-executed", not notes, "; ".join(notes))
 
-    # ---- README shape ----
+    # ---- README shape (r5 headings: §2 single-source, §5 standalone container) ----
     pin("kit-readme-sections",
-        all(k in readme for k in ("## 3. 逐位门设计", "## 2. import 清单与同容器判断",
-                                  "路径规则", "## 7. 只有窗口能答", "## 5. 并排容器配置")),
+        all(k in readme for k in ("## 3. 逐位门设计", "## 2. import 清单与单源判断",
+                                  "路径规则", "## 7. 只有窗口能答", "## 5. 独立容器配置")),
         "README must carry the designed sections")
 
     # ---- kit-check-inputs-shape: the scale INPUT contract, offline ----
@@ -511,23 +473,21 @@ def check(skip_exec: frozenset[str] = frozenset(),
             claims.append(f"{fname}: {m2.group(0)[:48]!r}")
     pin("kit-check-no-mac-gpu-claim", not claims, "; ".join(claims[:2]))
 
-    # ---- kit-cand-dir-consistent: the one CAND_DIR value everywhere (the
-    # 2026-12-27 run's second abort: comment/README said /tmp/m215-cand while the
-    # guard wanted .../spark_ds41 -- the value must be single and equal to what
-    # the guard and the driver's sys.path insert actually resolve).
-    want = "/tmp/m215-cand/spark_ds41"
-    mcom = re.search(r"^#\s*Required env: CAND_DIR=(\S+)", script, re.M)
+    # ---- kit-cand-dir-consistent (r5): CAND_DIR is the staged tree whose CHILD
+    # is the spark_ds41 package (the driver sys.path-inserts it; the script's
+    # guard tests $CAND_DIR/spark_ds41/tilelang/moe.py). The brief's staging
+    # line and the script's :? message must name the same value.
+    want = "rtm215e/cand/spark_ds41"  # no ~: the no-~/ pin bans it on executable lines
     mmsg = re.search(r'CAND_DIR="\$\{CAND_DIR:\?([^}]*)\}', script)
     cd = []
-    if mcom is None or mcom.group(1) != want:
-        cd.append(f"comment value {mcom.group(1) if mcom else '<none>'!r} != {want!r}")
     if mmsg is None or want not in mmsg.group(1):
         cd.append(f":? message carries {want!r}: {mmsg is not None}")
     if "$CAND_DIR/spark_ds41/tilelang/moe.py" not in script:
         cd.append("guard literal $CAND_DIR/spark_ds41/tilelang/moe.py missing")
-    if readme.count(want) < 2:
-        cd.append(f"README names {want!r} {readme.count(want)}x, want >= 2 "
-                  "(run-order + staging note)")
+    if "spark_ds41/tilelang/moe.py" not in script:
+        cd.append("the staged-path guard is missing from the script")
+    if readme.count("rtm215e/cand") < 2:
+        cd.append(f"README names rtm215e/cand {readme.count('rtm215e/cand')}x, want >= 2")
     pin("kit-cand-dir-consistent", not cd, "; ".join(cd[:3]))
 
     # ---- v2 fact pins: the encode path is unreachable off the node. Ownership
@@ -575,12 +535,11 @@ def check(skip_exec: frozenset[str] = frozenset(),
         facts.append(f"kit_check.py imports {hit}")
     pin("kit-check-no-encoder-import", not facts, "; ".join(facts[:2]))
 
-    # ---- v3 sidecar mode pins: README §5's "selftest before the A/B" must
-    # exist in the script, EXECUTED under the stub -- not as a literal. The ab
-    # exec string is pinned byte-exact to what 968b866b9's L46 produced
-    # (PAIRS=2, skip-gate off), so any character drift in the A/B launch bites.
-    AB_EXEC_REF = ("exec /usr/bin/python3.12 /probe/ab_interleave.py"
-                   " --pairs 2  --out /probe/out")
+    # ---- r5 container pins. The mode triplet survives in a new form: the
+    # script's two modes must launch the RIGHT script (selftest mode never
+    # execs the A/B driver), refuse an unknown mode before any docker call,
+    # and carry ONE JIT cache env (R5) across the docker boundary. K5's mount
+    # byte-exactness also survives (both modes share the run block).
 
     def sidecar_run(argv: tuple[str, ...], extra: dict[str, str] | None = None):
         stub = make_stub_dir()
@@ -588,120 +547,103 @@ def check(skip_exec: frozenset[str] = frozenset(),
         override_dir: Path | None = None
         if "side_container.sh" in ov:
             # an argv[1] copy must be MEASURED, not shadowed by the tree's
-            # original: same hosting rule as docker_form above (the copy's
-            # $HERE gets the kit's untouched driver)
+            # original: same hosting rule as docker_form above
             override_dir = Path(tempfile.mkdtemp(prefix="m215-scov-"))
             script_path = override_dir / "side_container.sh"
             script_path.write_text(ov["side_container.sh"], encoding="utf-8")
-            shutil.copy2(HERE / "ab_interleave.py", override_dir / "ab_interleave.py")
         try:
-            r, state = run_side_container(stub, script_path, argv, extra)
-            calls = (stub / "docker-calls.log").read_text().splitlines()
-            return r, state, calls
+            return run_side_container(stub, script_path, argv, extra)
         finally:
             shutil.rmtree(stub, ignore_errors=True)
             if override_dir is not None:
                 shutil.rmtree(override_dir, ignore_errors=True)
 
-    def create_c_string(calls) -> str | None:
-        """The create line's -c value, parsed from the stub's calls log (state
-        cannot carry it: the final rm pops created/started/exit_code)."""
-        creates = [c for c in calls if c.startswith("create")]
-        if not creates or " -c " not in creates[0]:
+    def run_c_string(calls) -> str | None:
+        """The run's trailing bash -c value from the stub's calls log (the
+        log joins argv with \\x1f; the -c value is one element)."""
+        runs = [c for c in calls if c and c[0] == "run"]
+        if not runs:
             return None
-        return creates[0].split(" -c ", 1)[1]
+        args = runs[0]
+        try:
+            i = args.index("-c")
+            return args[i + 1]
+        except (ValueError, IndexError):
+            return None
 
     if "kit-sidecar-has-selftest-mode" in skip_exec:
         pin("kit-sidecar-has-selftest-mode", True, "not exercised (not this mutation's target)")
     else:
         notes = []
-        r, _state, calls = sidecar_run(("selftest",))
-        c = create_c_string(calls)
+        r, calls = sidecar_run(("selftest",))
+        c = run_c_string(calls)
         if r.returncode != 0:
             notes.append(f"selftest mode rc={r.returncode}")
         if c is None or "selftest_scales.py" not in c:
-            notes.append(f"-c string lacks the selftest: {str(c)[:60]!r}")
+            notes.append(f"bash -c lacks the selftest: {str(c)[:60]!r}")
         elif "ab_interleave.py" in c:
             notes.append("selftest mode still execs the A/B driver")
-        cp_hits = sum(1 for cp in calls if cp.startswith("cp")
-                      and "selftest_scales.py" in cp)
-        if cp_hits != 1:
-            notes.append(f"{cp_hits} docker cp of selftest_scales.py, want exactly 1")
         pin("kit-sidecar-has-selftest-mode", not notes, "; ".join(notes[:3]))
-
-    if "kit-sidecar-ab-mode-unchanged" in skip_exec:
-        pin("kit-sidecar-ab-mode-unchanged", True, "not exercised (not this mutation's target)")
-    else:
-        notes = []
-        for argv in (("ab",), ()):
-            r, _state, calls = sidecar_run(argv)
-            c = create_c_string(calls)
-            if r.returncode != 0:
-                notes.append(f"argv={argv or '<none>'} rc={r.returncode}")
-            if c != AB_EXEC_REF:
-                notes.append(f"argv={argv or '<none>'}: -c is "
-                             f"{str(c)[:70]!r}, want the 968b866b9 string")
-        pin("kit-sidecar-ab-mode-unchanged", not notes, "; ".join(notes[:3]))
 
     if "kit-sidecar-rejects-unknown-mode" in skip_exec:
         pin("kit-sidecar-rejects-unknown-mode", True, "not exercised (not this mutation's target)")
     else:
         notes = []
-        r, _state, calls = sidecar_run(("foo",))
+        r, calls = sidecar_run(("foo",))
         if r.returncode != 2:
             notes.append(f"rc={r.returncode}, want 2")
         if calls:
             notes.append(f"{len(calls)} docker calls before refusal, want 0")
         pin("kit-sidecar-rejects-unknown-mode", not notes, "; ".join(notes[:2]))
 
-    # ---- K4 (v5): the caller-env -> docker create handoff. The -e segment is
-    # bash text on the create line: no ast pin over the .py pair can see it,
-    # and a text grep cannot prove the VALUE that actually crosses. Executed:
-    # selftest mode under the docker stub with the caller exporting
-    # M215_CHECKPOINT_DIR; the stub-recorded create argv must appear exactly
-    # once and carry -e M215_CHECKPOINT_DIR= with that caller value (non-empty).
+    # ---- K4' (r5, replaces kit-sidecar-env-crosses-docker's create form): the
+    # run block carries BOTH envs across the docker boundary -- the checkpoint
+    # path and ONE JIT cache name that equals the driver's module-top binding.
     if "kit-sidecar-env-crosses-docker" in skip_exec:
         pin("kit-sidecar-env-crosses-docker", True, "not exercised (not this mutation's target)")
     else:
         notes = []
-        _r, _state, calls = sidecar_run(("selftest",),
-                                        extra={"M215_CHECKPOINT_DIR": CKPT_DEFAULT})
-        creates = [c for c in calls if c.startswith("create")]
-        if len(creates) != 1:
-            notes.append(f"{len(creates)} creates, want exactly 1")
-        else:
-            m = re.search(r"-e M215_CHECKPOINT_DIR=(\S*)", creates[0])
-            if m is None:
-                notes.append("create argv carries no -e M215_CHECKPOINT_DIR= -- the "
-                             "caller's export dies at the docker boundary")
-            elif m.group(1) == "":
-                notes.append("-e M215_CHECKPOINT_DIR= crosses the boundary with an EMPTY value")
-            elif m.group(1) != CKPT_DEFAULT:
-                notes.append(f"-e M215_CHECKPOINT_DIR={m.group(1)!r} != the caller's "
-                             f"export {CKPT_DEFAULT!r} -- value did not cross intact")
-        pin("kit-sidecar-env-crosses-docker", not notes, "; ".join(notes[:2]))
+        for caller_value, cache_value in ((CKPT_DEFAULT, "/tmp/m215-stub-cache"),):
+            _r, calls = sidecar_run(("selftest",),
+                                    extra={"M215_CHECKPOINT_DIR": caller_value,
+                                           "TILELANG_CACHE_DIR": cache_value})
+            runs = [c for c in calls if c and c[0] == "run"]
+            if len(runs) != 1:
+                notes.append(f"{len(runs)} runs, want exactly 1")
+                continue
+            envs = [runs[0][i + 1] for i, t in enumerate(runs[0])
+                    if t == "-e" and i + 1 < len(runs[0])]
+            ck = [e for e in envs if e.startswith("M215_CHECKPOINT_DIR=")]
+            if not ck or ck[0].split("=", 1)[1] != caller_value:
+                notes.append(f"-e M215_CHECKPOINT_DIR crosses as {ck!r}, want {caller_value!r}")
+            caches = [e for e in envs if e.startswith("TILELANG_CACHE_DIR=")]
+            if len(caches) != 1 or caches[0].split("=", 1)[1] != cache_value:
+                notes.append(f"-e TILELANG_CACHE_DIR crosses as {caches!r}, want "
+                             f"exactly [{cache_value!r}] (R5: one shared cache)")
+        driver_cache = re.search(r'TILELANG_CACHE_DIR = os\.environ\.get\("(\w+)"\)', driver)
+        if driver_cache is None or driver_cache.group(1) != "TILELANG_CACHE_DIR":
+            notes.append("driver's module-top cache binding is not "
+                         "os.environ.get(\"TILELANG_CACHE_DIR\")")
+        pin("kit-sidecar-env-crosses-docker", not notes, "; ".join(notes[:3]))
 
-    # ---- K5 (v6): the create line's /hub mount. r2b's step-0 abort: the side
-    # container had ZERO -v mounts, so M215_CHECKPOINT_DIR's /hub/... path was
-    # unreachable inside it; the checkpoint is 476 GB (docker cp infeasible),
-    # so the only fix is the production container's own bind, read-only. The
-    # create line serves both modes, so K5 runs BOTH: each mode must record
-    # exactly one create call whose -v/--volume values are exactly HUB_BIND,
-    # byte-for-byte (one mount, the production bind, in both modes).
+    # ---- K5' (r5, replaces the create-form hub-bind): the run block's /hub
+    # mount, byte-exact, in BOTH modes -- r2b's /hub FileNotFoundError lesson
+    # unchanged (the 476 GB checkpoint cannot be docker cp'd, the bind is the
+    # only fix); the :ro read-only form is part of the value.
     if "kit-sidecar-hub-bind" in skip_exec:
         pin("kit-sidecar-hub-bind", True, "not exercised (not this mutation's target)")
     else:
         notes = []
         for mode, mode_argv in (("selftest", ("selftest",)), ("ab", ("ab",))):
-            _r, _state, calls = sidecar_run(mode_argv)
-            creates = [c for c in calls if c.startswith("create")]
+            _r, calls = sidecar_run(mode_argv)
+            runs = [c for c in calls if c and c[0] == "run"]
             hubs: list[str] = []
-            if len(creates) == 1:
-                toks = creates[0].split()
-                hubs = [toks[i + 1] for i, t in enumerate(toks)
-                        if t in ("-v", "--volume") and i + 1 < len(toks)]
-            if len(creates) != 1 or hubs != [HUB_BIND]:
-                notes.append(f"{mode}: creates={len(creates)} hubs={hubs!r}")
+            if len(runs) == 1:
+                args = runs[0]
+                hubs = [args[i + 1] for i, t in enumerate(args)
+                        if t in ("-v", "--volume") and i + 1 < len(args)]
+            if len(runs) != 1 or not any(h == HUB_BIND for h in hubs):
+                notes.append(f"{mode}: runs={len(runs)} hubs={hubs!r} (want one {HUB_BIND})")
         pin("kit-sidecar-hub-bind", not notes, "; ".join(notes))
 
     # ---- K7 (v8): the synth_scales row-guard, EXECUTED over the guard's own
@@ -757,9 +699,86 @@ def check(skip_exec: frozenset[str] = frozenset(),
     pre_first = ((HERE / "precheck.sh").read_text()).splitlines()[:1]
     if pre_first != ["#!/bin/bash"]:
         notes.append(f"precheck.sh shebang is {pre_first!r}, want #!/bin/bash")
-    if "bash scripts/precheck.sh" not in readme:
-        notes.append("README §5 does not call it as bash scripts/precheck.sh")
     pin("kit-precheck-is-bash", not notes, "; ".join(notes[:2]))
+
+    # ---- r5 kit-dual-plan-geo: the two plan constructions share one GEO and
+    # differ ONLY in narrow_codes (the causal-isolation ruling). ast over the
+    # driver: both MoeExpertsV41Plan calls read the same **GEO / **kw sources,
+    # and PLAN_KW_FALSE is dict(PLAN_KW_TRUE, narrow_codes=False).
+    dtree = ast.parse(driver)
+    builds = [n for n in ast.walk(dtree)
+              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+              and n.func.attr == "MoeExpertsV41Plan"]
+    geo_notes = []
+    if len(builds) != 2:
+        geo_notes.append(f"{len(builds)} MoeExpertsV41Plan constructions, want exactly 2")
+    else:
+        for b in builds:
+            kwnames = sorted(k.arg for k in b.keywords if k.arg)
+            star = [k.value.id for k in b.keywords if k.arg is None]
+            # both constructions splat the SAME geo literal first (**GEO) and
+            # their kw dict second (**kw_t / **kw_f) -- the geo must be shared
+            if star and star[0] != "GEO":
+                geo_notes.append(f"construction at L{b.lineno} splats {star}, want **GEO **kw")
+            if kwnames != []:
+                geo_notes.append(f"construction at L{b.lineno} passes extra kwargs {kwnames}")
+        # the SECOND splat of each construction is its kw dict (the first is
+        # **GEO): the pair must be kw_t then kw_f
+        kw_names = [k.value.id for b in builds for k in b.keywords if k.arg is None][1::2]
+        if kw_names != ["kw_t", "kw_f"]:
+            geo_notes.append(f"kw dicts {kw_names!r} are not the True/False pair (kw_t/kw_f)")
+        if "PLAN_KW_FALSE = dict(PLAN_KW_TRUE, narrow_codes=False)" not in driver:
+            geo_notes.append("PLAN_KW_FALSE is not dict(PLAN_KW_TRUE, narrow_codes=False)")
+        if "plans[\"cand\"].has_decode_1bit" not in driver:
+            geo_notes.append("the candidate arming assertion is missing")
+        if "plans[\"base\"].has_decode_1bit" not in driver:
+            geo_notes.append("the baseline disarm assertion is missing")
+    pin("kit-dual-plan-geo", not geo_notes, "; ".join(geo_notes[:3]))
+
+    # ---- r5 kit-shape-selfcheck-executed: run shape_selfcheck.py and require
+    # rc 0 (the 14 construction sites execute torch-free and bind to the
+    # candidate package's contract lines; r2-r4's four window deaths were all
+    # construction-shape defects invisible to py_compile).
+    if "kit-shape-selfcheck-executed" in skip_exec:
+        pin("kit-shape-selfcheck-executed", True, "not exercised (not this mutation's target)")
+    else:
+        selfcheck = HERE / "shape_selfcheck.py"
+        if not selfcheck.is_file():
+            pin("kit-shape-selfcheck-executed", False, "scripts/shape_selfcheck.py missing")
+        else:
+            r = subprocess.run([sys.executable, str(selfcheck)], capture_output=True,
+                               text=True, timeout=120, cwd=str(HERE.parent))
+            pin("kit-shape-selfcheck-executed", r.returncode == 0 and not r.stderr.strip(),
+                f"rc={r.returncode} {(r.stderr.strip() or r.stdout.strip().splitlines()[:1])[:1]}"
+                if r.returncode or r.stderr.strip() else "")
+
+    # ---- r5 kit-no-docker-exec-prod: no kit line combines docker exec with
+    # spark-ds41f (the r2-r4 probe was never allowed to exec into the serving
+    # container; the run --rm form has no exec at all).
+    exec_hits = []
+    # the three node-side scripts only (README/brief prose names the ban
+    # itself; the executable surfaces must not carry the combination)
+    for fname, text in (("side_container.sh", script),
+                        ("ab_interleave.py", driver),
+                        ("precheck.sh", ov.get("precheck.sh",
+                                               (HERE / "precheck.sh").read_text(encoding="utf-8")))):
+        for i, l in enumerate(text.splitlines(), 1):
+            s = l.strip()
+            if s.startswith("#"):
+                continue
+            if re.search(r"docker\s+exec\b", s) and PROD_NAME in s:
+                exec_hits.append(f"{fname}:L{i}")
+    pin("kit-no-docker-exec-prod", not exec_hits, "; ".join(exec_hits[:3]))
+
+    # ---- r5 kit-image-tag-single-source: the probe image tag is one value in
+    # the script's default and the README (a drift here is a window abort).
+    img = []
+    m_img = re.search(r'IMAGE="\$\{IMAGE:-(\S+)\}"', script)
+    if m_img is None or m_img.group(1) != IMAGE_DEFAULT:
+        img.append(f"script IMAGE default is {m_img.group(1) if m_img else '<none>'!r}")
+    if IMAGE_DEFAULT not in readme:
+        img.append("README never names the probe image")
+    pin("kit-image-tag-single-source", not img, "; ".join(img[:2]))
     return results
 
 
@@ -989,7 +1008,7 @@ def driver_toplevel_names(dtree: ast.Module) -> set[str]:
         elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
             for a in stmt.names:
                 names.add(a.asname or a.name.split(".")[0])
-        elif isinstance(stmt, (ast.If, ast.Try, ast.TryStar, ast.With,
+        elif isinstance(stmt, (ast.If, ast.Try, TryStar, ast.With,
                                ast.For, ast.While)):
             for s in list(stmt.body) + list(getattr(stmt, "orelse", [])) \
                     + list(getattr(stmt, "finalbody", [])):
@@ -1215,7 +1234,7 @@ def _k6_toplevel_names(dtree: ast.Module) -> set[str]:
         elif isinstance(stmt, (ast.Import, ast.ImportFrom)):
             for a in stmt.names:
                 names.add(a.asname or a.name.split(".")[0])
-        elif isinstance(stmt, (ast.If, ast.Try, ast.TryStar, ast.With,
+        elif isinstance(stmt, (ast.If, ast.Try, TryStar, ast.With,
                                ast.For, ast.While)):
             for s in list(stmt.body) + list(getattr(stmt, "orelse", [])) \
                     + list(getattr(stmt, "finalbody", [])):
@@ -1403,71 +1422,74 @@ def main() -> int:
 
 
 MUTATIONS = {
-    "kit-no-prod-container-verbs": ("prod_identity\nmkdir -p \"$OUT\"",
-                                    "prod_identity\ndocker kill spark-ds41f || true\nmkdir -p \"$OUT\""),
-    "kit-docker-form-executed": ("--entrypoint bash", ""),
-    "kit-mem-removed": (" --memory=8g \\", " \\"),
-    "kit-mem-16g": ("--memory=8g", "--memory=16g"),
-    "kit-cpuset-serving-cores": ("--cpuset-cpus=0-4,10-14", "--cpuset-cpus=5-9,15-19"),
-    "kit-cpuset-overlap-one": ("--cpuset-cpus=0-4,10-14", "--cpuset-cpus=0-4,10-14,19"),
+    # r5: prod_identity was the side-by-side form's guard; the new script has
+    # no prod identity lines -- the prod-verb mutation lands on the precheck's
+    # final echo (a verb + prod name on an executable line, judged by
+    # kit-no-prod-container-verbs; the docker-call behaviour and every rc are
+    # untouched, so it bites exactly that pin).
+    "kit-no-prod-container-verbs": ('echo "precheck OK"',
+                                    'echo "precheck OK"; docker kill spark-ds41f'),
+    "kit-docker-entrypoint-dropped": ('--entrypoint bash -w /probe \\', '"$IMAGE" -w /probe \\'),
+    # r5: the no-exec pin's own escape lives in precheck.sh -- on an echo line
+    # (the no-exec pin scans it; the docker-call behaviour and the precheck rc
+    # are untouched, so this bites exactly the no-exec pin).
+    "kit-docker-rm-to-exec": ('echo "prod container running=$RUNNING"',
+                              'echo "prod container running=$RUNNING"; docker exec spark-ds41f true'),
+    "kit-docker-rm-flag-dropped": ('docker run --rm --name "$NAME"', 'docker run --name "$NAME"'),
     "kit-receipt-paths": ('OUT="${OUT:-/tmp/m215-ab}"', 'OUT="${OUT:-~/m215-ab}"'),
-    "kit-ab-driver-shape": ("MS = (1, 2, 4, 8, 15, 16, 32)", "MS = (1, 2, 4, 8, 15, 16)"),
+    "kit-ab-driver-shape": ("MS = (1, 2, 3, 4, 8, 15, 16, 32)", "MS = (1, 2, 4, 8, 15, 16, 32)"),
     "kit-ab-single-order": ('for order in ("AB", "BA"):', 'for order in ("AB",):'),
     "kit-ab-same-order-twice": ('for order in ("AB", "BA"):', 'for order in ("AB", "AB"):'),
-    "kit-selfcheck-form-executed": ('[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 3; }',
-                                    '[ "$H" = "200" ] || { echo "ABORT: health $H, not firing the A/B"; exit 0; }'),
+    # r5: precheck is the empty-GPU block; the mutation turns its compute-apps
+    # gate off (the dirty-GPU trap returns through the front door).
+    "kit-selfcheck-form-executed": ('[ "$APPS" = "0" ] || { echo "ABORT: $APPS GPU compute app(s) alive; not firing the probe"; exit 3; }',
+                                    '[ "$APPS" = "0" ] || { echo "ABORT: $APPS GPU compute app(s) alive; not firing the probe"; exit 0; }'),
     "kit-readme-sections": ("## 3. 逐位门设计", "## 3. （删除）"),
     "kit-check-inputs-shape-guard-off": (
         "        if max(spans) > 15:", "        if False and max(spans) > 15:"),
     "kit-check-no-mac-gpu-claim": (
-        "- **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落",
-        "- 编码器逐位一致性已在 Mac 上验证过。\n- **路径规则（复用 item-167 回写单定下的规则）**：Mac 侧一切 tee 落"),
+        "- **路径规则**：Mac 侧 tee 落项目",
+        "- 编码器逐位一致性已在 Mac 上验证过。\n- **路径规则**：Mac 侧 tee 落项目"),
+    # r5: the CAND_DIR drift mutation moves to the script's :? message (the
+    # brief's staging line names rtm215e/cand/spark_ds41; a message naming
+    # anything else is the 2026-12-27 abort again).
     "kit-cand-dir-comment-only": (
-        "# Required env: CAND_DIR=/tmp/m215-cand/spark_ds41 (the candidate spark_ds41",
-        "# Required env: CAND_DIR=/tmp/m215-cand (the candidate spark_ds41"),
+        "then point CAND_DIR at rtm215e/cand/spark_ds41}",
+        "then point CAND_DIR at rtm215e/cand}"),
+    # r5: the driver's import block is now the single candidate-package import;
+    # the mutation deletes the guard and re-inserts it AFTER that import (the
+    # darwin trap -- a guard behind the import never runs).
     "kit-driver-guard-after-tilelang": (
-        "        return 3\n\n    out = Path(args.out)\n"
-        "    out.mkdir(parents=True, exist_ok=True)\n\n"
-        "    def rec(name: str, obj: dict) -> None:\n"
-        "        (out / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding=\"utf-8\")\n"
-        "        log(\"rec\", name)\n\n"
-        "    mem = mem_available_gib()\n"
-        "    rec(\"00-mem.json\", {\"mem_available_gib\": round(mem, 2), \"mem_min_gb\": MEM_MIN_GB,\n"
-        "                        \"sizing\": \"inputs are the fixed M ladder (<=32 rows); the gate \"\n"
-        "                                  \"protects the box, not the ladder\"})\n"
-        "    if mem < MEM_MIN_GB:\n"
-        "        log(f\"ABORT: MemAvailable {mem:.2f} GiB < {MEM_MIN_GB}\")\n"
-        "        rec(\"00-abort.json\", {\"reason\": \"MemAvailable below gate\", \"mem_available_gib\": mem})\n"
-        "        return 3\n\n"
-        "    # ---- imports: baseline FIRST (in-image), then the candidate package ----\n"
-        "    t0 = time.time()\n"
-        "    import vllm.models.deepseek_v4_1.tilelang.moe as bmoe  # noqa: E402\n"
-        "    base_import_s = time.time() - t0\n"
-        "    log(\"BASELINE IMPORT OK\", bmoe.__file__, f\"{base_import_s:.1f}s\")",
-        "    out = Path(args.out)\n"
-        "    out.mkdir(parents=True, exist_ok=True)\n\n"
-        "    def rec(name: str, obj: dict) -> None:\n"
-        "        (out / name).write_text(json.dumps(obj, indent=1, ensure_ascii=False), encoding=\"utf-8\")\n"
-        "        log(\"rec\", name)\n\n"
-        "    mem = mem_available_gib()\n"
-        "    rec(\"00-mem.json\", {\"mem_available_gib\": round(mem, 2), \"mem_min_gb\": MEM_MIN_GB,\n"
-        "                        \"sizing\": \"inputs are the fixed M ladder (<=32 rows); the gate \"\n"
-        "                                  \"protects the box, not the ladder\"})\n"
-        "    if mem < MEM_MIN_GB:\n"
-        "        log(f\"ABORT: MemAvailable {mem:.2f} GiB < {MEM_MIN_GB}\")\n"
-        "        rec(\"00-abort.json\", {\"reason\": \"MemAvailable below gate\", \"mem_available_gib\": mem})\n"
-        "        return 3\n\n"
-        "    # ---- imports: baseline FIRST (in-image), then the candidate package ----\n"
-        "    t0 = time.time()\n"
-        "    import vllm.models.deepseek_v4_1.tilelang.moe as bmoe  # noqa: E402\n"
-        "    base_import_s = time.time() - t0\n"
-        "    log(\"BASELINE IMPORT OK\", bmoe.__file__, f\"{base_import_s:.1f}s\")\n\n"
-        "    # platform guard moved AFTER the tilelang import (mutation: the darwin\n"
-        "    # trap -- a guard behind the import never runs)\n"
-        "    if sys.platform not in (\"linux\", \"linux2\"):\n"
-        "        log(f\"ABORT: not a Linux side container (platform={sys.platform}); \"\n"
-        "            \"the TileLang kernels run on the node only\")\n"
-        "        return 3"),
+        (
+            ("    # Platform guard BEFORE any tilelang import (v2 fact pin\n"
+             "    # kit-driver-guard-before-tilelang): the TileLang kernels run on the SM121\n"
+             "    # node only; anywhere else this aborts cleanly (rc 3, receipt 00-abort.json)\n"
+             "    # instead of dying inside the import. torch/safetensors themselves are\n"
+             "    # module-top imports (v7) and load fine off the node -- the guard stays\n"
+             "    # ahead of the tilelang imports only.\n"
+             "    if sys.platform not in (\"linux\", \"linux2\"):\n"
+             "        log(f\"ABORT: not a Linux side container (platform={sys.platform}); \"\n"
+             "            \"the TileLang kernels run on the node only\")\n"
+             "        try:\n"
+             "            abort_out = Path(args.out)\n"
+             "            abort_out.mkdir(parents=True, exist_ok=True)\n"
+             "            (abort_out / \"00-abort.json\").write_text(json.dumps(\n"
+             "                {\"reason\": \"not a Linux side container\", \"platform\": sys.platform},\n"
+             "                indent=1, ensure_ascii=False), encoding=\"utf-8\")\n"
+             "        except OSError as exc:\n"
+             "            log(f\"00-abort.json not writable ({exc}); aborting without receipt\")\n"
+             "        return 3\n"),
+            "",
+        ),
+        (
+            ("    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"),
+            ("    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n\n"
+             "    if sys.platform not in (\"linux\", \"linux2\"):\n"
+             "        log(f\"ABORT: not a Linux side container (platform={sys.platform}); \"\n"
+             "            \"the TileLang kernels run on the node only\")\n"
+             "        return 3\n"),
+        ),
+    ),
     "kit-selftest-guard-deleted": (
         "    plat = sys.platform\n"
         "    if plat not in (\"linux\", \"linux2\"):\n"
@@ -1479,14 +1501,8 @@ MUTATIONS = {
         "import tempfile\nimport textwrap\nfrom pathlib import Path",
         "import tempfile\nimport textwrap\nfrom pathlib import Path\n"
         "from vllm.models.deepseek_v4_1.tilelang import scale_codes  # noqa"),
-    "kit-sidecar-selftest-cp-removed": (
-        "if [ \"$MODE\" = selftest ]; then\n"
-        "  docker cp \"$HERE/selftest_scales.py\" \"$NAME:/probe/selftest_scales.py\"\n"
-        "fi\n",
-        ""),
-    "kit-sidecar-ab-c-char-changed": (
-        "12 /probe/ab_interleave.py --pairs",
-        "12 /probe/ab_interleavf.py --pairs"),
+    # r5: no docker cp any more (the run block binds the kit read-only); the
+    # mode-validation mutation keeps its form against the new usage string.
     "kit-sidecar-mode-validation-removed": (
         "MODE=\"${1:-ab}\"\n"
         "if [ \"$MODE\" != ab ] && [ \"$MODE\" != selftest ]; then\n"
@@ -1495,11 +1511,10 @@ MUTATIONS = {
         "fi\n",
         "MODE=\"${1:-ab}\"\n"
     ),
-    # v5 K4: the coordinator's two documented escapes at the container
-    # boundary -- the env renamed on the create line (-e M215_DISABLED=...),
-    # and the whole -e segment deleted. Each must bite
-    # kit-sidecar-env-crosses-docker and nothing else (the -c string and every
-    # other flag stay byte-identical).
+    # v5 K4 (r5 form): the coordinator's two documented escapes at the
+    # container boundary -- the env renamed on the run block
+    # (-e M215_DISABLED=...), and the whole -e segment deleted. Each must bite
+    # kit-sidecar-env-crosses-docker and nothing else.
     "kit-sidecar-env-renamed-to-disabled": (
         '-e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}"',
         '-e M215_DISABLED="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}"',
@@ -1508,33 +1523,24 @@ MUTATIONS = {
         '  -e M215_CHECKPOINT_DIR="${M215_CHECKPOINT_DIR:-/hub/DeepSeek-V4.1-Flash-1214}" \\\n',
         "",
     ),
-    # v6 K5: the four documented escapes at the mount boundary -- :rw instead
-    # of the production :ro, the same bind recorded twice, a wrong source
-    # path, and the bind moved into a selftest-only branch (ab loses it).
-    # Each must bite kit-sidecar-hub-bind and nothing else.
+    # v6 K5 (r5 form): the run block's bind escapes -- :rw instead of the
+    # production :ro, a wrong source path, the bind deleted (the r2b
+    # FileNotFoundError), and the cache mount renamed (the R5 fork).
     "kit-sidecar-hub-bind-rw": (
-        "  -v /home/colin/nvmodels:/hub:ro \\\n",
-        "  -v /home/colin/nvmodels:/hub:rw \\\n",
-    ),
-    "kit-sidecar-hub-bind-duplicated": (
-        "  -v /home/colin/nvmodels:/hub:ro \\\n",
-        "  -v /home/colin/nvmodels:/hub:ro -v /home/colin/nvmodels:/hub:ro \\\n",
+        "  -v /home/colin/nvmodels:/hub:ro \\",
+        "  -v /home/colin/nvmodels:/hub:rw \\",
     ),
     "kit-sidecar-hub-bind-wrong-source": (
-        "-v /home/colin/nvmodels:/hub:ro",
-        "-v /home/colin/other:/hub:ro",
+        "  -v /home/colin/nvmodels:/hub:ro \\",
+        "  -v /home/colin/other:/hub:ro \\",
     ),
-    "kit-sidecar-hub-bind-selftest-only": (
-        "docker create --name \"$NAME\" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \\\n"
-        "  -v /home/colin/nvmodels:/hub:ro \\\n"
-        "  --entrypoint bash -w /probe \\\n",
-        "HUB_BIND=\"\"\n"
-        "if [ \"$MODE\" = selftest ]; then\n"
-        "  HUB_BIND=\"-v /home/colin/nvmodels:/hub:ro\"\n"
-        "fi\n"
-        "docker create --name \"$NAME\" --gpus all --cpuset-cpus=0-4,10-14 --memory=8g \\\n"
-        "  $HUB_BIND \\\n"
-        "  --entrypoint bash -w /probe \\\n",
+    "kit-sidecar-hub-bind-deleted": (
+        "  -v /home/colin/nvmodels:/hub:ro \\\n",
+        "",
+    ),
+    "kit-sidecar-cache-env-renamed": (
+        '  -e TILELANG_CACHE_DIR="$TILELANG_CACHE_DIR" \\',
+        '  -e TILELANG_CACHE_DISABLED="$TILELANG_CACHE_DIR" \\',
     ),
     # v4: the current defect rebuilt exactly (two ordered replace pairs): the
     # top-level def is REMOVED from the module and re-inserted INSIDE main()
@@ -1559,11 +1565,14 @@ MUTATIONS = {
         "        if sum(t.shape[0] for t in tensors) != n_rows:",
         "        if True:  # mutation: the row guard is deleted (always raises)",
     ),
+    # v7 K6 rows 1 and 3 (r5 anchors: the module-top import lines carry the
+    # "(v7, r2c)" comment of the current tree). Row 1: both imports back inside
+    # their bodies -> {'read_scale_bytes': ['safe_open', 'torch']}. Row 3: only
+    # torch hoisted -> {'read_scale_bytes': ['safe_open']}.
     "kit-k6-row1-broken": (
         (
-            "from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import\n"
-            "import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body\n"
-            "               # needs it at selftest step 0, before main() ever runs\n",
+            "from safetensors import safe_open  # module top (v7, r2c): the hoisted read_scale_bytes body needs it\n"
+            "import torch  # module top (v7, r2c)\n",
             "",
         ),
         (
@@ -1571,22 +1580,15 @@ MUTATIONS = {
             "\"\"\"\n    import json\n    from safetensors import safe_open\n",
         ),
         (
-            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
-            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
+            "    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
+            "    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
             "    import torch  # noqa: E402\n",
         ),
     ),
-    # v7 K6 row 3: only torch hoisted (the §2.2 row that pins why this pin
-    # exists -- fixing the name r2c died on leaves safe_open unresolved, the
-    # next run's death). Rebuild the row from the fixed tree: put BOTH
-    # module-top imports back into their bodies, then re-hoist torch alone.
-    # Verdict must be exactly the row-3 literal
-    # {'read_scale_bytes': ['safe_open']}.
     "kit-k6-row3-only-torch": (
         (
-            "from safetensors import safe_open  # K6, v7: module top -- was r2c's deferred import\n"
-            "import torch  # K6, v7 (r2c): module top -- the hoisted read_scale_bytes body\n"
-            "               # needs it at selftest step 0, before main() ever runs\n",
+            "from safetensors import safe_open  # module top (v7, r2c): the hoisted read_scale_bytes body needs it\n"
+            "import torch  # module top (v7, r2c)\n",
             "import torch  # row-3 replay: only torch hoisted\n",
         ),
         (
@@ -1594,21 +1596,22 @@ MUTATIONS = {
             "\"\"\"\n    import json\n    from safetensors import safe_open\n",
         ),
         (
-            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
-            "    log(\"CANDIDATE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
+            "    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n",
+            "    log(\"PACKAGE IMPORT OK\", cmoe.__file__, f\"{time.time() - t0:.1f}s\")\n"
             "    import torch  # noqa: E402\n",
         ),
     ),
+    # v4 (r5 anchors: the docstring of the current tree). The current defect
+    # rebuilt exactly (two ordered replace pairs): the top-level def is REMOVED
+    # from the module and re-inserted INSIDE main() (v3's shape), so K1 must
+    # report read_scale_bytes as a main() local with the def's line.
     "kit-scope-read-scale-bytes-into-main": (
         (
             "def read_scale_bytes(name):\n"
             "    \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
             "    load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
             "    truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
-            "    bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest\n"
-            "    calls this function before main() runs, so a deferred import anywhere in\n"
-            "    this body raises NameError at step 0 -- hoisting a name does not hoist\n"
-            "    its body's dependencies).\"\"\"\n"
+            "    bytes. Both torch and safe_open bind at module top (v7, r2c).\"\"\"\n"
             "    import json\n"
             "    with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
             "        index = json.load(f)\n"
@@ -1628,24 +1631,11 @@ MUTATIONS = {
             "    ap = argparse.ArgumentParser()",
             "def main() -> int:\n"
             "    def read_scale_bytes(name):\n"
-            "        \"\"\"One checkpoint scale tensor as raw uint8 bytes (CPU, no whole-layer\n"
-            "        load). float8_e8m0fnu .to(torch.int32) converts through float and\n"
-            "        truncates to 0 -- the 2026-12-27 misread; .view(torch.uint8) is the raw\n"
-            "        bytes. Both torch and safe_open bind at module top (v7, r2c: the selftest\n"
-            "        calls this function before main() runs, so a deferred import anywhere in\n"
-            "        this body raises NameError at step 0 -- hoisting a name does not hoist\n"
-            "        its body's dependencies).\"\"\"\n"
+            "        \"\"\"r2's defect shape: the def moved inside main(), so the selftest's\n"
+            "        driver.<attr> reads raise AttributeError at step 0.\"\"\"\n"
             "        import json\n"
             "        from safetensors import safe_open\n"
-            "        with open(os.path.join(CHECKPOINT_DIR, \"model.safetensors.index.json\")) as f:\n"
-            "            index = json.load(f)\n"
-            "        shard = index[\"weight_map\"].get(name)\n"
-            "        if shard is None:\n"
-            "            raise RuntimeError(f\"checkpoint index has no tensor {name!r}\")\n"
-            "        with safe_open(os.path.join(CHECKPOINT_DIR, shard), framework=\"pt\", device=\"cpu\") as f:\n"
-            "            if name not in f.keys():\n"
-            "                raise RuntimeError(f\"shard {shard} has no tensor {name!r}\")\n"
-            "            return f.get_tensor(name).view(torch.uint8).cpu().contiguous()\n"
+            "        return None\n"
             "\n"
             "    ap = argparse.ArgumentParser()",
         ),
@@ -1662,10 +1652,9 @@ MUTATIONS = {
 
 # which pin each built-in mutation must bite, exactly (default: its own name)
 BITES = {
-    "kit-mem-removed": "kit-docker-resource-bounds",
-    "kit-mem-16g": "kit-docker-resource-bounds",
-    "kit-cpuset-serving-cores": "kit-docker-resource-bounds",
-    "kit-cpuset-overlap-one": "kit-docker-resource-bounds",
+    "kit-docker-entrypoint-dropped": "kit-docker-form-executed",
+    "kit-docker-rm-to-exec": "kit-no-docker-exec-prod",
+    "kit-docker-rm-flag-dropped": "kit-docker-form-executed",
     "kit-ab-single-order": "kit-ab-both-orders",
     "kit-ab-same-order-twice": "kit-ab-both-orders",
     "kit-check-inputs-shape-guard-off": "kit-check-inputs-shape",
@@ -1674,8 +1663,6 @@ BITES = {
     "kit-driver-guard-after-tilelang": "kit-driver-guard-before-tilelang",
     "kit-selftest-guard-deleted": "kit-selftest-guard-before-tilelang",
     "kit-check-encoder-import-added": "kit-check-no-encoder-import",
-    "kit-sidecar-selftest-cp-removed": "kit-sidecar-has-selftest-mode",
-    "kit-sidecar-ab-c-char-changed": "kit-sidecar-ab-mode-unchanged",
     "kit-sidecar-mode-validation-removed": "kit-sidecar-rejects-unknown-mode",
     "kit-scope-read-scale-bytes-into-main": "kit-selftest-reads-module-scope",
     "kit-selftest-driver-attr-write-added": "kit-selftest-no-driver-attr-write",
@@ -1684,37 +1671,71 @@ BITES = {
     "kit-sidecar-env-renamed-to-disabled": "kit-sidecar-env-crosses-docker",
     "kit-sidecar-env-deleted": "kit-sidecar-env-crosses-docker",
     "kit-sidecar-hub-bind-rw": "kit-sidecar-hub-bind",
-    "kit-sidecar-hub-bind-duplicated": "kit-sidecar-hub-bind",
     "kit-sidecar-hub-bind-wrong-source": "kit-sidecar-hub-bind",
-    "kit-sidecar-hub-bind-selftest-only": "kit-sidecar-hub-bind",
+    "kit-sidecar-hub-bind-deleted": "kit-sidecar-hub-bind",
+    "kit-sidecar-cache-env-renamed": "kit-sidecar-env-crosses-docker",
     "kit-synth-guard-back-to-any": "kit-synth-scales-row-guard",
     "kit-synth-guard-max-collapse": "kit-synth-scales-row-guard",
     "kit-synth-guard-deleted": "kit-synth-scales-row-guard",
+    # the dual-plan r5 pins: kw switch dead / shape check silent / tag drift
+    "kit-dual-plan-kw-same": "kit-dual-plan-geo",
+    "kit-shape-selfcheck-broken": "kit-shape-selfcheck-executed",
+    "kit-image-tag-drift": "kit-image-tag-single-source",
+    "kit-ab-driver-shape": "kit-ab-driver-shape",
 }
+
+# extra mutation entries that only exist to bite the r5 pins (defined after
+# BITES so their names resolve inside run_mutation's target mapping)
+MUTATIONS_R5 = {
+    # the kw switch dies: PLAN_KW_FALSE re-arms narrow_codes=True -- the A/B
+    # would measure the same path twice and every gate would look green
+    "kit-dual-plan-kw-same": (
+        "PLAN_KW_FALSE = dict(PLAN_KW_TRUE, narrow_codes=False)",
+        "PLAN_KW_FALSE = dict(PLAN_KW_TRUE, narrow_codes=True)",
+    ),
+    # the shape selfcheck is neutered: its contract table loses the w2_u8
+    # entry -- a construction defect in that shape would then pass silently
+    # (the r2-r4 killer class).
+    "kit-shape-selfcheck-broken": (
+        '("w2_u8", (E, H, I // 2)',
+        '("w2_u8_MUTATED_AWAY", (E, H, I // 2)'),
+    # the probe image tag drifts in the script's default (a window abort)
+    "kit-image-tag-drift": (
+        'IMAGE="${IMAGE:-spark-ds41f:tilelang-pfp4-A-1}"',
+        'IMAGE="${IMAGE:-spark-ds41f:tilelang-pfp4-B-1}"',
+    ),
+}
+MUTATIONS.update(MUTATIONS_R5)
+
+
+DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
+                    "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
+                    "kit-scope-read-scale-bytes-into-main",
+                    "kit-k6-row1-broken", "kit-k6-row3-only-torch",
+                    "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
+                    "kit-synth-guard-deleted", "kit-dual-plan-kw-same")
+# every executed pin, for the skip sets below; a mutation's own target is
+# never skipped (driver-mutation copies are hosted at the real path, so the
+# exec pin they must bite would otherwise measure nothing)
+EXEC_PINS = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
+             "kit-sidecar-rejects-unknown-mode", "kit-sidecar-env-crosses-docker",
+             "kit-sidecar-hub-bind", "kit-synth-scales-row-guard",
+             "kit-selfcheck-form-executed", "kit-shape-selfcheck-executed"}
 
 
 def run_mutation(name: str) -> tuple[bool, str]:
-    # every executed pin, for the skip sets below; a mutation's own target is
-    # never skipped (driver-mutation copies are hosted at the real path, so
-    # the exec pin they must bite would otherwise measure nothing)
-    exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
-                 "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
-                 "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind",
-                 "kit-synth-scales-row-guard"}
     expected = BITES.get(name, name)
     entry = MUTATIONS[name]
     target = HERE / "side_container.sh"
-    if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
-                "kit-scope-read-scale-bytes-into-main",
-                "kit-k6-row1-broken", "kit-k6-row3-only-torch",
-                "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
-                "kit-synth-guard-deleted"):
+    if name in DRIVER_MUTATIONS:
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
-    elif name == "kit-selfcheck-form-executed":
+    elif name in ("kit-selfcheck-form-executed", "kit-no-prod-container-verbs",
+                  "kit-docker-rm-to-exec"):
         target = HERE / "precheck.sh"
+    elif name == "kit-shape-selfcheck-broken":
+        target = HERE / "shape_selfcheck.py"
     elif name in ("kit-selftest-guard-deleted", "kit-selftest-driver-attr-write-added"):
         target = HERE / "selftest_scales.py"
     elif name == "kit-check-encoder-import-added":
@@ -1729,23 +1750,25 @@ def run_mutation(name: str) -> tuple[bool, str]:
     side = target.with_name(f"{target.stem}.{name}.mutation-copy{target.suffix}")
     side.write_text(text, encoding="utf-8")
     try:
-        if name in ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-order-twice",
-                    "kit-check-inputs-shape-guard-off", "kit-driver-guard-after-tilelang",
-                    "kit-scope-read-scale-bytes-into-main",
-                    "kit-k6-row1-broken", "kit-k6-row3-only-torch",
-                    "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
-                    "kit-synth-guard-deleted"):
+        if name in DRIVER_MUTATIONS:
             # mutate the driver: the copy is read in place of the original
             shutil.copy2(target, target.with_suffix(".py.bak"))
             target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
             try:
-                got = check(exec_pins - {expected})
+                got = check(EXEC_PINS - {expected})
+            finally:
+                shutil.move(str(target.with_suffix(".py.bak")), str(target))
+        elif name == "kit-shape-selfcheck-broken":
+            # mutate the selfcheck: it is EXECUTED by the pin it must bite
+            shutil.copy2(target, target.with_suffix(".py.bak"))
+            target.write_text(side.read_text(encoding="utf-8"), encoding="utf-8")
+            try:
+                got = check(EXEC_PINS - {expected})
             finally:
                 shutil.move(str(target.with_suffix(".py.bak")), str(target))
         else:
             got = check_with_override(name, side)
         fails = [r for r in got if r[1] == "FAIL"]
-        expected = BITES.get(name, name)
         died = len(fails) == 1 and fails[0][0] == expected
         line = f"FAIL {fails[0][0]}" if fails else "FAIL <nothing>"
         return died, line
@@ -1760,7 +1783,8 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
     real = HERE / "side_container.sh"
     if name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         real = KIT / "README.md"
-    elif name == "kit-selfcheck-form-executed":
+    elif name in ("kit-selfcheck-form-executed", "kit-no-prod-container-verbs",
+                  "kit-docker-rm-to-exec"):
         real = HERE / "precheck.sh"
     elif name in ("kit-selftest-guard-deleted", "kit-selftest-driver-attr-write-added"):
         real = HERE / "selftest_scales.py"
@@ -1774,12 +1798,8 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
         # name is not a pin name, so the exempt pin comes from BITES -- its own
         # mutation proves it, the other exec runs would double-bite or measure
         # the wrong pin.
-        exec_pins = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
-                     "kit-sidecar-ab-mode-unchanged", "kit-sidecar-rejects-unknown-mode",
-                     "kit-sidecar-env-crosses-docker", "kit-sidecar-hub-bind",
-                     "kit-synth-scales-row-guard"}
         expected = BITES.get(name, name)
-        skip = exec_pins - {expected}
+        skip = EXEC_PINS - {expected}
         return check(frozenset(skip))
     finally:
         real.write_bytes(saved[name])
