@@ -48,5 +48,48 @@
   "name": "M10 boot-gate direction flipped",
   "rc": 1,
   "fail_line": "FAIL boot gate: all-good passes (rc=3)"
+ },
+ {
+  "name": "M11 brief TREE A one digit",
+  "rc": 1,
+  "changed_lines": 2,
+  "fail_line": "FAIL tree binding A: the brief's TREE literal equals the lock's expected_tree (brief 8a2a6bc6baa90703ce70297d3ee3de577a9cb37f vs lock 8a2a6bc6baa90703ce70297d3ee3de577a9cb37e)"
+ },
+ {
+  "name": "M12 brief TREE B one digit",
+  "rc": 1,
+  "changed_lines": 2,
+  "fail_line": "FAIL tree binding B: the brief's TREE literal equals the lock's expected_tree (brief 36db66c4928409b994cb0dd097d63e63f6e12bf4 vs lock 36db66c4928409b994cb0dd097d63e63f6e12bf5)"
+ },
+ {
+  "name": "M13 lock B expected_tree one digit (brief untouched)",
+  "rc": 1,
+  "changed_lines": 1,
+  "fail_line": "FAIL tree binding B: the brief's TREE literal equals the lock's expected_tree (brief 36db66c4928409b994cb0dd097d63e63f6e12bf5 vs lock 36db66c4928409b994cb0dd097d63e63f6e12bf4)"
+ },
+ {
+  "name": "M14 arm A image tag",
+  "rc": 1,
+  "changed_lines": 1,
+  "fail_line": "FAIL image binding A: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-A-2)"
+ },
+ {
+  "name": "M15 brief IMAGE template",
+  "rc": 1,
+  "changed_lines": 2,
+  "control": "unmutated argv[1] copy green (rc 0)",
+  "fail_line": "FAIL brief: the IMAGE line is the one plan-templated candidate tag (['spark-ds41f:tilelang-pfp4-${PFP4_PLAN}-9'])"
+ },
+ {
+  "name": "M16 boot-arm.sh drops image field",
+  "rc": 1,
+  "changed_lines": 1,
+  "fail_line": "FAIL boot-arm.sh: the one node collect line keeps the image field and the Engram grep (1 Engram line(s))"
+ },
+ {
+  "name": "M17 boot-arm.sh drops Engram grep",
+  "rc": 1,
+  "changed_lines": 1,
+  "fail_line": "FAIL boot-arm.sh: the one node collect line keeps the image field and the Engram grep (0 Engram line(s))"
  }
 ]

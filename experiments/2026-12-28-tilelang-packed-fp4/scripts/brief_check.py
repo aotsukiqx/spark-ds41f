@@ -28,7 +28,10 @@
    manifests' series and fingerprints; the nine upstream patches' blob identities and the twelve shared
    patches' entries; series counts 21/15 through build.read_series; render differences (skipped without
    the site's node map); the brief carries the flipped boot-gate numbers, the compile-gate direction, the
-   5fce41e4bf66 restore pin and the ~/nvmodels path; every local receipt the brief tees to is named in
+   5fce41e4bf66 restore pin and the ~/nvmodels path; the brief's TREE literals bind to both locks'
+   expected_tree and its IMAGE template to both arms' image (either side alone mutates bites);
+   boot-arm.sh's node collect line keeps the image field and the Engram grep; every local receipt the
+   brief tees to is named in
    section 14; the timetable rows chain and sum to the stated total.
 A refusing ssh, scp, sftp and rsync are first on PATH throughout; every call they refused is listed.
 Exit 0 when every check holds.
@@ -531,6 +534,32 @@ def facts(text: str):
     check(ctrl["extends"] == {"config": "config/cluster.json", "shape": "tp4-switched-eb1a"}
           and ctrl["set"]["environment"] == {"VLLM_SERVER_DEV_MODE": "1"} and "container" not in ctrl["set"],
           "control arm: production plus VLLM_SERVER_DEV_MODE=1 only")
+    # the brief's literals bind to the kit files both ways: the four-node tree check consumed the
+    # brief's TREE literal while the locks carried the truth (two independent sources must hold one
+    # value), and the image tag lives in the brief template and in each arm
+    case = re.findall(r"^  ([AB])\) TREE=([0-9a-f]{40}) ;;$", text, re.M)
+    check(sorted(p for p, _ in case) == ["A", "B"] and len(case) == 2,
+          f"brief: the TREE case has exactly the two plan lines ({case})")
+    for plan in ("A", "B"):
+        lock = json.loads((EXP / f"upstreams-{plan}.lock.json").read_text())
+        brief_tree = dict(case).get(plan)
+        check(brief_tree == lock["sources"]["tilelang"]["expected_tree"],
+              f"tree binding {plan}: the brief's TREE literal equals the lock's expected_tree "
+              f"(brief {brief_tree} vs lock {lock['sources']['tilelang']['expected_tree']})")
+    images = re.findall(r'^IMAGE="([^"]+)"$', text, re.M)
+    check(images == ["spark-ds41f:tilelang-pfp4-${PFP4_PLAN}-1"],
+          f"brief: the IMAGE line is the one plan-templated candidate tag ({images})")
+    for plan in ("A", "B"):
+        arm = json.loads((EXP / f"tp4-switched-{plan}.json").read_text())
+        check(arm["set"]["container"]["image"] == "spark-ds41f:tilelang-pfp4-" + plan + "-1"
+              and arm["set"]["container"]["image"] == images[0].replace("${PFP4_PLAN}", plan),
+              f"image binding {plan}: the arm's image equals the brief's IMAGE template applied "
+              f"(arm {arm['set']['container']['image']})")
+    collect = [l for l in (EXP / "scripts/boot-arm.sh").read_text().splitlines() if "Engram packed rows" in l]
+    check(len(collect) == 1 and "image {{.Config.Image}}" in collect[0] and "ssh -n $n" in collect[0]
+          and "docker logs spark-ds41f 2>&1 | grep 'Engram packed rows'" in collect[0],
+          f"boot-arm.sh: the one node collect line keeps the image field and the Engram grep "
+          f"({len(collect)} Engram line(s))")
     # brief pins
     for needle, what in (
         ("~/nvmodels/spark-ds41f", "restore pins the checkout path ~/nvmodels/spark-ds41f"),

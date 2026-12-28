@@ -84,7 +84,7 @@ From /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep
  * [new ref]           8e5ea208f3d22bc69df91ace94d6975932c858a8 -> pre-base
 error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
 error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
-PASS relay: pack succeeds for the real tip on the placeholder fork and tees the receipt (rc=0; ['commits over 5fce41e4bf66: 54'])
+PASS relay: pack succeeds for the real tip on the placeholder fork and tees the receipt (rc=0; ['commits over 5fce41e4bf66: 55'])
 PASS relay: pack left the bundle at /tmp/pfp428.bundle
 PASS relay: the bundle's head is the window tip
 PASS relay: pack refuses a wrong WINDOW_SHA
@@ -146,6 +146,13 @@ PASS arm B: its own lock
 PASS arm B-dev: dev mode in set.environment
 PASS arm B-dev: candidate arm plus dev only
 PASS control arm: production plus VLLM_SERVER_DEV_MODE=1 only
+PASS brief: the TREE case has exactly the two plan lines ([('A', '8a2a6bc6baa90703ce70297d3ee3de577a9cb37e'), ('B', '36db66c4928409b994cb0dd097d63e63f6e12bf5')])
+PASS tree binding A: the brief's TREE literal equals the lock's expected_tree (brief 8a2a6bc6baa90703ce70297d3ee3de577a9cb37e vs lock 8a2a6bc6baa90703ce70297d3ee3de577a9cb37e)
+PASS tree binding B: the brief's TREE literal equals the lock's expected_tree (brief 36db66c4928409b994cb0dd097d63e63f6e12bf5 vs lock 36db66c4928409b994cb0dd097d63e63f6e12bf5)
+PASS brief: the IMAGE line is the one plan-templated candidate tag (['spark-ds41f:tilelang-pfp4-${PFP4_PLAN}-1'])
+PASS image binding A: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-A-1)
+PASS image binding B: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-B-1)
+PASS boot-arm.sh: the one node collect line keeps the image field and the Engram grep (1 Engram line(s))
 PASS brief: restore pins the checkout path ~/nvmodels/spark-ds41f
 PASS brief: the do-not-use ruling with the correct path appears
 PASS brief: the production base commit 5fce41e4bf66 pins relay and restore

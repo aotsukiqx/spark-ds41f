@@ -17,7 +17,7 @@ lock、臂、窗口任务书、离线检查器。**未 build、未 ssh、未开�
 | `source-A/B.json` | 从 release 的 source.json 拷贝，只动 tilelang 记录（series/count/head/tree/patchset/verification） |
 | `tp4-switched-{A,B}{,-dev}.json` | 候选臂 + dev 臂；`expected_labels` 五棵树只有 tilelang 变 |
 | `tp4-switched-prod-dev.json` | 同日生产 dev 对照（screen 用） |
-| `candidate-package/` | `spark-ds41f-1221:packages/spark_ds41` 的 371 个文件逐字节拷贝 + `MANIFEST.json`（sha256 全表）——编译探针的候选包 |
+| `candidate-package/` | tag 1221 `packages/spark_ds41` 树的 371 个文件逐字节拷贝（= 164 `spark_ds41/**` 子树 + 206 `tests/**` + `pyproject.toml`，三者都与 `spark-ds41f-1221:packages/spark_ds41/<相对路径>` blob 逐个相等，371/371 核过）+ `MANIFEST.json`（恰 371 条 sha256，覆盖目录里除 `MANIFEST.json` 外的每个文件）——编译探针的候选包。探针只 `import spark_ds41.tilelang.moe`；`tests/` 与 `pyproject.toml` 不被 import，是随树一起拷的全量对账材料 |
 | `scripts/compile_1bit.py` | 门②探针：容器内 import 候选包 → `MoeExpertsV41Plan(...).prepare_weights` → `declare_kernels()`（触发 decode_w13_1bit 编译）；非 Linux 直接 rc 3 |
 | `scripts/boot-arm.sh` / `boot-gate.sh` | 启动 + 启动门（方向：镜像动权重不动，`8/8/0/0`）；gate 带 DEV 0/1 参数 |
 | `scripts/det_record.py`、`run-step.sh` | 与 `experiments/2026-12-16-copy31-image/scripts/` 逐字节相同（`cmp` 验过） |
@@ -73,7 +73,9 @@ lock、臂、窗口任务书、离线检查器。**未 build、未 ssh、未开�
 基线输出与变异表在 `runs/`）。覆盖：39 个 sh 块 bash -n、4 个 PY heredoc 编译、stdin 收尾、sudo 0、`--apply` 逐行、
 停产门 5 场景真跑（drain 停 / 三种不停 / 已停跳过）、boot 门 9 用例真跑（含 dev 0/1 两向）、pack 函数对 placeholder
 fork 真跑（tip 校验/祖先校验/缺文件咬合）、det_record 对 12-15 真回执（12/12 + 一位变异咬合）、lock diff 逐字段、
-blob 身份、render Counter、任务书钉句。
+blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退回 1 追加）：任务书 `TREE=` 字面（A/B 各一）
+== 对应 lock 的 `expected_tree`（读两个文件，不匹配字面）；任务书 `IMAGE=` 模板 == 两臂 `set.container.image`；
+`boot-arm.sh` 收集行保住 `image {{.Config.Image}}` 与 `grep 'Engram packed rows'`。
 
 ## 两方案的取舍
 
@@ -95,7 +97,7 @@ blob 身份、render Counter、任务书钉句。
 5. `det_record` 对 12-15 记录的 DIFF 行数（预期 12 行全 DIFF；只记录）。
 6. 确定性哈希是否与生产栈相同（预期不同；`det_compare` 两次启动互比才是硬门）。
 
-## 变异表（内建 10 条，已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
+## 变异表（内建 10 条 + 退回 1 追加 7 条，共 17 条已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
 
 | # | 变异 | 结果 |
 | --- | --- | --- |
@@ -109,15 +111,22 @@ blob 身份、render Counter、任务书钉句。
 | M8 | 时间表 6.1 行 14 min → 15 min | rc 1，`FAIL timetable: 15 rows summing to 130 (rows 15, sum 131)` |
 | M9 | `tp4-switched-prod-dev.json` dev 值 1→0 | rc 1，`FAIL control arm: production plus VLLM_SERVER_DEV_MODE=1 only` |
 | M10 | `boot-gate.sh` 方向改回权重切换（`= 0`） | rc 1，`FAIL boot gate: all-good passes (rc=3)` |
+| M11 | 任务书 A 行 `TREE=…cb37e` 改末位 `f`（argv[1] 副本） | rc 1，`FAIL tree binding A: the brief's TREE literal equals the lock's expected_tree (brief …cb37f vs lock …cb37e)` |
+| M12 | 任务书 B 行 `TREE=…2bf5` 改末位 `4`（argv[1] 副本） | rc 1，`FAIL tree binding B: …(brief …2bf4 vs lock …2bf5)` |
+| M13 | `upstreams-B.lock.json` 的 `expected_tree` 改末位，任务书不动 | rc 1，`FAIL tree binding B: …(brief …2bf5 vs lock …2bf4)`（反向咬合，钉守两侧；`lock B: expected_tree` 那颗钉在本变异里不响，因为它测的是 lock 与常量的关系） |
+| M14 | `tp4-switched-A.json` 镜像 `-1`→`-2`（臂侧单独改） | rc 1，`FAIL image binding A: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-A-2)`（另有 `arm A: image is the new tag`、`arm A-dev` 两行伴咬） |
+| M15 | 任务书 `IMAGE=` 模板 `-1`→`-9`（任务书侧单独改，argv[1] 副本；未变异副本对照 rc 0） | rc 1，`FAIL brief: the IMAGE line is the one plan-templated candidate tag`（另有 `image binding A/B` 两行伴咬） |
+| M16 | `boot-arm.sh` 收集行删 ` image {{.Config.Image}}` | rc 1，`FAIL boot-arm.sh: the one node collect line keeps the image field and the Engram grep (1 Engram line(s))` |
+| M17 | `boot-arm.sh` 收集行删 ` | grep 'Engram packed rows'` | rc 1，`FAIL boot-arm.sh: …(0 Engram line(s))` |
 
 **留给协调员的变异（我未打，跑法同上：改文件 → 跑 `brief_check.py` → 应 FAIL → 还原）**：
 
 1. **boot-arm.sh 的 `reused` 收集行**：把 `scripts/boot-arm.sh` 的 `grep -c 'reused=True'` 改成
    `grep -c 'reused=False'` → boot 门用例必须 FAIL（这是 M10 之外的另一侧：收集脚本的钉）。
-2. **lock 的 expected_tree**：把 `upstreams-B.lock.json` 的 `expected_tree` 换成 A 的树 → `lock B: expected_tree`
-   FAIL 且臂标签钉 `arm B: expected labels` FAIL（两处咬合）。
-3. **window-brief 的编译探针超时**：把 6.2 的 `wait_rc probe 180` 改成 `wait_rc probe 18` → 目前**没有钉**——
+2. **window-brief 的编译探针超时**：把 6.2 的 `wait_rc probe 180` 改成 `wait_rc probe 18` → 目前**没有钉**——
    这是刻意的：等待轮数是派工可调的运行参数，不是门；协调员若认为该钉，说一声，加钉是 5 分钟的事。
+
+（原第 2 条「lock 的 expected_tree 换成 A 的树」已在退回 1 打过：M13 的近亲，反向咬合成立，删除。）
 
 ## 偏离任务书处
 
@@ -127,6 +136,7 @@ blob 身份、render Counter、任务书钉句。
 | `prepare --lock` 没有跑官方命令，而是手做 `prepare_project` 的步骤（fetch 本地基座 + am + diff --check） | GitHub 从本机 SERVFAIL/TLS reset（skill §3 记录的 SNI 阻断） | 上面"手做 prepare"节；`git show spark-ds41f-1221:<lock>` 的值与 A 产物相等即证明 |
 | `det_record.py`、`run-step.sh` 直接从 `2026-12-16-copy31-image/scripts/` 拷贝（`cmp` 相等），没有重写 | 同一工具同一形态，任务书引用它 | `cmp <(git show HEAD:experiments/2026-12-16-copy31-image/scripts/det_record.py) experiments/2026-12-28-tilelang-packed-fp4/scripts/det_record.py` |
 | 检查器的 pack 动态用例把 `sleep 10` 换成 `sleep 0.2`（模拟专用，任务书字节不动） | 12 轮排空等待在 Mac 上 6 分钟超时 | brief_check.py simulate_stop 内 `check(body_text.count("sleep 10") == 1, …)` 先钉任务书里的 `sleep 10`，再替换后跑 |
+| 节点侧回执用 `~/rtpfp428/`（不在检出里），本 kit 的 Mac 侧回执/基线在 kit 的 `runs/` | 任务书 60+ 个 ssh 块逐块 `| tee ~/rtpfp428/…`，回执是窗口运行记录、随窗口产生；改动它意味着任务书 932 行逐行改写且让窗口过程把回执写进将要 `--detach` 的检出（`git checkout --detach` 不清 untracked，脏树门会咬住自己的回执，需要额外的收尾删除步）。169 定过「节点侧进检出」，本窗口撞 clean-repo 门后协调员裁定 `~/` 成立 | window-brief.md 全文 `~/rtpfp428`；README 偏离表（本行） |
 | 窗口任务书的门②在**第一次启动后**立刻跑（6.1→6.2），而 12-16 同型把套件放最后 | 编译探针是本窗口主目的，失败要尽早恢复 | window-brief.md §6 |
 | `runs/` 目录（检查器基线输出 + 变异表）在提交里 | 任务书 §3.7 要求交付 | `ls experiments/2026-12-28-tilelang-packed-fp4/runs/` |
 
