@@ -228,7 +228,7 @@ def simulate_stop(body: str):
         nvidia.chmod(nvidia.stat().st_mode | stat.S_IEXEC)
         (scenario / "rtpfp428").mkdir()
         (home / "stopped.log").unlink(missing_ok=True)
-        env = dict(os.environ, PATH=f"{scenario}:{stubs}:{os.environ['PATH']}", HOME=str(home))
+        env = dict(os.environ, PATH=f"{scenario}:{stubs}:{os.environ['PATH']}", HOME=str(home), RCP=str(home / "receipts" / "pfp428"))
         r = subprocess.run(["bash", "-c", body], capture_output=True, text=True, env=env,
                            stdin=subprocess.DEVNULL, cwd=home, timeout=180)
         stopped = (home / "stopped.log").exists()
@@ -253,7 +253,7 @@ def simulate_boot():
         "head: reused=True written_bytes=0 pack_s=0.000000\n",
         "reused=True written_bytes=0 pack_s=0.000000\n",
     ])
-    envbase = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}", HOME=str(home))
+    envbase = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}", HOME=str(home), RCP=str(home / "receipts" / "pfp428"))
     sshout = home / "ssh-out"
     sshout.write_text(good)
     ssh = home / "ssh"
@@ -271,7 +271,7 @@ def simulate_boot():
     (checkout / "bin" / "spark").chmod(0o755)
     shutil.copy(checkout / "bin" / "spark", checkout / "bin" / "docker")
     (checkout / "bin" / "docker").chmod(0o755)
-    (home / "rtpfp428").mkdir(parents=True, exist_ok=True)
+    (home / "rtpfp428").mkdir(parents=True, exist_ok=True)  # NODE-side receipt dir for the boot-gate simulation
     env = dict(envbase)
 
     def run_gate(gate_args):
@@ -352,13 +352,13 @@ def relay(text: str):
     subprocess.run(["git", "-c", "protocol.file.allow=always", "fetch", "--no-tags", str(REPO),
                     f"+{pre_base}:refs/heads/pre-base"], check=True, cwd=str(bare), env=_fenv)
     tip = git("rev-parse", f"fork/{WINDOW_BRANCH}") if git("check-ref-format", "--allow-onelevel", f"fork/{WINDOW_BRANCH}", check_rc=False) else None
-    env = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}", HOME=str(home),
+    env = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}", HOME=str(home), RCP=str(home / "receipts" / "pfp428"),
                GIT_CONFIG_COUNT="2",
                GIT_CONFIG_KEY_0="url.file://" + str(bare)[:-4] + ".git.insteadOf",
                GIT_CONFIG_VALUE_0="https://github.com/aotsukiqx/spark-ds41f.git",
                GIT_CONFIG_KEY_1="protocol.file.allow",
                GIT_CONFIG_VALUE_1="always")
-    (home / "rtpfp428").mkdir(parents=True, exist_ok=True)  # the pack tees its receipt to ~/rtpfp428/1-relay-local.txt
+    RCP = home / "receipts" / "pfp428"; RCP.mkdir(parents=True, exist_ok=True)  # the pack tees its receipt to "$RCP/1-relay-local.txt"
     work = home / "checkout"
     subprocess.run(["git", "clone", "-q", "--shared", str(REPO), str(work)], check=True,
                    env=dict(os.environ,
@@ -379,7 +379,7 @@ def relay(text: str):
                               stdin=subprocess.DEVNULL, cwd=str(work), timeout=300)
     tip = git("rev-parse", WINDOW_BRANCH)
     r = run_pack({"WINDOW_SHA": tip, "PFP4_PLAN": "A"})
-    receipt = (home / "rtpfp428" / "1-relay-local.txt")
+    receipt = (RCP / "1-relay-local.txt")
     check(r.returncode == 0 and "bundle_head=" in r.stdout and receipt.is_file()
           and tip in receipt.read_text(),
           f"relay: pack succeeds for the real tip on the placeholder fork and tees the receipt "
@@ -578,11 +578,16 @@ def facts(text: str):
     check(text.count("~/projects/spark-ds41f") == 2, "brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)")
     check(text.count("1107") >= 2, "brief: both ~/projects mentions carry the 1107 ruling")
     # receipts section covers every local tee target
-    tees = sorted({m.group(1) for m in re.finditer(r"^ssh .*\| tee (~/rtpfp428/[^\s`]+)", text, re.M)})
+    tees = sorted({m.group(1) for m in re.finditer('^ssh .*\\| tee "?(\\$RCP/[^\\s`]+)', text, re.M)})
     at14 = text.index("## 14.")
     missing = [t for t in tees if t.split("/")[-1].replace(".txt", "") not in text[at14:]]
     check(not missing, f"section 14 names every tee receipt: {missing[:4]}")
     check(len(tees) >= 20, f"brief: {len(tees)} ssh blocks tee to local receipts")
+    # every ssh-block tee target — whatever prefix it carries — must sit under $RCP (Mac side never ~/, never /tmp, never relative)
+    all_tees = [m.group(1) for m in re.finditer('^ssh .*\\| tee ([^ \\`|\n]+)', text, re.M)]
+    off_home = [t for t in all_tees if not t.startswith("$RCP/")]
+    check(not off_home, f"Mac-side tee targets all under $RCP/ (never ~/): {off_home[:4]}")
+    check(len(all_tees) == len(tees), f"brief: {len(all_tees) - len(tees)} ssh-block tee targets are not under $RCP/")
     # timetable
     at13 = text.index("## 13.")
     at14 = text.index("## 14.")

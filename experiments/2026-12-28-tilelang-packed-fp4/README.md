@@ -136,7 +136,7 @@ blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退
 | `prepare --lock` 没有跑官方命令，而是手做 `prepare_project` 的步骤（fetch 本地基座 + am + diff --check） | GitHub 从本机 SERVFAIL/TLS reset（skill §3 记录的 SNI 阻断） | 上面"手做 prepare"节；`git show spark-ds41f-1221:<lock>` 的值与 A 产物相等即证明 |
 | `det_record.py`、`run-step.sh` 直接从 `2026-12-16-copy31-image/scripts/` 拷贝（`cmp` 相等），没有重写 | 同一工具同一形态，任务书引用它 | `cmp <(git show HEAD:experiments/2026-12-16-copy31-image/scripts/det_record.py) experiments/2026-12-28-tilelang-packed-fp4/scripts/det_record.py` |
 | 检查器的 pack 动态用例把 `sleep 10` 换成 `sleep 0.2`（模拟专用，任务书字节不动） | 12 轮排空等待在 Mac 上 6 分钟超时 | brief_check.py simulate_stop 内 `check(body_text.count("sleep 10") == 1, …)` 先钉任务书里的 `sleep 10`，再替换后跑 |
-| 节点侧回执用 `~/rtpfp428/`（不在检出里），本 kit 的 Mac 侧回执/基线在 kit 的 `runs/` | 任务书 60+ 个 ssh 块逐块 `| tee ~/rtpfp428/…`，回执是窗口运行记录、随窗口产生；改动它意味着任务书 932 行逐行改写且让窗口过程把回执写进将要 `--detach` 的检出（`git checkout --detach` 不清 untracked，脏树门会咬住自己的回执，需要额外的收尾删除步）。169 定过「节点侧进检出」，本窗口撞 clean-repo 门后协调员裁定 `~/` 成立 | window-brief.md 全文 `~/rtpfp428`；README 偏离表（本行） |
+| 节点侧回执用 `~/rtpfp428/`（不在检出里），本 kit 的 Mac 侧回执在项目 `_receipts/1228b-tilelang-pfp4/`（绝对路径，不在 `~/`）；基线/变异表在 kit 的 `runs/` | 任务书 60+ 个 ssh 块逐块 `| tee ~/rtpfp428/…`，回执是窗口运行记录、随窗口产生；改动它意味着任务书 932 行逐行改写且让窗口过程把回执写进将要 `--detach` 的检出（`git checkout --detach` 不清 untracked，脏树门会咬住自己的回执，需要额外的收尾删除步）。169 定过「节点侧进检出」，本窗口撞 clean-repo 门后协调员裁定 `~/` 成立 | window-brief.md 全文 `~/rtpfp428`；README 偏离表（本行） |
 | 窗口任务书的门②在**第一次启动后**立刻跑（6.1→6.2），而 12-16 同型把套件放最后 | 编译探针是本窗口主目的，失败要尽早恢复 | window-brief.md §6 |
 | `runs/` 目录（检查器基线输出 + 变异表）在提交里 | 任务书 §3.7 要求交付 | `ls experiments/2026-12-28-tilelang-packed-fp4/runs/` |
 

@@ -69,7 +69,7 @@ b_dtype in ('e4m3', 'e5m2', 'e2m1') … got b_dtype=float4_e2m1fn`（`gemm_mma_s
 `spark-eb1a spark-141e spark-a89f spark-2fe7`。`spark-eb1a` 是主机名，不是本机别名。每个节点的检出在
 `~/nvmodels/spark-ds41f`，容器名 `spark-ds41f`，API 在头节点的 8000 端口。
 
-**留痕**分两处，同名不同机：本机 `~/rtpfp428/`（新目录）：每个 `ssh … | tee ~/rtpfp428/N-名字.txt` 的输出，
+**留痕**分两处，同名不同机：本机 `$RCP/`（新目录）：每个 `ssh … | tee $RCP/N-名字.txt` 的输出，
 `tee` 在本机执行。头节点的 `~/rtpfp428/`：启动回执、确定性输出、套件输出目录、编译探针回执、核对文件，都在检出
 之外。每一步记下起止时间（片段自带 `date -u`）。T+0 是你开始第 1 步的时刻；`T0` 是第 1 步记下的 epoch 秒，之后
 用 `echo "T+$(( ($(date +%s) - T0) / 60 ))m"` 报进度。
@@ -102,6 +102,7 @@ b_dtype in ('e4m3', 'e5m2', 'e2m1') … got b_dtype=float4_e2m1fn`（`gemm_mma_s
 ## 0.1 派工时给的值（开工前先设，写进回执）
 
 ```sh
+RCP="${RCP:-/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1228b-tilelang-pfp4}"   # Mac 侧回执根（项目 _receipts/，绝不放 ~/；检查器模拟时覆盖）
 WINDOW_SHA="${WINDOW_SHA:?协调员派工时给出的窗口提交完整 SHA（40 位），分支 aotsukiqx/tilelang-packed-fp4-prep 的 tip}"
 PFP4_PLAN="${PFP4_PLAN:-A}"
 WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-170}"
@@ -117,8 +118,8 @@ case "$PFP4_PLAN" in
   A) TREE=8a2a6bc6baa90703ce70297d3ee3de577a9cb37e ;;
   B) TREE=36db66c4928409b994cb0dd097d63e63f6e12bf5 ;;
 esac
-mkdir -p ~/rtpfp428
-{ echo "WINDOW_SHA=$WINDOW_SHA"; echo "PFP4_PLAN=$PFP4_PLAN"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "IMAGE=$IMAGE"; echo "TREE=$TREE"; } | tee ~/rtpfp428/0-dispatch.txt
+mkdir -p $RCP
+{ echo "WINDOW_SHA=$WINDOW_SHA"; echo "PFP4_PLAN=$PFP4_PLAN"; echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "IMAGE=$IMAGE"; echo "TREE=$TREE"; } | tee $RCP/0-dispatch.txt
 ```
 
 `PROD_SHA` 在 1.3b 之后设：`PROD_SHA=$(…)`，值是 1.3b 那行 `prod_sha=` 后面的 40 位。`H_*` 哈希在 1.4 由函数设好。
@@ -129,7 +130,7 @@ mkdir -p ~/rtpfp428
 ### 1.1 本机：开始时刻
 
 ```sh
-T0=$(date +%s); echo "T0=$(date -u +%FT%TZ)" | tee ~/rtpfp428/1-start.txt
+T0=$(date +%s); echo "T0=$(date -u +%FT%TZ)" | tee $RCP/1-start.txt
 ```
 
 ### 1.2 四个别名各打到哪个主机
@@ -138,7 +139,7 @@ T0=$(date +%s); echo "T0=$(date -u +%FT%TZ)" | tee ~/rtpfp428/1-start.txt
 for pair in sparkeb1a:spark-eb1a spark141e:spark-141e sparka89f:spark-a89f spark2fe7:spark-2fe7; do
   a=${pair%%:*}; want=${pair##*:}; got=$(ssh -n "$a" 'hostname' </dev/null 2>&1)
   echo "alias $a -> hostname $got (expected $want) $([ "$got" = "$want" ] && echo OK || echo MISMATCH)"
-done | tee ~/rtpfp428/1-aliases.txt
+done | tee $RCP/1-aliases.txt
 ```
 
 期望：四行都是 `OK`。任何一行 `MISMATCH` 或打不通：停，问协调员，不往下走。
@@ -148,7 +149,7 @@ done | tee ~/rtpfp428/1-aliases.txt
 （照候选任务书的 1.3，只改 tee 路径。此刻的生产：1214 权重、`spark-ds41f:copy31-image-1`。）
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/1-precheck.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/1-precheck.txt
 mkdir -p ~/rtpfp428
 date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
@@ -194,9 +195,9 @@ EOF
 `cd ~/nvmodels/spark-ds41f`，第 9 节的恢复块也是。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/1-prod-sha.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/1-prod-sha.txt
 cd ~/nvmodels/spark-ds41f
-for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d " ")"' </dev/null; done | tee ~/rtpfp428/nodes-head.txt
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do ssh -n $n 'echo "$(hostname) $(git -C ~/nvmodels/spark-ds41f rev-parse HEAD </dev/null) dirty=$(git -C ~/nvmodels/spark-ds41f status --porcelain </dev/null | wc -l | tr -d " ")"' </dev/null; done | tee $RCP/nodes-head.txt
 ZERO=$(grep -c ' dirty=0$' ~/rtpfp428/nodes-head.txt)
 [ "$ZERO" = 4 ] || { echo "ABORT: nodes with dirty=0: ${ZERO} of 4"; exit 3; }
 SHA=$(awk '{print $2}' ~/rtpfp428/nodes-head.txt | sort -u)
@@ -209,7 +210,7 @@ EOF
 ```
 
 期望：四行 `<hostname> <40 位> dirty=0`，`"promoted_baseline": "2026-12-16-spark-ds41f-1214-copy31"`，最后一行
-`prod_sha=<40 位>`。把那一行里的 40 位设进你的 shell：`PROD_SHA=<40 位>`，并追加到 `~/rtpfp428/0-dispatch.txt`。
+`prod_sha=<40 位>`。把那一行里的 40 位设进你的 shell：`PROD_SHA=<40 位>`，并追加到 `$RCP/0-dispatch.txt`。
 退出 3 / 4 / 5：停下问协调员。`5fce41e4bf66` 是 r4 记下的节点检出（copy31 release 提交）；它的后代也可以。
 
 ### 1.4 本机：取窗口提交、打 bundle（停产之前做）
@@ -250,7 +251,7 @@ pack_window_commit() {
   [ "$H_ARMA" = "d69287a1536f5547e53cb99872d5b657d39ea219d0935511c19b9dd015bfbf44" ] || { echo "tp4-switched-A.json at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARMA)"; return 1; }
   [ "$H_ARMB" = "355a295b199015811f81f62f1d186e96c991b2eb14c2be3fe2fd3cd61e05a703" ] || { echo "tp4-switched-B.json at WINDOW_SHA is not the arm this brief checked (sha256 $H_ARMB)"; return 1; }
   [ "$H_CTRL" = "847def62f8fa418f4bc2d386765282e9bf95d1c40dc8e459bff44c81bde5b482" ] || { echo "tp4-switched-prod-dev.json at WINDOW_SHA is not the arm this brief checked (sha256 $H_CTRL)"; return 1; }
-  echo "bundle_head=$bundle_head commits_over_5fce41e4bf66=$(git rev-list --count 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a..$WINDOW_SHA) H_BOOT=$H_BOOT H_GATE=$H_GATE H_PROBE=$H_PROBE H_DET=$H_DET H_STEP=$H_STEP H_LOCKA=$H_LOCKA H_LOCKB=$H_LOCKB H_ARMA=$H_ARMA H_ARMB=$H_ARMB H_CTRL=$H_CTRL" | tee ~/rtpfp428/1-relay-local.txt
+  echo "bundle_head=$bundle_head commits_over_5fce41e4bf66=$(git rev-list --count 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a..$WINDOW_SHA) H_BOOT=$H_BOOT H_GATE=$H_GATE H_PROBE=$H_PROBE H_DET=$H_DET H_STEP=$H_STEP H_LOCKA=$H_LOCKA H_LOCKB=$H_LOCKB H_ARMA=$H_ARMA H_ARMB=$H_ARMB H_CTRL=$H_CTRL" | tee $RCP/1-relay-local.txt
 }
 pack_window_commit
 ```
@@ -267,7 +268,7 @@ pack_window_commit
 ### 2.1 自愈（若 1.3 里是 `active`）
 
 ```sh
-ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user is-active dsv41-watchdog.service || true' </dev/null | tee ~/rtpfp428/2-watchdog.txt
+ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user is-active dsv41-watchdog.service || true' </dev/null | tee $RCP/2-watchdog.txt
 ```
 
 ### 2.2 写 hold 与心跳
@@ -276,7 +277,7 @@ ssh -n sparkeb1a 'systemctl --user stop dsv41-watchdog.service; systemctl --user
 （沿用分支照候选任务书的 2.2，多个窗口跑过；它保留 `since`，只改写 holder、rule、note）。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/2-hold.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/2-hold.txt
 set -e
 mkdir -p ~/rtpfp428
 if pgrep -af "[h]old.py"; then
@@ -336,7 +337,7 @@ EOF
 打印 `production already stopped before 2.3`，用 `task-update` 报告，继续第 3 步。`cluster stop` 可重入。
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/2-stop.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/2-stop.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
@@ -390,7 +391,7 @@ relay_bundle
 ### 3.2 头节点分发、四节点检出
 
 ```sh
-ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_LOCKA=$H_LOCKA H_LOCKB=$H_LOCKB H_ARMA=$H_ARMA H_ARMB=$H_ARMB bash -s" <<'EOF' | tee ~/rtpfp428/3-relay.txt
+ssh sparkeb1a "WINDOW_SHA=$WINDOW_SHA H_LOCKA=$H_LOCKA H_LOCKB=$H_LOCKB H_ARMA=$H_ARMA H_ARMB=$H_ARMB bash -s" <<'EOF' | tee $RCP/3-relay.txt
 set -e
 for n in spark-141e spark-a89f spark-2fe7; do scp -q /tmp/pfp428.bundle $n:/tmp/pfp428.bundle </dev/null; done
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
@@ -408,7 +409,7 @@ EOF
 `spark-ds41f-1221:packages/spark_ds41` 的 371 个文件清单），全对才拷。
 
 ```sh
-ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee ~/rtpfp428/3b-stage.txt
+ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/3b-stage.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
@@ -445,7 +446,7 @@ EOF
 ### 4.1 `build prepare --lock`（T+7 到 T+15，预计 8 分钟，超时线 30 分钟）
 
 ```sh
-ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee ~/rtpfp428/4-1-prepare.txt
+ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee $RCP/4-1-prepare.txt
 cd ~/nvmodels/spark-ds41f
 R=~/rtpfp428/build; mkdir -p $R/logs $R/rc
 [ -e $R/rc/prepare.txt ] && { echo "ABORT: $R/rc/prepare.txt already exists (an earlier attempt); rename it to prepare.attempt-K.txt only for a network retry under 4.1's rule"; exit 2; }
@@ -456,7 +457,7 @@ EOF
 ```
 
 ```sh
-wait_rc prepare 180 '~/rtpfp428/build/rc/prepare.txt' | tee ~/rtpfp428/4-1-prepare-wait.txt
+wait_rc prepare 180 '$RCP/build/rc/prepare.txt' | tee $RCP/4-1-prepare-wait.txt
 ```
 
 `wait_rc NAME ROUNDS PATH` 是本机小循环（第 1 步之后定义一次，后面各步复用）：每 10 秒 `ssh -n sparkeb1a` 读一次
@@ -483,7 +484,7 @@ fetch 失败退出：重试规则只对网络错误（rc 不是 0 且 log 里有
 `GnuTLS`），最多共 3 次。别的错误：停下问协调员。
 
 ```sh
-ssh sparkeb1a "E=$E P=$P TREE=$TREE bash -s" <<'EOF' | tee ~/rtpfp428/4-1-prepare-gate.txt
+ssh sparkeb1a "E=$E P=$P TREE=$TREE bash -s" <<'EOF' | tee $RCP/4-1-prepare-gate.txt
 cd ~/nvmodels/spark-ds41f
 R=~/rtpfp428/build
 cat $R/rc/prepare.txt 2>/dev/null || { echo "ABORT: no rc line for prepare"; exit 3; }
@@ -512,7 +513,7 @@ apt 阶段可能静默 10 分钟以上（缓冲的 RUN 输出），mtime 不新�
 构建：生产已停（2.3），检出干净（4.1 门）。
 
 ```sh
-ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee ~/rtpfp428/4-2-image.txt
+ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee $RCP/4-2-image.txt
 cd ~/nvmodels/spark-ds41f
 R=~/rtpfp428/build
 [ -e $R/rc/image.txt ] && { echo "ABORT: $R/rc/image.txt already exists"; exit 2; }
@@ -522,11 +523,11 @@ EOF
 ```
 
 ```sh
-wait_rc image 330 '~/rtpfp428/build/rc/image.txt' | tee ~/rtpfp428/4-2-image-wait.txt
+wait_rc image 330 '$RCP/build/rc/image.txt' | tee $RCP/4-2-image-wait.txt
 ```
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/4-2-image-gate.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/4-2-image-gate.txt
 R=~/rtpfp428/build
 cat $R/rc/image.txt 2>/dev/null || { echo "ABORT: no rc line for image"; exit 3; }
 tail -4 $R/logs/image.log | cut -c1-300
@@ -539,7 +540,7 @@ EOF
 ### 4.3 `build distribute --apply`（T+40 到 T+47，预计 7 分钟，超时线 20 分钟）
 
 ```sh
-ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee ~/rtpfp428/4-3-distribute.txt
+ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM bash -s" <<'EOF' | tee $RCP/4-3-distribute.txt
 cd ~/nvmodels/spark-ds41f
 R=~/rtpfp428/build
 [ -e $R/rc/distribute.txt ] && { echo "ABORT: $R/rc/distribute.txt already exists"; exit 2; }
@@ -549,11 +550,11 @@ EOF
 ```
 
 ```sh
-wait_rc distribute 120 '~/rtpfp428/build/rc/distribute.txt' | tee ~/rtpfp428/4-3-distribute-wait.txt
+wait_rc distribute 120 '$RCP/build/rc/distribute.txt' | tee $RCP/4-3-distribute-wait.txt
 ```
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/4-3-distribute-gate.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/4-3-distribute-gate.txt
 R=~/rtpfp428/build
 cat $R/rc/distribute.txt 2>/dev/null || { echo "ABORT: no rc line for distribute"; exit 3; }
 tail -4 $R/logs/distribute.log | cut -c1-300
@@ -567,7 +568,7 @@ EOF
 vLLM 树标签仍是生产的 `a3fc638f…`（本窗口不动 vLLM）。
 
 ```sh
-ssh sparkeb1a "IMAGE=$IMAGE TREE=$TREE bash -s" <<'EOF' | tee ~/rtpfp428/4-4-image-labels.txt
+ssh sparkeb1a "IMAGE=$IMAGE TREE=$TREE bash -s" <<'EOF' | tee $RCP/4-4-image-labels.txt
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
   ssh -n $n 'echo "$(hostname) tl=$(docker image inspect '"$IMAGE"' --format "{{index .Config.Labels \"local.spark-ds41f.tilelang.tree\"}}") vl=$(docker image inspect '"$IMAGE"' --format "{{index .Config.Labels \"local.spark-ds41f.vllm.tree\"}}") id=$(docker image inspect '"$IMAGE"' --format "{{.Id}}")"' </dev/null
 done | tee ~/rtpfp428/image-labels.txt
@@ -600,7 +601,7 @@ written_positive=0 reused_false=0`**；核命令行里是 1214、镜像 tag 与 
 ### 6.1 候选臂，第一次启动：启动门（T+48 到 T+62，预计 14 分钟，超时线 12 分钟启动 + 门）
 
 ```sh
-ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee ~/rtpfp428/6-1-cand-b1-boot.txt
+ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee $RCP/6-1-cand-b1-boot.txt
 bash ~/nvmodels/spark-ds41f/$E/scripts/boot-arm.sh "$CAND_ARM" cand-b1 "$IMAGE" </dev/null; echo "boot rc=$?"
 EOF
 ```
@@ -614,7 +615,7 @@ reused_false=0`）。冷启动可能到 10–12 分钟（`tilelang-0116` 先例 
 服务在候选臂上、容器里 TileLang 是新栈。把候选包拷进容器，跑探针：
 
 ```sh
-ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee ~/rtpfp428/6-2-compile-probe.txt
+ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/6-2-compile-probe.txt
 set -e
 date -u +%FT%TZ
 docker cp ~/rtpfp428/probe/cand spark-ds41f:/probe/cand </dev/null
@@ -625,13 +626,13 @@ EOF
 ```
 
 ```sh
-wait_rc probe 180 '~/rtpfp428/probe/out/compile-1bit-rc.txt' | tee ~/rtpfp428/6-2-compile-wait.txt
+wait_rc probe 180 '$RCP/probe/out/compile-1bit-rc.txt' | tee $RCP/6-2-compile-wait.txt
 ```
 
 （`wait_rc` 读头节点的 `~/rtpfp428/probe/out/compile-1bit-rc.txt`，同 4.1 的小循环。）
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/6-2-compile-gate.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/6-2-compile-gate.txt
 R=~/rtpfp428/probe/out
 cat $R/compile-1bit-rc.txt 2>/dev/null || { echo "ABORT: no rc line for the compile probe"; exit 3; }
 tail -3 $R/compile-1bit-run.log
@@ -650,7 +651,7 @@ EOF
 ### 6.3 候选臂，第一次启动的六次确定性（T+75 到 T+88，预计 13 分钟）
 
 ```sh
-ssh sparkeb1a "URL=http://127.0.0.1:8000 bash -s" <<'EOF' | tee ~/rtpfp428/6-3-cand-b1-det.txt
+ssh sparkeb1a "URL=http://127.0.0.1:8000 bash -s" <<'EOF' | tee $RCP/6-3-cand-b1-det.txt
 cd ~/nvmodels/spark-ds41f
 mkdir -p ~/rtpfp428/cand/det-b1
 date -u +%FT%TZ
@@ -670,7 +671,7 @@ EOF
 ### 6.4 候选臂，第二次启动：启动门、六次确定性、硬门（T+88 到 T+103，预计 15 分钟）
 
 ```sh
-ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee ~/rtpfp428/6-4-cand-b2-boot.txt
+ssh sparkeb1a "E=$E CAND_ARM=$CAND_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee $RCP/6-4-cand-b2-boot.txt
 bash ~/nvmodels/spark-ds41f/$E/scripts/boot-arm.sh "$CAND_ARM" cand-b2 "$IMAGE" </dev/null; echo "boot rc=$?"
 EOF
 ```
@@ -678,7 +679,7 @@ EOF
 期望：`boot rc=0`（这次应该是热启动：缓存命名空间已在 6.1 建立）。
 
 ```sh
-ssh sparkeb1a "URL=http://127.0.0.1:8000 bash -s" <<'EOF' | tee ~/rtpfp428/6-4-cand-b2-det.txt
+ssh sparkeb1a "URL=http://127.0.0.1:8000 bash -s" <<'EOF' | tee $RCP/6-4-cand-b2-det.txt
 cd ~/nvmodels/spark-ds41f
 mkdir -p ~/rtpfp428/cand/det-b2
 date -u +%FT%TZ
@@ -707,13 +708,13 @@ counterpart`、`det-compare rc=0`——**rc 不是 0 即硬门失败**（即停�
 screen 的引擎网格要 dev 模式：候选 dev 臂一次，生产 dev 对照臂一次（各 ~8 分钟，含启动）。两次启动各带启动门。
 
 ```sh
-ssh sparkeb1a "E=$E DEV_ARM=$DEV_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee ~/rtpfp428/6-5-cand-dev-boot.txt
+ssh sparkeb1a "E=$E DEV_ARM=$DEV_ARM IMAGE=$IMAGE bash -s" <<'EOF' | tee $RCP/6-5-cand-dev-boot.txt
 bash ~/nvmodels/spark-ds41f/$E/scripts/boot-arm.sh "$DEV_ARM" cand-dev "$IMAGE" 1 </dev/null; echo "boot rc=$?"
 EOF
 ```
 
 ```sh
-ssh sparkeb1a "E=$E DEV_ARM=$DEV_ARM bash -s" <<'EOF' | tee ~/rtpfp428/6-5-cand-screen.txt
+ssh sparkeb1a "E=$E DEV_ARM=$DEV_ARM bash -s" <<'EOF' | tee $RCP/6-5-cand-screen.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 ./bin/spark --cluster-config "$DEV_ARM" bench --suite screen --compare none --allow-mismatch --cool-below 60 --cool-timeout 900 --label cand --output ~/rtpfp428/suites/screen/cand </dev/null; echo "cand screen rc=$?"
@@ -722,13 +723,13 @@ EOF
 ```
 
 ```sh
-ssh sparkeb1a "E=$E CTRL_ARM=$CTRL_ARM bash -s" <<'EOF' | tee ~/rtpfp428/6-5-ctrl-boot.txt
+ssh sparkeb1a "E=$E CTRL_ARM=$CTRL_ARM bash -s" <<'EOF' | tee $RCP/6-5-ctrl-boot.txt
 bash ~/nvmodels/spark-ds41f/$E/scripts/boot-arm.sh "$CTRL_ARM" ctrl-dev spark-ds41f:copy31-image-1 1 </dev/null; echo "boot rc=$?"
 EOF
 ```
 
 ```sh
-ssh sparkeb1a "E=$E CTRL_ARM=$CTRL_ARM bash -s" <<'EOF' | tee ~/rtpfp428/6-5-ctrl-screen.txt
+ssh sparkeb1a "E=$E CTRL_ARM=$CTRL_ARM bash -s" <<'EOF' | tee $RCP/6-5-ctrl-screen.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 ./bin/spark --cluster-config "$CTRL_ARM" bench --suite screen --compare none --allow-mismatch --cool-below 60 --cool-timeout 900 --label ctrl --output ~/rtpfp428/suites/screen/ctrl </dev/null; echo "ctrl screen rc=$?"
@@ -740,7 +741,7 @@ EOF
 继续第 9 节。对照表（纯读文件，恢复后也能跑，`|| true`）：
 
 ```sh
-ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee ~/rtpfp428/6-5-table.txt || true
+ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/6-5-table.txt || true
 cd ~/nvmodels/spark-ds41f
 python3 scripts/sonar_table.py ~/rtpfp428/suites/screen/ctrl ~/rtpfp428/suites/screen/cand 2>&1 | tail -20 || echo "sonar_table needs same-suite runs; see per-step receipts"
 EOF
@@ -761,7 +762,7 @@ EOF
 fail-closed 检查会被它拒绝——**不要用它**，本块全部命令显式 `~/nvmodels/spark-ds41f`）。
 
 ```sh
-ssh sparkeb1a "PROD_SHA=$PROD_SHA E=$E bash -s" <<'EOF' | tee ~/rtpfp428/9-restore.txt
+ssh sparkeb1a "PROD_SHA=$PROD_SHA E=$E bash -s" <<'EOF' | tee $RCP/9-restore.txt
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
 ACTIVE=$(cat ~/rtpfp428/active-arm.txt 2>/dev/null || echo config/cluster.json)
@@ -784,7 +785,7 @@ EOF
 `restore-checkouts.txt` 抄进 `escalation`）；`restore start rc` 不是 0：`escalation`，不重试超过一次。
 
 ```sh
-ssh sparkeb1a "PROD_SHA=$PROD_SHA bash -s" <<'EOF' | tee ~/rtpfp428/9-verify.txt
+ssh sparkeb1a "PROD_SHA=$PROD_SHA bash -s" <<'EOF' | tee $RCP/9-verify.txt
 cd ~/nvmodels/spark-ds41f
 URL=http://localhost:8000
 PROBLEMS=0
@@ -833,7 +834,7 @@ EOF
 2. hold `keep`：改写 rule 与 note、保留 `holder` 与 `since`、**心跳继续**（大都督核对四节点后由协调员撤）：
 
 ```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee ~/rtpfp428/10-hold.txt
+ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/10-hold.txt
 python3 - <<'PY'
 import datetime, json, pathlib
 path = pathlib.Path.home() / "spark-hold.json"
@@ -851,9 +852,9 @@ EOF
 3. 取回证据（本机到头节点只读取；失败只记录，不是即停条件）：
 
 ```sh
-mkdir -p ~/rtpfp428/head
-scp -r -q sparkeb1a:rtpfp428/build sparkeb1a:rtpfp428/probe 'sparkeb1a:rtpfp428/boot-*.txt' sparkeb1a:rtpfp428/cand sparkeb1a:rtpfp428/suites sparkeb1a:rtpfp428/image-labels.txt sparkeb1a:rtpfp428/tilelang-tree.txt sparkeb1a:rtpfp428/restore-*.txt sparkeb1a:rtpfp428/verify-nodes.txt sparkeb1a:rtpfp428/nodes-head.txt sparkeb1a:rtpfp428/prod-sha.txt sparkeb1a:rtpfp428/3b-stage.txt ~/rtpfp428/head/ </dev/null || echo "fetch receipts: not everything was copied"
-ls ~/rtpfp428/head
+mkdir -p $RCP/head
+scp -r -q sparkeb1a:rtpfp428/build sparkeb1a:rtpfp428/probe 'sparkeb1a:rtpfp428/boot-*.txt' sparkeb1a:rtpfp428/cand sparkeb1a:rtpfp428/suites sparkeb1a:rtpfp428/image-labels.txt sparkeb1a:rtpfp428/tilelang-tree.txt sparkeb1a:rtpfp428/restore-*.txt sparkeb1a:rtpfp428/verify-nodes.txt sparkeb1a:rtpfp428/nodes-head.txt sparkeb1a:rtpfp428/prod-sha.txt sparkeb1a:rtpfp428/3b-stage.txt $RCP/head/ </dev/null || echo "fetch receipts: not everything was copied"
+ls $RCP/head
 ```
 
 没全拷到：抄那一行，汇报里写明缺了什么，不重试超过一次，不往下追。
@@ -914,7 +915,7 @@ ls ~/rtpfp428/head
 
 ## 14. 回执落盘与带回证据
 
-- 本机 `~/rtpfp428/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、
+- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、
   `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay`、`3b-stage`、`4-1-prepare`、`4-1-prepare-wait`、
   `4-1-prepare-gate`、`4-2-image`、`4-2-image-wait`、`4-2-image-gate`、`4-3-distribute`、`4-3-distribute-wait`、
   `4-3-distribute-gate`、`4-4-image-labels`、`6-1-cand-b1-boot`、`6-2-compile-probe`、`6-2-compile-wait`、
