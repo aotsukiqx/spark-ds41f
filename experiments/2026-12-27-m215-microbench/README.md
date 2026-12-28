@@ -66,7 +66,7 @@ base+delta CSR 解包 vs UE8M0 直接乘）、中间精度（fused swiglu vs 分
 - `selftest_scales.py`：第 0 步——两 plan True/False 各一次 prepare_weights（真 checkpoint scale，R4）+ arming
   硬门（rc 3 停）+ x_rows sha 基准（R3）。**先于一切 A/B**。
 - **staging**（窗口 brief 3）：`git archive spark-ds41f-1221 packages/spark_ds41 | tar -x --strip-components=2
-  -C ~/rtm215e/cand` → `CAND_DIR=~/rtm215e/cand/spark_ds41`（守卫查 `$CAND_DIR/spark_ds41/tilelang/moe.py`）。
+  -C ~/rtm215e/cand` → `CAND_DIR=~/rtm215e/cand`（包根 `cand/spark_ds41/`，守卫查 `$CAND_DIR/spark_ds41/tilelang/moe.py`）。
   kit 脚本四件（driver/selftest/side_container/precheck）sha256 双边核对后进 `~/rtm215e/kit/`。
 - **路径规则**：Mac 侧 tee 落项目 `_receipts/1228e-m215-ab/`（绝不放 `~/`）；节点侧只写 `~/rtm215e/`
   （节点 `~/` 成立；不进检出、不碰 clean-repo 门）。收尾 `~/rtm215e/` 由协调员裁定去留（窗口证据）。
@@ -88,7 +88,7 @@ r5 的钉（变更后全表）：
 | `kit-readme-sections` | README 五节齐全 |
 | `kit-check-inputs-shape` | synth_scales 源码钉：checkpoint 读取（`.view(torch.uint8)`）、[w1;w3] 拼接、行跨度 ≤15 门过同口径 fixture |
 | `kit-check-no-mac-gpu-claim` | 全 kit 文本扫「CPU/Mac 验证」类宣称（围栏回执豁免） |
-| `kit-cand-dir-consistent` | `:?` 文案、守卫字面、README 三处同为 `rtm215e/cand/spark_ds41` 语义 |
+| `kit-cand-dir-consistent` | `:?` 文案、守卫字面、README 三处同为 `rtm215e/cand`（包根其父）语义 |
 | `kit-selftest-guard-before-tilelang` / `kit-driver-guard-before-tilelang` | ast 钉：平台守卫先于一切 tilelang import |
 | `kit-selftest-reads-module-scope` / `-no-driver-attr-write` / `-checkpoint-one-source` | v4 K1/K2/K3（不变） |
 | `kit-check-no-encoder-import` | kit_check.py 自身不 import 编码器 |
@@ -103,6 +103,9 @@ r5 的钉（变更后全表）：
 | `kit-shape-selfcheck-executed`（r5） | 真跑 shape_selfcheck.py，rc 0 且 stderr 空 |
 | `kit-no-docker-exec-prod`（r5） | 三脚本可执行行 `docker exec` + spark-ds41f 0 命中 |
 | `kit-image-tag-single-source`（r5） | 脚本 IMAGE 默认 = `spark-ds41f:tilelang-pfp4-A-1` = README 所写 |
+| `kit-inner-executed`（r5.1 P1） | **执行型**：Mac 上把两模式的 INNER 串按 verbatim /probe→临时树替换真跑（`exec /usr/bin/python3.12` 换记 argv 的桩），断言 rc 0 且桩收到脚本路径在 /probe/cand-kit/ 下。内建变异 = `mkdir` 里删 `/probe/cand-kit`（两行）→ 恰咬本钉（缺陷 1 回滚） |
+| `kit-staged-guard-executed`（r5.1 P2） | **执行型**：临时树按 brief L222 tar 形态摆假 cand/（含 `spark_ds41/tilelang/moe.py` + `spark_ds41/__init__.py`），用 brief 原文 grep 出的 export CAND_DIR 行 exec 后跑 side_container.sh 守卫循环（docker 桩），断言不 ABORT 且 `$CAND_DIR/spark_ds41/__init__.py` 在场。内建变异 = export 改回 `cand/spark_ds41`（3 处同改）→ 恰咬本钉（缺陷 2 回滚） |
+| `kit-strip-components-consistent`（r5.1 P3） | 文本钉两处同读：brief 里 `--strip-components=` 的数字在说明段与 L222 命令一致（恰一个值）。内建变异 = 说明段 2→1 → 恰咬本钉 |
 
 每颗钉至少一条内建变异（MUTATIONS，各恰咬本钉）；`python3 scripts/kit_check.py` 无参 = 基线 + 全部内建变异；
 argv[1] = 外部变异副本（放被改文件旁）。

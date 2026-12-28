@@ -63,9 +63,10 @@ mkdir -p $RCP
 ```
 
 节点侧唯一需要的候选包 staging：`git archive spark-ds41f-1221 packages/spark_ds41` 经 ssh 解包到 `~/rtm215e/cand`
-（`--strip-components=1` 剥掉 `packages/` 后，`cand/` 下直接是 **仓库级目录 `spark_ds41/`，其内层才是包根
-`cand/spark_ds41/spark_ds41/`**——驱动 `sys.path.insert` 的是**内层包根的父目录** `CAND_DIR=~/rtm215e/cand/spark_ds41`，
-守卫查 `$CAND_DIR/spark_ds41/tilelang/moe.py`）。镜像 tag 唯一：`spark-ds41f:tilelang-pfp4-A-1`。
+（**`--strip-components=2`** 剥掉 `packages/spark_ds41/` 两层后，`cand/` 直接是**外层目录的内容**——`pyproject.toml`
+、`tests/`、与**包根 `cand/spark_ds41/`**（内含 `tilelang/moe.py`），与 tilelang-pfp4 的 `candidate-package/`
+布局一致——驱动 `sys.path.insert` 的是**包根的父目录** `CAND_DIR=~/rtm215e/cand`，守卫查
+`$CAND_DIR/spark_ds41/tilelang/moe.py`）。镜像 tag 唯一：`spark-ds41f:tilelang-pfp4-A-1`。
 
 ## 1. 只读预检（T+0 到 T+2，预计 2 分钟）
 
@@ -253,7 +254,7 @@ set -e
 date -u +%FT%TZ
 bash ~/rtm215e/kit/precheck.sh || { echo "ABORT: precheck failed; not firing the probe"; exit 3; }
 export TILELANG_CACHE_DIR=$NODE_RT/tlcache
-export CAND_DIR=$NODE_RT/cand/spark_ds41
+export CAND_DIR=$NODE_RT/cand
 export OUT=$NODE_RT/out
 export IMAGE
 export M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214
@@ -291,7 +292,7 @@ set -e
 date -u +%FT%TZ
 bash ~/rtm215e/kit/precheck.sh || { echo "ABORT: precheck failed; not firing the probe"; exit 3; }
 export TILELANG_CACHE_DIR=$NODE_RT/tlcache
-export CAND_DIR=$NODE_RT/cand/spark_ds41
+export CAND_DIR=$NODE_RT/cand
 export OUT=$NODE_RT/out
 export IMAGE
 export M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214
@@ -320,7 +321,7 @@ set -e
 date -u +%FT%TZ
 bash ~/rtm215e/kit/precheck.sh || { echo "ABORT: precheck failed; not firing the probe"; exit 3; }
 export TILELANG_CACHE_DIR=$NODE_RT/tlcache
-export CAND_DIR=$NODE_RT/cand/spark_ds41
+export CAND_DIR=$NODE_RT/cand
 export OUT=$NODE_RT/out
 export IMAGE
 export M215_CHECKPOINT_DIR=/hub/DeepSeek-V4.1-Flash-1214

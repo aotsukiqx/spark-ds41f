@@ -476,12 +476,16 @@ def check(skip_exec: frozenset[str] = frozenset(),
     # ---- kit-cand-dir-consistent (r5): CAND_DIR is the staged tree whose CHILD
     # is the spark_ds41 package (the driver sys.path-inserts it; the script's
     # guard tests $CAND_DIR/spark_ds41/tilelang/moe.py). The brief's staging
-    # line and the script's :? message must name the same value.
-    want = "rtm215e/cand/spark_ds41"  # no ~: the no-~/ pin bans it on executable lines
+    # line and the script's :? message must name the same value -- the r5.1
+    # defect was the brief's env lines following its stale PROSE (1) instead of
+    # its own command (2).
+    want = "rtm215e/cand"  # the staged tree; its CHILD is the spark_ds41 package
     mmsg = re.search(r'CAND_DIR="\$\{CAND_DIR:\?([^}]*)\}', script)
     cd = []
     if mmsg is None or want not in mmsg.group(1):
         cd.append(f":? message carries {want!r}: {mmsg is not None}")
+    if mmsg is not None and "cand/spark_ds41" in mmsg.group(1):
+        cd.append(":? message still points CAND_DIR at the package root itself")
     if "$CAND_DIR/spark_ds41/tilelang/moe.py" not in script:
         cd.append("guard literal $CAND_DIR/spark_ds41/tilelang/moe.py missing")
     if "spark_ds41/tilelang/moe.py" not in script:
@@ -700,6 +704,146 @@ def check(skip_exec: frozenset[str] = frozenset(),
     if pre_first != ["#!/bin/bash"]:
         notes.append(f"precheck.sh shebang is {pre_first!r}, want #!/bin/bash")
     pin("kit-precheck-is-bash", not notes, "; ".join(notes[:2]))
+
+    # ---- r5.1 P1: the INNER string is EXECUTED on this Mac, both modes, with
+    # /probe mapped onto a temp tree verbatim and the python3.12 exec replaced
+    # by an argv-recording stub. The r5.1 defect: the cp's target directory
+    # /probe/cand-kit was never created nor mounted -- the launcher's host-side
+    # docker argv was correct while the container's first command died. The
+    # INNER must run rc 0 and the stub must receive the script path UNDER
+    # /probe/cand-kit/ (the defect's rollback mutation bites this pin).
+    def inner_exec_notes() -> list[str]:
+        notes1: list[str] = []
+        stub = Path(tempfile.mkdtemp(prefix="m215-inner-"))
+        try:
+            probe = stub / "probe"
+            (probe / "out").mkdir(parents=True)
+            (probe / "kit").mkdir()
+            for f in ("ab_interleave.py", "selftest_scales.py"):
+                shutil.copy2(HERE / f, probe / "kit" / f)
+            # the argv-recording stand-in for /usr/bin/python3.12
+            pylog = stub / "py-calls.log"
+            fake_py = stub / "fake-python3.12"
+            fake_py.write_text(
+                "#!/bin/sh\necho \"$*\" >> " + str(pylog) + "\nexit 0\n")
+            fake_py.chmod(0o755)
+            # both mode lines, in the script's order (selftest, then ab)
+            text = ov.get("side_container.sh",
+                          (HERE / "side_container.sh").read_text(encoding="utf-8"))
+            inners = re.findall(r"INNER='([^']*)'", text)
+            if len(inners) != 2:
+                notes1.append(f"side_container.sh carries {len(inners)} INNER "
+                              "assignments, want exactly 2 (selftest, ab)")
+                return notes1
+            for mode, raw_inner in zip(("selftest", "ab"), inners):
+                # build the INNER exactly as the launcher does: expand it with
+                # the launcher's own values
+                inner = raw_inner.replace(
+                    "$PAIRS", "2").replace("${SKIP_GATE:+ --skip-gate}", "")
+                # /probe -> the temp tree; the exec's interpreter -> the stub
+                inner = inner.replace("/probe/", str(probe) + "/")
+                inner = inner.replace("/usr/bin/python3.12", str(fake_py))
+                pylog.write_text("")  # per-mode log: this mode's call only
+                r1 = subprocess.run(["bash", "-c", inner], capture_output=True,
+                                    text=True, timeout=60,
+                                    env={"PATH": os.environ.get("PATH", "/usr/bin:/bin")})
+                if r1.returncode != 0:
+                    notes1.append(f"{mode}: INNER rc={r1.returncode} "
+                                  f"{(r1.stderr.strip() or r1.stdout.strip()).splitlines()[:1]}")
+                calls = pylog.read_text().splitlines() if pylog.exists() else []
+                mode_script = "selftest_scales.py" if mode == "selftest" else "ab_interleave.py"
+                if not any(mode_script in c and "/cand-kit/" in c for c in calls):
+                    notes1.append(f"{mode}: the stub never received {mode_script} under "
+                                  f"/cand-kit/ ({calls[:1]})")
+        finally:
+            shutil.rmtree(stub, ignore_errors=True)
+        return notes1
+
+    if "kit-inner-executed" in skip_exec:
+        pin("kit-inner-executed", True, "not exercised (not this mutation's target)")
+    else:
+        notes1 = inner_exec_notes()
+        pin("kit-inner-executed", not notes1, "; ".join(notes1[:3]))
+
+    # ---- r5.1 P2: the staged-tree guard is EXECUTED against a stand-in cand/
+    # laid out exactly as the brief's tar line builds it (strip-components=2:
+    # cand/spark_ds41/tilelang/moe.py, plus the package's __init__.py the
+    # driver's import face needs), with CAND_DIR taken from the brief's actual
+    # export line (grepped out of the brief text and exec'd) and the docker
+    # call stubbed. The guard loop must NOT abort, and the import face must
+    # exist at $CAND_DIR/spark_ds41/__init__.py.
+    def staged_guard_notes() -> list[str]:
+        notes2: list[str] = []
+        stub = Path(tempfile.mkdtemp(prefix="m215-guard-"))
+        try:
+            # the brief's layout: NODE_RT is the run dir, the tar line puts the
+            # staged tree at NODE_RT/cand
+            node_rt = stub / "rtm215e"
+            cand = node_rt / "cand"
+            pkg = cand / "spark_ds41" / "tilelang"
+            pkg.mkdir(parents=True)
+            (pkg / "moe.py").write_text("# candidate stand-in\n", encoding="utf-8")
+            (cand / "spark_ds41" / "__init__.py").write_text("", encoding="utf-8")
+            kit = stub / "kit"
+            kit.mkdir()
+            script_path = kit / "side_container.sh"
+            text = ov.get("side_container.sh",
+                          (HERE / "side_container.sh").read_text(encoding="utf-8"))
+            script_path.write_text(text, encoding="utf-8")
+            # the launcher's missing-file loop also demands the driver pair
+            # beside itself in $HERE
+            for f in ("ab_interleave.py", "selftest_scales.py"):
+                shutil.copy2(HERE / f, kit / f)
+            # a docker stub that answers the guard's probe (exit 0, no output)
+            dk = stub / "docker"
+            dk.write_text("#!/bin/sh\nexit 0\n")
+            dk.chmod(0o755)
+            # the brief's ACTUAL export line, grep'd from the brief text
+            brief_text = (KIT / "window-brief.md").read_text(encoding="utf-8") \
+                if (KIT / "window-brief.md").is_file() else ""
+            m_exp = re.search(r"^export (CAND_DIR=\S+)$", brief_text, re.M)
+            if m_exp is None:
+                notes2.append("the brief carries no export CAND_DIR line")
+                return notes2
+            node_rt.mkdir(parents=True, exist_ok=True)
+            env = {"PATH": f"{stub}:{os.environ.get('PATH', '/usr/bin:/bin')}",
+                   "CAND_DIR": "",
+                   "OUT": str(stub / "out"),
+                   "TILELANG_CACHE_DIR": str(stub / "tlcache"),
+                   "NODE_RT": str(node_rt),
+                   "IMAGE": IMAGE_DEFAULT,
+                   "PAIRS": "2"}
+            r2 = subprocess.run(
+                ["bash", "-c", f"{m_exp.group(1).replace('$NODE_RT', str(node_rt))}; "
+                               f"export CAND_DIR; bash {script_path} selftest"],
+                capture_output=True, text=True, timeout=60, env=env)
+            if "ABORT" in r2.stdout or r2.returncode == 3:
+                notes2.append(f"the guard aborted on the brief's own CAND_DIR layout: "
+                              f"{r2.stdout.strip().splitlines()[:1]}")
+            if not (cand / "spark_ds41" / "__init__.py").is_file():
+                notes2.append("$CAND_DIR/spark_ds41/__init__.py missing (import face)")
+        finally:
+            shutil.rmtree(stub, ignore_errors=True)
+        return notes2
+
+    if "kit-staged-guard-executed" in skip_exec:
+        pin("kit-staged-guard-executed", True, "not exercised (not this mutation's target)")
+    else:
+        notes2 = staged_guard_notes()
+        pin("kit-staged-guard-executed", not notes2, "; ".join(notes2[:3]))
+
+    # ---- r5.1 P3: the strip-components count is the SAME in the brief's
+    # staging prose and its tar command (the r5.1 defect: prose said 1, the
+    # command said 2, the env lines followed the prose).
+    p3: list[str] = []
+    brief_text = (KIT / "window-brief.md").read_text(encoding="utf-8") \
+        if (KIT / "window-brief.md").is_file() else ""
+    strip_nums = set(re.findall(r"--strip-components=(\d+)", brief_text))
+    if len(strip_nums) > 1:
+        p3.append(f"the brief carries {sorted(strip_nums)} strip-components values")
+    if not strip_nums:
+        p3.append("the brief carries no --strip-components line")
+    pin("kit-strip-components-consistent", not p3, "; ".join(p3[:2]))
 
     # ---- r5 kit-dual-plan-geo: the two plan constructions share one GEO and
     # differ ONLY in narrow_codes (the causal-isolation ruling). ast over the
@@ -1454,8 +1598,8 @@ MUTATIONS = {
     # brief's staging line names rtm215e/cand/spark_ds41; a message naming
     # anything else is the 2026-12-27 abort again).
     "kit-cand-dir-comment-only": (
-        "then point CAND_DIR at rtm215e/cand/spark_ds41}",
-        "then point CAND_DIR at rtm215e/cand}"),
+        "then point CAND_DIR at rtm215e/cand}",
+        "then point CAND_DIR at rtm215e/cand/spark_ds41}"),
     # r5: the driver's import block is now the single candidate-package import;
     # the mutation deletes the guard and re-inserts it AFTER that import (the
     # darwin trap -- a guard behind the import never runs).
@@ -1682,6 +1826,10 @@ BITES = {
     "kit-shape-selfcheck-broken": "kit-shape-selfcheck-executed",
     "kit-image-tag-drift": "kit-image-tag-single-source",
     "kit-ab-driver-shape": "kit-ab-driver-shape",
+    # the r5.1 rollback mutations (each must bite exactly its executed pin)
+    "kit-inner-cand-kit-mkdir-dropped": "kit-inner-executed",
+    "kit-brief-cand-dir-back-to-pkg-root": "kit-staged-guard-executed",
+    "kit-strip-components-drift": "kit-strip-components-consistent",
 }
 
 # extra mutation entries that only exist to bite the r5 pins (defined after
@@ -1704,6 +1852,31 @@ MUTATIONS_R5 = {
         'IMAGE="${IMAGE:-spark-ds41f:tilelang-pfp4-A-1}"',
         'IMAGE="${IMAGE:-spark-ds41f:tilelang-pfp4-B-1}"',
     ),
+    # r5.1 defect 1's rollback: the INNER stops creating /probe/cand-kit (both
+    # mode lines, two ordered pairs), so the cp dies exactly as it did in the
+    # coordinator's Mac replay
+    "kit-inner-cand-kit-mkdir-dropped": (
+        (
+            "INNER='mkdir -p /probe/out /probe/cand-kit && cp /probe/kit/selftest_scales.py",
+            "INNER='mkdir -p /probe/out && cp /probe/kit/selftest_scales.py",
+        ),
+        (
+            "INNER='mkdir -p /probe/out /probe/cand-kit && cp /probe/kit/ab_interleave.py",
+            "INNER='mkdir -p /probe/out && cp /probe/kit/ab_interleave.py",
+        ),
+    ),
+    # r5.1 defect 2's rollback: the brief's export goes back to the package
+    # root in all three blocks (the guard then aborts on the real layout)
+    "kit-brief-cand-dir-back-to-pkg-root": (
+        ("export CAND_DIR=$NODE_RT/cand",
+         "export CAND_DIR=$NODE_RT/cand/spark_ds41", 3),
+    ),
+    # r5.1 defect 2's prose rollback: the brief's staging prose drifts back to
+    # --strip-components=1 while the command stays 2
+    "kit-strip-components-drift": (
+        "（**`--strip-components=2`** 剥掉",
+        "（**`--strip-components=1`** 剥掉",
+    ),
 }
 MUTATIONS.update(MUTATIONS_R5)
 
@@ -1714,13 +1887,16 @@ DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-o
                     "kit-k6-row1-broken", "kit-k6-row3-only-torch",
                     "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
                     "kit-synth-guard-deleted", "kit-dual-plan-kw-same")
+# mutations whose target file is the window brief (the pins they bite read it)
+BRIEF_MUTATIONS = ("kit-brief-cand-dir-back-to-pkg-root", "kit-strip-components-drift")
 # every executed pin, for the skip sets below; a mutation's own target is
 # never skipped (driver-mutation copies are hosted at the real path, so the
 # exec pin they must bite would otherwise measure nothing)
 EXEC_PINS = {"kit-docker-form-executed", "kit-sidecar-has-selftest-mode",
              "kit-sidecar-rejects-unknown-mode", "kit-sidecar-env-crosses-docker",
              "kit-sidecar-hub-bind", "kit-synth-scales-row-guard",
-             "kit-selfcheck-form-executed", "kit-shape-selfcheck-executed"}
+             "kit-selfcheck-form-executed", "kit-shape-selfcheck-executed",
+             "kit-inner-executed", "kit-staged-guard-executed"}
 
 
 def run_mutation(name: str) -> tuple[bool, str]:
@@ -1731,6 +1907,8 @@ def run_mutation(name: str) -> tuple[bool, str]:
         target = HERE / "ab_interleave.py"
     elif name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         target = KIT / "README.md"
+    elif name in BRIEF_MUTATIONS:
+        target = KIT / "window-brief.md"
     elif name in ("kit-selfcheck-form-executed", "kit-no-prod-container-verbs",
                   "kit-docker-rm-to-exec"):
         target = HERE / "precheck.sh"
@@ -1743,9 +1921,16 @@ def run_mutation(name: str) -> tuple[bool, str]:
     original = target.read_text(encoding="utf-8")
     pairs = entry if isinstance(entry[0], tuple) else (entry,)
     text = original
-    for old, new in pairs:
-        if text.count(old) != 1:
-            return False, f"mutation target occurs {text.count(old)} times, not once"
+    for pair in pairs:
+        # a pair may carry a third element: the exact occurrence count the
+        # mutation replaces (all of them) -- the brief's three identical export
+        # lines mutate together or not at all
+        old, new = pair[0], pair[1]
+        want_count = pair[2] if len(pair) > 2 else 1
+        got = text.count(old)
+        if got != want_count:
+            return False, (f"mutation target occurs {got} times, "
+                           f"want {want_count}")
         text = text.replace(old, new)
     side = target.with_name(f"{target.stem}.{name}.mutation-copy{target.suffix}")
     side.write_text(text, encoding="utf-8")
@@ -1783,6 +1968,8 @@ def check_with_override(name: str, side: Path) -> list[tuple[str, str, str]]:
     real = HERE / "side_container.sh"
     if name in ("kit-readme-sections", "kit-check-no-mac-gpu-claim"):
         real = KIT / "README.md"
+    elif name in BRIEF_MUTATIONS:
+        real = KIT / "window-brief.md"
     elif name in ("kit-selfcheck-form-executed", "kit-no-prod-container-verbs",
                   "kit-docker-rm-to-exec"):
         real = HERE / "precheck.sh"

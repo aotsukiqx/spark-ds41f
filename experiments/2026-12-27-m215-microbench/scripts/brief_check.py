@@ -145,15 +145,16 @@ def simulate_probe(text: str):
         return
     body = bodies[0]
     # a one-shot scenario: the kit scripts staged where the block expects them;
-    # CAND_DIR is the tree whose CHILD is the package (cand/spark_ds41/...
-    # per the brief's strip-components=2 staging)
+    # the brief's staging layout (strip-components=2): cand/ IS the outer
+    # directory's content; its child cand/spark_ds41/ is the package root, so
+    # CAND_DIR (what the driver sys.path-inserts) is cand/ itself
     run = home / "rtm215e"
     kit = run / "kit"
     kit.mkdir(parents=True)
     out = run / "out"
     for f in ("side_container.sh", "precheck.sh", "ab_interleave.py", "selftest_scales.py"):
         (kit / f).write_text((HERE / f).read_text(encoding="utf-8"), encoding="utf-8")
-    cand = run / "cand" / "spark_ds41" / "spark_ds41" / "tilelang"
+    cand = run / "cand" / "spark_ds41" / "tilelang"
     cand.mkdir(parents=True)
     (cand / "moe.py").write_text("# candidate stand-in\n", encoding="utf-8")
     # the driver/selftest receipts the gates grep: stand-ins with the fields
@@ -167,7 +168,7 @@ def simulate_probe(text: str):
                HOME=str(home), STUB_LOG=str(home / "stub-log"),
                NODE_RT=str(run), E=E, IMAGE=IMAGE,
                TILELANG_CACHE_DIR=str(out / "tlcache"),
-               CAND_DIR=str(run / "cand" / "spark_ds41"),
+               CAND_DIR=str(run / "cand"),
                OUT=str(out),
                M215_CHECKPOINT_DIR="/hub/DeepSeek-V4.1-Flash-1214",
                PAIRS="2")

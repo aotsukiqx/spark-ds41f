@@ -667,3 +667,48 @@ README.md           ba3e24ff39d3bcf4f79734b440be7fe9f4368c232d3cb56edf00f317b13e
 真 checkpoint scale 字节与两 plan prepare_weights（第 0 步）；`has_decode_1bit`/`_has_swiglu_fusion` 运行期真值；
 per-M 候选内核档清单；真 docker 29 的 argv 行为；dtype 契约 run 期编译（冒烟档，R1）；timing 本体（配对差、
 JIT 首调、L2/SM）；R4 narrow_codes=False 的 prepare 真跑；停产顺序、空 GPU 断言、hold/watchdog、恢复与四节点验证。
+
+# RESULTS 追加 — item 160 m215 kit r5.1（协调员退回两缺陷的修复，2026-12-28）
+
+协调员 Mac 原样复跑抓到两处「窗口必死」：(1) INNER 串 `mkdir -p /probe/out` 没建 `/probe/cand-kit`，cp 当场死
+（1228d D3/D7 同款：容器内那一层字串从未被执行——宿主侧 docker argv 钉全绿是漏法的一类）；(2) brief 三处
+`export CAND_DIR=$NODE_RT/cand/spark_ds41` 跟了过时说明段（strip 1）没跟自己的命令（strip 2）——守卫 ABORT rc 3
+即使过了 import 也 ModuleNotFoundError。修复：INNER 改 `mkdir -p /probe/out /probe/cand-kit`（两模式）；brief
+说明段改 strip 2 与真实布局（cand/ = 外层目录内容，包根 cand/spark_ds41/），三处 export 改 `CAND_DIR=$NODE_RT/cand`；
+side_container.sh `:?` 文案与 README 同步。
+
+## r5.1.1 新钉（执行型）与变异（本机原文）
+
+- `kit-inner-executed`（P1）：两模式 INNER 串 verbatim /probe→临时树替换真跑，`exec /usr/bin/python3.12` 换记
+  argv 桩；断言 rc 0 且桩收到的脚本路径在 /cand-kit/ 下。变异 `kit-inner-cand-kit-mkdir-dropped`（两行 mkdir
+  各删 `/probe/cand-kit`）→ 恰咬本钉。launcher 直测复现缺陷 1 的回滚（mkdir 缺失时 `cp: …/cand-kit/…: No such
+  file or directory` rc 1；修复后两模式 rc 0，cand-kit/ 下两脚本落地）。
+- `kit-staged-guard-executed`（P2）：临时树按 strip-2 布局摆假 cand/（`spark_ds41/tilelang/moe.py` +
+  `spark_ds41/__init__.py`），CAND_DIR 从 brief 原文 grep 出的 export 行 exec 注入，docker 桩上跑守卫循环；
+  断言不 ABORT 且 `__init__.py` 在场。变异 `kit-brief-cand-dir-back-to-pkg-root`（3 处 export 同改，run_mutation
+  机制扩了第三元 occurrence-count）→ 恰咬本钉（守卫 ABORT rc 3）。
+- `kit-strip-components-consistent`（P3）：brief 全文 `--strip-components=` 数字恰一个值。变异
+  `kit-strip-components-drift`（说明段 2→1）→ 恰咬本钉。
+- 顺带修：`kit-cand-dir-comment-only` 变异方向反转（`:?` 文案漂回包根即咬）；run_mutation 支持三元变异
+  （old, new, count）——brief 三处相同 export 行同改。
+
+## r5.1.2 验收（本机原文）
+
+- `kit_check.py` 基线：`-- baseline: 31 PASS, 0 FAIL --`、`-- total: 0 problems --`（36 颗内建变异全
+  MUTATION PASS）。
+- `brief_check.py`：`brief check: every check passed`（smoke 模拟的 CAND_DIR 布局同步改为 cand/）。
+- launcher 直测：INNER 两模式 rc 0、`cand-kit/` 下两脚本；守卫循环在 strip-2 布局 + brief 的 export 行下不 ABORT。
+
+## r5.1.3 文件 sha256（r5.1 tip，覆盖 r5.2 表中变动的五项；其余与 r5.2 相同）
+
+```
+side_container.sh   83d09c8c4ad59eb25269866b61330943f2262df0c8a2a558e4aa69be520ecc97
+brief_check.py      d81ab5f97b06fd473da58c44491a6984190ae92cd4f60f4a9ab9764fdb0ae36d
+kit_check.py        7aa333b73a20a117ab1222fcfe2e1bf27bb22f34cbe4ee6516859ce9c8d765e0
+window-brief.md     49ee0925590fa1142aa367c99c61c46fd526dbb6dfc640a05a4c2e9b079a36ed
+README.md           e410be89588b03bf4e99161d5f498d4dce07fce42208c94e471216775fa76e2e
+ab_interleave.py    61b946d6946d64ac0ec4cde0c380c412c3d5511ce5f75e79edc0c62f5e826ba9（不变）
+selftest_scales.py  97506ad6a47ea3981a729376caad266c2f254060f57333246148f7fec84e5f6c（不变）
+shape_selfcheck.py  bc2b567d6978901367b2db20873bc6ce72d578da8bd5e925344fe1ef9b9d304b（不变）
+precheck.sh         ac03791350d6550440d133a9bb16d3fcd4c2551ea5b405dcc31f97ed32f01472（不变）
+```

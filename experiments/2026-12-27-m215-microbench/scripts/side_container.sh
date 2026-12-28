@@ -54,7 +54,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # pins that this script contains exactly one TILELANG_CACHE_DIR default-less
 # requirement and the driver reads the same env name at module top.
 TILELANG_CACHE_DIR="${TILELANG_CACHE_DIR:?export TILELANG_CACHE_DIR (one shared JIT cache for selftest and ab, e.g. \$OUT/tlcache)}"
-CAND_DIR="${CAND_DIR:?staging must build the candidate tree (window brief 3: git archive spark-ds41f-1221 packages/spark_ds41 | tar -x --strip-components=2 into the node run dir) then point CAND_DIR at rtm215e/cand/spark_ds41}"
+CAND_DIR="${CAND_DIR:?staging must build the candidate tree (window brief 3: git archive spark-ds41f-1221 packages/spark_ds41 | tar -x --strip-components=2 into the node run dir) then point CAND_DIR at rtm215e/cand}"
 
 mkdir -p "$OUT" "$OUT/probe-out" "$OUT/tlcache"
 for f in "$CAND_DIR/spark_ds41/tilelang/moe.py" "$HERE/ab_interleave.py" "$HERE/selftest_scales.py"; do
@@ -63,10 +63,10 @@ done
 
 if [ "$MODE" = selftest ]; then
   SCRIPT="selftest_scales.py"
-  INNER='mkdir -p /probe/out && cp /probe/kit/selftest_scales.py /probe/cand-kit/selftest_scales.py && exec /usr/bin/python3.12 /probe/cand-kit/selftest_scales.py --out /probe/out/selftest.json'
+  INNER='mkdir -p /probe/out /probe/cand-kit && cp /probe/kit/selftest_scales.py /probe/cand-kit/selftest_scales.py && exec /usr/bin/python3.12 /probe/cand-kit/selftest_scales.py --out /probe/out/selftest.json'
 else
   SCRIPT="ab_interleave.py"
-  INNER='mkdir -p /probe/out && cp /probe/kit/ab_interleave.py /probe/cand-kit/ab_interleave.py && exec /usr/bin/python3.12 /probe/cand-kit/ab_interleave.py --pairs '"$PAIRS"' --out /probe/out'"${SKIP_GATE:+ --skip-gate}"
+  INNER='mkdir -p /probe/out /probe/cand-kit && cp /probe/kit/ab_interleave.py /probe/cand-kit/ab_interleave.py && exec /usr/bin/python3.12 /probe/cand-kit/ab_interleave.py --pairs '"$PAIRS"' --out /probe/out'"${SKIP_GATE:+ --skip-gate}"
 fi
 
 # /probe/kit carries the script read-only (bind, not cp); /probe/cand-kit is a
