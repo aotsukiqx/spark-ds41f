@@ -33,7 +33,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 RECEIPTS = REPO.parent / "_receipts"
 BRIEF = HERE / "window-brief.md"
-TIP = "13431dd83aa88b9f902335a547c0565cfab70331"
+TIP = "e6f060faf565cf8640a88466da0ab2063c9f8935"  # the kit commit; the brief pins it as WINDOW_SHA
 PROD_SHA = "5fce41e4bf66caf445c7f8df6b9cca1741c7f53a"
 RCP = RECEIPTS / "1229b-600kc19-rel"
 A2 = RECEIPTS / "1227b-600k-c19"
@@ -65,7 +65,7 @@ def sh_blocks(text: str) -> list[str]:
 def p_dispatch_constants(text: str) -> None:
     t = text
     for name, want in [
-        ("WINDOW_SHA=", "13431dd83aa88b9f902335a547c0565cfab70331"),
+        ("WINDOW_SHA=", "e6f060faf565cf8640a88466da0ab2063c9f8935"),
         ("RCP=", "_receipts/1229b-600kc19-rel"),
         ("IMAGE=", "spark-ds41f:1214-copy31"),
         ("IMAGE_ID=", IMAGE_ID),

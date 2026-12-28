@@ -51,7 +51,7 @@ rc≠0 时要求日志有 `sonar suite` 汇总 + `suite_sha256 4dd968266ceb` + `
 
 ```sh
 RCP="${RCP:-/Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1229b-600kc19-rel}"  # Mac 侧回执根
-WINDOW_SHA="${WINDOW_SHA:-13431dd83aa88b9f902335a547c0565cfab70331}"   # aotsukiqx/600k-c19-prep tip（本轮）
+WINDOW_SHA="${WINDOW_SHA:-e6f060faf565cf8640a88466da0ab2063c9f8935}"   # kit 提交本身（experiments/2026-12-30-600k-c19-release 入树的那个提交）；分支 tip 可以前移，§1.4 只断言祖先
 WINDOW_HARD_MIN="${WINDOW_HARD_MIN:-360}"    # 硬线分钟（5 h + 1 h 余量）
 HOLD_END="${HOLD_END:-keep}"                 # 恢复后 hold 保留（协调员四节点核后撤）
 KERNEL="${KERNEL:-1027}"                     # 今日节点内核代（uname -r 实读核对，记入回执）
@@ -170,7 +170,7 @@ EOF
 pack_window_commit() {
   git fetch fork +aotsukiqx/600k-c19-prep:refs/k174/head </dev/null || { echo "fetch failed"; return 1; }
   tip=$(git rev-parse refs/k174/head)
-  [ "$tip" = "$WINDOW_SHA" ] || { git update-ref -d refs/k174/head; echo "relay tip is $tip, not WINDOW_SHA"; return 1; }
+  git merge-base --is-ancestor "$WINDOW_SHA" "$tip" || { git update-ref -d refs/k174/head; echo "WINDOW_SHA $WINDOW_SHA is not an ancestor of the branch tip $tip"; return 1; }
   git merge-base --is-ancestor 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a refs/k174/head || { git update-ref -d refs/k174/head; echo "the relay tip does not descend from 5fce41e4bf66"; return 1; }
   git bundle create /tmp/k174.bundle 5fce41e4bf66caf445c7f8df6b9cca1741c7f53a..refs/k174/head || { git update-ref -d refs/k174/head; return 1; }
   git update-ref -d refs/k174/head

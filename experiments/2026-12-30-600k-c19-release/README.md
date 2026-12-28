@@ -6,7 +6,7 @@
 
 | 值 | 值 |
 | --- | --- |
-| `WINDOW_SHA` | `13431dd83aa88b9f902335a547c0565cfab70331`（`aotsukiqx/600k-c19-prep` tip） |
+| `WINDOW_SHA` | `e6f060faf565cf8640a88466da0ab2063c9f8935`（kit 提交本身；分支 tip 可前移，§1.4 断言祖先，节点检出 `$WINDOW_SHA`） |
 | `RCP` | `_receipts/1229b-600kc19-rel`（Mac 侧，项目 `_receipts/` 下） |
 | `IMAGE` / `IMAGE_ID` | `spark-ds41f:1214-copy31` / `sha256:b159c80f8a3a8a1d76bebbca61dea7b34ecc619b02fc575e9d88dc666198bcd1` |
 | `NODE_RT` | `~/rt600kc19`（节点侧） |
