@@ -893,6 +893,29 @@ def check(skip_exec: frozenset[str] = frozenset(),
         p5.append("the brief still names the retired label key spark.tilelang-tree")
     pin("kit-probe-image-gate-values", not p5, "; ".join(p5[:2]))
 
+    # ---- r5.3 P6: the kit's OWN scripts are not in the node checkout either
+    # (the head checkout is the production PROD_SHA 5fce41e4; the kit lives only
+    # on the fork branch from 2ac1de08) -- r5/r5.1's
+    # `cp ~/nvmodels/spark-ds41f/$E/scripts/$f` was four cannot-stat failures
+    # under set -e. The brief's sh blocks must not read the node checkout's
+    # kit paths; the scripts cross from the Mac by scp (3.1), and the node
+    # compares against the Mac-side H_* values carried on the opener.
+    p6: list[str] = []
+    for body in re.findall(r"```sh\n(.*?)```", brief_text, re.S):
+        for line in body.splitlines():
+            s = line.strip()
+            if s.startswith("#"):
+                continue
+            if "nvmodels/spark-ds41f/$E" in s:
+                p6.append(f"sh block reads the node checkout's kit path: {s[:80]!r}")
+    m_fwd = re.search(r"H_AB=\$H_AB H_ST=\$H_ST H_SC=\$H_SC H_PC=\$H_PC", brief_text)
+    if m_fwd is None:
+        p6.append("the opener carries no H_AB/H_ST/H_SC/H_PC forwarding (the node "
+                  "compares against nothing)")
+    if "sparkeb1a:rtm215e/kit/" not in brief_text:
+        p6.append("the kit scp does not land in rtm215e/kit/")
+    pin("kit-scripts-scp-from-mac", not p6, "; ".join(p6[:3]))
+
     # ---- r5 kit-dual-plan-geo: the two plan constructions share one GEO and
     # differ ONLY in narrow_codes (the causal-isolation ruling). ast over the
     # driver: both MoeExpertsV41Plan calls read the same **GEO / **kw sources,
@@ -1880,6 +1903,9 @@ BITES = {
     "kit-strip-components-drift": "kit-strip-components-consistent",
     # the r5.2 rollback: the archive back on the node
     "kit-cand-tar-back-to-node-side": "kit-cand-tar-mac-side",
+    # the r5.3 rollback: the four scripts back from the node checkout (the
+    # cannot-stat defect, rebuilt ahead of the sha gates exactly where r5 had it)
+    "kit-kit-scripts-back-from-node-checkout": "kit-scripts-scp-from-mac",
 }
 
 # extra mutation entries that only exist to bite the r5 pins (defined after
@@ -1933,9 +1959,20 @@ MUTATIONS_R5 = {
     # block, exactly where the r5 staging had it)
     "kit-cand-tar-back-to-node-side": (
         (
-            "date -u +%FT%TZ\nmkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand",
+            "date -u +%FT%TZ\nGOT=$(sha256sum ~/rtm215e/cand-1221.tar | cut -c1-64)",
             "date -u +%FT%TZ\ngit archive spark-ds41f-1221 packages/spark_ds41 > /dev/null\n"
-            "mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand",
+            "GOT=$(sha256sum ~/rtm215e/cand-1221.tar | cut -c1-64)",
+        ),
+    ),
+    # r5.3 defect's rollback: the four scripts back from the node checkout --
+    # the r5 `cp ~/nvmodels/spark-ds41f/$E/...` loop rebuilt ahead of the sha
+    # gates exactly where it stood (four cannot-stat failures under set -e)
+    "kit-kit-scripts-back-from-node-checkout": (
+        (
+            "kit_sha() { sha256sum ~/rtm215e/kit/$1 | cut -c1-64; }",
+            "for f in ab_interleave.py selftest_scales.py side_container.sh precheck.sh; do\n"
+            "  cp ~/nvmodels/spark-ds41f/$E/scripts/$f ~/rtm215e/kit/$f\ndone\n"
+            "kit_sha() { sha256sum ~/rtm215e/kit/$1 | cut -c1-64; }",
         ),
     ),
 }
@@ -1950,7 +1987,8 @@ DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-o
                     "kit-synth-guard-deleted", "kit-dual-plan-kw-same")
 # mutations whose target file is the window brief (the pins they bite read it)
 BRIEF_MUTATIONS = ("kit-brief-cand-dir-back-to-pkg-root", "kit-strip-components-drift",
-                   "kit-cand-tar-back-to-node-side")
+                   "kit-cand-tar-back-to-node-side",
+                   "kit-kit-scripts-back-from-node-checkout")
 # every executed pin, for the skip sets below; a mutation's own target is
 # never skipped (driver-mutation copies are hosted at the real path, so the
 # exec pin they must bite would otherwise measure nothing)

@@ -772,3 +772,58 @@ side_container.sh 83d09c8c…（不变）  ab_interleave/selftest/shape_selfchec
 per-M 候选内核档清单；真 docker 29 的 argv 行为；dtype 契约 run 期编译（R1 冒烟档）；timing 本体；R4
 narrow_codes=False prepare 真跑；停产顺序、空 GPU 断言、hold/watchdog、恢复与四节点验证；**节点检出的 tag/依赖
 存在性（本项的教训：开窗前现场亲核，离线检查器看不见节点状态）**。
+
+# RESULTS 追加 — item 160 m215 kit r5.3（第四个必死点：kit 文件不在节点检出里；四脚本走 Mac scp，2026-12-28）
+
+协调员核出：r5.1/r5.2 brief §3.1 的四脚本从**节点检出**复制
+（`cp ~/nvmodels/spark-ds41f/$E/scripts/$f …`），但节点检出是生产 PROD_SHA `5fce41e4`，
+`git ls-tree 5fce41e4 experiments/2026-12-27-m215-microbench/scripts/` 为**空**——kit 只在 fork 分支
+`aotsukiqx/600k-c19-prep`（从 `2ac1de08` 起）。四次 cp 全 `cannot stat`，`set -e` 下 staging 即死；且双端 sha
+比对的是两个不存在的路径。3.1 标题写了「scp 传 tar 与四脚本」，scp 行只传了 tar——与「节点无 tag」同款
+（节点侧依赖没在 Mac 上核过存在；这次连 kit 自己的文件也算）。
+
+## r5.3.1 改动
+
+- §3.1 重写：`ssh mkdir -p ~/rtm215e/…` → `scp` tar → **`scp $E/scripts/{ab_interleave,selftest_scales,
+  side_container,precheck}.* sparkeb1a:rtm215e/kit/`（Mac 的 `$E/scripts/` 为源）** → 节点侧块删掉 `cd
+  ~/nvmodels/spark-ds41f` 与两个 cp/比对循环，改为 `kit_sha()` 四门：节点副本 vs opener 转发的
+  `H_AB/H_ST/H_SC/H_PC`（3.0 本机算好、经 `H_AB=$H_AB …` 转发，形式同 `H_CAND=$H_CAND`）；四门各带 ABORT rc 3
+  与 sha 行。brief 任何 sh 块 `~/nvmodels/spark-ds41f/$E` 0 命中（shasum 本机复核）。
+- §3.0 增补四脚本 H_* 的计算与回执行（与 RESULTS 表逐字对得上）。
+- §13 只能节点验补句：**kit 自己的文件也不在节点检出里**（节点检出是生产 PROD_SHA，kit 只在 fork 分支）。
+- §14 回执单注明 3-relay-local 含四脚本 H_*。
+- kit_check 新钉 `kit-scripts-scp-from-mac`（P6，sh 块可执行行：`nvmodels/spark-ds41f/$E` 0 命中 + opener
+  H_* 转发在场 + kit scp 落 `rtm215e/kit/`）；内建变异 `kit-kit-scripts-back-from-node-checkout`（r5 的 cp
+  循环原样加回 `kit_sha()` 前）→ 恰咬本钉。BRIEF_MUTATIONS 注册第四个成员。
+
+## r5.3.2 §3 全块 Mac 原字节真跑（3.0 逐字 + 3.1 scp 走 argv 记账桩、节点侧 `bash -s` 块真跑）
+
+```
+3.0 rc 0: H_CAND=c6ad5cf09f3957877f44ea877a00aaf882848922486e6bf0c9f1a9d4d1c9d12f entries=414
+          H_AB=61b946d6946d64ac0ec4cde0c380c412c3d5511ce5f75e79edc0c62f5e826ba9
+          H_ST=97506ad6a47ea3981a729376caad266c2f254060f57333246148f7fec84e5f6c
+          H_SC=83d09c8c4ad59eb25269866b61330943f2262df0c8a2a558e4aa69be520ecc97
+          H_PC=ac03791350d6550440d133a9bb16d3fcd4c2551ea5b405dcc31f97ed32f01472
+3.1 rc 0: cand tar sha256=…(want 同值) → staged 371 files; moe.py sha256=b446d0c7…
+          kit 四门全过，四行 sha 与 H_* 逐字同 → staged ~/rtm215e/cand + ~/rtm215e/kit
+对外命令：恰 1 次 ssh mkdir + 2 次 scp（tar、四脚本），脚本源是 Mac 的 $E/scripts/（scp argv 记账原文）
+落盘：临时 HOME 的 rtm215e/kit/ 四文件 sha 与 Mac 值逐一相等；cand/spark_ds41/tilelang/moe.py 在场
+```
+
+## r5.3.3 验收（本机原文）
+
+- `kit_check.py` 基线：`-- baseline: 34 PASS, 0 FAIL --`、`-- total: 0 problems --`（38 颗内建变异全
+  MUTATION PASS，含 `kit-kit-scripts-back-from-node-checkout` → `kit-scripts-scp-from-mac`）；桩 0 行；
+  真 `_receipts/` 未碰。
+- `brief_check.py`：`brief check: every check passed`；`shape_selfcheck.py` rc 0；`bash -n` 全部 sh、
+  `py_compile` 全部 py。
+
+## r5.3.4 文件 sha256（r5.3 tip；其余文件与 r5.2.4 表同）
+
+```
+kit_check.py    c9d3b168d230ff65fdfd4f4ce31d4f0d02659b8da0dd635786ff641fd3849ddb
+window-brief.md 8e6061eab3b8ba09ad09df2a68bc777a25d8b9ae04ad8a6bcb23740771dfee4d
+README.md       db24c3eeb200f6f79aaddd169e02dc070f26f2e73fadac3d3e3423489349f2c2
+```
+
+（本节值在追加后一次算定；不变的文件仍以 r5.1.3/r5.2.4 表为准。）

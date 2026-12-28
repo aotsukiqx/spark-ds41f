@@ -219,24 +219,38 @@ fail-closed 检查会拒绝它——不要用）。
 记 sha，与四脚本同一条 scp 路径上去。H_CAND 在本机算好写进回执，节点侧只做比对。）
 
 ```sh
+E=experiments/2026-12-27-m215-microbench
 git -C /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/aprime2-600k-c19 archive spark-ds41f-1221 packages/spark_ds41 > $RCP/cand-1221.tar </dev/null || { echo "ABORT: git archive failed (the Mac checkout lacks tag spark-ds41f-1221?)"; exit 1; }
 H_CAND=$(shasum -a 256 $RCP/cand-1221.tar | cut -c1-64)
 N_ENTRIES=$(tar -t < $RCP/cand-1221.tar | wc -l | tr -d ' ')
-echo "H_CAND=$H_CAND entries=$N_ENTRIES" | tee $RCP/3-relay-local.txt
+H_AB=$(shasum -a 256 $E/scripts/ab_interleave.py | cut -c1-64)
+H_ST=$(shasum -a 256 $E/scripts/selftest_scales.py | cut -c1-64)
+H_SC=$(shasum -a 256 $E/scripts/side_container.sh | cut -c1-64)
+H_PC=$(shasum -a 256 $E/scripts/precheck.sh | cut -c1-64)
+echo "H_CAND=$H_CAND entries=$N_ENTRIES H_AB=$H_AB H_ST=$H_ST H_SC=$H_SC H_PC=$H_PC" | tee $RCP/3-relay-local.txt
 [ "$N_ENTRIES" -ge 400 ] || { echo "ABORT: the cand tar carries only $N_ENTRIES entries, want >= 400"; exit 1; }
 ```
 
-期望：`H_CAND=<64 位> entries=414`（条目数以本机实测为准，≥400 即可）。失败：停，问协调员——不开窗。
+期望：`H_CAND=<64 位> entries=414`（条目数以本机实测为准，≥400 即可）+ 四个 kit 脚本的 H_* 行（与本机
+RESULTS 表一致）。失败：停，问协调员——不开窗。
 
-### 3.1 头节点：传 tar 与四脚本、解包、两端 sha 比对
+### 3.1 头节点：传 tar 与四脚本（都从 Mac scp）、解包、两端 sha 比对
+
+（r5.3：四脚本也走 Mac 侧 scp——**kit 自己的文件不在节点检出里**：节点检出是生产 PROD_SHA `5fce41e4`，
+`git ls-tree 5fce41e4 experiments/2026-12-27-m215-microbench/scripts/` 是空的，kit 只在 fork 分支
+`aotsukiqx/600k-c19-prep`（从 `2ac1de08` 起）。r5/r5.1 的 `cp ~/nvmodels/spark-ds41f/$E/scripts/$f` 四次全是
+`cannot stat`，`set -e` 下 staging 即死；双端 sha 也在比两个不存在的路径。修法与 tar 同一条路：Mac 的
+`$E/scripts/` 为源，先 `ssh mkdir -p ~/rtm215e/kit` 再 scp 直达 `kit/`，sha 比对用 Mac 侧算好的 H_AB/H_ST/
+H_SC/H_PC（经 opener 转发，形式同 `H_CAND=$H_CAND`），节点不再读 `~/nvmodels/spark-ds41f/$E/`——brief 的
+任何 sh 块都不再出现该子串。）
 
 ```sh
+ssh sparkeb1a 'mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand' </dev/null || { echo "ABORT: mkdir on the head failed"; exit 1; }
 scp -q $RCP/cand-1221.tar sparkeb1a:rtm215e/cand-1221.tar </dev/null || { echo "ABORT: scp of the cand tar failed"; exit 1; }
-ssh sparkeb1a "E=$E H_CAND=$H_CAND bash -s" <<'EOF' | tee $RCP/3-stage.txt
+scp -q $E/scripts/ab_interleave.py $E/scripts/selftest_scales.py $E/scripts/side_container.sh $E/scripts/precheck.sh sparkeb1a:rtm215e/kit/ </dev/null || { echo "ABORT: scp of the kit scripts failed"; exit 1; }
+ssh sparkeb1a "E=$E H_CAND=$H_CAND H_AB=$H_AB H_ST=$H_ST H_SC=$H_SC H_PC=$H_PC bash -s" <<'EOF' | tee $RCP/3-stage.txt
 set -e
-cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand
 GOT=$(sha256sum ~/rtm215e/cand-1221.tar | cut -c1-64)
 echo "cand tar sha256=$GOT (want $H_CAND)"
 [ "$GOT" = "$H_CAND" ] || { echo "ABORT: the cand tar differs from the Mac value ($GOT vs $H_CAND)"; exit 3; }
@@ -245,22 +259,23 @@ mkdir -p ~/rtm215e/cand
 tar -x --strip-components=2 -C ~/rtm215e/cand -f ~/rtm215e/cand-1221.tar
 test -f ~/rtm215e/cand/spark_ds41/tilelang/moe.py || { echo "ABORT: staged tree has no spark_ds41/tilelang/moe.py"; exit 3; }
 echo "staged $(find ~/rtm215e/cand -type f | wc -l | tr -d ' ') files; moe.py sha256=$(sha256sum ~/rtm215e/cand/spark_ds41/tilelang/moe.py | cut -c1-64)"
-for f in ab_interleave.py selftest_scales.py side_container.sh precheck.sh; do
-  cp ~/nvmodels/spark-ds41f/$E/scripts/$f ~/rtm215e/kit/$f
-done
-for f in ab_interleave.py selftest_scales.py side_container.sh precheck.sh; do
-  a=$(sha256sum ~/nvmodels/spark-ds41f/$E/scripts/$f | cut -c1-64)
-  b=$(sha256sum ~/rtm215e/kit/$f | cut -c1-64)
-  [ "$a" = "$b" ] || { echo "ABORT: kit copy of $f differs ($a vs $b)"; exit 3; }
-  echo "kit $f sha256=$a"
-done
+kit_sha() { sha256sum ~/rtm215e/kit/$1 | cut -c1-64; }
+[ "$(kit_sha ab_interleave.py)" = "$H_AB" ] || { echo "ABORT: kit ab_interleave.py differs from the Mac value ($(kit_sha ab_interleave.py) vs $H_AB)"; exit 3; }
+[ "$(kit_sha selftest_scales.py)" = "$H_ST" ] || { echo "ABORT: kit selftest_scales.py differs from the Mac value ($(kit_sha selftest_scales.py) vs $H_ST)"; exit 3; }
+[ "$(kit_sha side_container.sh)" = "$H_SC" ] || { echo "ABORT: kit side_container.sh differs from the Mac value ($(kit_sha side_container.sh) vs $H_SC)"; exit 3; }
+[ "$(kit_sha precheck.sh)" = "$H_PC" ] || { echo "ABORT: kit precheck.sh differs from the Mac value ($(kit_sha precheck.sh) vs $H_PC)"; exit 3; }
+echo "kit ab_interleave.py sha256=$(kit_sha ab_interleave.py)"
+echo "kit selftest_scales.py sha256=$(kit_sha selftest_scales.py)"
+echo "kit side_container.sh sha256=$(kit_sha side_container.sh)"
+echo "kit precheck.sh sha256=$(kit_sha precheck.sh)"
 echo "staged ~/rtm215e/cand + ~/rtm215e/kit"
 EOF
 ```
 
-期望：`cand tar sha256=…` 与 3.0 的 `H_CAND` 一致（**verify 在 extract 之前**）、`staged N files`、moe.py 一行 sha、四个 kit 文件的 sha 各一行
-（与本机 `$RCP` 记录的 HASHED 一致）、`staged ~/rtm215e/cand + ~/rtm215e/kit`。rc 3：staging 不完整或 tar 比对
-不符——停，问协调员（生产已停则保持停产）。**brief 任何位置不再依赖节点检出的 `spark-ds41f-1221` tag。**
+期望：`cand tar sha256=…` 与 3.0 的 `H_CAND` 一致（**verify 在 extract 之前**）、`staged N files`、moe.py 一行
+sha、四个 kit 文件各一 `ABORT` 门过 + sha 行（与 3.0 回执里的 H_AB/H_ST/H_SC/H_PC 一致）、
+`staged ~/rtm215e/cand + ~/rtm215e/kit`。rc 3：staging 不完整或任一 sha 比对不符——停，问协调员（生产已停则
+保持停产）。**brief 的任何 sh 块不再依赖节点检出的 tag，也不再读 `~/nvmodels/spark-ds41f/$E/`。**
 
 ## 4.（保留：本窗口没有构建步）
 
@@ -509,10 +524,12 @@ EOF
 - timing 本体：每档配对差、JIT 首调、L2/SM 真实读数。
 - R4：narrow_codes=False 的 prepare 期真跑（编码器路径，selftest 的 baseline 档）。
 - 停产窗口顺序、空 GPU 断言、hold/watchdog、恢复与四节点验证。
+- **节点检出的 tag/依赖存在性**（r5.2 的教训：开窗前现场亲核，离线检查器看不见节点状态）——**kit 自己的
+  文件也不在节点检出里**（r5.3 的教训：节点检出是生产 PROD_SHA，kit 只在 fork 分支；四脚本走 Mac 侧 scp）。
 
 ## 14. 回执落盘与带回证据
 
-- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-precheck`、`2-hold`、`2-stop`、`3-relay-local`、`3-stage`、`5-selftest`、
+- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-precheck`、`2-hold`、`2-stop`、`3-relay-local`（含四脚本 H_*）、`3-stage`、`5-selftest`、
   `6-0-smoke`、`6-1-full`、`9-restore`、`9-verify`、`10-hold`；`head/`（取回的回执）。
 - 头节点 `~/rtm215e/`：`cand/`（staged 候选包）、`kit/`（驱动 + selftest + side_container + precheck）、
   `out/probe-out/`（`00-mem.json`、`01-import.json`、`02-plans.json`、`03-cand-facts.json`、

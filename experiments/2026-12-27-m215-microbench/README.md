@@ -107,6 +107,7 @@ r5 的钉（变更后全表）：
 | `kit-staged-guard-executed`（r5.1 P2） | **执行型**：临时树按 brief L222 tar 形态摆假 cand/（含 `spark_ds41/tilelang/moe.py` + `spark_ds41/__init__.py`），用 brief 原文 grep 出的 export CAND_DIR 行 exec 后跑 side_container.sh 守卫循环（docker 桩），断言不 ABORT 且 `$CAND_DIR/spark_ds41/__init__.py` 在场。内建变异 = export 改回 `cand/spark_ds41`（3 处同改）→ 恰咬本钉（缺陷 2 回滚） |
 | `kit-strip-components-consistent`（r5.1 P3） | 文本钉两处同读：brief 里 `--strip-components=` 的数字在说明段与命令一致（恰一个值）。内建变异 = 说明段 2→1 → 恰咬本钉 |
 | `kit-cand-tar-mac-side`（r5.2 P4） | **执行内容钉**（sh 块可执行行）：brief 不含节点侧 `git archive spark-ds41f-1221`（头节点检出 PROD_SHA 5fce41e4 无此 tag，协调员 `git tag -l` = 0）；Mac 侧 H_CAND sha 行、节点侧 compare→extract→moe.py 门次序在场。内建变异 = archive 行搬回节点侧 ssh 块 → 恰咬本钉 |
+| `kit-scripts-scp-from-mac`（r5.3 P6） | **执行内容钉**（sh 块可执行行）：brief 不读节点检出里的 kit 路径（`nvmodels/spark-ds41f/$E` 0 命中——kit 只在 fork 分支，节点检出是生产 PROD_SHA）；opener 携带 H_AB/H_ST/H_SC/H_PC 转发；kit scp 落 `rtm215e/kit/`。内建变异 = r5 的 `cp ~/nvmodels/spark-ds41f/$E/...` 循环加回去 → 恰咬本钉 |
 | `kit-probe-image-gate-values`（r5.2 P5） | brief 携带协调员现场读定的镜像 id `sha256:24bf64b3…323` 全 64 位、两个 tilelang 标签键名（`local.spark-ds41f.tilelang.tree` / `.patch-head`）与值；退役键名 `spark.tilelang-tree` 0 命中。内建变异暂无（值来自现场 inspect，非可回滚缺陷） |
 
 每颗钉至少一条内建变异（MUTATIONS，各恰咬本钉）；`python3 scripts/kit_check.py` 无参 = 基线 + 全部内建变异；
