@@ -1,0 +1,20 @@
+{
+  "notes": "Item 174 suite arm (600k x 19): the production shape tp4-switched-eb1a with VLLM_SERVER_DEV_MODE=1 for the release-eb1a engine grid (production does not carry it; the 12-16 reference was measured from a dev arm too), and the sizing written directly as serve_options — A-prime proved a set.sizing overlay is consumed before the overlay merge and is a no-op. The six flags are byte-identical to the capacity arm tp4-switched-600k-c19-prod.json; only dev mode differs.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  },
+  "serve_options": {
+    "--max-model-len": "600000",
+    "--max-num-seqs": "19",
+    "--kv-cache-memory-bytes": "11274289152",
+    "--max-cudagraph-capture-size": "114",
+    "--compilation-config": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96,104,112,114]}",
+    "--long-prefill-token-threshold": "16270"
+  }
+}
