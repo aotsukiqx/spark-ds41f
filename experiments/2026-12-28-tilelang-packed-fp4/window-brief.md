@@ -640,7 +640,7 @@ nohup setsid bash -c 'docker run --rm --name pfp4-probe --entrypoint bash --gpus
   -v ~/rtpfp428/probe.c3:/probe \
   -e TILELANG_CACHE_DIR=/probe/tlcache \
   spark-ds41f:tilelang-pfp4-A-1 \
-  bash -c "cd /probe && /usr/bin/python3.12 /probe/cand/scripts/compile_1bit.py --package /probe/cand --out /probe/out/compile-1bit.json; echo \"probe rc=\$?\" > /probe/out/compile-1bit-rc.txt" \
+  -c "cd /probe && /usr/bin/python3.12 /probe/cand/scripts/compile_1bit.py --package /probe/cand --out /probe/out/compile-1bit.json; echo \"probe rc=\$?\" > /probe/out/compile-1bit-rc.txt" \
   > ~/rtpfp428/probe.c3/out/compile-1bit-run.log 2>&1 < /dev/null' >/dev/null 2>&1 </dev/null &
 sleep 3; echo "launched $(date -u +%FT%TZ)"
 EOF

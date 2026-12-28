@@ -152,3 +152,7 @@ bin/spark --cluster-config experiments/2026-12-28-tilelang-packed-fp4/tp4-switch
 python3 experiments/2026-12-28-tilelang-packed-fp4/scripts/brief_check.py
 # 派工：分支 tip 的完整 SHA + PFP4_PLAN=A|B + WINDOW_HARD_MIN（默认 170）
 ```
+
+## 更正（2026-12-28，1228e 窗口）
+
+1228d 窗口报告把 6.0 探针「cannot execute binary file」失败归因为「omp heredoc→ssh 传输绞坏引号」（D2）——该归因是**错的**。真因是 docker 的 argv 形态：`--entrypoint bash` 之下，CMD 首词 `bash` 会被 entrypoint PATH 解析成 `/usr/bin/bash` 并**当作脚本文件执行**（ELF 不是脚本 → `/usr/bin/bash: /usr/bin/bash: cannot execute binary file` rc 126）。证据：1228e m215 窗口（`_receipts/1228e-m215-ab/0-deviation-4-entrypoint-bash.txt`）在同一镜像上逐层 bisect——`-c`-only CMD rc 0；CMD 首词 `bash` rc 126；逐 flag 矩阵（-w/-e/-v 各自单独）全 rc 126，`bash` 一词是唯一触发变量；镜像内 `/usr/bin/bash -c` 本身执行正常。现行 6.0 launch 已改为镜像 tag 后直接 `-c "…"`（CMD 首词 `-c`，引号串一字未动），brief_check 新增执行型钉：launch 行按原字节展开到 docker 桩，断言记录 argv 里 tag 之后首元素恰 `-c` 且无任何等于 `bash` 的元素；变异（`-c` 改回 `bash -c`）恰咬该钉。

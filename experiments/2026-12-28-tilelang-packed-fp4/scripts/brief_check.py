@@ -49,6 +49,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -485,6 +486,68 @@ def scripts_on_real_lines():
     check(ep_at != -1 and ep_at < image_at,
           "6.0 launch passes --entrypoint bash before the image tag (vLLM ENTRYPOINT guard, 1228d D1)")
     check("docker exec spark-ds41f" not in six0, "6.0 never execs into the candidate container spark-ds41f")
+    # pin B (1228e DEVIATION-4, real docker 29.6.2): with --entrypoint bash, the CMD
+    # after the image tag must START WITH -c. A CMD first word `bash` is PATH-resolved
+    # by the entrypoint and executed AS A SCRIPT FILE -> "/usr/bin/bash: cannot execute
+    # binary file" rc 126 (the 1228d D2 attribution blamed omp's heredoc transport; the
+    # real cause was this argv form). Behaviour, not spelling: the launch line is
+    # expanded to the docker stub and the recorded ARGV is judged.
+    # the whole LINE that launches the container (launch_at sits mid-line: the
+    # launch text starts after "docker run --rm --name pfp4-probe"), collected
+    # by LINE INDEX so the backslash continuations stay intact
+    block_lines = six0.splitlines()
+    start_i = next(i for i, l in enumerate(block_lines)
+                   if "docker run --rm --name pfp4-probe" in l)
+    launcher_lines = block_lines[start_i:start_i + 10]
+    launcher_lines = [l for l in launcher_lines]
+    launcher = "\n".join(launcher_lines)
+    stub_bin = Path(tempfile.mkdtemp(prefix="pfp428-cmdword-"))
+    docker_log = stub_bin / "docker-argv.log"
+    docker = stub_bin / "docker"
+    docker.write_text('#!/bin/sh\nprintf \'%s\\0\' "$@" >> ' + str(docker_log) + "\nexit 0\n")
+    docker.chmod(docker.stat().st_mode | stat.S_IEXEC)
+    # nohup+setsid do not exist on macOS and carry no argv meaning -- the
+    # check runs the quoted command foreground (the docker stub is instant)
+    expanded = launcher.replace("nohup setsid bash -c ", "bash -c ", 1)
+    expanded = expanded.replace("~", str(Path.home()))
+    # the launcher's redirects need their target dirs to exist
+    expanded.replace("~", str(Path.home()))
+    for target in ("~/rtpfp428/probe.c3/out", "~/rtpfp428/probe.c3"):
+        (Path.home() / target[2:]).mkdir(parents=True, exist_ok=True)
+    run_env = dict(os.environ, PATH=f"{stub_bin}:{os.environ.get('PATH', '')}",
+                   HOME=os.environ.get("HOME", str(stub_bin)))
+    subprocess.run(["bash", "-c", expanded], capture_output=True, text=True,
+                   env=run_env, stdin=subprocess.DEVNULL,
+                   cwd=str(REPO), timeout=60)
+    # the launcher backgrounds itself (nohup setsid ... &): bounded wait for
+    # the stub's argv, never a poll loop beyond this one
+    for _ in range(50):
+        if docker_log.exists() and docker_log.read_bytes():
+            break
+        time.sleep(0.1)
+    argv = [a for a in docker_log.read_text().split("\0") if a] if docker_log.exists() else []
+    notes = []
+    if not argv:
+        notes.append("the docker stub recorded no argv from the 6.0 launch line")
+    else:
+        try:
+            tag_at = argv.index("spark-ds41f:tilelang-pfp4-A-1")
+        except ValueError:
+            notes.append(f"the stub's argv lacks the image tag (argv head {argv[:6]!r})")
+        else:
+            after = argv[tag_at + 1:]
+            if not after:
+                notes.append("docker argv carries nothing after the image tag (no CMD)")
+            else:
+                if after[0] != "-c":
+                    notes.append(f"first CMD element after the image tag is {after[0]!r}, "
+                                 "want '-c' (1228e DEVIATION-4)")
+                if any(a == "bash" for a in after):
+                    notes.append("a bare 'bash' element sits after the image tag "
+                                 "(the entrypoint executes it as a script file, rc 126)")
+    check(not notes, "6.0 launch CMD starts with -c after the image tag, no bare bash "
+          f"(stub argv {argv[:4]!r}{'...' if len(argv) > 4 else ''}): {'; '.join(notes[:2])}")
+    shutil.rmtree(stub_bin, ignore_errors=True)
     check("probe.c3" in six0, "6.0 stages and runs from probe.c3")
     # D3: the candidate package has no scripts/ — the probe must be copied in from the checkout
     # by staging and its bytes double-checked (checkout sha vs staged sha) before launch
