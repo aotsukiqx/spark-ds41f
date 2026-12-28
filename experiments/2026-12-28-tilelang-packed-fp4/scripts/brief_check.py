@@ -22,7 +22,11 @@
    GitHub): the pack succeeds for the window tip with the ten literal hashes, refuses a wrong tip, a tip
    outside 5fce41e4bf66, a missing kit file and an empty-input hash; relay_bundle sends once.
 7. The gate scripts on real-format lines: det_record.py on the 12-15 receipts (12 of 12) and on a copy with
-   one hash digit changed (rc 1); the compile probe receipt reader on ok and failed shapes.
+   one hash digit changed (rc 1); the compile probe receipt reader on ok and failed shapes. The compile
+   probe's scale construction is executed torch-free (probe_shape_selfcheck.py: it re-reads compile_1bit.py,
+   runs its scale lines on a minimal shape model, and binds the shapes to the candidate's ndim==3 contract
+   in scale_codes.py); a rollback to the 1228 window's broken unsqueeze/expand form must bite here, before
+   a window spends a boot on it.
 8. Facts: the candidate locks differ from the copy31 release's lock in exactly the tilelang block (A also
    moves the version string) plus source_manifest; generated_from_baseline equals the release's; the source
    manifests' series and fingerprints; the nine upstream patches' blob identities and the twelve shared
@@ -623,6 +627,12 @@ def main() -> int:
     py_err = subprocess.run([sys.executable, "-m", "py_compile", str(EXP / "scripts" / "compile_1bit.py"),
                              str(EXP / "scripts" / "det_record.py")], capture_output=True, text=True).stderr.strip()
     check(not py_err, f"scripts: py_compile" + (f": {py_err}" if py_err else ""))
+    sc = subprocess.run([sys.executable, str(EXP / "scripts" / "probe_shape_selfcheck.py")],
+                        capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=str(REPO))
+    check(sc.returncode == 0 and sc.stdout.strip().startswith("w13_scale") and not sc.stderr.strip(),
+          "probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the "
+          f"candidate's ndim==3 contract read from scale_codes.py) rc={sc.returncode} "
+          f"{sc.stdout.strip().splitlines()[:1]}{sc.stderr.strip().splitlines()[:1]}")
     simulate_boot()
     relay(text)
     scripts_on_real_lines()

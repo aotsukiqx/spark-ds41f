@@ -50,6 +50,10 @@ b_dtype in ('e4m3', 'e5m2', 'e2m1') … got b_dtype=float4_e2m1fn`（`gemm_mma_s
    与记录不同**：不等于不停机、不恢复，照常跑完并把输出写进回执，由大都督请业主定（这是**记录项不是门**，
    与 12-16 的方向相反，因为那个窗口镜像里 vLLM 不变；本窗口 TileLang 变了，确定性哈希由业主裁定）。
 
+探针 shape 自检在 Mac 侧检查器里执行（`scripts/probe_shape_selfcheck.py`：无 torch 的 shape 模型跑探针的 scale
+构造行，形状必须 3 维 [384,4608,160] / [384,5120,72]，契约行从候选 `scale_codes.py` 读出），`brief_check.py`
+要求它 rc 0。
+
 **吞吐/套件只记录不设线**：screen 套件（`config/suites/screen.json`：model、grid、c16、prefill 四步，约 18 分钟）
 在候选 dev 臂与同日生产 dev 对照臂各跑一次，`sonar_table.py` 或 step 级对照表打印出来由大都督看；**这条链上
 没有门**。编译探针与确定性才是门。
@@ -243,7 +247,7 @@ pack_window_commit() {
   case "$H_BOOT $H_GATE $H_PROBE $H_DET $H_STEP $H_LOCKA $H_LOCKB $H_ARMA $H_ARMB $H_CTRL" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a kit file is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
   [ "$H_BOOT" = "0300c54d7d44daa39aebddbd706404a324e724b17b8dbed3f0fe394f2123747e" ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
   [ "$H_GATE" = "ebb64aa517d2af58261d9bb8e34d3d06ef6cb8576418f31a2308a610e195992a" ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
-  [ "$H_PROBE" = "0167631b10339e2d10cb0fe2ae2648370005c5a468e9b7e8da21e2bf81e89b4c" ] || { echo "compile_1bit.py at WINDOW_SHA is not the script this brief checked (sha256 $H_PROBE)"; return 1; }
+  [ "$H_PROBE" = "41d1449318b2a69ae80804c009e0bb43ff1f4f9f7f0357b1024e04faf1a5ac9d" ] || { echo "compile_1bit.py at WINDOW_SHA is not the script this brief checked (sha256 $H_PROBE)"; return 1; }
   [ "$H_DET" = "cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5" ] || { echo "det_record.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DET)"; return 1; }
   [ "$H_STEP" = "8f300f45c10063e630fa041189e328821bccced3a36a8cee13bdb4c27f7e0329" ] || { echo "run-step.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_STEP)"; return 1; }
   [ "$H_LOCKA" = "89373c332a380e915b6c4ca15cdc8db3e4da2fe393a3eabfa4acdac47b1be8d8" ] || { echo "upstreams-A.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCKA)"; return 1; }

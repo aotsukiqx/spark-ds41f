@@ -97,7 +97,7 @@ blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退
 5. `det_record` 对 12-15 记录的 DIFF 行数（预期 12 行全 DIFF；只记录）。
 6. 确定性哈希是否与生产栈相同（预期不同；`det_compare` 两次启动互比才是硬门）。
 
-## 变异表（内建 10 条 + 退回 1 追加 7 条，共 17 条已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
+## 变异表（内建 10 条 + 退回 1 追加 7 条 + 探针修复 1 条，共 18 条已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
 
 | # | 变异 | 结果 |
 | --- | --- | --- |
@@ -118,6 +118,7 @@ blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退
 | M15 | 任务书 `IMAGE=` 模板 `-1`→`-9`（任务书侧单独改，argv[1] 副本；未变异副本对照 rc 0） | rc 1，`FAIL brief: the IMAGE line is the one plan-templated candidate tag`（另有 `image binding A/B` 两行伴咬） |
 | M16 | `boot-arm.sh` 收集行删 ` image {{.Config.Image}}` | rc 1，`FAIL boot-arm.sh: the one node collect line keeps the image field and the Engram grep (1 Engram line(s))` |
 | M17 | `boot-arm.sh` 收集行删 ` | grep 'Engram packed rows'` | rc 1，`FAIL boot-arm.sh: …(0 Engram line(s))` |
+| M18 | 探针 L69 unsqueeze 回滚（临时副本） | rc 1，`FAIL probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the candidate's ndim==3 contract read from scale_codes.py) rc=1 ['FAIL construct: RuntimeError: expand((1, 384, 4608, 160), size=[384, -1, -1]): the number of sizes provided (3) must be greater or equal to the number of dimensions in the tensor (4)']`（selfcheck 咬，1228 窗口原报错一字不差） |
 
 **留给协调员的变异（我未打，跑法同上：改文件 → 跑 `brief_check.py` → 应 FAIL → 还原）**：
 

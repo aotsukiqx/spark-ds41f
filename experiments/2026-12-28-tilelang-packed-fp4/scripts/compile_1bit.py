@@ -60,16 +60,18 @@ def main() -> int:
             raise RuntimeError("candidate plan did not arm the 1-bit decode family "
                                "(has_decode_1bit False): the window would measure the wrong path")
 
-        # r2's synthetic construction: fp4 bytes random, UE8M0 scales 2^(e-127), per-row span <= 16
+        # synthetic construction: fp4 bytes random, UE8M0 scales 2^(e-127), per-row span <= 16;
+        # scale tensors are exactly 3-D [E, rows, K/32] per the candidate contract (scale_codes.py
+        # raises "scale exponents must be [experts, rows, K / 32]" unless e.ndim == 3)
         torch.manual_seed(0)
         E, I, H = geo["num_experts"], geo["intermediate"], geo["hidden"]
         dev = torch.device("cuda")
         base = torch.randint(100, 124, (E, 2 * I, H // 32), dtype=torch.uint8, device=dev)
         spike = (torch.rand(base.shape, device=dev) < 0.12).to(torch.uint8) * 3
-        w13_scale = (base + spike).unsqueeze(0).expand(E, -1, -1).contiguous()
+        w13_scale = (base + spike).contiguous()
         base2 = torch.randint(100, 124, (E, H, I // 32), dtype=torch.uint8, device=dev)
         spike2 = (torch.rand(base2.shape, device=dev) < 0.12).to(torch.uint8) * 3
-        w2_scale = (base2 + spike2).unsqueeze(0).expand(E, -1, -1).contiguous()
+        w2_scale = (base2 + spike2).contiguous()
         w13_bytes = torch.randint(0, 256, (E, 2 * I, H // 2), dtype=torch.uint8, device=dev)
         w2_bytes = torch.randint(0, 256, (E, H, I // 2), dtype=torch.uint8, device=dev)
         t0 = time.time()

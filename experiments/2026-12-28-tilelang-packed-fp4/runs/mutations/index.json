@@ -91,5 +91,11 @@
   "rc": 1,
   "changed_lines": 1,
   "fail_line": "FAIL boot-arm.sh: the one node collect line keeps the image field and the Engram grep (0 Engram line(s))"
+ },
+ {
+  "name": "M18 probe L69 unsqueeze rollback (temp-copy method; also re-run in place)",
+  "rc": 1,
+  "changed_lines": 1,
+  "fail_line": "FAIL probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the candidate's ndim==3 contract read from scale_codes.py) rc=1 ['FAIL construct: RuntimeError: expand((1, 384, 4608, 160), size=[384, -1, -1]): the number of sizes provided (3) must be greater or equal to the number of dimensions in the tensor (4)']"
  }
 ]
