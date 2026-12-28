@@ -541,11 +541,38 @@ def p3pct(text):
         if verdict is not None:
             line = re.sub(r"\s(better|same|worse)(?=\s|$)", " " + verdict, line, count=1)
         return line
-    c16 = next(l for l in table_text.splitlines() if l.startswith("c16: decode tok/s, paired"))
-    go = subline(table_text, "c16: decode tok/s, paired", set_row(c16, "+1.50%", "0.80%", "better"))
-    above3 = subline(table_text, "c16: decode tok/s, paired", set_row(c16, "-3.60%", "0.80%", "worse"))
-    pre = next(l for l in table_text.splitlines() if l.startswith("prefill: prefill 32,768 tok/s"))
-    worsen = subline(go, "prefill: prefill 32,768 tok/s", set_row(pre, change="-3.10%", verdict="worse"))
+    # the formatter-built table carries the REAL 12-16 rows, several of them genuine worsenings
+    # (stall-15 +3.47 with an interval excluding zero among them) that rule every case NO-GO.
+    # The case builder neutralises every worsening step row first, then sets the case's own.
+    def clear_worsens(t):
+        # neutralise every worsening-step row in BOTH shapes: the eight-column verdict-block
+        # rows ('step: metric ...') and the five-column compare-section rows under
+        # '== poisson/prefill/stall-N' headings
+        out = []
+        section = None
+        for l in t.splitlines(True):
+            body = l.rstrip("\n")
+            h = re.match(r"^== (\S+)\s*$", body)
+            if h:
+                section = h.group(1)
+                out.append(l)
+                continue
+            if (re.match(r"^(poisson|prefill|stall-\d+): ", body) or
+                    (section in ("poisson", "prefill", "stall-3", "stall-11", "stall-15") and
+                     re.search(r"\s(better|same|worse)(?=\s|$)", body))):
+                out.append(set_row(body, change="-0.40%", ci="3.41%", verdict="same") + "\n")
+            else:
+                out.append(l)
+        return "".join(out)
+    clean = clear_worsens(table_text)
+    c16 = next(l for l in clean.splitlines() if l.startswith("c16: decode tok/s, paired"))
+    go = subline(clean, "c16: decode tok/s, paired", set_row(c16, "+1.50%", "0.80%", "better"))
+    above3 = subline(clean, "c16: decode tok/s, paired", set_row(c16, "-3.60%", "0.80%", "worse"))
+    pre = next(l for l in clean.splitlines() if l.startswith("prefill: prefill 32,768 tok/s"))
+    # the case's worsening must carry its own separating interval (the neutralised row's
+    # 3.41% covers zero with -3.10 and would not separate)
+    worsen = subline(go, "prefill: prefill 32,768 tok/s",
+                     set_row(pre, change="-3.10%", ci="0.59%", verdict="worse"))
     cases = {
         "go": (go, 0, "VERDICT: GO"),
         "control": (above3, 0, "VERDICT: CONTROL-NEEDED"),
@@ -567,6 +594,43 @@ def p3pct(text):
     check(rr.returncode == 3 and "HARDGATE FAILED" in rr.stdout,
           f"P-3pct: judge hardgate bites on 255/256 (rc={rr.returncode})")
     shutil.rmtree(tmp.parent, ignore_errors=True)
+
+
+# ------------------------------------------------- P-judge-real-table
+
+def judge_real_table():
+    """The judge parses the REAL 12-16 tables: the five-column pair-section form our
+    --no-reference-repeat window prints. Fixture = the record's own table plus a synthetic
+    256/256 greedy line (the record's model.json.gz was not kept; in the window the
+    cand/cand-again pair always carries both texts)."""
+    judge = EXP / "scripts" / "judge.py"
+    rec = REPO / RECORDS[0] / "release-table.txt"
+    mb = "model behaviour: arm1-b1 -> arm1-b2\n    greedy responses identical: 256/256\n"
+    tmp = Path(tempfile.mkdtemp(prefix="tlrel-real-"))
+    rel = tmp / "rel.txt"
+    rel.write_text(mb + rec.read_text())
+    r = subprocess.run([sys.executable, str(judge), str(rel)], capture_output=True, text=True, timeout=120)
+    ok = ("c16 change=+0.96% ci=±0.31% verdict=better" in r.stdout
+          and "c8  change=+1.54% ci=±0.59% verdict=better" in r.stdout)
+    check(ok, f"P-judge-real-table: judge parses the real 12-16 release table "
+              f"(c16 +0.96/0.31/better, c8 +1.54/0.59/better; rc={r.returncode}, "
+              f"tail {r.stdout.strip().splitlines()[-1:]})")
+    # the ss and sampled real tables parse too; their shapes are reported as found
+    for label, recdir, expect in (
+        ("single-stream", RECORDS[1], None),  # only a c1 section: judge reports missing c16/c8 (expected)
+        ("sampled", RECORDS[2], "c16 change=+0.89% ci=±1.07% verdict=better"),
+    ):
+        f = tmp / f"{label}.txt"
+        f.write_text(mb + (REPO / recdir / "release-table.txt").read_text())
+        rr = subprocess.run([sys.executable, str(judge), str(f)], capture_output=True, text=True, timeout=120)
+        if expect:
+            check(expect in rr.stdout,
+                  f"P-judge-real-table: the {label} real table parses ({expect}; rc={rr.returncode})")
+        else:
+            check("missing the c16/c8" in rr.stdout,
+                  f"P-judge-real-table: the {label} real table has no c16/c8 sections and the judge says so "
+                  f"(companion-only table, not a release verdict input; rc={rr.returncode})")
+    shutil.rmtree(tmp, ignore_errors=True)
 
 
 # ---------------------------------------------------------- P-pack-hashes
@@ -757,6 +821,7 @@ def main() -> int:
     restore_gate(text)
     rc_rule(text)
     p3pct(text)
+    judge_real_table()
     pack_hashes(text)
     literals(text)
     no_home_mac(text)

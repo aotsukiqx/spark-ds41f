@@ -24,7 +24,8 @@ EXP = HERE.parents[1]
 BRIEF = EXP / "window-brief.md"
 CHECK = EXP / "scripts" / "brief_check.py"
 
-# name -> (old, new, expected pin substring, occurrence count)
+# name -> (old, new, expected pin substring, occurrence count[, target])
+# target defaults to the brief; "judge" mutates scripts/judge.py instead
 MUTATIONS = {
     "boot-dev-arg": ('boot-arm.sh "$CAND_ARM" rel-b1 "$IMAGE" 1 </dev/null',
                      'boot-arm.sh "$CAND_ARM" rel-b1 "$IMAGE" </dev/null',
@@ -57,6 +58,10 @@ MUTATIONS = {
     "suite-label": ("--label cand --output ~/rtpfp428rel/suites/rel/cand",
                     "--label ctrl --output ~/rtpfp428rel/suites/rel/cand",
                     "P-static", 1),
+    # judge.py regex back to six-columns-only: the five-column real tables stop parsing
+    "judge-six-col": (r'(?:(?P<ci>\d+\.\d+)%\s+)?(?P<verdict>better|same|worse)',
+                      r'(?P<ci>\d+\.\d+)%\s+.*?%\s+.*?%\s+(?P<verdict>better|same|worse)',
+                      "P-judge-real-table", 1, "judge"),
 }
 
 
@@ -69,11 +74,15 @@ def main() -> int:
         print(json.dumps({k: {"old": v[0], "new": v[1], "expect": v[2], "count": v[3]}
                           for k, v in MUTATIONS.items()}, indent=2, ensure_ascii=False))
         return 0
-    original = BRIEF.read_bytes()
+    brief_original = BRIEF.read_bytes()
+    judge_original = (EXP / "scripts" / "judge.py").read_bytes()
     rows = {}
     hard = 0
-    for name, (old, new, expect, count) in MUTATIONS.items():
-        text = original.decode("utf-8")
+    for name, spec in MUTATIONS.items():
+        old, new, expect, count = spec[0], spec[1], spec[2], spec[3]
+        target = BRIEF if len(spec) < 5 or spec[4] != "judge" else EXP / "scripts" / "judge.py"
+        original_bytes = brief_original if target == BRIEF else judge_original
+        text = original_bytes.decode("utf-8")
         n = text.count(old)
         if n != count:
             print(f"FAIL {name}: literal count {n}, want {count} (harness error: mutation would not land)")
@@ -81,8 +90,8 @@ def main() -> int:
             continue
         mutated = text.replace(old, new) if count > 1 else text.replace(old, new, 1)
         assert mutated != text
-        BRIEF.write_text(mutated, encoding="utf-8")
-        landed = BRIEF.read_bytes() != original
+        target.write_text(mutated, encoding="utf-8")
+        landed = target.read_bytes() != original_bytes
         try:
             r = subprocess.run([sys.executable, str(CHECK)], capture_output=True, text=True,
                                stdin=subprocess.DEVNULL, timeout=600)
@@ -95,8 +104,9 @@ def main() -> int:
             if not bit:
                 hard += 1
         finally:
-            BRIEF.write_bytes(original)
-    restored = sha(BRIEF.read_bytes()) == sha(original)
+            target.write_bytes(original_bytes)
+    restored = (sha(BRIEF.read_bytes()) == sha(brief_original)
+                and sha((EXP / "scripts" / "judge.py").read_bytes()) == sha(judge_original))
     print(f"restored byte-identical: {restored}")
     print("mutations: " + ("every mutation bit its pin" if not hard and restored
                            else f"{hard} did not bite (see above)"))

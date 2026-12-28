@@ -48,3 +48,36 @@
 11. **未做（诚实清单）**：未在真节点上跑任何块（本轮 Mac-only，按派工）；节点侧 `~/rtpfp428rel/`
     目录名是新的（1228 系列用 `~/rtpfp428`），避免与旧窗口回执互写；`screen` 套件不在本窗口（plan
     §Q1 已说 screen 不算 release 证据，1228d 的 screen 已是记录项）。
+
+12. **r2 退回修正：judge.py 对真表 0 行匹配**。r2 交付的六列正则只匹配「reference 有 repeat boot」时
+    Sonar 打印的八列 verdict 块；本窗口对照是 12-16 记录、`--no-reference-repeat`，真表是五列
+    （`decode tok/s, paired  17.135  17.239  +0.96%  0.31%  better`，无 repeat/floor/margin）。窗口跑完
+    judge 必报 `missing the c16/c8 verdict rows`，3.9 h 停产换一个读不懂表的 judge。修正：解析改为
+    section-scoped（`== step` 标题供步 id）+ token-anchored，五列与八列两种格式都吃；八列行自带
+    `step:` 前缀，五列行从所属 `==` 标题取步 id，两者喂同一段判定逻辑。WORSEN-STEP 同改。
+    对三份真表实测（各加一行合成 `greedy responses identical: 256/256`——记录的 model 步文本未保留，
+    窗口里 cand/cand-again 对永远两文本都在）：release c16 `+0.96 ±0.31 better`、c8 `+1.54 ±0.59 better`
+    与协调员核的数逐位一致；sampled c16 `+0.89 ±1.07`、c8 `+2.51 ±1.42`（GO 形态）；single-stream 表只有
+    `== c1` 一节、无 c16/c8 行——judge 报 missing（如实报：ss 表不走 release 判据，窗口里 ss 只做伴随
+    记录）。顺带发现并修了 WORSEN-STEP 的 CI 方向语义：`verdict=worse` 是 Sonar 自己的方向判定，我们
+    只加幅度（>2%）与「区间不含 0」；真表上 stall-15 `+3.47 ±3.41`（区间 [0.06, 6.88]）是真劣化，
+    12-16 记录按裁定 2 本来就该 NO-GO——规则在真表上按原文生效，非误报。
+13. **新钉 P-judge-real-table**：对 `manifests/suites/2026-12-16-…-tp4-switched/release-table.txt` 原文
+    （加合成 greedy 行）跑 judge，断言解析出 c16 `+0.96/0.31/better`、c8 `+1.54/0.59/better`；变异
+    「judge 正则退回六列」必须咬这颗钉。ss/sampled 真表各跑一次，结果按 12 的形状如实记录（ss 报
+    missing 属预期，不是钉的失败条件）。
+14. **硬线算术落 brief §0.0/§0.1**（不改自定的 420，业主要问）：420 = 260 + 149（§7P 追加分支的 §12 实测
+    行：ctrl 两启动 6 + 三套件 b1 78 + release b2 55 + 取回/两表/重判 7 + 恢复 6）+ 11 余量；并给 370 的
+    裁剪梯：先裁 ctrl 伴随 b1（sampled 22 + ss 6），再裁 ctrl release b2（55，单 boot 对照、置信降级），
+    底线保 ctrl release b1 与恢复（270 min 处仍能完整下 release 同日判）。
+
+15. **r3 自测追加发现（不待窗口）**：`ROW8.finditer` 带 `^` 锚但无 `re.M` —— 在整表文本上只匹配
+    字符串开头，八列 verdict 块整体解析为空，five-column 行经 `setdefault` 反而占位（协调员的
+    「六列正则 0 行匹配」之外的第二层同型缺陷；单行 `ROW8.match` 测试永远发现不了它，因为 match
+    不跨行）。修复：`re.M`。此缺陷由 P-3pct 的 fixture 在本机当场暴露（fix 前三 case 全 GO），
+    P-judge-real-table 在真表上继续兜底。
+16. **WORSEN-STEP 的 CI 判定语义改为「区间是否含 0」**：r2 的方向分支（change>0 用 change−ci）
+    在 stall-15 真行 `+3.47 ±3.41`（区间 [0.06, 6.88]）上漏判；真表的 `verdict=worse` 已是 Sonar
+    方向判定，我们只加幅度（>2%）与「区间不含 0」。按裁定 2 原文，12-16 记录（copy31 vs 1214）
+    本身就有真劣化行、would NO-GO——这证明否决在真表上按原文生效；本窗口判的是候选对同一记录，
+    规则不变。

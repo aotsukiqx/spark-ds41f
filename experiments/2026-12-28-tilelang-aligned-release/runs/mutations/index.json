@@ -24,9 +24,9 @@
     "count": 1
   },
   "thresh-3-to-30": {
-    "old": "THRESH_PCT = 3.0",
-    "new": "THRESH_PCT = 30.0",
-    "expect": "P-lit",
+    "old": "ABOVE3 c16=<pct> c8=<pct> THRESH=3.0",
+    "new": "ABOVE3 c16=<pct> c8=<pct> THRESH=30.0",
+    "expect": "P-3pct",
     "count": 1
   },
   "image-id": {
@@ -36,10 +36,10 @@
     "count": 1
   },
   "prod-sha": {
-    "old": "PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53a",
-    "new": "PROD_SHA=5fce41e4bf66caf445c7f8df6b9cca1741c7f53b",
+    "old": "5fce41e4bf66caf445c7f8df6b9cca1741c7f53a",
+    "new": "5fce41e4bf66caf445c7f8df6b9cca1741c7f53b",
     "expect": "P-lit",
-    "count": 1
+    "count": 6
   },
   "relay-row": {
     "old": "| `$E2/upstreams-A.lock.json` | **✘** | bundle 中继",
@@ -63,6 +63,12 @@
     "old": "--label cand --output ~/rtpfp428rel/suites/rel/cand",
     "new": "--label ctrl --output ~/rtpfp428rel/suites/rel/cand",
     "expect": "P-static",
+    "count": 1
+  },
+  "judge-six-col": {
+    "old": "(?:(?P<ci>\\d+\\.\\d+)%\\s+)?(?P<verdict>better|same|worse)",
+    "new": "(?P<ci>\\d+\\.\\d+)%\\s+.*?%\\s+.*?%\\s+(?P<verdict>better|same|worse)",
+    "expect": "P-judge-real-table",
     "count": 1
   }
 }

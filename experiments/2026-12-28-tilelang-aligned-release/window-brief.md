@@ -16,7 +16,14 @@
 
 裁定 1 的 +1.8 h 是按 skill 的 38 min release 估的；本站 12-16 实测 release 49.5 min（`suite.json` steps 合计）。
 第 7 节的追加分支按**实测**给硬线 420（见 §12 与 DEVIATIONS.md 第 4 条）；`HARD_ESCALATE` 是 §0.1 的派工变量，
-协调员可以在派工时改回 370，届时按 §12 的跳过梯子裁剪对照的伴随套件。
+协调员可以在派工时改回 370。**420 的算术（派工问业主时的原文）**：420 = 260（默认硬线）+ 149（§7P 追加分支
+的实测 T+ 表：ctrl 两启动 6 + 三套件 b1 78 + release b2 55 + 取回/两表/重判 7 + 恢复 6 ≈ 149，出处逐行见 §12
+的 §7P 行）+ 11（余量 ~7%）。**若业主裁定 370**：370 − 260 = 110 min 给 §7P，按 §12 梯子依次裁——
+  1. ctrl 的 sampled（22 min）与 single-stream（6 min）的 b1 都跑（它们在同日判里只是伴随，`left >= 100` 梯子
+     原本就允许裁）；裁掉后同日判只下 release，ss/sampled 维持 12-16 记录对照（如实单列）；
+  2. 仍不够（release b1 50 + ctrl b2 55 + 取回判读 13 + 恢复 6 = 124 > 110）→ 再裁 ctrl 的 release b2
+     （`--no-reference-repeat` 单 boot 对照，verdict 置信降级，如实单列）；
+  3. 不裁的底线：ctrl release b1（对照存在性本身）与恢复。270 min 处仍可完整下 release 同日判。
 
 ### 0.1 硬规则
 
