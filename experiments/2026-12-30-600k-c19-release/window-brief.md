@@ -491,13 +491,13 @@ tail -5 "$LOG" 2>/dev/null | head -3
 grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' "$R/rc/rel-b1.txt" || { echo "ABORT: rc file is not run-step.sh's line"; exit 4; }
 RC=$(cut -d' ' -f1 "$R/rc/rel-b1.txt" | cut -d= -f2)
 if [ "$RC" != "0" ]; then
-  if grep -q '"summary": "sonar suite"' "$LOG" \
+  if [ "$RC" = "1" ] && grep -q '"summary": "sonar suite"' "$LOG" \
      && grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" \
      && grep -q '"failed": \[\]' "$LOG" \
      && ! grep -q 'FAIL:' "$LOG"; then
-    echo "puzzle form: rc=$RC, every step exit 0, no FAIL line (section 0.2): record and continue"
+    echo "puzzle form: rc=1, every step exit 0, no FAIL line (section 0.2): record and continue"
   else
-    echo "ABORT: rel-b1 rc=$RC with a failed step or FAIL line (archive the run, restore, report)"
+    echo "ABORT: rel-b1 rc=$RC (puzzle covers rc=1 only) with a failed step or FAIL line (archive the run, restore, report)"
     exit 4
   fi
 fi
@@ -583,13 +583,13 @@ tail -5 "$LOG" 2>/dev/null | head -3
 grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' "$R/rc/rel-b2.txt" || { echo "ABORT: rc file is not run-step.sh's line"; exit 4; }
 RC=$(cut -d' ' -f1 "$R/rc/rel-b2.txt" | cut -d= -f2)
 if [ "$RC" != "0" ]; then
-  if grep -q '"summary": "sonar suite"' "$LOG" \
+  if [ "$RC" = "1" ] && grep -q '"summary": "sonar suite"' "$LOG" \
      && grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" \
      && grep -q '"failed": \[\]' "$LOG" \
      && ! grep -q 'FAIL:' "$LOG"; then
-    echo "puzzle form: rc=$RC, every step exit 0, no FAIL line (section 0.2): record and continue"
+    echo "puzzle form: rc=1, every step exit 0, no FAIL line (section 0.2): record and continue"
   else
-    echo "ABORT: rel-b2 rc=$RC with a failed step or FAIL line (archive the run, restore, report)"
+    echo "ABORT: rel-b2 rc=$RC (puzzle covers rc=1 only) with a failed step or FAIL line (archive the run, restore, report)"
     exit 4
   fi
 fi
@@ -622,13 +622,13 @@ judge_case() {
   grep -q '^rc=[0-9]* start=[0-9T:Z+-]* end=[0-9T:Z+-]*$' "$G/rc/rel-b1.txt" || { echo "ABORT: rc file is not run-step.sh's line"; return 4; }
   RC=$(cut -d' ' -f1 "$G/rc/rel-b1.txt" | cut -d= -f2)
   if [ "$RC" != "0" ]; then
-    if grep -q '"summary": "sonar suite"' "$LOG" \
+    if [ "$RC" = "1" ] && grep -q '"summary": "sonar suite"' "$LOG" \
        && grep -q '"suite_sha256": "4dd968266ceb"' "$LOG" \
        && grep -q '"failed": \[\]' "$LOG" \
        && ! grep -q 'FAIL:' "$LOG"; then
-      echo "puzzle form: rc=$RC, every step exit 0, no FAIL line"
+      echo "puzzle form: rc=1, every step exit 0, no FAIL line"
     else
-      echo "ABORT: rc=$RC with a failed step or FAIL line"
+      echo "ABORT: rc=$RC (puzzle covers rc=1 only) with a failed step or FAIL line"
       return 4
     fi
   fi
@@ -644,12 +644,13 @@ write_case 0 "$SUF";  judge_case >/dev/null; echo "case exit0 -> rc=$? (want 0)"
 write_case 1 "$SUF
 FAIL: spark-141e spent 3039.3 ms in thermal slowdown"; judge_case >/dev/null; echo "case exit1-FAIL -> rc=$? (want 4)"
 write_case 1 "$SUF";  judge_case >/dev/null; echo "case puzzle -> rc=$? (want 0)"
+write_case 7 "$SUF";  judge_case >/dev/null; echo "case rc7-clean -> rc=$? (want 4: puzzle covers rc=1 only)"
 rm -rf "$G"
 echo "gate selfcheck done"
 EOF
 ```
 
-期望：三行 `case … -> rc=…` 的括号期望逐格命中（0 / 4 / 0）。
+期望：四行 `case … -> rc=…` 的括号期望逐格命中（0 / 4 / 0 / 4）。
 
 ### 6.7 ss/sampled，boot2（T+160 到 T+190；时间不够按 §12 梯子跳）
 

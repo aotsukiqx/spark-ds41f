@@ -307,6 +307,7 @@ def p_gate_exec() -> None:
             "exit0": (0, '"summary": "sonar suite"\n"suite_sha256": "4dd968266ceb"\n"failed": []\n'),
             "exit1-fail": (1, '"summary": "sonar suite"\n"suite_sha256": "4dd968266ceb"\n"failed": []\nFAIL: spark-141e spent 3039.3 ms in thermal slowdown\n'),
             "puzzle": (1, '"summary": "sonar suite"\n"suite_sha256": "4dd968266ceb"\n"failed": []\n'),
+            "rc7-clean": (7, '"summary": "sonar suite"\n"suite_sha256": "4dd968266ceb"\n"failed": []\n'),
         }
         results = {}
         for name, (rc, log) in cases.items():
@@ -316,6 +317,24 @@ def p_gate_exec() -> None:
         pin("gate-exec-exit0-pass", results["exit0"][0] == 0, str(results["exit0"]))
         pin("gate-exec-fail-refuses", results["exit1-fail"][0] != 0, str(results["exit1-fail"]))
         pin("gate-exec-puzzle-passes", results["puzzle"][0] == 0, str(results["puzzle"]))
+        pin("P-gate-puzzle-rc1-only", results["rc7-clean"][0] == 4, str(results["rc7-clean"]))
+
+
+def p_judge_det_count() -> None:
+    """The det ruling is 6-of-6: a dropped gate line must fail the hard gate (rc 3),
+    the intact receipt must still pass."""
+    table = REPO / "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched/release-table.txt"
+    det = A2 / "local" / "5-4-det.txt"
+    lines = det.read_text(encoding="utf-8").splitlines(keepends=True)
+    gate_idx = [i for i, l in enumerate(lines) if re.match(r"^\w+: identical=", l)]
+    with tempfile.TemporaryDirectory() as td:
+        cut = pathlib.Path(td) / "det-dropped.txt"
+        cut.write_text("".join(lines[:gate_idx[0]] + lines[gate_idx[0] + 1:]), encoding="utf-8")
+        p = subprocess.run([sys.executable, str(HERE / "judge.py"), str(table), str(cut)],
+                           capture_output=True, text=True)
+        n = len(gate_idx) - 1
+        pin("P-judge-det-count", p.returncode == 3 and f"{n} det gate lines" in p.stdout,
+            f"rc={p.returncode} tail={p.stdout.strip().splitlines()[-1:]}")
 
 
 def p_judge_real() -> None:
@@ -372,6 +391,41 @@ MUTATIONS = {
     "M-timetable": (lambda t: t.replace("| 6.2 release-eb1a b1 | T+13 到 T+70 | 57 | 90 |",
                                             "| 6.2 release-eb1a b1 | T+13 到 T+70 | 45 | 90 |", 1), "timetable-durations"),
 }
+
+# judge-input / brief mutations verified through the executing pins (not the pin-scope path)
+EXEC_MUTATIONS = {
+    "judge-det-count-dropped": ("judge", lambda: _mut_judge_count()),
+    "gate-puzzle-any-rc": ("brief", lambda: _mut_gate_rc()),
+}
+
+_JUDGE_BACKUP = None
+
+
+def _mut_judge_count() -> None:
+    """Drop the det line-count assertion from judge.py (the r2.1 defect), in place, restored after."""
+    global _JUDGE_BACKUP
+    jp = HERE / "judge.py"
+    _JUDGE_BACKUP = jp.read_text(encoding="utf-8")
+    mutated = _JUDGE_BACKUP.replace(
+        '''        if len(gate) not in (6, 12):
+            return f"{len(gate)} det gate lines, want 6 or 12 (a missing line is an unrun or unrecorded run)"
+''', "")
+    jp.write_text(mutated, encoding="utf-8")
+
+
+def _mut_gate_rc() -> None:
+    """Remove the rc=1 restriction from every gate puzzle branch (the r2 defect)."""
+    global _JUDGE_BACKUP
+    bp = BRIEF
+    _JUDGE_BACKUP = bp.read_text(encoding="utf-8")
+    mutated = _JUDGE_BACKUP.replace('[ "$RC" = "1" ] && grep', "grep")
+    bp.write_text(mutated, encoding="utf-8")
+
+
+def _restore_after_exec_mutation() -> None:
+    if _JUDGE_BACKUP is not None:
+        (HERE / "judge.py").write_text(_JUDGE_BACKUP, encoding="utf-8")
+        BRIEF.write_text(_JUDGE_BACKUP, encoding="utf-8")
 
 
 def run_mutations() -> None:
@@ -464,6 +518,7 @@ def main() -> int:
         pass  # stub-pass child: baseline pins only, no nested executing pins
     else:
         p_gate_exec()
+        p_judge_det_count()
         p_judge_real()
         # stub pass: zero outbound calls from the checker itself (child flag breaks the recursion)
         rc, out, calls = run_checker_with_stub({"K174_CHECKER_CHILD": "1"})
@@ -472,6 +527,42 @@ def main() -> int:
         name = arg[0]
         if name == "M-det-empty" or name == "M-cap-field":
             run_judge_mutations()
+        elif name == "judge-det-count-dropped":
+            # apply the mutation (drop the count assertion), then check the pin's expectation
+            # against the MUTATED judge: the 5-line det must no longer be hard-gated — that
+            # regression is what P-judge-det-count exists to catch, so the pin FAILing is the bite.
+            _mut_judge_count()
+            try:
+                table = REPO / "manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched/release-table.txt"
+                det = A2 / "local" / "5-4-det.txt"
+                lines = det.read_text(encoding="utf-8").splitlines(keepends=True)
+                gate_idx = [i for i, l in enumerate(lines) if re.match(r"^\w+: identical=", l)]
+                with tempfile.TemporaryDirectory() as td:
+                    cut = pathlib.Path(td) / "det-dropped.txt"
+                    cut.write_text("".join(lines[:gate_idx[0]] + lines[gate_idx[0] + 1:]), encoding="utf-8")
+                    p = subprocess.run([sys.executable, str(HERE / "judge.py"), str(table), str(cut)],
+                                       capture_output=True, text=True)
+                pin_holds = p.returncode == 3 and f"{len(gate_idx) - 1} det gate lines" in p.stdout
+                bit = not pin_holds
+                print(f"{'BITE' if bit else 'NO-BITE'} judge-det-count-dropped -> pin P-judge-det-count "
+                      f"(mutated judge on 5-line det: rc={p.returncode}, "
+                      f"{'defect reproduces, pin catches it' if bit else 'pin still holds — nothing to catch'})")
+                return 0 if bit else 1
+            finally:
+                (HERE / "judge.py").write_text(_JUDGE_BACKUP, encoding="utf-8")
+        elif name == "gate-puzzle-any-rc":
+            # remove the rc=1 restriction from the brief's gates, then run the rc7 case
+            _mut_gate_rc()
+            try:
+                FAIL.clear()
+                before = len([x for x in PASS if x[0] == "P-gate-puzzle-rc1-only"])
+                p_gate_exec()
+                bit = len(FAIL) > 0
+                first = FAIL[0][0] if FAIL else ""
+                print(f"{'BITE' if bit else 'NO-BITE'} gate-puzzle-any-rc -> pin P-gate-puzzle-rc1-only ({first})")
+                return 0 if bit else 1
+            finally:
+                BRIEF.write_text(_JUDGE_BACKUP, encoding="utf-8")
         elif name in MUTATIONS:
             backup = BRIEF.with_suffix(".md.bak")
             shutil.copy(BRIEF, backup)
@@ -502,7 +593,7 @@ def main() -> int:
                 shutil.copy(backup, BRIEF)
                 backup.unlink()
         else:
-            print(f"unknown mutation {name}; --list lists them")
+            print(f"unknown mutation {name}; --list lists them (EXEC: judge-det-count-dropped, gate-puzzle-any-rc)")
             return 2
     print(f"\nbaseline: {len(PASS)} PASS / {len(FAIL)} FAIL")
     for name, detail in FAIL:

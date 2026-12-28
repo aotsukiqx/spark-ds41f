@@ -76,9 +76,13 @@ DET_GATE_LINE = re.compile(r"^(\w+): identical=(\w+) tokens=(\d+) hash_match=(\w
 
 
 def det_check(text: str) -> str | None:
-    """None when the receipt holds 6/6 (or 12/12) identical determinism summaries."""
+    """None when the receipt holds 6/6 (A'' single-boot form) or 12/12 (two-boot form)
+    identical determinism gate lines. A dropped line is a run that never happened or a
+    run nobody recorded: the ruling is 6-of-6, so any other count fails the gate."""
     gate = DET_GATE_LINE.findall(text)
     if gate:
+        if len(gate) not in (6, 12):
+            return f"{len(gate)} det gate lines, want 6 or 12 (a missing line is an unrun or unrecorded run)"
         bad = [g for g in gate if g[1] != "True" or g[3] != "True"]
         if bad:
             return f"{len(bad)} gate lines are not identical=True/hash_match=True: {bad[:2]}"
