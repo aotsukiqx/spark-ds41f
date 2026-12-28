@@ -62,6 +62,10 @@ MUTATIONS = {
     "judge-six-col": (r'(?:(?P<ci>\d+\.\d+)%\s+)?(?P<verdict>better|same|worse)',
                       r'(?P<ci>\d+\.\d+)%\s+.*?%\s+.*?%\s+(?P<verdict>better|same|worse)',
                       "P-judge-real-table", 1, "judge"),
+    # the det hard gate removed (a greedy-era requirement dropped): tables judge without the receipt
+    "judge-det-gate": ('if len(args) != 2:',
+                       'if len(args) != 1:',
+                       "P-judge-real-table", 1, "judge"),
 }
 
 

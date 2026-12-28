@@ -81,3 +81,19 @@
     方向判定，我们只加幅度（>2%）与「区间不含 0」。按裁定 2 原文，12-16 记录（copy31 vs 1214）
     本身就有真劣化行、would NO-GO——这证明否决在真表上按原文生效；本窗口判的是候选对同一记录，
     规则不变。
+
+17. **r4 退回修正：模型行为硬门换源**。协调员复现：三份 12-16 真表全部 `rc=3 no greedy line`——
+    `scripts/sonar_table.py` 源码 grep `greedy/identical` 0 命中（该行来自 11-11 `b7a003934` 删除的
+    `servebench_suite_table.py`），12-16 记录目录也没有 `model.json.gz`；本窗口（对照 = 12-16 recorded、
+    `--no-reference-repeat`）生成的表永远不含 greedy 行。r3 的 P-judge-real-table 能出数只因为 fixture
+    合成了 greedy 行——协调员退回语「去掉/绕过 greedy 硬门」是我 r2 措辞误导，非 worker 执行问题。
+    替换：硬门 = **1228d 第 3 次窗口的确定性回执** `_receipts/1228d-tilelang-pfp4/6-4-det-gates.txt`
+    （原文钉入 judge：24 行 det-b1/det-b2 全 `identical=True`、两块各有 `every run equals its
+    counterpart`、`det-compare rc=0`、`record: 12 of 12 lines equal`、`det-record rc=0`）+ 表内每步
+    `failed=0`。judge 用法变为 `judge.py TABLE DET_GATES [--same-day]`；窗口 §8 把 6-4-det-gates.txt
+    拷进 `$RCP` 并 sha 记录后传给 judge（Mac 侧只读回执，不是重跑 det：A-1 镜像 id 未变、JIT 缓存同
+    tree，1228d 的 det 结论对同一镜像有效）。这是裁定 2「逐 token 相同」的更强实质（同一镜像 12 次
+    确定性、boot 互比、且与生产记录逐字节同），比 greedy 256/256（sonar_table 从不打）站得住。
+    执行钉 P-judge-real-table 对三份真表 + 真 det 回执跑 judge（release 出 +0.96/0.31 与
+    +1.54/0.59 且 HARDGATE ok；sampled 同；ss 报 missing c16/c8）；变异 judge-det-gate（judge 的
+    argv[2] 必选性删除）与空 det 文件路径都咬硬门。

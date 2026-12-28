@@ -70,5 +70,11 @@
     "new": "(?P<ci>\\d+\\.\\d+)%\\s+.*?%\\s+.*?%\\s+(?P<verdict>better|same|worse)",
     "expect": "P-judge-real-table",
     "count": 1
+  },
+  "judge-det-gate": {
+    "old": "if len(args) != 2:",
+    "new": "if len(args) != 1:",
+    "expect": "P-judge-real-table",
+    "count": 1
   }
 }

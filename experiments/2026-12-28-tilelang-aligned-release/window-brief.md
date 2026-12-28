@@ -644,14 +644,28 @@ python3 scripts/sonar_table.py tlrel-sm --suites-dir "$RCP/head/suites/rel-sampl
 
 ## 8. 判读（Mac 侧，纯读文件；`judge.py` 的 sha 随窗口提交走，1.4 `H_JUDGE` 钉）
 
+模型行为硬门由 **1228d 第 3 次窗口的确定性回执**承载：`_receipts/1228d-tilelang-pfp4/6-4-det-gates.txt`
+（A-1 同一镜像 id `24bf64b3…` 两次启动各 6 次确定性、boot 互比 `every run equals its counterpart` +
+`det-compare rc=0`、对 12-15 生产记录 `record: 12 of 12 lines equal` + `det-record rc=0`）。
+`sonar_table.py` 从不打 greedy 行（那是已删除的 servebench_suite_table.py 的输出），12-16 记录也没留
+`model.json.gz`——本窗口的表永远不含该行。det 文件是 Mac 侧**只读**回执（不是本窗口重跑确定性：
+镜像未变、JIT 缓存同 tree，1228d 的 det 结论对同一 image id 有效，见 DEVIATIONS）。执行前把该文件
+拷进 `$RCP`（0-dispatch 之后）：
+
 ```sh
-python3 "$E/scripts/judge.py" "$RCP/8-table-release.txt" | tee "$RCP/8-judge.txt"
+cp /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/_receipts/1228d-tilelang-pfp4/6-4-det-gates.txt "$RCP/6-4-det-gates.txt"
+sha256sum "$RCP/6-4-det-gates.txt" | tee -a "$RCP/0-dispatch.txt"
 ```
 
-`judge.py`（检查器用同一份文件测）读表文本，输出四类行，语义：
+```sh
+python3 "$E/scripts/judge.py" "$RCP/8-table-release.txt" "$RCP/6-4-det-gates.txt" | tee "$RCP/8-judge.txt"
+```
 
-- `HARDGATE FAILED <why>`：`greedy responses identical` 不是 `256/256`，或任何 step 的 failed 计数非 0 —— 一票
-  否决，输出后 `exit 3`；
+`judge.py`（检查器用同一对文件测）读 argv[1] 表文本 + argv[2] det 回执，输出四类行，语义：
+
+- `HARDGATE FAILED <why>`：det 回执 24 行 det-b1/det-b2 不是全 `identical=True`、缺 `every run equals its
+  counterpart`（两块各一）、`det-compare rc` 或 `det-record rc` 非 0、缺 `record: 12 of 12 lines equal`，
+  或表内任一 step failed 计数非 0 / 有 `FAIL:` 行 / `skipped: exit` —— 一票否决，输出后 `exit 3`；
 - `ABOVE3 c16=<pct> c8=<pct> THRESH=3.0`：c16 或 c8 的 |change| > 3.0 → **打印 `ACTION: RUN SECTION 7-PROD`**（§7P
   的预授权分支）；
 - `WORSEN-STEP <step> <pct>`：任一 prefill/poisson/stall 行 `worse` 且 change < −2.0 且 CI 不重叠 → 逐行打印；
@@ -760,7 +774,7 @@ python3 scripts/sonar_table.py tlrel-prod --suites-dir "$RCP/head/suites/rel-pro
 没有内核代差；`ABOVE3` 行在同日表上按 informative 记录，不触发任何分支）：
 
 ```sh
-python3 "$E/scripts/judge.py" --same-day "$RCP/8-table-release-prod.txt" | tee -a "$RCP/8-judge.txt"
+python3 "$E/scripts/judge.py" --same-day "$RCP/8-table-release-prod.txt" "$RCP/6-4-det-gates.txt" | tee -a "$RCP/8-judge.txt"
 ```
 
 ---
@@ -922,7 +936,7 @@ ls "$RCP/head"
 
 ## 13. 回执落盘与带回证据
 
-- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-cache`、`1-relay-local`、
+- 本机 `$RCP/*.txt`：`0-dispatch`、`6-4-det-gates`（1228d 回执拷贝，judge argv[2]）、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-cache`、`1-relay-local`、
   `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay`、`4-4-image-labels`、`6-1-cand-b1-boot`、
   `6-2-rel-b1-launch`、`6-2-rel-b1-wait`、`6-2-rel-b1-gate`、`6-3-ss-b1-launch`、`6-3-ss-b1-wait`、
   `6-4-sm-b1-launch`、`6-4-sm-b1-wait`、`6-5-cand-b2-boot`、`6-6-rel-b2-launch`、`6-6-rel-b2-wait`、

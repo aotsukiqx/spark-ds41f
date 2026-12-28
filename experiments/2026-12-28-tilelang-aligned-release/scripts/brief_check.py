@@ -504,11 +504,7 @@ def fixtures_from_formatter(tmp: Path) -> str:
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         st.table("tlrel", ["cand", "1214-b2", "cand-again"], suites_dir=tmp, average_reference=True)
-    text = buf.getvalue()
-    # the model behaviour block of the cand -> cand-again pair comes from the window's own runs;
-    # the fixture synthesizes it from the pinned printer so the parser sees the real spelling
-    mb = "model behaviour: cand -> cand-again\n    greedy responses identical: 256/256\n"
-    return text.replace("######## cand -> cand-again", "######## cand -> cand-again\n" + mb)
+    return buf.getvalue()
 
 
 def p3pct(text):
@@ -518,7 +514,7 @@ def p3pct(text):
     judge = EXP / "scripts" / "judge.py"
     f = tmp / "table.txt"
     f.write_text(table_text)
-    r = subprocess.run([sys.executable, str(judge), str(f)], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, str(judge), str(f), str(DET_RECEIPT)], capture_output=True, text=True, timeout=60)
     check("HARDGATE ok" in r.stdout and "VERDICT: NO-GO" in r.stdout and r.returncode == 1,
           f"P-3pct: judge on the formatter-built same-shaped table (c16/c8 same) says NO-GO rc=1 "
           f"(rc={r.returncode}, tail {r.stdout.strip().splitlines()[-1:]})")
@@ -583,57 +579,62 @@ def p3pct(text):
         f2 = tmp / f"{name}.txt"
         f2.write_text(t)
         extra = ["--same-day"] if name == "sameday" else []
-        rr = subprocess.run([sys.executable, str(judge), str(f2), *extra], capture_output=True, text=True, timeout=60)
+        rr = subprocess.run([sys.executable, str(judge), str(f2), str(DET_RECEIPT), *extra], capture_output=True, text=True, timeout=60)
         check(rr.returncode == rc and needle in rr.stdout,
               f"P-3pct: judge {name} case -> {needle} rc={rc} (rc={rr.returncode}; tail {rr.stdout.strip().splitlines()[-1:]})")
-    # hardgate: corrupt the greedy line
-    hg = table_text.replace("greedy responses identical: 256/256", "greedy responses identical: 255/256")
-    f3 = tmp / "hg.txt"
-    f3.write_text(hg)
-    rr = subprocess.run([sys.executable, str(judge), str(f3)], capture_output=True, text=True, timeout=60)
+    # hardgate: an empty det receipt (the mutation's own case, exercised here too)
+    empty = tmp / "empty-det.txt"
+    empty.write_text("")
+    rr = subprocess.run([sys.executable, str(judge), str(f), str(empty)], capture_output=True, text=True, timeout=60)
     check(rr.returncode == 3 and "HARDGATE FAILED" in rr.stdout,
-          f"P-3pct: judge hardgate bites on 255/256 (rc={rr.returncode})")
+          f"P-3pct: judge hardgate bites on an empty det receipt (rc={rr.returncode})")
     shutil.rmtree(tmp.parent, ignore_errors=True)
 
 
 # ------------------------------------------------- P-judge-real-table
 
+DET_RECEIPT = REPO.parent / "_receipts/1228d-tilelang-pfp4/6-4-det-gates.txt"
+
+
 def judge_real_table():
-    """The judge parses the REAL 12-16 tables: the five-column pair-section form our
-    --no-reference-repeat window prints. Fixture = the record's own table plus a synthetic
-    256/256 greedy line (the record's model.json.gz was not kept; in the window the
-    cand/cand-again pair always carries both texts)."""
+    """The judge on the REAL 12-16 tables with the REAL 1228d det-gates receipt: the five-column
+    pair-section shape plus the determinism receipt that carries the model-behaviour hard gate
+    (sonar_table.py never prints a greedy line; the recorded runs keep no model.json.gz)."""
     judge = EXP / "scripts" / "judge.py"
-    rec = REPO / RECORDS[0] / "release-table.txt"
-    mb = "model behaviour: arm1-b1 -> arm1-b2\n    greedy responses identical: 256/256\n"
+    det = DET_RECEIPT.read_text()
     tmp = Path(tempfile.mkdtemp(prefix="tlrel-real-"))
     rel = tmp / "rel.txt"
-    rel.write_text(mb + rec.read_text())
-    r = subprocess.run([sys.executable, str(judge), str(rel)], capture_output=True, text=True, timeout=120)
-    ok = ("c16 change=+0.96% ci=±0.31% verdict=better" in r.stdout
+    rel.write_text((REPO / RECORDS[0] / "release-table.txt").read_text())
+    r = subprocess.run([sys.executable, str(judge), str(rel), str(DET_RECEIPT)],
+                       capture_output=True, text=True, timeout=120)
+    ok = ("HARDGATE ok" in r.stdout
+          and "c16 change=+0.96% ci=±0.31% verdict=better" in r.stdout
           and "c8  change=+1.54% ci=±0.59% verdict=better" in r.stdout)
-    check(ok, f"P-judge-real-table: judge parses the real 12-16 release table "
-              f"(c16 +0.96/0.31/better, c8 +1.54/0.59/better; rc={r.returncode}, "
+    check(ok, f"P-judge-real-table: judge on the real release table + real 1228d det receipt "
+              f"(HARDGATE ok, c16 +0.96/0.31/better, c8 +1.54/0.59/better; rc={r.returncode}, "
               f"tail {r.stdout.strip().splitlines()[-1:]})")
-    # the ss and sampled real tables parse too; their shapes are reported as found
     for label, recdir, expect in (
-        ("single-stream", RECORDS[1], None),  # only a c1 section: judge reports missing c16/c8 (expected)
         ("sampled", RECORDS[2], "c16 change=+0.89% ci=±1.07% verdict=better"),
     ):
         f = tmp / f"{label}.txt"
-        f.write_text(mb + (REPO / recdir / "release-table.txt").read_text())
-        rr = subprocess.run([sys.executable, str(judge), str(f)], capture_output=True, text=True, timeout=120)
-        if expect:
-            check(expect in rr.stdout,
-                  f"P-judge-real-table: the {label} real table parses ({expect}; rc={rr.returncode})")
-        else:
-            check("missing the c16/c8" in rr.stdout,
-                  f"P-judge-real-table: the {label} real table has no c16/c8 sections and the judge says so "
-                  f"(companion-only table, not a release verdict input; rc={rr.returncode})")
+        f.write_text((REPO / recdir / "release-table.txt").read_text())
+        rr = subprocess.run([sys.executable, str(judge), str(f), str(DET_RECEIPT)],
+                            capture_output=True, text=True, timeout=120)
+        check(expect in rr.stdout and "HARDGATE ok" in rr.stdout,
+              f"P-judge-real-table: the {label} real table parses with HARDGATE ok ({expect}; rc={rr.returncode})")
+    # the ss real table (c1-only) reports missing c16/c8 as found — a companion table, not a
+    # release-verdict input; it must NOT pass silently
+    ss = tmp / "ss.txt"
+    ss.write_text((REPO / RECORDS[1] / "release-table.txt").read_text())
+    rr = subprocess.run([sys.executable, str(judge), str(ss), str(DET_RECEIPT)],
+                        capture_output=True, text=True, timeout=120)
+    check("missing the c16/c8" in rr.stdout,
+          f"P-judge-real-table: the single-stream real table has no c16/c8 sections and the judge says so "
+          f"(rc={rr.returncode})")
     shutil.rmtree(tmp, ignore_errors=True)
 
 
-# ---------------------------------------------------------- P-pack-hashes
+# ---------------------------------------------------------- P-pack-hashes# ---------------------------------------------------------- P-pack-hashes
 
 def pack_hashes(text):
     at = text.index("### 1.4")
@@ -736,7 +737,7 @@ def literals(text):
         ("7.0.0-1019-nvidia-64k", "the recorded 12-16 kernel named for honesty"),
         ("uname -r", "the today-kernel read"),
         ("--no-reference-repeat", "the recorded-reference table flag"),
-        ("greedy responses identical", "the model-behaviour gate line"),
+        ("6-4-det-gates.txt", "the 1228d det-gates receipt the judge reads"),
         ("HOLD_END", None),
         ('HOLD_END="${HOLD_END:-keep}"', "the hold-keep dispatch constant with its only supported value"),
     ]
