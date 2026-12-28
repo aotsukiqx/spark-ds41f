@@ -245,7 +245,7 @@ pack_window_commit() {
   H_ARMB=$(git show "$WINDOW_SHA:$E/tp4-switched-B.json" | shasum -a 256 | cut -c1-64)
   H_CTRL=$(git show "$WINDOW_SHA:$E/tp4-switched-prod-dev.json" | shasum -a 256 | cut -c1-64)
   case "$H_BOOT $H_GATE $H_PROBE $H_DET $H_STEP $H_LOCKA $H_LOCKB $H_ARMA $H_ARMB $H_CTRL" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a kit file is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
-  [ "$H_BOOT" = "0300c54d7d44daa39aebddbd706404a324e724b17b8dbed3f0fe394f2123747e" ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
+  [ "$H_BOOT" = "05b2e3f0a7769aca6b5d96f76e4855bf5a1a375ed69fd844d982eecdcceaec6e" ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
   [ "$H_GATE" = "ebb64aa517d2af58261d9bb8e34d3d06ef6cb8576418f31a2308a610e195992a" ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
   [ "$H_PROBE" = "de6233ac44a4b0ad981d25a68c33a6b342707703bb09472a9e03ef7584730d6e" ] || { echo "compile_1bit.py at WINDOW_SHA is not the script this brief checked (sha256 $H_PROBE)"; return 1; }
   [ "$H_DET" = "cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5" ] || { echo "det_record.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DET)"; return 1; }
@@ -417,20 +417,30 @@ ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/3b-stage.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
-rm -rf ~/rtpfp428/probe && mkdir -p ~/rtpfp428/probe/out
-cp -R "$E/candidate-package" ~/rtpfp428/probe/cand
+rm -rf ~/rtpfp428/probe.c3 && mkdir -p ~/rtpfp428/probe.c3/out/scripts
+cp -R "$E/candidate-package" ~/rtpfp428/probe.c3/cand
+mkdir -p ~/rtpfp428/probe.c3/cand/scripts
+cp ~/nvmodels/spark-ds41f/$E/scripts/compile_1bit.py ~/rtpfp428/probe.c3/cand/scripts/
 python3 - <<'PY'
 import hashlib, json, pathlib, sys
-root = pathlib.Path.home() / "rtpfp428/probe/cand"
+root = pathlib.Path.home() / "rtpfp428/probe.c3/cand"
 manifest = json.loads((root / "MANIFEST.json").read_text())
+probe = pathlib.Path.home() / f"nvmodels/spark-ds41f/{E}/scripts/compile_1bit.py"
+staged = root / "scripts/compile_1bit.py"
+probe_sha = hashlib.sha256(probe.read_bytes()).hexdigest()
+staged_sha = hashlib.sha256(staged.read_bytes()).hexdigest()
 bad = []
 for rel, want in sorted(manifest.items()):
     got = hashlib.sha256((root / rel).read_bytes()).hexdigest()
     if got != want:
         bad.append((rel, want, got))
+if probe_sha != staged_sha:
+    print(f"ABORT: staged compile_1bit.py differs from the checkout copy ({staged_sha} vs {probe_sha})")
+    sys.exit(3)
 if bad or len(manifest) != 371:
     print(f"ABORT: manifest mismatch: {len(bad)} bad of {len(manifest)} files")
     sys.exit(3)
+print(f"probe script staged: sha256 {staged_sha} == checkout")
 print(f"manifest ok: {len(manifest)} files verified")
 PY
 echo "staged ~/rtpfp428/probe.c3/cand"
@@ -606,7 +616,11 @@ written_positive=0 reused_false=0`**；核命令行里是 1214、镜像 tag 与 
 
 探针不在候选臂容器里跑：GB10 统一内存下编译探针与引擎不能同 GPU 共存（1228c 窗口 OOMKilled）。探针是
 `docker run --rm` 的独立容器，在**生产已停、候选臂尚未启动、GPU 全空**的窗口里跑；这就是它放在 6.1 之前、
-紧跟 3b staging 的原因。候选包在 3b 已 staged 到 `~/rtpfp428/probe.c3/cand`（371 文件 sha256 核过）。
+紧跟 3b staging 的原因。候选包在 3b 已 staged 到 `~/rtpfp428/probe.c3/cand`（371 文件 sha256 核过；探针脚本
+不随候选包走：staging 另从检出 `cp` 进 `cand/scripts/compile_1bit.py` 并两侧 sha256 对比，见 3b 块）。
+镜像带 vLLM ENTRYPOINT；不加 `--entrypoint bash`，镜像后的所有参数都成 vLLM 参数（1228d 窗口 D1）。
+若 launch 块经工具传输后容器报 `cannot execute binary file`，把 launch 命令落成节点上的 `launch.sh` 再
+`nohup` 执行（1228d D2）。
 
 探针 v3 语义（`scripts/compile_1bit.py`，哈希 `H_PROBE`）：**编译先行**——`declare_kernels()` 在一切大分配之前
 跑（它只读 `kernels()/_dispatches()/bind()`，不碰 `prepare_weights` 产物），编译的是 calls() 在此 geo 下声明的
@@ -622,7 +636,7 @@ date -u +%FT%TZ
 GOT=$(sha256sum ~/nvmodels/spark-ds41f/$E/scripts/compile_1bit.py | cut -c1-64)
 echo "checkout compile_1bit.py sha256=$GOT"
 [ "$GOT" = "$H_PROBE" ] || { echo "ABORT: the checkout script is not the brief-checked compile_1bit.py"; exit 5; }
-nohup setsid bash -c 'docker run --rm --name pfp4-probe --gpus all \
+nohup setsid bash -c 'docker run --rm --name pfp4-probe --entrypoint bash --gpus all \
   -v ~/rtpfp428/probe.c3:/probe \
   -e TILELANG_CACHE_DIR=/probe/tlcache \
   spark-ds41f:tilelang-pfp4-A-1 \

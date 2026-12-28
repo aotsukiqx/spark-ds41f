@@ -320,6 +320,28 @@ def simulate_boot():
     r = run_gate(["experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A-dev.json", "devbad", image, "1"])
     check(r.returncode != 0 and "boot gate ok" not in r.stdout, "boot gate: dev arm without dev lines bites")
     # boot-arm.sh end to end: the fixture ssh (home/ssh) leads PATH so the node loop feeds the gate
+    # pin B (behaviour, executed): the gate called here is a probe that logs its argv, so the
+    # forwarded 4th argument is observed, not trusted from the source text
+    gatelog = home / "gate-argv.txt"
+    probe_gate = checkout / E / "scripts" / "boot-gate.sh"
+    shutil.copy(probe_gate, home / "gate-real.sh")  # restored before the e2e run below
+    probe_gate.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "' + str(gatelog) + '"\nexit 0\n')
+    r4 = subprocess.run(["bash", str(checkout / E / "scripts" / "boot-arm.sh"),
+                         "experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json", "argv4", image, "1"],
+                        capture_output=True, text=True,
+                        env=dict(env, PATH=f"{home}:{env['PATH']}"), stdin=subprocess.DEVNULL, cwd=str(checkout))
+    argv4 = gatelog.read_text().split()
+    check(r4.returncode == 0 and argv4 and argv4[-1] == "1",
+          f"boot-arm.sh forwards the 4th arg: gate argv tail is 1 when DEV=1 passed (argv={argv4} rc={r4.returncode})")
+    r0 = subprocess.run(["bash", str(checkout / E / "scripts" / "boot-arm.sh"),
+                         "experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json", "argv0", image],
+                        capture_output=True, text=True,
+                        env=dict(env, PATH=f"{home}:{env['PATH']}"), stdin=subprocess.DEVNULL, cwd=str(checkout))
+    argv0 = gatelog.read_text().split()
+    check(r0.returncode == 0 and argv0 and argv0[-1] == "0",
+          f"boot-arm.sh forwards the 4th arg: gate argv tail is 0 when no 4th arg passed (argv={argv0} rc={r0.returncode})")
+    # put the real gate back so the end-to-end run below exercises the genuine script
+    shutil.copy(home / "gate-real.sh", probe_gate)
     r = subprocess.run(["bash", str(checkout / E / "scripts" / "boot-arm.sh"),
                         "experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json", "e2e", image],
                        capture_output=True, text=True,
@@ -454,8 +476,22 @@ def scripts_on_real_lines():
     run = section_block(text, "### 6.0 编译探针门（主目的；独立容器，生产已停、GPU 全空时跑；T+7 到 T+37，预计 8 分钟，超时线 30 分钟）")
     six0 = text[text.index("### 6.0"):text.index("### 6.1")]
     check("docker run --rm" in six0, "6.0 launches the probe with docker run --rm (its own container)")
+    # pin A: the image carries a vLLM ENTRYPOINT (1228d D1) — the probe launch must pass
+    # --entrypoint bash BEFORE the image tag, or everything after the image becomes vLLM args
+    launch_at = six0.index("docker run --rm --name pfp4-probe")
+    image_at = six0.index("spark-ds41f:tilelang-pfp4-A-1", launch_at)
+    # search AFTER the launch line: the prose above also names --entrypoint bash
+    ep_at = six0.find("--entrypoint bash", launch_at)
+    check(ep_at != -1 and ep_at < image_at,
+          "6.0 launch passes --entrypoint bash before the image tag (vLLM ENTRYPOINT guard, 1228d D1)")
     check("docker exec spark-ds41f" not in six0, "6.0 never execs into the candidate container spark-ds41f")
     check("probe.c3" in six0, "6.0 stages and runs from probe.c3")
+    # D3: the candidate package has no scripts/ — the probe must be copied in from the checkout
+    # by staging and its bytes double-checked (checkout sha vs staged sha) before launch
+    stage = section_block(text, "## 3b. 候选包 staging（T+6 到 T+7，预计 1 分钟）")
+    check("cp ~/nvmodels/spark-ds41f/$E/scripts/compile_1bit.py" in stage
+          and "staged_sha" in stage and "probe_sha" in stage,
+          "3b staging copies compile_1bit.py into cand/scripts and cross-checks both sha256s (1228d D3)")
     check('grep -q \'"has_decode_1bit": true\' $R/compile-1bit.json' in six0,
           "compile gate greps has_decode_1bit=true from the receipt")
     check('grep -q \'"compile_ok": true\' $R/compile-1bit.json' in six0,

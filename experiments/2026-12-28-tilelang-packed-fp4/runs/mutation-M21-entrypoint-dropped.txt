@@ -1,0 +1,187 @@
+brief: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/experiments/2026-12-28-tilelang-packed-fp4/window-brief.md
+PASS bash -n block 0
+PASS bash -n block 1
+PASS bash -n block 2
+PASS bash -n block 3
+PASS bash -n block 4
+PASS bash -n block 5
+PASS bash -n block 6
+PASS bash -n block 7
+PASS bash -n block 8
+PASS bash -n block 9
+PASS bash -n block 10
+PASS bash -n block 11
+PASS bash -n block 12
+PASS bash -n block 13
+PASS bash -n block 14
+PASS bash -n block 15
+PASS bash -n block 16
+PASS bash -n block 17
+PASS bash -n block 18
+PASS bash -n block 19
+PASS bash -n block 20
+PASS bash -n block 21
+PASS bash -n block 22
+PASS bash -n block 23
+PASS bash -n block 24
+PASS bash -n block 25
+PASS bash -n block 26
+PASS bash -n block 27
+PASS bash -n block 28
+PASS bash -n block 29
+PASS bash -n block 30
+PASS bash -n block 31
+PASS bash -n block 32
+PASS bash -n block 33
+PASS bash -n block 34
+PASS bash -n block 35
+PASS bash -n block 36
+PASS bash -n block 37
+PASS bash -n block 38
+PASS PY heredocs compile
+PASS stdin readers inside heredocs end with </dev/null ([])
+PASS sudo command lines = 0: []
+PASS --apply lines each equal to an expected line (got 5, want 5; diff set())
+PASS the one prepare --lock line equals its expected line (['nohup setsid bash "$E/scripts/run-step.sh" $R prepare ./bin/spark --cluster-config "$CAND_ARM" build prepare --lock --only tilelang >/dev/null 2>&1 </dev/null &'])
+PASS one stop-gate body found
+PASS stop gate: the drain loop sleeps 10s between polls
+PASS stop gate: drain to zero stops: drained to the stop (stopped=True, stdout tail ['poll 1: in_flight=0', 'stop rc=0'])
+PASS stop gate: metrics unreachable: no stop (stopped=False, rc=2 want 2); stderr: 
+PASS stop gate: missing waiting line: no stop (stopped=False, rc=2 want 2); stderr: 
+PASS stop gate: non-zero in-flight: no stop (stopped=False, rc=2 want 2); stderr: 
+PASS stop gate: already stopped: no stop (stopped=False, rc=0 want 0); stderr: 
+PASS scripts/boot-arm.sh: bash -n
+PASS scripts/boot-gate.sh: bash -n
+PASS scripts/run-step.sh: bash -n
+PASS scripts: py_compile
+PASS probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the candidate's ndim==3 contract read from scale_codes.py) rc=0 ['w13_scale (384, 4608, 160) w2_scale (384, 5120, 72) ndim=3 (compile_1bit.py scale construction executes; contract guard read from candidate-package/spark_ds41/tilelang/scale_codes.py)'][]
+PASS boot gate: all-good passes (rc=0)
+PASS boot gate: one reused=False bites (rc=3)
+PASS boot gate: one written positive bites (rc=3)
+PASS boot gate: wrong model path bites (rc=4)
+PASS boot gate: wrong image bites (rc=5)
+PASS boot gate: wrong profile bites (rc=5)
+PASS boot gate: dev line on candidate bites (rc=6)
+PASS boot gate: dev arm with DEV=1 and 4 dev lines passes (rc=0; ['boot gate ok (devok)'])
+PASS boot gate: dev arm without dev lines bites
+PASS boot-arm.sh forwards the 4th arg: gate argv tail is 1 when DEV=1 passed (argv=['experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json', 'argv4', 'spark-ds41f:tilelang-pfp4-A-1', '1'] rc=0)
+PASS boot-arm.sh forwards the 4th arg: gate argv tail is 0 when no 4th arg passed (argv=['experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json', 'argv0', 'spark-ds41f:tilelang-pfp4-A-1', '0'] rc=0)
+PASS boot-arm.sh end to end on the stubs reaches boot gate ok (tail: ['reused_true=8 written_zero=8 written_positive=0 reused_false=0 running=4 image_ids=1 image=spark-ds41f:tilelang-pfp4-A-1 x4 profile=experiments/2026-12-28-tilelang-packed-fp4/tp4-switched-A.json x4 cmd_1214=4 other_model_lines=0 dev_mode_lines=1 x0 dev_expect=0', 'boot gate ok (e2e)'] stderr: )
+PASS pack block has no outward command lines: []
+PASS pack block creates /tmp/pfp428.bundle
+PASS relay block's only outward line is the one scp: ['scp /tmp/pfp428.bundle sparkeb1a:/tmp/pfp428.bundle </dev/null || { echo "scp of the bundle failed"; return 1; }']
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+From /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep
+ * [new ref]           HEAD       -> aotsukiqx/tilelang-packed-fp4-prep
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+From /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep
+ * [new ref]           8e5ea208f3d22bc69df91ace94d6975932c858a8 -> pre-base
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+PASS relay: pack succeeds for the real tip on the placeholder fork and tees the receipt (rc=0; ['commits over 5fce41e4bf66: 61'])
+PASS relay: pack left the bundle at /tmp/pfp428.bundle
+PASS relay: the bundle's head is the window tip
+PASS relay: pack refuses a wrong WINDOW_SHA
+error: unable to normalize alternate object path: /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/tilelang-pick-prep/.git/objects
+PASS relay: pack refuses a tip outside 5fce41e4bf66 (rc=1; ['the relay tip does not descend from 5fce41e4bf66'])
+PASS relay: pack refuses a tip without the kit files (descend check or hash mismatch)
+PASS det_record on the 12-15 receipts: 12 of 12 (rc=0; tail ['record: 12 of 12 lines equal the record in fields 1-8; all repeats agree'])
+PASS det_record bites a one-digit change (rc=1)
+PASS 6.0 launches the probe with docker run --rm (its own container)
+FAIL 6.0 launch passes --entrypoint bash before the image tag (vLLM ENTRYPOINT guard, 1228d D1)
+PASS 6.0 never execs into the candidate container spark-ds41f
+PASS 6.0 stages and runs from probe.c3
+PASS 3b staging copies compile_1bit.py into cand/scripts and cross-checks both sha256s (1228d D3)
+PASS compile gate greps has_decode_1bit=true from the receipt
+PASS compile gate greps compile_ok=true (the flushed Stage-1 result)
+PASS compile gate greps the declare_mem reading
+PASS lock A: differs from the release lock only inside sources.tilelang (+captured_at/updated_at/source_manifest): []
+PASS lock A: generated_from_baseline equals the release's (2026-12-16-spark-ds41f-1214-copy31)
+PASS placeholder
+PASS lock A: patch_series
+PASS lock A: patch_count 21
+PASS lock A: expected_tree
+PASS lock A: its own source manifest
+PASS lock A: version is the upstream snapshot string
+PASS source manifest A: fingerprint is the one build computes and equals the lock's
+PASS series A: resolves to 21 patches
+PASS series A: every patch file exists
+PASS series A: its local patches are the plan's (['0013-avoid-ws-cp-async-mbarrier-double-arrive.patch', '0014-sm120-packed-fp4-smem-mxf8f6f4.patch', '0015-compiler-snapshot-version.patch', '0016-BugFix-CUDA-Initialize-the-test_wait-predicate-and-s.patch', '0017-BugFix-CUDA-Add-memory-clobbers-to-barrier-inline-as.patch', '0018-CUDA-Fix-SM120-block-scaled-GEMM-scale-offsets-acros.patch', '0019-JIT-Fix-_CallFormCache-race-by-removing-redundant-la.patch', '0020-JIT-Speed-up-eager-kernel-lookup-and-phase-2-key-ext.patch', '0021-CUDA-Use-synchronous-mbarrier-arrive-for-WS-SIMT-pro.patch'])
+PASS patch A/0013-avoid-ws-cp-async-mbarrier-double-arrive.patch: byte-identical to upstream
+PASS patch A/0014-sm120-packed-fp4-smem-mxf8f6f4.patch: byte-identical to upstream
+PASS patch A/0015-compiler-snapshot-version.patch: byte-identical to upstream
+PASS patch A/0016-BugFix-CUDA-Initialize-the-test_wait-predicate-and-s.patch: byte-identical to upstream
+PASS patch A/0017-BugFix-CUDA-Add-memory-clobbers-to-barrier-inline-as.patch: byte-identical to upstream
+PASS patch A/0018-CUDA-Fix-SM120-block-scaled-GEMM-scale-offsets-acros.patch: byte-identical to upstream
+PASS patch A/0019-JIT-Fix-_CallFormCache-race-by-removing-redundant-la.patch: byte-identical to upstream
+PASS patch A/0020-JIT-Speed-up-eager-kernel-lookup-and-phase-2-key-ext.patch: byte-identical to upstream
+PASS patch A/0021-CUDA-Use-synchronous-mbarrier-arrive-for-WS-SIMT-pro.patch: byte-identical to upstream
+PASS series A: 12 relative entries (not copied): 12
+PASS series A: the 12 relative entries are the site series' own files (set())
+PASS lock B: differs from the release lock only inside sources.tilelang (+captured_at/updated_at/source_manifest): []
+PASS lock B: generated_from_baseline equals the release's (2026-12-16-spark-ds41f-1214-copy31)
+PASS placeholder
+PASS lock B: patch_series
+PASS lock B: patch_count 15
+PASS lock B: expected_tree
+PASS lock B: its own source manifest
+PASS lock B: version equals the release's (site snapshot string unchanged)
+PASS source manifest B: fingerprint is the one build computes and equals the lock's
+PASS series B: resolves to 15 patches
+PASS series B: every patch file exists
+PASS series B: its local patches are the plan's (['0014-sm120-packed-fp4-smem-mxf8f6f4.patch', '0018-CUDA-Fix-SM120-block-scaled-GEMM-scale-offsets-acros.patch'])
+PASS patch B/0014-sm120-packed-fp4-smem-mxf8f6f4.patch: byte-identical to upstream
+PASS patch B/0018-CUDA-Fix-SM120-block-scaled-GEMM-scale-offsets-acros.patch: byte-identical to upstream
+PASS series B: 13 relative entries (not copied): 13
+PASS series B: the 13 relative entries are the site series' own files (set())
+PASS arm A: extends the production recipe and shape
+PASS arm A: image is the new tag
+PASS arm A: expected labels — only tilelang moves ({'local.spark-ds41f.vllm.tree': 'a3fc638f0867c49f88a97484b66815d8f4b75126', 'local.spark-ds41f.nccl.tree': '6af10aa730a64fcee8781d62340a9c9184e79469', 'local.spark-ds41f.tilelang.tree': '8a2a6bc6baa90703ce70297d3ee3de577a9cb37e', 'local.spark-ds41f.tile_kernels.tree': 'cb2fa41c8af290204c81c547ed678ebf957cca53', 'local.spark-ds41f.sparknet.tree': '984254146ae2ccbfff6378800b628a4816606eb7'})
+PASS arm A: its own lock
+PASS arm A-dev: dev mode in set.environment
+PASS arm A-dev: candidate arm plus dev only
+PASS arm B: extends the production recipe and shape
+PASS arm B: image is the new tag
+PASS arm B: expected labels — only tilelang moves ({'local.spark-ds41f.vllm.tree': 'a3fc638f0867c49f88a97484b66815d8f4b75126', 'local.spark-ds41f.nccl.tree': '6af10aa730a64fcee8781d62340a9c9184e79469', 'local.spark-ds41f.tilelang.tree': '36db66c4928409b994cb0dd097d63e63f6e12bf5', 'local.spark-ds41f.tile_kernels.tree': 'cb2fa41c8af290204c81c547ed678ebf957cca53', 'local.spark-ds41f.sparknet.tree': '984254146ae2ccbfff6378800b628a4816606eb7'})
+PASS arm B: its own lock
+PASS arm B-dev: dev mode in set.environment
+PASS arm B-dev: candidate arm plus dev only
+PASS control arm: production plus VLLM_SERVER_DEV_MODE=1 only
+PASS brief: the TREE case has exactly the two plan lines ([('A', '8a2a6bc6baa90703ce70297d3ee3de577a9cb37e'), ('B', '36db66c4928409b994cb0dd097d63e63f6e12bf5')])
+PASS tree binding A: the brief's TREE literal equals the lock's expected_tree (brief 8a2a6bc6baa90703ce70297d3ee3de577a9cb37e vs lock 8a2a6bc6baa90703ce70297d3ee3de577a9cb37e)
+PASS tree binding B: the brief's TREE literal equals the lock's expected_tree (brief 36db66c4928409b994cb0dd097d63e63f6e12bf5 vs lock 36db66c4928409b994cb0dd097d63e63f6e12bf5)
+PASS brief: the IMAGE line is the one plan-templated candidate tag (['spark-ds41f:tilelang-pfp4-${PFP4_PLAN}-1'])
+PASS image binding A: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-A-1)
+PASS image binding B: the arm's image equals the brief's IMAGE template applied (arm spark-ds41f:tilelang-pfp4-B-1)
+PASS boot-arm.sh: the one node collect line keeps the image field and the Engram grep (1 Engram line(s))
+PASS brief: restore pins the checkout path ~/nvmodels/spark-ds41f
+PASS brief: the do-not-use ruling with the correct path appears
+PASS brief: the production base commit 5fce41e4bf66 pins relay and restore
+PASS brief: the compile gate pass line and its expectation line (both copies pinned)
+PASS brief: r4's failure signature is quoted
+PASS brief: the cold-boot precedent (699 s) is written
+PASS brief: the flipped boot-gate line completes
+PASS brief: the compile gate pass line appears exactly twice (block + expectation): 2
+PASS brief: the 6.0 container launch names pfp4-probe exactly once
+PASS brief: no block execs into the candidate container spark-ds41f anymore
+PASS brief: no docker exec line names the candidate container spark-ds41f: []
+PASS brief: the flipped boot-gate numbers appear twice (intro and 6.1): 2
+PASS brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)
+PASS brief: both ~/projects mentions carry the 1107 ruling
+PASS section 14 names every tee receipt: []
+PASS brief: 28 ssh blocks tee to local receipts
+PASS Mac-side tee targets all under $RCP/ (never ~/): []
+PASS brief: 0 ssh-block tee targets are not under $RCP/
+PASS timetable: 15 rows summing to 125 (rows 15, sum 125)
+calls refused by the session-level stubs: 0
+PASS no call to a real alias or to GitHub was attempted (only a block's inner loop reached a stub)
+brief check: 1 FAILED

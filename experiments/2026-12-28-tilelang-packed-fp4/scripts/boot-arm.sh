@@ -20,4 +20,4 @@ for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
 done > "$F"
 cat "$F"
 echo "reused_true=$(grep -c 'reused=True' "$F") written_zero=$(grep 'reused=True' "$F" | grep -c 'written_bytes=0 ') written_positive=$(grep 'reused=True' "$F" | grep -vc 'written_bytes=0 ') reused_false=$(grep -c 'reused=False' "$F")"
-bash "$S/boot-gate.sh" "$ARM" "$NAME" "$IMAGE" </dev/null
+bash "$S/boot-gate.sh" "$ARM" "$NAME" "$IMAGE" "${4:-0}" </dev/null

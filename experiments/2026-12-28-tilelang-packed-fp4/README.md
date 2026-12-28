@@ -97,7 +97,7 @@ blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退
 5. `det_record` 对 12-15 记录的 DIFF 行数（预期 12 行全 DIFF；只记录）。
 6. 确定性哈希是否与生产栈相同（预期不同；`det_compare` 两次启动互比才是硬门）。
 
-## 变异表（内建 10 条 + 退回 1 追加 7 条 + 探针修复 1 条 + 探针形态 2 条，共 20 条已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
+## 变异表（内建 10 条 + 退回 1 追加 7 条 + 探针修复 1 条 + 探针形态 2 条 + 入库修复 2 条，共 22 条已跑；runs/mutations/index.json 有每条 rc 与 FAIL 行原文）
 
 | # | 变异 | 结果 |
 | --- | --- | --- |
@@ -121,6 +121,8 @@ blob 身份、render Counter、任务书钉句，以及**两向绑定钉**（退
 | M18 | 探针 L69 unsqueeze 回滚（临时副本） | rc 1，`FAIL probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the candidate's ndim==3 contract read from scale_codes.py) rc=1 ['FAIL construct: RuntimeError: expand((1, 384, 4608, 160), size=[384, -1, -1]): the number of sizes provided (3) must be greater or equal to the number of dimensions in the tensor (4)']`（selfcheck 咬，1228 窗口原报错一字不差） |
 | M19 | 任务书 6.0 的 `docker run --rm --name pfp4-probe` 改回 `docker exec spark-ds41f`（临时副本） | rc 1，`FAIL brief: 6.0 launches the probe with docker run --rm (its own container)` 与 `FAIL brief: no block execs into the candidate container spark-ds41f anymore`（两钉都咬，探针容器形态钉） |
 | M20 | 探针里 `prepare_weights(` 挪到 `declare_kernels()` 之前（临时副本） | rc 1，`FAIL probe shape selfcheck: … rc=1 ['FAIL order: plan.declare_kernels() at char 6758 must precede plan.prepare_weights( at char 6292']`（selfcheck 的 order 断言咬，编译先行钉） |
+| M21 | 任务书 6.0 launch 块删掉 `--entrypoint bash`（临时副本） | rc 1，`FAIL brief: 6.0 launch passes --entrypoint bash before the image tag (vLLM ENTRYPOINT guard, 1228d D1)`（位置钉咬；镜像 tag 前无 entrypoint 即拦） |
+| M22 | `boot-arm.sh` 的 boot-gate 调用回滚 `"${4:-0}"`（argv[1] 变异副本跑行为钉） | rc 1，`FAIL boot-arm.sh forwards the 4th arg: gate argv tail is 1 when DEV=1 passed`（argv 探针钉咬：DEV=1 传入时末参仍 0 即拦） |
 
 **留给协调员的变异（我未打，跑法同上：改文件 → 跑 `brief_check.py` → 应 FAIL → 还原）**：
 
