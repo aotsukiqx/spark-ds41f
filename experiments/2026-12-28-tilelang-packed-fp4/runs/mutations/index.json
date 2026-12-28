@@ -97,5 +97,23 @@
   "rc": 1,
   "changed_lines": 1,
   "fail_line": "FAIL probe shape selfcheck: executes compile_1bit.py's scale construction torch-free (shapes and the candidate's ndim==3 contract read from scale_codes.py) rc=1 ['FAIL construct: RuntimeError: expand((1, 384, 4608, 160), size=[384, -1, -1]): the number of sizes provided (3) must be greater or equal to the number of dimensions in the tensor (4)']"
+ },
+ {
+  "name": "M19 brief 6.0 container form: docker run --rm -> docker exec spark-ds41f (in place, restored)",
+  "rc": 1,
+  "changed_lines": 5,
+  "fail_lines": [
+   "FAIL 6.0 never execs into the candidate container spark-ds41f",
+   "FAIL brief: the 6.0 container launch names pfp4-probe exactly once",
+   "FAIL brief: no block execs into the candidate container spark-ds41f anymore"
+  ]
+ },
+ {
+  "name": "M20 probe order: prepare_weights moved before declare_kernels (temp copy)",
+  "rc": 1,
+  "changed_lines": 0,
+  "fail_lines": [
+   "FAIL probe shape selfcheck: ... rc=1 ['FAIL order: plan.declare_kernels() at char 6758 must precede plan.prepare_weights( at char 6292']"
+  ]
  }
 ]

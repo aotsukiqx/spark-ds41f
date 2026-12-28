@@ -1,0 +1,6 @@
+M20: probe order mutation (prepare_weights before declare_kernels), temp copy, full layout.
+mutated probe: "mutated: prepare_weights now precedes declare_kernels"
+/opt/homebrew/bin/python3.12 $tmp/scripts/probe_shape_selfcheck.py
+FAIL order: plan.declare_kernels() at char 6758 must precede plan.prepare_weights( at char 6292
+M20 rc=1
+probe restored intact afterwards (selfcheck rc=0, order line prints chars 5143 < 6889).

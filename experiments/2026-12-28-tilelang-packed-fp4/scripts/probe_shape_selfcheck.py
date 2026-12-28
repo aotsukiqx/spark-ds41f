@@ -16,7 +16,10 @@ What it does:
   3. asserts the construction runs, that both scales come out 3-D with the contract shapes
      [384, 4608, 160] and [384, 5120, 72] (E=384, 2*I=4608, H//32=160, H=5120, I//32=72), and
   4. reads the candidate contract itself (candidate-package/.../scale_codes.py) and asserts the
-     `if e.ndim != 3:` guard is present, so the shapes this checks stay bound to the candidate.
+     `if e.ndim != 3:` guard is present, so the shapes this checks stay bound to the candidate;
+  5. asserts, on the probe's current text, that `plan.declare_kernels()` appears before
+     `plan.prepare_weights(` — compilation must precede the synthetic-weight allocation, or the
+     1228c failure mode (probe + resident engine sharing GPU0) returns via the back door.
 
 The scale construction must stay 3-D: a mutation back to the broken
 `.unsqueeze(0).expand(E, -1, -1)` form reproduces the window's exact RuntimeError
@@ -111,7 +114,8 @@ def main() -> int:
         return fail("read probe", str(e))
 
     # the exact statement names the probe uses for its two scale tensors, plus their feeders
-    # (the geo literal, the E/I/H unpack it feeds, and the device binding)
+    # (the geo literal, the E/I/H unpack it feeds, and the device binding). Since probe v3 the
+    # construction lives in Stage 2 (after declare_kernels); the exec still checks its shape math.
     names = ("geo", "E, I, H", "dev", "base", "spike", "w13_scale", "base2", "spike2", "w2_scale")
     lines = []
     for raw in probe_text.splitlines():
@@ -123,8 +127,10 @@ def main() -> int:
     for n in names:
         if not any(l.strip().startswith(n) for l in lines):
             return fail("extract", f"no line assigns {n}")
-    indent = min(len(l) - len(l.lstrip()) for l in lines)
-    body = "\n".join(l[indent:] for l in lines)  # exec at column 0; per-line structure untouched
+    # the lines live on two indent levels since probe v3 (geo/E,I,H/dev at 8, Stage-2 tensors
+    # at 12): take each line's stripped text so the exec body stays a flat statement list —
+    # every extracted line is a whole simple assignment, so no statement structure is lost
+    body = "\n".join(l.strip() for l in lines)
 
     # torch-free namespace mirroring what the probe's lines touch
     ns = {"torch": type("m", (), {"randint": staticmethod(_randint),
@@ -154,9 +160,18 @@ def main() -> int:
     if "if e.ndim != 3:" not in contract or "[experts, rows, K / 32]" not in contract:
         return fail("contract", f"{SCALE_CODES.name} lost the ndim==3 guard this selfcheck is bound to")
 
+    dk = probe_text.find("plan.declare_kernels()")
+    pw = probe_text.find("plan.prepare_weights(")
+    if dk == -1 or pw == -1:
+        return fail("order", f"probe text lacks plan.declare_kernels() ({dk}) or plan.prepare_weights( ({pw})")
+    if dk > pw:
+        return fail("order", f"plan.declare_kernels() at char {dk} must precede plan.prepare_weights( at char {pw}")
+
     print(f"w13_scale {w13.shape} w2_scale {w2.shape} ndim=3 "
           f"({PROBE.name} scale construction executes; contract guard read from "
           f"{SCALE_CODES.relative_to(HERE.parent)})")
+    print("order: declare_kernels < prepare_weights "
+          f"(chars {dk} < {pw} on the probe's current text)")
     return 0
 
 

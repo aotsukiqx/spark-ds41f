@@ -247,7 +247,7 @@ pack_window_commit() {
   case "$H_BOOT $H_GATE $H_PROBE $H_DET $H_STEP $H_LOCKA $H_LOCKB $H_ARMA $H_ARMB $H_CTRL" in *e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855*) echo "a kit file is missing at WINDOW_SHA (sha256 of empty input)"; return 1 ;; esac
   [ "$H_BOOT" = "0300c54d7d44daa39aebddbd706404a324e724b17b8dbed3f0fe394f2123747e" ] || { echo "boot-arm.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_BOOT)"; return 1; }
   [ "$H_GATE" = "ebb64aa517d2af58261d9bb8e34d3d06ef6cb8576418f31a2308a610e195992a" ] || { echo "boot-gate.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_GATE)"; return 1; }
-  [ "$H_PROBE" = "41d1449318b2a69ae80804c009e0bb43ff1f4f9f7f0357b1024e04faf1a5ac9d" ] || { echo "compile_1bit.py at WINDOW_SHA is not the script this brief checked (sha256 $H_PROBE)"; return 1; }
+  [ "$H_PROBE" = "de6233ac44a4b0ad981d25a68c33a6b342707703bb09472a9e03ef7584730d6e" ] || { echo "compile_1bit.py at WINDOW_SHA is not the script this brief checked (sha256 $H_PROBE)"; return 1; }
   [ "$H_DET" = "cb3d5e6aa074fa07a5326615ae3a0b3e2b5651555dea52b47cbb51c7db3cf8b5" ] || { echo "det_record.py at WINDOW_SHA is not the script this brief checked (sha256 $H_DET)"; return 1; }
   [ "$H_STEP" = "8f300f45c10063e630fa041189e328821bccced3a36a8cee13bdb4c27f7e0329" ] || { echo "run-step.sh at WINDOW_SHA is not the script this brief checked (sha256 $H_STEP)"; return 1; }
   [ "$H_LOCKA" = "89373c332a380e915b6c4ca15cdc8db3e4da2fe393a3eabfa4acdac47b1be8d8" ] || { echo "upstreams-A.lock.json at WINDOW_SHA is not the lock this brief checked (sha256 $H_LOCKA)"; return 1; }
@@ -433,11 +433,11 @@ if bad or len(manifest) != 371:
     sys.exit(3)
 print(f"manifest ok: {len(manifest)} files verified")
 PY
-echo "staged ~/rtpfp428/probe/cand"
+echo "staged ~/rtpfp428/probe.c3/cand"
 EOF
 ```
 
-期望：`manifest ok: 371 files verified`、`staged ~/rtpfp428/probe/cand`。rc 3：候选包与 `MANIFEST.json` 不一致——
+期望：`manifest ok: 371 files verified`、`staged ~/rtpfp428/probe.c3/cand`。rc 3：候选包与 `MANIFEST.json` 不一致——
 停，问协调员，不开窗（生产已停则保持停产）。
 
 ## 4. 构建（T+7 到 T+50，预计 43 分钟；本窗口的真重编是 TileLang）
@@ -602,6 +602,64 @@ written_positive=0 reused_false=0`**；核命令行里是 1214、镜像 tag 与 
 写**——`cluster start` 内部的等待上限由 recipe 决定；`boot-arm.sh` 自己不设额外上限，第 11 节给 6.1 的超时线按
 **冷启动 12 分钟**写。第一次候选启动几乎必然冷（新缓存命名空间），不要因 3–5 分钟没起来就判失败。
 
+### 6.0 编译探针门（主目的；独立容器，生产已停、GPU 全空时跑；T+7 到 T+37，预计 8 分钟，超时线 30 分钟）
+
+探针不在候选臂容器里跑：GB10 统一内存下编译探针与引擎不能同 GPU 共存（1228c 窗口 OOMKilled）。探针是
+`docker run --rm` 的独立容器，在**生产已停、候选臂尚未启动、GPU 全空**的窗口里跑；这就是它放在 6.1 之前、
+紧跟 3b staging 的原因。候选包在 3b 已 staged 到 `~/rtpfp428/probe.c3/cand`（371 文件 sha256 核过）。
+
+探针 v3 语义（`scripts/compile_1bit.py`，哈希 `H_PROBE`）：**编译先行**——`declare_kernels()` 在一切大分配之前
+跑（它只读 `kernels()/_dispatches()/bind()`，不碰 `prepare_weights` 产物），编译的是 calls() 在此 geo 下声明的
+**四个** *_1bit 内核（decode_w13_1bit、decode_w13_1bit_m1、decode_w2_1bit、decode_mega_1bit）。编译一过就把
+`compile_ok=true` 落盘（后面 Stage 2 即使 OOM 也不丢主结果）；`declare_mem` 记编译前后的 GPU reserved/allocated
+（读数，不是门）。Stage 2 是可选的合成权重 `prepare_weights`：OOM 或失败记 `stage2` 进 json，**不影响 rc**。
+Stage 1 的异常仍是 rc 4（任务书的门靠它）。
+
+```sh
+ssh sparkeb1a "E=$E H_PROBE=$H_PROBE bash -s" <<'EOF' | tee $RCP/6-0-probe-stage.txt
+set -e
+date -u +%FT%TZ
+GOT=$(sha256sum ~/nvmodels/spark-ds41f/$E/scripts/compile_1bit.py | cut -c1-64)
+echo "checkout compile_1bit.py sha256=$GOT"
+[ "$GOT" = "$H_PROBE" ] || { echo "ABORT: the checkout script is not the brief-checked compile_1bit.py"; exit 5; }
+nohup setsid bash -c 'docker run --rm --name pfp4-probe --gpus all \
+  -v ~/rtpfp428/probe.c3:/probe \
+  -e TILELANG_CACHE_DIR=/probe/tlcache \
+  spark-ds41f:tilelang-pfp4-A-1 \
+  bash -c "cd /probe && /usr/bin/python3.12 /probe/cand/scripts/compile_1bit.py --package /probe/cand --out /probe/out/compile-1bit.json; echo \"probe rc=\$?\" > /probe/out/compile-1bit-rc.txt" \
+  > ~/rtpfp428/probe.c3/out/compile-1bit-run.log 2>&1 < /dev/null' >/dev/null 2>&1 </dev/null &
+sleep 3; echo "launched $(date -u +%FT%TZ)"
+EOF
+```
+
+```sh
+wait_rc probe 1800 '~/rtpfp428/probe.c3/out/compile-1bit-rc.txt' | tee $RCP/6-0-probe-wait.txt
+```
+
+（`wait_rc` 读头节点的 `~/rtpfp428/probe.c3/out/compile-1bit-rc.txt`，同 4.1 的小循环；容器名 `pfp4-probe`
+跑完自删（`--rm`）。首编译器预热留 30 分钟。）
+
+```sh
+ssh sparkeb1a "H_PROBE=$H_PROBE bash -s" <<'EOF' | tee $RCP/6-0-probe-gate.txt
+R=~/rtpfp428/probe.c3/out
+cat $R/compile-1bit-rc.txt 2>/dev/null || { echo "ABORT: no rc line for the compile probe"; exit 3; }
+tail -3 $R/compile-1bit-run.log
+grep -q '^probe rc=0$' $R/compile-1bit-rc.txt || { echo "ABORT: the compile probe failed (rc not 0)"; exit 4; }
+grep -q '"has_decode_1bit": true' $R/compile-1bit.json || { echo "ABORT: probe receipt lacks has_decode_1bit=true"; exit 5; }
+grep -q '"compile_ok": true' $R/compile-1bit.json || { echo "ABORT: probe receipt lacks compile_ok=true"; exit 6; }
+grep -q '"declare_mem"' $R/compile-1bit.json || { echo "ABORT: probe receipt lacks declare_mem"; exit 7; }
+echo "compile gate ok"
+EOF
+```
+
+期望：`probe rc=0`；`compile-1bit-run.log` 末行 `ok (ok)` 或 `ok (OOM (skipped))`（Stage 2 的结果不影响门）；
+json 含 `has_decode_1bit=true`、`compile_ok=true`、`declare_mem`、`declare_kernels_s`；`compile gate ok`。
+rc 4（Stage 1 编译失败，异常原文在 `compile-1bit.json` 的 `exception` 字段）：**第 9 节恢复，然后停**——异常
+原文原样抄进 `escalation`，不重试、不换形状再试（编译器行为只能在 SM121 上验；这条是本窗口的主目的，业主
+裁定后续）。rc 137（独立容器被杀，碰不到生产容器）：记 `~/rtpfp428/probe.c3/out/` 全文，**同 rc 4 路径**。
+rc 3（在非 Linux 上跑的防护，不该发生）：同停。超时 30 分钟（TileLang JIT 编译单内核分钟级，四个内核 +
+首编译器预热）：停，抄回执，走第 9 节。
+
 ### 6.1 候选臂，第一次启动：启动门（T+48 到 T+62，预计 14 分钟，超时线 12 分钟启动 + 门）
 
 ```sh
@@ -614,43 +672,7 @@ EOF
 reused_false=0`）。冷启动可能到 10–12 分钟（`tilelang-0116` 先例 699 s）；超过 12 分钟没到 `start rc=` 行：按超时
 线走第 9 节。
 
-### 6.2 编译探针门（主目的；T+62 到 T+75，预计 13 分钟，超时线 30 分钟）
-
-服务在候选臂上、容器里 TileLang 是新栈。把候选包拷进容器，跑探针：
-
-```sh
-ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/6-2-compile-probe.txt
-set -e
-date -u +%FT%TZ
-docker cp ~/rtpfp428/probe/cand spark-ds41f:/probe/cand </dev/null
-docker exec spark-ds41f mkdir -p /probe/out </dev/null
-nohup setsid bash -c 'docker exec spark-ds41f /usr/bin/python3.12 /probe/cand/scripts/compile_1bit.py --package /probe/cand > ~/rtpfp428/probe/out/compile-1bit-run.log 2>&1 < /dev/null; echo "probe rc=$?" > ~/rtpfp428/probe/out/compile-1bit-rc.txt' >/dev/null 2>&1 </dev/null &
-sleep 3; echo "launched $(date -u +%FT%TZ)"
-EOF
-```
-
-```sh
-wait_rc probe 180 '$RCP/probe/out/compile-1bit-rc.txt' | tee $RCP/6-2-compile-wait.txt
-```
-
-（`wait_rc` 读头节点的 `~/rtpfp428/probe/out/compile-1bit-rc.txt`，同 4.1 的小循环。）
-
-```sh
-ssh sparkeb1a 'bash -s' <<'EOF' | tee $RCP/6-2-compile-gate.txt
-R=~/rtpfp428/probe/out
-cat $R/compile-1bit-rc.txt 2>/dev/null || { echo "ABORT: no rc line for the compile probe"; exit 3; }
-tail -3 $R/compile-1bit-run.log
-grep -q '^probe rc=0$' $R/compile-1bit-rc.txt || { echo "ABORT: the compile probe failed (rc not 0)"; exit 4; }
-grep -q '"has_decode_1bit": true' $R/compile-1bit.json || { echo "ABORT: probe receipt lacks has_decode_1bit=true"; exit 5; }
-echo "compile gate ok"
-EOF
-```
-
-期望：`probe rc=0`；`compile-1bit-run.log` 末行 `ok`；`compile gate ok`。rc 4（探针失败，异常原文在
-`compile-1bit.json` 的 `exception` 字段）：**第 9 节恢复，然后停**——异常原文原样抄进 `escalation`，不重试、
-不换形状再试（编译器行为只能在 SM121 上验；这条是本窗口的主目的，业主裁定后续）。rc 3（在非 Linux 上跑的
-防护，不该发生）：同停。超时 30 分钟（TileLang JIT 编译单个内核分钟级，三个内核加首编译器预热留到 30）：
-停，抄回执，走第 9 节。
+（编译探针已移到 6.0：生产已停、GPU 全空时在独立容器里跑，先于候选臂启动。）
 
 ### 6.3 候选臂，第一次启动的六次确定性（T+75 到 T+88，预计 13 分钟）
 
@@ -887,23 +909,23 @@ ls $RCP/head
 | 2 hold 与停产 | T+4 到 T+5 | 1 min | 3 min | 候选任务书实测：hold 3 秒，停产约 10 秒 |
 | 3 中继四节点（bundle ~11 MB + 候选包在检出里） | T+5 到 T+6 | 1 min | 3 min | 候选任务书实测约 34 秒 |
 | 3b 候选包 staging + sha256 核对 | T+6 到 T+7 | 1 min | 3 min | 371 个文件的哈希在 M2 级机器分钟内 |
-| 4.1 `build prepare --lock --only tilelang` | T+7 到 T+15 | 8 min | 30 min | TileLang fetch+am 比小；候选任务书 4.1 是 12 分钟（748 补丁） |
-| 4.2 `build image --apply` | T+15 到 T+40 | 25 min | 55 min | **TileLang wheel 真重编 15–20 分钟**（技能记录）+ apt 静默余量；12-01 的 vLLM 全量是 9.5–12 分钟 |
-| 4.3 `build distribute --apply` | T+40 到 T+47 | 7 min | 20 min | 12-01 实测 6 分 16 秒（镜像 ~10 GB） |
-| 4.4 镜像门 | T+47 到 T+48 | 1 min | 2 min | 四条 ssh，秒级 |
-| 6.1 候选启动 1（冷，新 JIT 命名空间） | T+48 到 T+62 | 14 min | 12 min 启动线 | **11-26 tilelang-0116 先例：cold boot 699 s**；启动门+收集 2 分钟 |
-| 6.2 编译探针门 | T+62 到 T+75 | 13 min | 30 min | r4：import+prepare 4.2 s；declare_kernels 编译三个内核分钟级，含 JIT 首编译余量 |
-| 6.3 确定性 6 次 | T+75 到 T+88 | 13 min | 25 min | 12-15 实测约 11 分钟 |
-| 6.4 启动 2（热）+ 确定性 6 次 + 硬门 | T+88 到 T+103 | 15 min | 40 min | 热启动 73–95 s + 确定性 11 分钟 |
-| 6.5 screen ×2（两臂各含启动） | T+103 到 T+122 | 19 min | 50 min | screen 一步 ~8 分钟（模型步 5 分钟为主）+ 两次启动 2–3 分钟 |
-| 9 恢复与核对 | T+122 到 T+128 | 6 min | 15 min | 12-13 实测：停与退回 10 秒、启动 80 秒（复用 Engram）、核对 16 秒；留余量 |
-| 10 收尾 | T+128 到 T+130 | 2 min | 4 min | 改写 hold 与取回证据约 1 分钟 |
-| 硬线（默认） | T+170 | | | 派工可以用 `WINDOW_HARD_MIN` 改 |
+| 6.0 编译探针（独立容器，GPU 全空） | T+7 到 T+15 | 8 min | 30 min | 首编译器预热余量下的典型 5–10 分钟；r4 单内核编译秒级 |
+| 4.1 `build prepare --lock --only tilelang` | T+15 到 T+23 | 8 min | 30 min | TileLang fetch+am 比小；候选任务书 4.1 是 12 分钟（748 补丁） |
+| 4.2 `build image --apply` | T+23 到 T+48 | 25 min | 55 min | **TileLang wheel 真重编 15–20 分钟**（技能记录）+ apt 静默余量；12-01 的 vLLM 全量是 9.5–12 分钟 |
+| 4.3 `build distribute --apply` | T+48 到 T+55 | 7 min | 20 min | 12-01 实测 6 分 16 秒（镜像 ~10 GB） |
+| 4.4 镜像门 | T+55 到 T+56 | 1 min | 2 min | 四条 ssh，秒级 |
+| 6.1 候选启动 1（冷，新 JIT 命名空间） | T+56 到 T+70 | 14 min | 12 min 启动线 | **11-26 tilelang-0116 先例：cold boot 699 s**；启动门+收集 2 分钟 |
+| 6.3 确定性 6 次 | T+70 到 T+83 | 13 min | 25 min | 12-15 实测约 11 分钟 |
+| 6.4 启动 2（热）+ 确定性 6 次 + 硬门 | T+83 到 T+98 | 15 min | 40 min | 热启动 73–95 s + 确定性 11 分钟 |
+| 6.5 screen ×2（两臂各含启动） | T+98 到 T+117 | 19 min | 50 min | screen 一步 ~8 分钟（模型步 5 分钟为主）+ 两次启动 2–3 分钟 |
+| 9 恢复与核对 | T+117 到 T+123 | 6 min | 15 min | 12-13 实测：停与退回 10 秒、启动 80 秒（复用 Engram）、核对 16 秒；留余量 |
+| 10 收尾 | T+123 到 T+125 | 2 min | 4 min | 改写 hold 与取回证据约 1 分钟 |
+| 硬线（默认） | T+165 | | | 派工可以用 `WINDOW_HARD_MIN` 改 |
 
-全程预计 **130 分钟**。硬线默认 **T+170**：到线仍未开始第 9 节就跳到第 9 节。
+全程预计 **125 分钟**。硬线默认 **T+165**：到线仍未开始第 9 节就跳到第 9 节。
 
 **跳过规则（只在这里写一次）**。每一步开始之前算 `left = WINDOW_HARD_MIN - 已用分钟`。按预计时长，全程需要
-130 分钟，留 40 分钟余量。时间不够时按这个顺序跳，条件不满足的那一份跳过，其余不跳；被跳过的套件不补跑，在
+125 分钟，留 40 分钟余量。时间不够时按这个顺序跳，条件不满足的那一份跳过，其余不跳；被跳过的套件不补跑，在
 汇报里单列：
 
 | 要开始的步 | 条件 | 依据（它之后必须做的最坏时长） |
@@ -913,25 +935,26 @@ ls $RCP/head
 | 6.5 整节（screen 两个都跳） | `left >= 30` | 恢复 15 + 收尾 3 + 已用浮余 12 |
 | 9 恢复 | 总是在 `left >= 19` 时开始 | 恢复 15 + 收尾 3 |
 
-按默认硬线 170 分钟和预计时长，各步开始时的 `left` 是：6.5 cand screen 的 67、6.5 ctrl screen 的 48，都在条件
-之上。硬线取 130 分钟时：6.5 整节开始时 `left` 是 27，小于 30，**整节跳过**（screen 是记录项；编译探针与确定性
-才是门），约 T+103 恢复。
+按默认硬线 165 分钟和预计时长，各步开始时的 `left` 是：6.5 cand screen 的 67、6.5 ctrl screen 的 48，都在条件
+之上。硬线取 125 分钟时：6.5 整节开始时 `left` 是 27，小于 30，**整节跳过**（screen 是记录项；编译探针与确定性
+才是门），约 T+98 恢复。
 
 ## 14. 回执落盘与带回证据
 
 - 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-aliases`、`1-precheck`、`1-prod-sha`、`1-relay-local`、
   `2-watchdog`（若做了）、`2-hold`、`2-stop`、`3-relay`、`3b-stage`、`4-1-prepare`、`4-1-prepare-wait`、
   `4-1-prepare-gate`、`4-2-image`、`4-2-image-wait`、`4-2-image-gate`、`4-3-distribute`、`4-3-distribute-wait`、
-  `4-3-distribute-gate`、`4-4-image-labels`、`6-1-cand-b1-boot`、`6-2-compile-probe`、`6-2-compile-wait`、
-  `6-2-compile-gate`、`6-3-cand-b1-det`、`6-4-cand-b2-boot`、`6-4-cand-b2-det`、`6-5-cand-dev-boot`、
+  `4-3-distribute-gate`、`4-4-image-labels`、`6-0-probe-stage`、`6-0-probe-wait`、`6-0-probe-gate`、
+  `6-1-cand-b1-boot`、`6-3-cand-b1-det`、`6-4-cand-b2-boot`、`6-4-cand-b2-det`、`6-5-cand-dev-boot`、
   `6-5-cand-screen`、`6-5-ctrl-boot`、`6-5-ctrl-screen`、`6-5-table`（若跑了）、`9-restore`、`9-verify`、`10-hold`；
   `head/`（取回的回执）。
-- 头节点 `~/rtpfp428/`：`build/`（`logs/`、`rc/`）、`probe/`（`cand/`、`out/compile-1bit-run.log`、
-  `out/compile-1bit.json`、`out/compile-1bit-rc.txt`）、`tilelang-tree.txt`、`nodes-head.txt`、`prod-sha.txt`、
+- 头节点 `~/rtpfp428/`：`build/`（`logs/`、`rc/`）、`probe.c3/`（`cand/`、`out/compile-1bit-run.log`、
+  `out/compile-1bit.json`、`out/compile-1bit-rc.txt`、`tlcache/`）、`tilelang-tree.txt`、`nodes-head.txt`、`prod-sha.txt`、
   `active-arm.txt`、`boot-*.txt`、`cand/det-b1/`、`cand/det-b2/`、`suites/screen/{cand,ctrl}/`、
   `restore-stopped.txt`、`restore-checkouts.txt`、`restore-engram.txt`、`verify-nodes.txt`、`hb.log`（新建心跳时）。
 - 汇报里照抄：四节点别名核对；预检表每项的实际值；1.3b 的 `prod_sha=`；停产前后四节点 `containers=` 与在途
-  读数；中继的四行；staging 的 `manifest ok` 行；构建三步的 rc 行与 prepare 门的输出；镜像门的四行；6.2 探针的
-  rc 行与 `compile-1bit.json` 全文；每次启动的 `reused_true=…` 行与 `boot gate ok`；6.4 两个脚本的完整输出与
+  读数；中继的四行；staging 的 `manifest ok` 行；构建三步的 rc 行与 prepare 门的输出；镜像门的四行；6.0 探针的
+  rc 行与 `compile-1bit.json` 全文（含 `compile_ok`、`declare_mem`、`declare_kernels_s`、`stage2`）；每次启动的
+  `reused_true=…` 行与 `boot gate ok`；6.4 两个脚本的完整输出与
   `det-… rc=`；6.5 的两个 screen rc 与表/并排值；9 节的 `restore verify ok` 与 Engram 三行；hold 的最终文本；
   每一步的起止时间与 rc；偏离、跳过和没做的步骤。

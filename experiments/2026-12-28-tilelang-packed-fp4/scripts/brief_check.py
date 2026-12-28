@@ -446,12 +446,22 @@ def scripts_on_real_lines():
                        stdin=subprocess.DEVNULL, cwd=str(REPO))
     check(r.returncode == 1, f"det_record bites a one-digit change (rc={r.returncode})")
     shutil.rmtree(tmp, ignore_errors=True)
-    # compile probe: receipt reader shapes (static: the brief's gate greps)
+    # compile probe: receipt reader shapes (static: the brief's gate greps); 6.0 runs the probe in
+    # its own container (docker run --rm) while production is stopped and the GPUs are empty —
+    # it must never exec into the candidate container again (1228c: the probe OOMKilled it)
     text = BRIEF.read_text()
-    gate = section_block(text, "### 6.2 编译探针门（主目的；T+62 到 T+75，预计 13 分钟，超时线 30 分钟）")
-    # the gate block is the second sh block of 6.2 (launch, wait, gate): find the one grepping the receipt
-    check('grep -q \'"has_decode_1bit": true\' $R/compile-1bit.json' in BRIEF.read_text().replace("\n", "\n"),
+    gate = section_block(text, "### 6.0 编译探针门（主目的；独立容器，生产已停、GPU 全空时跑；T+7 到 T+37，预计 8 分钟，超时线 30 分钟）")
+    run = section_block(text, "### 6.0 编译探针门（主目的；独立容器，生产已停、GPU 全空时跑；T+7 到 T+37，预计 8 分钟，超时线 30 分钟）")
+    six0 = text[text.index("### 6.0"):text.index("### 6.1")]
+    check("docker run --rm" in six0, "6.0 launches the probe with docker run --rm (its own container)")
+    check("docker exec spark-ds41f" not in six0, "6.0 never execs into the candidate container spark-ds41f")
+    check("probe.c3" in six0, "6.0 stages and runs from probe.c3")
+    check('grep -q \'"has_decode_1bit": true\' $R/compile-1bit.json' in six0,
           "compile gate greps has_decode_1bit=true from the receipt")
+    check('grep -q \'"compile_ok": true\' $R/compile-1bit.json' in six0,
+          "compile gate greps compile_ok=true (the flushed Stage-1 result)")
+    check('grep -q \'"declare_mem"\' $R/compile-1bit.json' in six0,
+          "compile gate greps the declare_mem reading")
 
 
 def facts(text: str):
@@ -569,7 +579,7 @@ def facts(text: str):
         ("~/nvmodels/spark-ds41f", "restore pins the checkout path ~/nvmodels/spark-ds41f"),
         ("不要用它**，本块全部命令显式 `~/nvmodels/spark-ds41f`", "the do-not-use ruling with the correct path appears"),
         ("5fce41e4bf66", "the production base commit 5fce41e4bf66 pins relay and restore"),
-        ("期望：`probe rc=0`；`compile-1bit-run.log` 末行 `ok`；`compile gate ok`。rc 4", "the compile gate pass line and its expectation line (both copies pinned)"),
+        ("期望：`probe rc=0`；`compile-1bit-run.log` 末行 `ok (ok)` 或 `ok (OOM (skipped))`（Stage 2 的结果不影响门）；", "the compile gate pass line and its expectation line (both copies pinned)"),
         ("b_dtype=float4_e2m1fn", "r4's failure signature is quoted"),
         ("699 s", "the cold-boot precedent (699 s) is written"),
         ("written_positive=0 reused_false=0", "the flipped boot-gate line completes"),
@@ -577,6 +587,10 @@ def facts(text: str):
         check(needle in text, f"brief: {what}")
     check(text.count("compile gate ok") == 2,
           f"brief: the compile gate pass line appears exactly twice (block + expectation): {text.count('compile gate ok')}")
+    check(text.count("docker run --rm --name pfp4-probe") == 1,
+          "brief: the 6.0 container launch names pfp4-probe exactly once")
+    check("docker exec spark-ds41f" not in text,
+          "brief: no block execs into the candidate container spark-ds41f anymore")
     flipped = len(re.findall(r"reused_true=8 written_zero=8", text))
     check(flipped == 2, f"brief: the flipped boot-gate numbers appear twice (intro and 6.1): {flipped}")
     check(text.count("~/projects/spark-ds41f") == 2, "brief: ~/projects/spark-ds41f appears exactly twice (1.3b and section 9, both the do-not-use note)")
@@ -598,7 +612,7 @@ def facts(text: str):
     table = text[at13:at14]
     rows = re.findall(r"\| [^|]+ \| T\+\d+(?: 到 T\+\d+)? \| (\d+) min \| [^|]+ \|", table)
     total = sum(int(m) for m in rows)
-    check(len(rows) == 15 and total == 130, f"timetable: 15 rows summing to 130 (rows {len(rows)}, sum {total})")
+    check(len(rows) == 15 and total == 125, f"timetable: 15 rows summing to 125 (rows {len(rows)}, sum {total})")
 
 
 def timetable(text: str):
