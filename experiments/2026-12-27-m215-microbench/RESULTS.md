@@ -712,3 +712,63 @@ selftest_scales.py  97506ad6a47ea3981a729376caad266c2f254060f57333246148f7fec84e
 shape_selfcheck.py  bc2b567d6978901367b2db20873bc6ce72d578da8bd5e925344fe1ef9b9d304b（不变）
 precheck.sh         ac03791350d6550440d133a9bb16d3fcd4c2551ea5b405dcc31f97ed32f01472（不变）
 ```
+
+# RESULTS 追加 — item 160 m215 kit r5.2（第三个必死点：节点检出无候选 tag；Mac 侧打 tar，2026-12-28）
+
+协调员开窗前亲核现场：头节点检出 `~/nvmodels/spark-ds41f`（PROD_SHA `5fce41e4`）里 `git tag -l spark-ds41f-1221`
+是 **0 个**——r5 brief §3 的节点侧 `git archive spark-ds41f-1221 …` 会在节点上 `fatal: not a valid object name`
+（1228d D1 同款：节点侧依赖没在 Mac 上核过存在；已加进「只能节点验」栏的补强位——本项在开窗前的现场亲核里抓出，
+离线检查器不可能看见节点的 tag 表）。修法（裁定：Mac 侧 archive，不加 bundle 中继）：
+
+## r5.2.1 改动
+
+- brief §3 拆成 3.0（本机）+ 3.1（头节点）：本机 `git -C <aprime2 检出> archive spark-ds41f-1221 packages/spark_ds41
+  > $RCP/cand-1221.tar`（Mac 检出有该 tag，`archive | tar -t` 实测 **414 条目**），`H_CAND=$(shasum -a 256 …)` 进
+  `$RCP/3-relay-local.txt`，条目数门 ≥400；与四脚本同一条 scp 路径传 `~/rtm215e/cand-1221.tar`；节点侧
+  `sha256sum` 与 `H_CAND` 比对（**verify 在 extract 之前**），不符 ABORT rc 3；`tar -x --strip-components=2 -f …`
+  解包（**`-f` 必带**：BSD tar 把位置文件参数当打包清单，本机复跑 `tar -x … <file>` 报 `Not found in archive`，
+  GNU tar 1.35 与 BSD 同形态都吃 `-f`）；L223 的 moe.py 门保留。brief 任何 sh 块不再依赖节点检出的 tag。
+- brief §1.2 镜像门补强：四节点逐一断言 `docker inspect spark-ds41f:tilelang-pfp4-A-1` 的 `.Id` 与两个 tilelang
+  标签（键名现场核过：`local.spark-ds41f.tilelang.tree` / `local.spark-ds41f.tilelang.patch-head`，不是
+  `spark.tilelang-tree`），期望值写死协调员现场读定的全 64 位：id `sha256:24bf64b3e1ec7b6af556578706ae68c8df40d6e
+  ff3dabf14915407cac8941323`、tree `8a2a6bc6baa90703ce70297d3ee3de577a9cb37e`、patch-head
+  `a68050d3c5ebde2ac4645f637e186323ae8bf781`。任一不符 = 即停条件 1。
+- kit_check 新钉：`kit-cand-tar-mac-side`（sh 块可执行行无节点侧 archive 行；H_CAND 行、节点 compare→extract→
+  moe.py 门次序在场）；`kit-probe-image-gate-values`（id 全值、两标签键名与值在场，退役键名 `spark.tilelang-tree`
+  0 命中）。内建变异 `kit-cand-tar-back-to-node-side`（archive 行搬回节点侧 ssh 块、compare 之前）→ 恰咬
+  `kit-cand-tar-mac-side`。
+
+## r5.2.2 本机真跑（§3 新流程逐行）
+
+```
+H_CAND=c6ad5cf09f3957877f44ea877a00aaf882848922486e6bf0c9f1a9d4d1c9d12f entries=414
+compare ok
+extract+gate ok; files=371
+```
+
+（第三行是 `-f` 修复后的 371 个文件落地、moe.py 门过。）
+
+## r5.2.3 验收（本机原文）
+
+- `kit_check.py` 基线：`-- baseline: 33 PASS, 0 FAIL --`、`-- total: 0 problems --`（37 颗内建变异全
+  MUTATION PASS，含 `kit-cand-tar-back-to-node-side` → `kit-cand-tar-mac-side`）。
+- `brief_check.py`：`brief check: every check passed`；`shape_selfcheck.py` rc 0；`bash -n` 全部 sh、
+  `py_compile` 全部 py。
+- 真 `_receipts/` 未碰（本轮无任何 tee 指向项目回执树；scenario 桩日志 0 行不变）。
+
+## r5.2.4 文件 sha256（r5.2 tip；其余文件与 r5.1.3 表同）
+
+```
+kit_check.py    a8b81cdae50356355bbf9255338fd79f6e82bd5bd36d0d9a02664c83db38617c
+window-brief.md e30331ced82616253300a8a2b5434541eba77e99e1b46b9cf2ae0085cb4d0661
+README.md       7bb05226e31ed936c49bf845ca377d24be0c1444c031930122af169398d04f64
+brief_check.py  d81ab5f97b06fd473da58c44491a6984190ae92cd4f60f4a9ab9764fdb0ae36d（不变）
+side_container.sh 83d09c8c…（不变）  ab_interleave/selftest/shape_selfcheck/precheck 同 r5.1.3 不变
+```
+
+## r5.2.5 只能节点验（补强后全栏）
+
+真 checkpoint scale 字节与两 plan prepare_weights（第 0 步）；`has_decode_1bit`/`_has_swiglu_fusion` 运行期真值；
+per-M 候选内核档清单；真 docker 29 的 argv 行为；dtype 契约 run 期编译（R1 冒烟档）；timing 本体；R4
+narrow_codes=False prepare 真跑；停产顺序、空 GPU 断言、hold/watchdog、恢复与四节点验证；**节点检出的 tag/依赖
+存在性（本项的教训：开窗前现场亲核，离线检查器看不见节点状态）**。

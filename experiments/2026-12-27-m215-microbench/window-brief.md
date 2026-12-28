@@ -85,12 +85,14 @@ date -u +%FT%TZ
 cat ~/spark-hold.json 2>/dev/null || echo "NO HOLD"
 cat ~/spark-request.json 2>/dev/null || echo "NO REQUEST"
 echo "== head node"; hostname
-echo "== image gate (four nodes)"
+echo "== image gate (four nodes, the serving container's own facts)"
 for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
-  ssh -n $n "echo \"\$(hostname) image=\$(docker inspect spark-ds41f --format '{{.Config.Image}}') id=\$(docker inspect spark-ds41f --format '{{.Image}}') running=\$(docker inspect spark-ds41f --format '{{.State.Running}}') tree-label=\$(docker inspect spark-ds41f --format '{{index .Config.Labels \"spark.tilelang-tree\"}}' 2>/dev/null || echo none)\"" </dev/null
+  ssh -n $n "echo \"\$(hostname) image=\$(docker inspect spark-ds41f --format '{{.Config.Image}}') id=\$(docker inspect spark-ds41f --format '{{.Image}}') running=\$(docker inspect spark-ds41f --format '{{.State.Running}}')\"" </dev/null
 done
-echo "== tree label of the probe image on the head"
-docker inspect spark-ds41f:tilelang-pfp4-A-1 --format 'probe-image id={{.Id}}' 2>/dev/null || echo "PROBE IMAGE ABSENT"
+echo "== probe-image gate: id + both tilelang labels, four nodes (r5.2 hard gate)"
+for n in spark-eb1a spark-141e spark-a89f spark-2fe7; do
+  ssh -n $n "echo \"\$(hostname) probe_id=\$(docker inspect spark-ds41f:tilelang-pfp4-A-1 --format '{{.Id}}') probe_tree=\$(docker inspect spark-ds41f:tilelang-pfp4-A-1 --format '{{index .Config.Labels \"local.spark-ds41f.tilelang.tree\"}}') probe_patchhead=\$(docker inspect spark-ds41f:tilelang-pfp4-A-1 --format '{{index .Config.Labels \"local.spark-ds41f.tilelang.patch-head\"}}')\"" </dev/null
+done
 echo "== checkpoint present"
 test -d ~/nvmodels/DeepSeek-V4.1-Flash-1214 && echo "1214 weights present" || echo "1214 weights ABSENT"
 echo "== free disk"
@@ -105,7 +107,7 @@ EOF
 | `~/spark-hold.json` | 在，holder 以 `大都督` 开头；由协调员确认沿用（2.2）。不在：问协调员后再按 2.2 新建 |
 | `~/spark-request.json` | 不存在 |
 | 四节点生产容器 | `image=spark-ds41f:copy31-image-1 running=true`（生产还没停，这是镜像门之外的事实记录） |
-| 探针镜像 | `PROBE IMAGE ABSENT` **不许出现**：四节点都要能答出 `probe-image id=sha256:…`（r5 前置事实：A-1 已分发在位）；缺了：停，问协调员 |
+| 探针镜像（r5.2 硬门，四节点逐一比对） | 每行 `probe_id=sha256:24bf64b3e1ec7b6af556578706ae68c8df40d6eff3dabf14915407cac8941323`、`probe_tree=8a2a6bc6baa90703ce70297d3ee3de577a9cb37e`、`probe_patchhead=a68050d3c5ebde2ac4645f637e186323ae8bf781`。任何一行缺值（`PROBE IMAGE ABSENT`/`<no value>`）或三个值任一不符：**即停条件 1**（预检与预期不符），问协调员 |
 | 1214 权重 | `1214 weights present` |
 | 磁盘 | 余量 > 60 GB（探针回执 + JIT 缓存；不够：停，问协调员） |
 
@@ -211,19 +213,38 @@ fail-closed 检查会拒绝它——不要用）。
 
 ## 3. staging（T+3 到 T+4，预计 1 分钟）
 
-### 3.1 候选包 staging + sha 核对（头节点）
+### 3.0 本机：打候选包 tar 并记 sha（r5.2：**不依赖节点检出的 tag**——协调员亲核 `~/nvmodels/spark-ds41f`
+（PROD_SHA 5fce41e4）里 `git tag -l spark-ds41f-1221` 是 **0 个**，节点侧 `git archive spark-ds41f-1221 …` 会
+`fatal: not a valid object name`。Mac 检出有该 tag（`archive | tar -t` 出 414 条目已验），在 Mac 上打 tar、
+记 sha，与四脚本同一条 scp 路径上去。H_CAND 在本机算好写进回执，节点侧只做比对。）
 
 ```sh
-ssh sparkeb1a "E=$E bash -s" <<'EOF' | tee $RCP/3-stage.txt
+git -C /Volumes/LLM2/Workspace/Orca.WorkingSpace/spark-ds41f/aprime2-600k-c19 archive spark-ds41f-1221 packages/spark_ds41 > $RCP/cand-1221.tar </dev/null || { echo "ABORT: git archive failed (the Mac checkout lacks tag spark-ds41f-1221?)"; exit 1; }
+H_CAND=$(shasum -a 256 $RCP/cand-1221.tar | cut -c1-64)
+N_ENTRIES=$(tar -t < $RCP/cand-1221.tar | wc -l | tr -d ' ')
+echo "H_CAND=$H_CAND entries=$N_ENTRIES" | tee $RCP/3-relay-local.txt
+[ "$N_ENTRIES" -ge 400 ] || { echo "ABORT: the cand tar carries only $N_ENTRIES entries, want >= 400"; exit 1; }
+```
+
+期望：`H_CAND=<64 位> entries=414`（条目数以本机实测为准，≥400 即可）。失败：停，问协调员——不开窗。
+
+### 3.1 头节点：传 tar 与四脚本、解包、两端 sha 比对
+
+```sh
+scp -q $RCP/cand-1221.tar sparkeb1a:rtm215e/cand-1221.tar </dev/null || { echo "ABORT: scp of the cand tar failed"; exit 1; }
+ssh sparkeb1a "E=$E H_CAND=$H_CAND bash -s" <<'EOF' | tee $RCP/3-stage.txt
 set -e
 cd ~/nvmodels/spark-ds41f
 date -u +%FT%TZ
+mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand
+GOT=$(sha256sum ~/rtm215e/cand-1221.tar | cut -c1-64)
+echo "cand tar sha256=$GOT (want $H_CAND)"
+[ "$GOT" = "$H_CAND" ] || { echo "ABORT: the cand tar differs from the Mac value ($GOT vs $H_CAND)"; exit 3; }
 rm -rf ~/rtm215e/cand
 mkdir -p ~/rtm215e/cand
-git archive spark-ds41f-1221 packages/spark_ds41 | tar -x --strip-components=2 -C ~/rtm215e/cand
+tar -x --strip-components=2 -C ~/rtm215e/cand -f ~/rtm215e/cand-1221.tar
 test -f ~/rtm215e/cand/spark_ds41/tilelang/moe.py || { echo "ABORT: staged tree has no spark_ds41/tilelang/moe.py"; exit 3; }
 echo "staged $(find ~/rtm215e/cand -type f | wc -l | tr -d ' ') files; moe.py sha256=$(sha256sum ~/rtm215e/cand/spark_ds41/tilelang/moe.py | cut -c1-64)"
-mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache
 for f in ab_interleave.py selftest_scales.py side_container.sh precheck.sh; do
   cp ~/nvmodels/spark-ds41f/$E/scripts/$f ~/rtm215e/kit/$f
 done
@@ -237,8 +258,9 @@ echo "staged ~/rtm215e/cand + ~/rtm215e/kit"
 EOF
 ```
 
-期望：`staged N files`、moe.py 一行 sha、两个 kit 文件的 sha 各一行（与本机 `$RCP` 记录的 HASHED 一致）、
-`staged ~/rtm215e/cand + ~/rtm215e/kit`。rc 3：staging 不完整——停，问协调员（生产已停则保持停产）。
+期望：`cand tar sha256=…` 与 3.0 的 `H_CAND` 一致（**verify 在 extract 之前**）、`staged N files`、moe.py 一行 sha、四个 kit 文件的 sha 各一行
+（与本机 `$RCP` 记录的 HASHED 一致）、`staged ~/rtm215e/cand + ~/rtm215e/kit`。rc 3：staging 不完整或 tar 比对
+不符——停，问协调员（生产已停则保持停产）。**brief 任何位置不再依赖节点检出的 `spark-ds41f-1221` tag。**
 
 ## 4.（保留：本窗口没有构建步）
 
@@ -490,7 +512,7 @@ EOF
 
 ## 14. 回执落盘与带回证据
 
-- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-precheck`、`2-hold`、`2-stop`、`3-stage`、`5-selftest`、
+- 本机 `$RCP/*.txt`：`0-dispatch`、`1-start`、`1-precheck`、`2-hold`、`2-stop`、`3-relay-local`、`3-stage`、`5-selftest`、
   `6-0-smoke`、`6-1-full`、`9-restore`、`9-verify`、`10-hold`；`head/`（取回的回执）。
 - 头节点 `~/rtm215e/`：`cand/`（staged 候选包）、`kit/`（驱动 + selftest + side_container + precheck）、
   `out/probe-out/`（`00-mem.json`、`01-import.json`、`02-plans.json`、`03-cand-facts.json`、

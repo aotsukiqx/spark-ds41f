@@ -845,6 +845,54 @@ def check(skip_exec: frozenset[str] = frozenset(),
         p3.append("the brief carries no --strip-components line")
     pin("kit-strip-components-consistent", not p3, "; ".join(p3[:2]))
 
+    # ---- r5.2 P4: the candidate tar is built ON THE MAC -- the head node's
+    # checkout (PROD_SHA 5fce41e4) carries NO spark-ds41f-1221 tag (coordinator
+    # measured git tag -l -> 0), so a node-side `git archive spark-ds41f-1221`
+    # dies with `fatal: not a valid object name` before anything runs. The
+    # brief must carry no node-side archive line: the only git archive sits in
+    # the Mac-side 3.0 block, the tar crosses by scp, the node compares its
+    # sha256 BEFORE extracting, and the extraction precedes the moe.py gate.
+    p4: list[str] = []
+    # executable lines only (sh-fence bodies, non-# lines): the prose EXPLAINS
+    # the tag's absence and names the archive command; a node-side archive
+    # would run bare (no `git -C <Mac checkout>`) inside an ssh heredoc
+    for body in re.findall(r"```sh\n(.*?)```", brief_text, re.S):
+        for line in body.splitlines():
+            s = line.strip()
+            if s.startswith("#"):
+                continue
+            if re.search(r"git\s+archive\s+spark-ds41f-1221", s) and "git -C /Volumes/" not in s:
+                p4.append(f"node-side archive line: {s[:80]!r}")
+    m_sha = re.search(r"H_CAND=\$\(shasum -a 256 \$RCP/cand-1221\.tar", brief_text)
+    m_cmp = re.search(r"sha256sum ~/rtm215e/cand-1221\.tar", brief_text)
+    m_tar = re.search(r"tar -x --strip-components=2 -C ~/rtm215e/cand -f ~/rtm215e/cand-1221\.tar", brief_text)
+    m_gate = re.search(r"test -f ~/rtm215e/cand/spark_ds41/tilelang/moe\.py", brief_text)
+    if m_sha is None:
+        p4.append("the Mac-side H_CAND sha line is missing")
+    if m_cmp is None or m_tar is None or m_gate is None:
+        p4.append("the node-side compare/extract/gate chain is incomplete")
+    else:
+        if not (m_cmp.start() < m_tar.start() < m_gate.start()):
+            p4.append("order violated: compare must precede extract must precede the moe.py gate")
+    pin("kit-cand-tar-mac-side", not p4, "; ".join(p4[:3]))
+
+    # ---- r5.2 P5: the probe-image gate pins the coordinator-measured id and
+    # the two tilelang label keys with their values (the label key names are
+    # the tilelang-pfp4 build's: local.spark-ds41f.tilelang.tree / .patch-head,
+    # NOT spark-ds41f.tree).
+    p5: list[str] = []
+    want_id = "sha256:24bf64b3e1ec7b6af556578706ae68c8df40d6eff3dabf14915407cac8941323"
+    for needle in (want_id,
+                   "local.spark-ds41f.tilelang.tree",
+                   "local.spark-ds41f.tilelang.patch-head",
+                   "8a2a6bc6baa90703ce70297d3ee3de577a9cb37e",
+                   "a68050d3c5ebde2ac4645f637e186323ae8bf781"):
+        if needle not in brief_text:
+            p5.append(f"the brief lost {needle[:48]!r}")
+    if "spark.tilelang-tree" in brief_text:
+        p5.append("the brief still names the retired label key spark.tilelang-tree")
+    pin("kit-probe-image-gate-values", not p5, "; ".join(p5[:2]))
+
     # ---- r5 kit-dual-plan-geo: the two plan constructions share one GEO and
     # differ ONLY in narrow_codes (the causal-isolation ruling). ast over the
     # driver: both MoeExpertsV41Plan calls read the same **GEO / **kw sources,
@@ -1830,6 +1878,8 @@ BITES = {
     "kit-inner-cand-kit-mkdir-dropped": "kit-inner-executed",
     "kit-brief-cand-dir-back-to-pkg-root": "kit-staged-guard-executed",
     "kit-strip-components-drift": "kit-strip-components-consistent",
+    # the r5.2 rollback: the archive back on the node
+    "kit-cand-tar-back-to-node-side": "kit-cand-tar-mac-side",
 }
 
 # extra mutation entries that only exist to bite the r5 pins (defined after
@@ -1877,6 +1927,17 @@ MUTATIONS_R5 = {
         "（**`--strip-components=2`** 剥掉",
         "（**`--strip-components=1`** 剥掉",
     ),
+    # r5.2 defect's rollback: the archive moves back onto the node (the head
+    # checkout has no spark-ds41f-1221 tag -- `fatal: not a valid object name`
+    # before anything runs; inserted ahead of the compare, inside the ssh
+    # block, exactly where the r5 staging had it)
+    "kit-cand-tar-back-to-node-side": (
+        (
+            "date -u +%FT%TZ\nmkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand",
+            "date -u +%FT%TZ\ngit archive spark-ds41f-1221 packages/spark_ds41 > /dev/null\n"
+            "mkdir -p ~/rtm215e/kit ~/rtm215e/out ~/rtm215e/tlcache ~/rtm215e/cand",
+        ),
+    ),
 }
 MUTATIONS.update(MUTATIONS_R5)
 
@@ -1888,7 +1949,8 @@ DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-o
                     "kit-synth-guard-back-to-any", "kit-synth-guard-max-collapse",
                     "kit-synth-guard-deleted", "kit-dual-plan-kw-same")
 # mutations whose target file is the window brief (the pins they bite read it)
-BRIEF_MUTATIONS = ("kit-brief-cand-dir-back-to-pkg-root", "kit-strip-components-drift")
+BRIEF_MUTATIONS = ("kit-brief-cand-dir-back-to-pkg-root", "kit-strip-components-drift",
+                   "kit-cand-tar-back-to-node-side")
 # every executed pin, for the skip sets below; a mutation's own target is
 # never skipped (driver-mutation copies are hosted at the real path, so the
 # exec pin they must bite would otherwise measure nothing)
