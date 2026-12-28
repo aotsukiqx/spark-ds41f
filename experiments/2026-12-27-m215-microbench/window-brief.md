@@ -62,11 +62,14 @@ mkdir -p $RCP
 { echo "WINDOW_HARD_MIN=$WINDOW_HARD_MIN"; echo "E=$E"; echo "IMAGE=$IMAGE"; echo "NODE_RT=$NODE_RT"; } | tee $RCP/0-dispatch.txt
 ```
 
-节点侧唯一需要的候选包 staging：`git archive spark-ds41f-1221 packages/spark_ds41` 经 ssh 解包到 `~/rtm215e/cand`
-（**`--strip-components=2`** 剥掉 `packages/spark_ds41/` 两层后，`cand/` 直接是**外层目录的内容**——`pyproject.toml`
-、`tests/`、与**包根 `cand/spark_ds41/`**（内含 `tilelang/moe.py`），与 tilelang-pfp4 的 `candidate-package/`
+候选包与 kit 脚本的 staging 全在 **§3**（r5.2/r5.3 现行流程）：**3.0 在 Mac 上** `git archive spark-ds41f-1221
+packages/spark_ds41` 打 `cand-1221.tar` 并算 `H_CAND` 与四脚本 `H_*`；**3.1 scp 上去**（tar → `~/rtm215e/`、
+四脚本 → `~/rtm215e/kit/`），节点先比对两端 sha（不符 ABORT rc 3）再 `tar -x --strip-components=2 -f` 解包——
+**不依赖节点检出的任何 tag，也不读节点检出里的 kit**（头节点检出是生产 PROD_SHA `5fce41e4`，无
+`spark-ds41f-1221` tag、无本 kit 的 scripts/）。解包后 `cand/` 直接是**外层目录的内容**（`pyproject.toml`、
+`tests/`、与**包根 `cand/spark_ds41/`**，内含 `tilelang/moe.py`），与 tilelang-pfp4 的 `candidate-package/`
 布局一致——驱动 `sys.path.insert` 的是**包根的父目录** `CAND_DIR=~/rtm215e/cand`，守卫查
-`$CAND_DIR/spark_ds41/tilelang/moe.py`）。镜像 tag 唯一：`spark-ds41f:tilelang-pfp4-A-1`。
+`$CAND_DIR/spark_ds41/tilelang/moe.py`。镜像 tag 唯一：`spark-ds41f:tilelang-pfp4-A-1`。
 
 ## 1. 只读预检（T+0 到 T+2，预计 2 分钟）
 

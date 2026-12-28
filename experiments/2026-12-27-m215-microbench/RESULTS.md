@@ -827,3 +827,50 @@ README.md       db24c3eeb200f6f79aaddd169e02dc070f26f2e73fadac3d3e3423489349f2c2
 ```
 
 （本节值在追加后一次算定；不变的文件仍以 r5.1.3/r5.2.4 表为准。）
+
+# RESULTS 追加 — item 160 m215 kit r5.4（两颗变异不咬 → 执行型钉 P7/P8/P9；脏文件根因，2026-12-28）
+
+协调员在真检出原地打两条变异：M-a（scp 源改 `/nonexistent/...`）与 M-b（整条 kit scp 行注释掉）在 r5.3 的
+`kit-scripts-scp-from-mac` 下都 **rc 0**——那颗钉认写法（`nvmodels/…/$E` 字面、转发行、落点目录三段文本）不认
+行为。今天的第四次同类（tees 前缀 / docker exec 字面 / strip 说明与命令 / 这次）。修法：钉升格为执行型。
+
+## r5.4.1 脏文件根因（复现）
+
+仓库根 4 个 `sparkeb1a:rtm215e/kit/{ab_interleave.py,selftest_scales.py,side_container.sh,precheck.sh}` 出自
+**r5.3 轮 3.1 全块真跑的第一次尝试**：该验证脚本的 scp 桩写了
+`dst="${@: -1}"; case "$dst" in *rtm215e/kit/|*rtm215e) mkdir -p "$dst"; cp "$a" "$dst"/`，
+而 `dst` 是 `sparkeb1a:rtm215e/kit/`——桩把 `host:path` 当相对路径在**当时 subprocess 的 cwd（aprime2 仓库根）**
+下 `mkdir -p` 出字面目录 `sparkeb1a:rtm215e/kit/` 并 cp 四脚本进去。修法：本轮 P7 的 scp 桩只写
+`$SCP_NODE`（临时节点的绝对路径）；kit_check 的 main() 增加跑前快照/跑后 `git status --porcelain` diff 自检，
+新增条目 → problems+1（本轮实测 `-- git status after the run: 0 new entries --`）。
+
+## r5.4.2 新钉（执行型）与变异
+
+- `kit-scp-exec`（P7）：从 brief **原文 §3.1 块**取 scp 行（恰 2 条：tar 与四脚本；M-b 注释掉一条即取不到
+  2 条 → FAIL），**原样执行**（scp 桩记 argv 并把每个源 cp 进临时节点树 `$SCP_NODE`，`host:path` 不落 cwd）；
+  断言 (1) rc 0；(2) 每个源路径在 Mac 检出上 `os.path.exists`（相对路径锚 repo root；M-a 咬的就是它）；
+  (3) 落盘文件 sha256 == brief 3.0 自己算出的 H_CAND/H_AB/H_ST/H_SC/H_PC（tar 在场+sha 同、四脚本逐一）；
+  (4) 落盘数 = 源数（5）。E 值失效时 P7 对 E 依赖段让位给 P8（M-e 恰咬一颗）。
+- `kit-e-value-exists`（P8）：brief 唯一赋值行 `E=…` 的值在本机检出上是目录（`KIT.parent.parent / E / scripts`）
+  且含四脚本。变异 `kit-e-value-stale`（两处 `E=` 赋值同改，occurrence-count=2）→ 恰咬本钉。
+- `kit-staging-overview-current`（P9，文本钉）：总述段（「候选包与 kit 脚本的 staging」起 600 字符）不再含
+  退役的「经 ssh 解包」措辞——r5.2 改了命令没改总述，本轮已同步改写为 3.0/3.1 现行流程。
+- 变异注册：`kit-scp-source-nonexistent`（M-a，`scp -q $E/scripts/ab_interleave.py` → `/nonexistent/...`）与
+  `kit-scp-kit-line-commented`（M-b，整行加 `#`）→ 恰咬 `kit-scp-exec`；`kit-e-value-stale`（M-e）→ 恰咬
+  `kit-e-value-exists`。BRIEF_MUTATIONS 注册到七个成员。
+
+## r5.4.3 验收（本机原文）
+
+- `kit_check.py` 基线：`-- baseline: 37 PASS, 0 FAIL --`、`-- total: 0 problems --`；40 颗内建变异全
+  MUTATION PASS，含 `kit-scp-source-nonexistent`、`kit-scp-kit-line-commented`（M-a/M-b）→ `kit-scp-exec`、
+  `kit-e-value-stale`（M-e）→ `kit-e-value-exists`；末尾自检 `-- git status after the run: 0 new entries --`。
+- `brief_check.py`：`brief check: every check passed`；`shape_selfcheck.py` rc 0；`bash -n` 全部 sh、
+  `py_compile` 全部 py；真 `_receipts/` 未碰（无 tee 指回执树；场景桩只写临时树）。
+
+## r5.4.4 文件 sha256（r5.4 tip；其余文件与 r5.3.4 表同）
+
+```
+kit_check.py    2a5f279a6e0138cd51b04d76be0b6dd4ecf6a2ed4ab7cda7f12d707b61a5c7cb
+window-brief.md 68abfbb6940a6c606274c9883b01c31fb299118bcf339bbc7fc6ff91bedb4779
+README.md       db24c3eeb200f6f79aaddd169e02dc070f26f2e73fadac3d3e3423489349f2c2（不变）
+```

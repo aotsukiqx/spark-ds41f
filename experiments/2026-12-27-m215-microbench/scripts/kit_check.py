@@ -128,6 +128,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import hashlib
 import difflib
 import os
 import re
@@ -916,6 +917,167 @@ def check(skip_exec: frozenset[str] = frozenset(),
         p6.append("the kit scp does not land in rtm215e/kit/")
     pin("kit-scripts-scp-from-mac", not p6, "; ".join(p6[:3]))
 
+    # ---- r5.4 P7: the two 3.1 scp lines are EXECUTED, not read. The r5.3 pin
+    # (E's value comes from the brief's 0.1 assignment -- the ONLY one)
+    m_e_val = re.search(r"^E=(\S+)$", brief_text, re.M)
+    E_NAME = m_e_val.group(1) if m_e_val else E
+    # ---- r5.4 P7: the two 3.1 scp lines are EXECUTED, not read. The r5.3 pin
+    # checked the wording and missed the behaviour (M-a: a source path that
+    # does not exist on the Mac ran rc 0; M-b: the whole kit scp line commented
+    # out ran rc 0 -- wording pins accept both). The pin lifts the scp lines
+    # from the brief verbatim, replaces scp with a stub that copies each source
+    # into a temp node tree (host:path -> TMP/<path>), and asserts: rc 0; every
+    # SOURCE path exists on this checkout; every source's sha256 equals the
+    # HASHED value it must carry (tar -> H_CAND, scripts -> the r5.1.3 table
+    # values the brief itself prints in 3.0); the number of landed files equals
+    # the number of sources. M-a and M-b must bite exactly this pin.
+    def scp_exec_notes() -> list[str]:
+        notes7: list[str] = []
+        stub = Path(tempfile.mkdtemp(prefix="m215-scpexec-"))
+        try:
+            node_tree = stub / "rtm215e"
+            # lift the two scp lines verbatim from 3.1 (other blocks carry
+            # their own scp receipts lines -- scope to the staging block)
+            scps = []
+            b31 = re.search(r"### 3\.1 .*?```sh\n(.*?)```", brief_text, re.S)
+            if b31 is not None:
+                for line in b31.group(1).splitlines():
+                    s = line.strip()
+                    if s.startswith("scp ") and "sparkeb1a:" in s:
+                        scps.append(s)
+            if len(scps) != 2:
+                notes7.append(f"{len(scps)} scp lines in the brief's sh blocks, want "
+                              "exactly 2 (the tar and the four kit scripts) -- a "
+                              "commented-out kit scp is M-b's rollback")
+                return notes7
+            # the H_* values the brief's own 3.0 block computes (execute it)
+            relay = stub / "RCP"
+            relay.mkdir()
+            b30 = re.search(r"### 3\.0 .*?```sh\n(.*?)```", brief_text, re.S)
+            if b30 is None:
+                notes7.append("the brief lost its 3.0 block (the H_* source)")
+                return notes7
+            repo_root = KIT.parent.parent
+            env30 = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "RCP": str(relay)}
+            r30 = subprocess.run(["bash", "-c", b30.group(1)], capture_output=True,
+                                 text=True, timeout=120, cwd=str(repo_root), env=env30)
+            if r30.returncode != 0:
+                notes7.append(f"the brief's 3.0 block failed on this Mac: "
+                              f"{(r30.stderr or r30.stdout).strip().splitlines()[:1]}")
+                return notes7
+            vals = dict(p.split("=", 1) for p in
+                        (relay / "3-relay-local.txt").read_text().split())
+            # the scp stub: map host:path onto the temp node tree, cp for real
+            scp_stub = stub / "scp"
+            scp_stub.write_text(
+                '#!/bin/sh\n'
+                'dst="${@: -1}"\n'
+                'for a in "$@"; do\n'
+                '  [ "$a" = "$dst" ] && continue\n'
+                '  case "$dst" in\n'
+                '    sparkeb1a:rtm215e/cand-1221.tar) mkdir -p "$SCP_NODE/rtm215e"; cp "$a" "$SCP_NODE/rtm215e/cand-1221.tar" ;;\n'
+                '    sparkeb1a:rtm215e/kit/) mkdir -p "$SCP_NODE/rtm215e/kit"; cp "$a" "$SCP_NODE/rtm215e/kit/" ;;\n'
+                '  esac\n'
+                'done\nexit 0\n')
+            scp_stub.chmod(0o755)
+            env = {"PATH": f"{stub}:{os.environ.get('PATH', '/usr/bin:/bin')}",
+                   "E": E_NAME, "RCP": str(relay), "SCP_NODE": str(node_tree)}
+            e_dir = repo_root / E_NAME / "scripts"
+            e_ok = (repo_root / E_NAME).is_dir()
+            for s in scps:
+                r7 = subprocess.run(["bash", "-c", s], capture_output=True, text=True,
+                                    timeout=60, env=env, cwd=str(repo_root))
+                if r7.returncode != 0:
+                    notes7.append(f"scp line failed: {r7.stderr.strip().splitlines()[:1]}")
+            if notes7:
+                return notes7
+            if not e_ok:
+                # E's value is P8's finding (kit-e-value-exists): the executed
+                # scp mechanism itself still ran rc 0, so this pin stays green
+                # and the M-e mutation bites exactly one pin
+                return notes7
+            # (2) every SOURCE path exists on the Mac checkout. Tokenise each
+            # line: drop flags, the host:path target, redirects and the || row
+            # guard; expand $E/$RCP from the environment the pin built.
+            for s in scps:
+                body = s.split("||", 1)[0]
+                toks = body.replace("</dev/null", " ").split()
+                for t in toks[1:]:
+                    if t.startswith("-") or ":" in t or t == "</dev/null":
+                        continue
+                    if "$" not in t:
+                        notes7.append(f"scp source is not a variable path: {t!r}")
+                        continue
+                    src = (t.replace("$RCP", str(relay))
+                            .replace("$E", E_NAME))
+                    if not os.path.isabs(src):
+                        src = str(KIT.parent.parent / src)
+                    if not os.path.exists(src):
+                        notes7.append(f"scp source does not exist on the checkout: "
+                                      f"{t!r} -> {src!r}")
+            # (3) landed shas == the values 3.0 computed
+            landed = {"cand-1221.tar": vals["H_CAND"],
+                      "kit/ab_interleave.py": vals["H_AB"],
+                      "kit/selftest_scales.py": vals["H_ST"],
+                      "kit/side_container.sh": vals["H_SC"],
+                      "kit/precheck.sh": vals["H_PC"]}
+            for rel, want in landed.items():
+                f = node_tree / "rtm215e" / rel
+                if not f.is_file():
+                    notes7.append(f"the scp stub never landed {rel}")
+                    continue
+                got = hashlib.sha256(f.read_bytes()).hexdigest()
+                if got != want:
+                    notes7.append(f"{rel} sha {got[:12]} != the 3.0 value {want[:12]}")
+            # (4) landed count == source count (5: tar + 4 scripts)
+            got_n = sum(1 for rel in landed
+                        if (node_tree / "rtm215e" / rel).is_file())
+            if got_n != len(landed):
+                notes7.append(f"{got_n} of {len(landed)} expected files landed")
+        finally:
+            shutil.rmtree(stub, ignore_errors=True)
+        return notes7
+
+    if "kit-scp-exec" in skip_exec:
+        pin("kit-scp-exec", True, "not exercised (not this mutation's target)")
+    else:
+        notes7 = scp_exec_notes()
+        pin("kit-scp-exec", not notes7, "; ".join(notes7[:3]))
+
+    # ---- r5.4 P8: $E's value is real on this checkout. The 0.1 block's
+    # `E=experiments/2026-12-27-m215-microbench` is the ONLY assignment; the
+    # opener forwards `E=$E` to every node block, so a stale value silently
+    # points every block at a directory that does not exist (M-e's rollback).
+    p8: list[str] = []
+    m_e = re.search(r"^E=(\S+)$", brief_text, re.M)
+    if m_e is None:
+        p8.append("the brief carries no E= assignment")
+    else:
+        e_val = m_e.group(1)
+        scripts_dir = KIT.parent.parent / e_val / "scripts"
+        if not scripts_dir.is_dir():
+            p8.append(f"E={e_val!r} does not exist on this checkout "
+                      f"({scripts_dir} missing)")
+        else:
+            for f in ("ab_interleave.py", "selftest_scales.py",
+                      "side_container.sh", "precheck.sh"):
+                if not (scripts_dir / f).is_file():
+                    p8.append(f"E's scripts dir lacks {f}")
+    pin("kit-e-value-exists", not p8, "; ".join(p8[:2]))
+
+    # ---- r5.4 P9: the staging overview paragraph (the first thing the worker
+    # reads) must describe the CURRENT 3.0/3.1 flow -- r5.2 changed the command
+    # and left the overview saying "archived over ssh to the node". The prose
+    # must not carry the retired node-side unpack wording.
+    p9: list[str] = []
+    overview_at = brief_text.find("候选包与 kit 脚本的 staging")
+    overview = brief_text[overview_at:overview_at + 600] if overview_at != -1 else ""
+    if not overview:
+        p9.append("the staging overview paragraph is missing")
+    elif "经 ssh 解包" in overview:
+        p9.append("the overview still says the tar is unpacked over ssh on the node")
+    pin("kit-staging-overview-current", not p9, "; ".join(p9[:2]))
+
     # ---- r5 kit-dual-plan-geo: the two plan constructions share one GEO and
     # differ ONLY in narrow_codes (the causal-isolation ruling). ast over the
     # driver: both MoeExpertsV41Plan calls read the same **GEO / **kw sources,
@@ -1607,6 +1769,9 @@ def hoist_imports(text: str, which: frozenset[str]) -> str:
 
 def main() -> int:
     arg = sys.argv[1] if len(sys.argv) > 1 else None
+    status_before = subprocess.run(
+        ["git", "-C", str(KIT.parent.parent), "status", "--porcelain"],
+        capture_output=True, text=True).stdout
     if arg:
         text = Path(arg).read_text(encoding="utf-8")
         target = match_original(text)
@@ -1632,6 +1797,19 @@ def main() -> int:
         print(f"MUTATION {'PASS' if died else 'FAIL'} {name}: {line}")
         if not died:
             problems += 1
+    # the checker itself must leave no debris in the repo (the r5.4 incident:
+    # a scenario scp stub mapped host:path onto the CWD and wrote
+    # `sparkeb1a:rtm215e/kit/*` into the repo root) -- diff against the snapshot
+    # taken before the run, so pre-existing edits are not counted
+    dirty = subprocess.run(["git", "-C", str(KIT.parent.parent), "status", "--porcelain"],
+                           capture_output=True, text=True).stdout.splitlines()
+    before = set(status_before.splitlines())
+    added = [l for l in dirty if l not in before]
+    print(f"-- git status after the run: {len(added)} new entr"
+          f"{'ies' if len(added) != 1 else 'y'}"
+          f"{'' if not added else ': ' + '; '.join(a[:70] for a in added[:3])} --")
+    if added:
+        problems += 1
     print(f"-- total: {problems} problems --")
     return 1 if problems else 0
 
@@ -1906,6 +2084,12 @@ BITES = {
     # the r5.3 rollback: the four scripts back from the node checkout (the
     # cannot-stat defect, rebuilt ahead of the sha gates exactly where r5 had it)
     "kit-kit-scripts-back-from-node-checkout": "kit-scripts-scp-from-mac",
+    # the r5.4 rollbacks: M-a (a scp source that does not exist on the
+    # checkout), M-b (the whole kit scp line commented out -- the pin lifts TWO
+    # scp lines and fails when one is gone), M-e (a stale E= pointing nowhere)
+    "kit-scp-source-nonexistent": "kit-scp-exec",
+    "kit-scp-kit-line-commented": "kit-scp-exec",
+    "kit-e-value-stale": "kit-e-value-exists",
 }
 
 # extra mutation entries that only exist to bite the r5 pins (defined after
@@ -1950,8 +2134,8 @@ MUTATIONS_R5 = {
     # r5.1 defect 2's prose rollback: the brief's staging prose drifts back to
     # --strip-components=1 while the command stays 2
     "kit-strip-components-drift": (
-        "（**`--strip-components=2`** 剥掉",
-        "（**`--strip-components=1`** 剥掉",
+        "`tar -x --strip-components=2 -f` 解包",
+        "`tar -x --strip-components=1 -f` 解包",
     ),
     # r5.2 defect's rollback: the archive moves back onto the node (the head
     # checkout has no spark-ds41f-1221 tag -- `fatal: not a valid object name`
@@ -1975,6 +2159,25 @@ MUTATIONS_R5 = {
             "kit_sha() { sha256sum ~/rtm215e/kit/$1 | cut -c1-64; }",
         ),
     ),
+    # r5.4 M-a: the kit scp's source paths point at a directory that does not
+    # exist on the Mac checkout (the coordinator's replay: rc 0 under the
+    # wording pin) -- the executed pin's existence check must fire
+    "kit-scp-source-nonexistent": (
+        "scp -q $E/scripts/ab_interleave.py",
+        "scp -q /nonexistent/scripts/ab_interleave.py",
+    ),
+    # r5.4 M-b: the whole kit scp line commented out (also rc 0 under the
+    # wording pin) -- the executed pin then lifts only ONE scp line and fails
+    "kit-scp-kit-line-commented": (
+        "scp -q $E/scripts/ab_interleave.py $E/scripts/selftest_scales.py",
+        "# scp -q $E/scripts/ab_interleave.py $E/scripts/selftest_scales.py",
+    ),
+    # r5.4 M-e: the brief's E= assignment points at a directory that does not
+    # exist (every node block inherits it through E=$E)
+    "kit-e-value-stale": (
+        ("E=experiments/2026-12-27-m215-microbench",
+         "E=experiments/1900-01-01-not-a-thing", 2),
+    ),
 }
 MUTATIONS.update(MUTATIONS_R5)
 
@@ -1988,7 +2191,9 @@ DRIVER_MUTATIONS = ("kit-ab-driver-shape", "kit-ab-single-order", "kit-ab-same-o
 # mutations whose target file is the window brief (the pins they bite read it)
 BRIEF_MUTATIONS = ("kit-brief-cand-dir-back-to-pkg-root", "kit-strip-components-drift",
                    "kit-cand-tar-back-to-node-side",
-                   "kit-kit-scripts-back-from-node-checkout")
+                   "kit-kit-scripts-back-from-node-checkout",
+                   "kit-scp-source-nonexistent", "kit-scp-kit-line-commented",
+                   "kit-e-value-stale")
 # every executed pin, for the skip sets below; a mutation's own target is
 # never skipped (driver-mutation copies are hosted at the real path, so the
 # exec pin they must bite would otherwise measure nothing)
