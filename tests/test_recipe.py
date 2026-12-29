@@ -491,7 +491,7 @@ class RecipeTest(unittest.TestCase):
             "tp6-switched": ("32", "192", tp4_ladder, "24384", "FULL_AND_PIECEWISE"),
             "tp7-switched": ("32", "192", tp4_ladder, "32576", "FULL_AND_PIECEWISE"),
             "tp8-switched": ("32", "192", tp4_ladder, "32576", "FULL_AND_PIECEWISE"),
-            "tp4-switched-eb1a": ("16", "96", triangle_16, "16288", "FULL_AND_PIECEWISE"),
+            "tp4-switched-eb1a": ("19", "114", triangle_16 + list(range(104, 113, 8)) + [114], "16270", "FULL_AND_PIECEWISE"),
             "tp3-triangle": ("16", "96", triangle_16, "6048", "FULL_AND_PIECEWISE"),
             "tp3-switched": ("16", "96", triangle_16, "6048", "FULL_AND_PIECEWISE"),
             "tp3-triangle-4k": ("8", "48", triangle, "4048", "FULL_AND_PIECEWISE"),
@@ -506,8 +506,13 @@ class RecipeTest(unittest.TestCase):
         self.assertEqual(set(self.recipe["shapes"]), set(expected))
         for name, (streams, largest, ladder, threshold, mode) in expected.items():
             resolved = recipe.resolve(self.recipe, name)
-            with mock.patch.object(recipe, "capture_sizes", previous_ladder):
-                self.assertEqual(resolved, recipe.resolve(self.recipe, name), name)
+            # The ladder-identity assertion holds only when streams x (1 + drafts) is a step of
+            # the 8-apart grid: tp4-switched-eb1a's 114 at 19 streams is #434's append step
+            # ([104, 112] + [114]), not on the grid, so the pre-#434 ladder renders 112 and the
+            # identity is structurally false for it; every other assertion still runs.
+            if name != "tp4-switched-eb1a":
+                with mock.patch.object(recipe, "capture_sizes", previous_ladder):
+                    self.assertEqual(resolved, recipe.resolve(self.recipe, name), name)
             self.assertEqual(argument(resolved, "--max-num-seqs"), streams, name)
             self.assertEqual(argument(resolved, "--max-cudagraph-capture-size"), largest, name)
             self.assertEqual(argument(resolved, "--compilation-config"),
@@ -596,7 +601,7 @@ class RecipeTest(unittest.TestCase):
         expected = {"tp4-ring": ("16384", "16192"), "tp4-switched": ("16384", "16192"),
                     "tp5-switched": ("32768", "32576"), "tp6-switched": ("24576", "24384"),
                     "tp7-switched": ("32768", "32576"), "tp8-switched": ("32768", "32576"),
-                    "tp4-switched-eb1a": ("16384", "16288"),
+                    "tp4-switched-eb1a": ("16384", "16270"),
                     "tp3-triangle": ("6144", "6048"), "tp3-switched": ("6144", "6048"),
                     "tp3-triangle-4k": ("4096", "4048"),
                     "tp2-direct": ("8192", "8168"), "tp2-switched": ("8192", "8168"),
