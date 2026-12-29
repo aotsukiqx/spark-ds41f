@@ -143,6 +143,22 @@
         ]
       },
       "why": "config/cluster.json promoted to 2026-12-15-spark-ds41f-1214 on 2026-12-15 and to 2026-12-16-spark-ds41f-1214-copy31 on 2026-12-16; the 1201 arm extends the live config, so it would otherwise resolve to the 1214 weights, inherit the v41-flash-1214-local models entry, and carry the seven copy31 switches the copy31 release turned on in this shape"
+    },
+    {
+      "shapes": [
+        "tp4-switched-eb1a"
+      ],
+      "overlay": {
+        "serve_options": {
+          "--max-model-len": "716800",
+          "--max-num-seqs": "16",
+          "--kv-cache-memory-bytes": "11274289152",
+          "--max-cudagraph-capture-size": "96",
+          "--compilation-config": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96]}",
+          "--long-prefill-token-threshold": "16288"
+        }
+      },
+      "why": "config/cluster.json promoted to 2026-12-29-spark-ds41f-1214-600kc19 on 2026-12-29 with the tp4-switched-eb1a sizing 19 streams / 600,000 context; this release qualified 16 / 716,800. The overlay restores this release's serving on the resolved shape as serve_options flag values (read_cluster's resolved form carries no sizing block; the 1025 record's changed_after_release is the precedent), every derived flag with it: 16 x (1 + 5 drafts) = 96 CUDA-graph capture rows with the ladder ending at 96 and the threshold 16,384 - 96 = 16,288, and the KV pool 11,274,289,152 bytes pinned because it is this release's sizing state, not the next release's. Resolved from releases/spark-ds41f-1201/cluster.json at tp4-switched-eb1a and proven by tests/test_releases.py's own mechanics."
     }
   ],
   "previous_baseline": "spark-ds41f-1129 (manifests/baselines/2026-11-29-spark-ds41f-1129.json)",

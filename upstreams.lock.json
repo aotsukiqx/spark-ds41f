@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-12-16T00:00:00Z",
-  "generated_from_baseline": "2026-12-16-spark-ds41f-1214-copy31",
+  "captured_at": "2026-12-29T00:00:00Z",
+  "generated_from_baseline": "2026-12-29-spark-ds41f-1214-600kc19",
   "sources": {
     "vllm": {
       "kind": "git",
@@ -422,6 +422,6 @@
       "role": "NVIDIA's CuTe DSL MegaMoE (also in FlashInfer moe_ep, NVFP4/MXFP8 expert-parallel MoE with communication fused) and TRT-LLM sparse attention; design reference only"
     }
   },
-  "source_manifest": "manifests/sources/2026-12-16-spark-ds41f-1214-copy31-source.json",
-  "updated_at": "2026-12-16T00:00:00Z"
+  "source_manifest": "manifests/sources/2026-12-29-spark-ds41f-1214-600kc19-source.json",
+  "updated_at": "2026-12-29T00:00:00Z"
 }

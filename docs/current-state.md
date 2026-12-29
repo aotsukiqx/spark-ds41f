@@ -1,6 +1,31 @@
 # Current state
 
-Production on this site is **spark-ds41f-1214-copy31** ([config/cluster.json](../config/cluster.json), frozen in
+Production on this site is **spark-ds41f-1214-600kc19** ([config/cluster.json](../config/cluster.json), frozen in
+[releases/spark-ds41f-1214-600kc19](../releases/spark-ds41f-1214-600kc19/)), serving DeepSeek-V4.1-Flash-1214 from node-local
+weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1027-nvidia` with 4 KiB pages
+and no memory saver, `600,000` context, `19` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-29 as
+[`2026-12-29-spark-ds41f-1214-600kc19`](../manifests/baselines/2026-12-29-spark-ds41f-1214-600kc19.json)
+([record](../experiments/2026-12-30-600k-c19-release/README.md)): a sizing-only promotion — 19 streams at `600,000`
+context instead of `16` / `716,800` — from the same copy31 image, weights and vLLM stack (748 patches, tree
+`a3fc638f`, the seven switches on). The derived serving follows the seat count: `19 x (1 + 5 drafts) = 114`
+CUDA-graph capture rows (ladder `1-4, 6, 8, 12-32 by 4, 40-112 by 8, 114`) and
+`--long-prefill-token-threshold 16,270` (`16,384 - 114`); the KV pool stays `11,274,289,152` bytes. Qualified in the
+item-174 window of 2026-12-28/29 (`experiments/2026-12-30-600k-c19-release/window-brief.md`, receipts
+`_receipts/1229b-600kc19-rel/`): three boots, all gates green with Engram reused `8/8` `written_bytes=0`; paired
+decode against the `12-16` copy31 record `c16 +0.27%`, `c8 +0.18%` (both `same`); the capacity five on the
+production-form arm — `19x600k` full load `failures=0` stable, minimum `MemAvailable 16.59 GiB`, KV peak `0.137`,
+the 20th request queued `http 200` finished by length, `c19` step `94.21 ms`, `600k` TTFT `60.85 s`, `32K` prefill
+`9520.2 tok/s` INSIDE the `12-15` record's `+-5%` band; determinism `6/6` identical. The window judge's verdict was
+NO-GO on the engine grid's boot-to-boot movement (12 grid rows worse between the two 600k boots by `+0.23%` to
+`+2.30%`); the owner's item-174 ruling bars the paired decode and the capacity five, both of which passed. The
+suite arm carried `VLLM_SERVER_DEV_MODE=1` for the engine grid; production does not. The single-stream and sampled
+records are one boot each (the window's skip ladder dropped their second boots at T+313 of the 360-minute hard
+line). Left to the switch window: serving production at the new sizing and the nodes' checkout of this release's
+commit. Rollback is `site/on-main` at `05dc4e7f9` with the same image serving 16 / 716,800
+(the nodes run the copy31 recipe at `5fce41e4bf66`); no `.packed` file is deleted either way, the weights being
+the same.
+
+Before `spark-ds41f-1214-600kc19`, this site's production was **spark-ds41f-1214-copy31** ([config/cluster.json](../config/cluster.json), frozen in
 [releases/spark-ds41f-1214-copy31](../releases/spark-ds41f-1214-copy31/)), serving DeepSeek-V4.1-Flash-1214 from node-local
 weights on `tp4-switched-eb1a` (four DGX Sparks through a switch, kernel `7.0.0-1019-nvidia` with 4 KiB pages
 and no memory saver, `716,800` context, `16` sequences, `10.5 GiB` of KV per rank). It was promoted 2026-12-16 as
@@ -472,17 +497,17 @@ rollback.
 <!-- BEGIN GENERATED: active-settings -->
 | Setting | Active value |
 | --- | --- |
-| Promoted baseline | `2026-12-16-spark-ds41f-1214-copy31` (`spark-ds41f-1214-copy31`, frozen in `releases/spark-ds41f-1214-copy31/`); default shape `tp4-ring` |
+| Promoted baseline | `2026-12-29-spark-ds41f-1214-600kc19` (`spark-ds41f-1214-600kc19`, frozen in `releases/spark-ds41f-1214-600kc19/`); default shape `tp4-ring` |
 | Served models | `deepseek-v4.1-flash` (`deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision `8108c1f4`) and per-request GLP-steered `deepseek-v4.1-flash-weightless` (`msuiche/DeepSeek-V4.1-Flash-1017-abliterated-cyber-GLP-27-L11-37-a3.5`, revision `4d570926`) |
 | Kernel backend | TileLang only (`kernel_backend: tilelang`, vLLM 0493-0496): TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (`16c9ce75`), DeepSeek TileKernels 2.0.0 (`cb2fa41c`), sparknet 0.6.0 (`98425414`) one-shot RoCE collectives; every serving kernel is TileLang including the vision tower, CED row selection, RoPE, compressor, KV writers, Engram gate/hash/gather, sparse MLA, WO projection, drafter context-KV, sampling and block verification |
 | Sources | Local Inference Lab `integration/karmic-kraken-beta` vLLM `19f2c20e` + `experiments/2026-12-16-copy31-image/vllm/series` (748 patches, patch head `27b970e7`, tree `a3fc638f`), TileLang 0.1.16+snapshot.571c406f6a0473b658533a84e815c78310e6acf7 (13 patches), TileKernels 2.0.0 (1 patch), sparknet 0.6.0 (1 patch), NCCL 2.30.7 (4 patches, tree `6af10aa7`), CUDA 13.5.37; direct checkpoint loader (`--load-format direct`, vLLM 0499, `VLLM_PLUGINS` empty) |
 | Image | `spark-ds41f:copy31-image-1` (built as `spark-ds41f:copy31-image-1`, `sha256:b159c80f8a3a`), one digest on all ranks, built by `bin/spark build` |
 | Decode tiles & PDL | block-32 FP8 decode rows on 16-, 32- or 64-row tiles by row count and split-K tiles up to 128 rows for 16-stream steps, programmatic dependent launch (PDL) along the decode chain (vLLM 0520-0525), attention front in one launch (0543-0544), 64-row prefill MoE tiles and panel rasterization past L2 (0043) |
 | Batch invariance | temperature-0 outputs do not depend on the batch: rank-order FP32 reductions with one rounding, compressor projection one TileLang arithmetic at every row count, aligned prefill chunks (`--long-prefill-token-threshold` 16,192 on `tp4-ring`, 6,048 on `tp3-triangle`, 4,048 on `tp3-triangle-4k`), CED replays a prompt's last 128 rows wherever its chunks end (0526-0527), and mixed steps run sparse MLA per request |
-| Hosts | DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS), kernel `7.0.0-1019-nvidia (4 KiB pages)`, driver 580.178.04, `multi-user.target`, `--cpuset-cpus=5-9,15-19`, glibc malloc pinned (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=1048576`) |
+| Hosts | DGX Spark 26.09.3 (dgx-spark-ota-update-meta; Ubuntu 24.04.5 LTS), kernel `7.0.0-1027-nvidia (4 KiB pages) at the 2026-12-29 window; the 12-16 record measured on 7.0.0-1019-nvidia`, driver 580.178.04, `multi-user.target`, `--cpuset-cpus=5-9,15-19`, glibc malloc pinned (`MALLOC_ARENA_MAX=2`, `MALLOC_MMAP_THRESHOLD_=1048576`) |
 | Tensor parallel ranks & transport | `tp4-ring` (4 ranks, `oneshot-ring4`); `tp4-switched` (4 ranks, `oneshot-switched`); `tp4-switched-eb1a` (4 ranks, `oneshot-switched`); `tp5-switched` (5 ranks, `oneshot-switched`); `tp6-switched` (6 ranks, `oneshot-switched`); `tp7-switched` (7 ranks, `oneshot-switched`); `tp8-switched` (8 ranks, `oneshot-switched`); `tp3-triangle` (3 ranks, `oneshot-direct`); `tp3-switched` (3 ranks, `oneshot-switched`); `tp3-triangle-4k` (3 ranks, `oneshot-direct`); `tp2-direct` (2 ranks, `oneshot-direct`); `tp2-switched` (2 ranks, `oneshot-switched`); `tp1` (1 rank, `local`); `pp2-tp2-ring` (4 ranks, `oneshot-pp2-ring4`); `pp2-tp2-switched` (4 ranks, `oneshot-switched`); `pp2-tp3-switched` (6 ranks, `oneshot-switched`); `pp2-tp4-switched` (8 ranks, `oneshot-switched`) |
-| Maximum model length | `tp4-ring`, `tp4-switched`, `tp5-switched`, `tp6-switched`, `tp7-switched`, `tp8-switched`, `tp3-triangle`, `tp3-switched`, `pp2-tp2-ring`, `pp2-tp2-switched`, `pp2-tp3-switched`, `pp2-tp4-switched`: 1,048,576 tokens; `tp4-switched-eb1a`: 716,800 tokens; `tp3-triangle-4k`, `tp2-direct`, `tp2-switched`, `tp1`: 262,144 tokens |
-| Maximum sequences | `tp4-ring`, `tp4-switched`, `tp5-switched`, `tp6-switched`, `tp7-switched`, `tp8-switched`, `pp2-tp2-ring`, `pp2-tp2-switched`, `pp2-tp3-switched`, `pp2-tp4-switched`: 32; `tp4-switched-eb1a`, `tp3-triangle`, `tp3-switched`: 16; `tp3-triangle-4k`: 8; `tp2-direct`, `tp2-switched`, `tp1`: 4 |
+| Maximum model length | `tp4-ring`, `tp4-switched`, `tp5-switched`, `tp6-switched`, `tp7-switched`, `tp8-switched`, `tp3-triangle`, `tp3-switched`, `pp2-tp2-ring`, `pp2-tp2-switched`, `pp2-tp3-switched`, `pp2-tp4-switched`: 1,048,576 tokens; `tp4-switched-eb1a`: 600,000 tokens; `tp3-triangle-4k`, `tp2-direct`, `tp2-switched`, `tp1`: 262,144 tokens |
+| Maximum sequences | `tp4-ring`, `tp4-switched`, `tp5-switched`, `tp6-switched`, `tp7-switched`, `tp8-switched`, `pp2-tp2-ring`, `pp2-tp2-switched`, `pp2-tp3-switched`, `pp2-tp4-switched`: 32; `tp4-switched-eb1a`: 19; `tp3-triangle`, `tp3-switched`: 16; `tp3-triangle-4k`: 8; `tp2-direct`, `tp2-switched`, `tp1`: 4 |
 | Maximum parallel prefills | 1 (`--max-parallel-prefills 1`) |
 | Batched-token budget | `tp4-ring`, `tp4-switched`, `tp4-switched-eb1a`, `pp2-tp2-ring`, `pp2-tp2-switched`: 16,384; `tp5-switched`, `tp7-switched`, `tp8-switched`, `pp2-tp4-switched`: 32,768; `tp6-switched`, `pp2-tp3-switched`: 24,576; `tp3-triangle`, `tp3-switched`: 6,144; `tp3-triangle-4k`: 4,096 (`spark-ds41f-1126`); `tp2-direct`, `tp2-switched`, `tp1`: 8,192 |
 | Prefill yield & late admission | prefill yield enabled (`--prefill-yield short`, `--prefill-yield-limit-s 10`, vLLM 0545) so waiting short requests take the next step from a long prefill; late admission at decoder layer 30 (`VLLM_LATE_ADMISSION_LAYER=30`, vLLM 0222, 0226) |

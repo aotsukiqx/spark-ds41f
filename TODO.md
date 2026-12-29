@@ -254,8 +254,25 @@ before tuning anything on this basis.
 ## Next release
 
 <!-- BEGIN GENERATED: next-release-status -->
-Production is **spark-ds41f-1214-copy31** (`manifests/baselines/2026-12-16-spark-ds41f-1214-copy31.json`, image `spark-ds41f:copy31-image-1`), promoted 2026-12-16 on `tp4-switched-eb1a` ([suite reference](manifests/suites/2026-12-16-spark-ds41f-1214-copy31-tp4-switched/)) ([release record](experiments/2026-12-16-copy31-image/README.md)); every other shape keeps its upstream reference (`tp4-ring`: **spark-ds41f-1126**, `tp3-triangle`: **spark-ds41f-1126**) and is not qualified on this image.
+Production is **spark-ds41f-1214-600kc19** (`manifests/baselines/2026-12-29-spark-ds41f-1214-600kc19.json`, image `spark-ds41f:copy31-image-1`), promoted 2026-12-29 on `tp4-switched-eb1a` ([suite reference](manifests/suites/2026-12-29-spark-ds41f-1214-600kc19-tp4-switched/)) ([release record](experiments/2026-12-30-600k-c19-release/README.md)); every other shape keeps its upstream reference (`tp4-ring`: **spark-ds41f-1126**, `tp3-triangle`: **spark-ds41f-1126**) and is not qualified on this image.
 <!-- END GENERATED: next-release-status -->
+
+Open for `spark-ds41f-1214-600kc19` (the 2026-12-29 sizing promotion, before any switch window):
+
+1. **Switch window: serve production at the new sizing.** The nodes still run the copy31 recipe
+   (16 / 716,800, checkout `5fce41e4bf66`); production serves the new 19 / 600,000 recipe only after the
+   owner's window boots `config/cluster.json` at this release's commit and verifies the four nodes
+   (six sizing pins, Engram 8/8 written 0, health 200). The window's evidence is complete; the commit is
+   on `aotsukiqx/600k-c19-prep`, not yet on `site/on-main`.
+2. **Second boots for the companion suites.** The window's skip ladder dropped `single-stream` and
+   `sampled` boot 2 at T+313 of the 360-minute hard line, so those records are one boot each
+   (`manifests/suites/2026-12-29-spark-ds41f-1214-600kc19-tp4-switched-single-stream/README.md`). A
+   convenient later window can add the second boots; the release tests do not require them.
+3. **The engine grid's boot-to-boot movement is unresolved**
+   (`_receipts/1229b-600kc19-rel/8-judge.txt`: 12 grid rows worse between the two 600k boots by +0.23% to
+   +2.30%, judge verdict NO-GO on the grid). The owner promoted on the paired decode and the capacity five
+   per the item-174 ruling; the grid movement (long points moving with the capacity) stays an open
+   question for the next measurement round, not a promotion blocker.
 
 Open after `1120`:
 1. **XID 43 engine deaths ([#1036](https://github.com/christopherowen/spark-ds41f/issues/1036)),
@@ -418,7 +435,7 @@ After the two profiler fixes, prioritize the [eight-session replay](#mixed-prefi
 ## Current reference
 
 <!-- BEGIN GENERATED: current-reference -->
-Active baseline manifest: [`manifests/baselines/2026-12-16-spark-ds41f-1214-copy31.json`](manifests/baselines/2026-12-16-spark-ds41f-1214-copy31.json) (`spark-ds41f-1214-copy31`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
+Active baseline manifest: [`manifests/baselines/2026-12-29-spark-ds41f-1214-600kc19.json`](manifests/baselines/2026-12-29-spark-ds41f-1214-600kc19.json) (`spark-ds41f-1214-600kc19`). Releases are judged by the release, single-stream and sampled suites, measured with Sonar (`docs/release-benchmark.md`, `scripts/sonar_table.py`). Current benchmark references are [`manifests/suites/2026-11-26-spark-ds41f-1126-tp4`](manifests/suites/2026-11-26-spark-ds41f-1126-tp4/) for `tp4-ring` and [`manifests/suites/2026-11-26-spark-ds41f-1126-tp3`](manifests/suites/2026-11-26-spark-ds41f-1126-tp3/) for `tp3-triangle`:
 
 | Measure | `tp4-ring` (`spark-ds41f-1126`, 1M, 32 seqs, 16K batch) | `tp3-triangle` (`spark-ds41f-1126`, 1M, 16 seqs, 6K batch) |
 | --- | ---: | ---: |

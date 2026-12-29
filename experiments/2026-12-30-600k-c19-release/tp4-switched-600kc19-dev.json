@@ -1,0 +1,12 @@
+{
+  "notes": "The release spark-ds41f-1214-600kc19's dev arm: the production shape tp4-switched-eb1a of config/cluster.json (which this release froze) plus VLLM_SERVER_DEV_MODE=1, which the release-eb1a engine grid needs and production does not carry. Built after the promotion because a sealed arm's lock still names the old baseline and cluster start refuses it; the window's arms (tp4-switched-600k-c19-dev.json and -prod.json) are the item-174 record. The 12-16 reference was measured from a dev arm too.",
+  "extends": {
+    "config": "config/cluster.json",
+    "shape": "tp4-switched-eb1a"
+  },
+  "set": {
+    "environment": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  }
+}
