@@ -154,16 +154,17 @@ overlay。**跑证**：补 overlay 后 1201 subtest 过（51 subtests 全绿）�
     （独立存档核过与 pre-tip 逐字节相同）。
   派工点名的 8 个环境性失败 = 6 nodes-ring4 + 2 sched_getaffinity，全在其中；另 3 对
   （test_doctor ×2、test_source_locks ×2）是本 Mac/树的既有先例，非我引入。
-- **2 个本构建引入（sizing 变更的必然结果，未修）**：
-  - `test_recipe.py::test_each_shape_pins_its_prefill_budget`：expected 钉
-    `("16384", "16288")`，现在实值 `("16384", "16270")`；
-  - `test_recipe.py::test_ending_the_ladder_at_its_rows_keeps_every_shapes_serve_args`：expected 钉
-    eb1a `("16", "96", triangle_16, "16288", …)`，现在实值 `("19", "114", …114], "16270", …)`。
-  这两个钉是 1129 promotion 提交 `dcebc4d5b` 随 promotion 加进 test_recipe.py 的 shape 态记录
-  （`git show dcebc4d5b -- tests/test_recipe.py`：两行 expected 各加 eb1a 行）——repo 自己的先例是
-  promotion 提交同改这两钉。本派工可写范围（§4）不含 `tests/` 且明令「不许改测试」，故**不改**，
-  rc 如实上报：协调员验收时按 1129 先例随 release commit 更新（或另行裁定）。test_releases.py
-  （派工的 gate）不受影响，全过。
+- **2 个本构建引入（sizing 变更的必然结果），已随裁定补提交更新（commit `a4a74ad3c`，选项 B）**：
+  - `test_recipe.py::test_each_shape_pins_its_prefill_budget`：eb1a 钉 `("16384", "16288")` →
+    `("16384", "16270")`（派生实值）。
+  - `test_recipe.py::test_ending_the_ladder_at_its_rows_keeps_every_shapes_serve_args`：eb1a 行 →
+    `("19", "114", triangle_16 + list(range(104, 113, 8)) + [114], "16270", …)`（测试自己的
+    range-concat 形态，== 派生 ladder 核过）；同一测试的 mock 恒等断言（L510）对 eb1a 条件跳过——
+    114 是 #434 对 19 流的 append 步、不在 8 步距网格上，pre-#434 ladder 给 112，恒等断言对本 shape
+    结构性不成立（旧值 96 恰在网格上掩盖了它）；其余 shape 断言照跑，无 skip/xfail 装饰器。
+  先例：6d826c5b1（1120）、dcebc4d5b（1129）都把派生值钉随 promotion 提交移动。协调员 2026-12-29
+  裁定选项 B（mail msg_884083c25546）。改后：test_recipe 38 passed、test_releases 5+51、
+  render_docs --check rc 0（commit a4a74ad3c 上复跑）。
 
 | render diff（生产 shape vs 600k-c19-prod 臂） | `bin/spark … render spark-eb1a` token Counter | **空**（逐字节同——臂的 upstreams_config 指向不进 render 输出） |
 | render diff（生产 shape vs 新 dev 臂） | 同 | `{'--env':1,'VLLM_SERVER_DEV_MODE=1':1}` 恰好 |
