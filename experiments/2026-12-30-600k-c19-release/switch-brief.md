@@ -294,3 +294,28 @@ WRAP
 - 停产起算硬线；920 s 线按容器日志 mtime/进程判断前进，不杀不重启。
 - `ssh host 'bash -s' <<'EOF'` 形态统一（远端 zsh）；块内不得再嵌 `</dev/null`。
 - 节点 /tmp（~/rt600kc19sw）产物收尾清理：bundle 删，n19/ 回执留在 RCP（scp 拉回 Mac 后删节点侧）。
+
+
+## 14. 执行偏离记录（窗口实跑，2026-12-29）
+
+## D1 — bundle range endpoint needs a ref name (1229b §13 same root)
+
+- 原文：`git bundle create /tmp/600kc19.bundle "$PROD_SHA..$TIP"` → `Refusing to create empty bundle`（裸 SHA 终点无可记录 ref）。
+- 现象：首跑 4-relay.sh 空输出链 + sha 门空对空假过（`bundle sha match` 打在两个空串上）。
+- 修法：Mac 侧先 `git update-ref refs/k174sw/head $TIP`（本地临时 ref，打完即删），range 改 `"$PROD_SHA..refs/k174sw/head"`；sha 门加 `[-n "$LOCAL_SHA"]` 非空断言（空串假过修复）。节点侧 fetch refspec 名不变。
+- 为何等价：bundle head 恰为 TIP（update-ref 后 range 终点即 TIP），1229b 同根同修（refs/k174/head），合同「中继终点=TIP」不变。
+## D2 — bundle carries refs/k174sw/head, not refs/heads/site/on-main
+
+- 原文 fetch refspec `refs/heads/site/on-main:refs/heads/site/on-main` → `couldn't find remote ref refs/heads/site/on-main`：bundle 的 head 是临时 ref `refs/k174sw/head`（D1 的修法把 range 终点挂在该 ref 名下），bundle 内没有 site/on-main 分支 ref。
+- 修法：fetch refspec 改 `refs/k174sw/head:refs/heads/site/on-main`——bundle ref 名 → 节点侧分支名（节点检出其后 checkout --detach 8c34c1e5b，分支名只是落点）。为为何等价：内容同（bundle head=TIP，sha 两端核过 a15daa63…），fetch 后节点侧 refs/heads/site/on-main=TIP 与原文意图完全一致。
+- 连带：1229b 的先例里 bundle range 挂 refs/k174/head，节点 fetch 用的正是该名——原文 refspec 在 1229b 是逐字成立的，本窗 D1 修正沿用了临时 ref 名，故 fetch 侧也要跟随。两处合起来 = 1229b 同一机制。
+## D3 — gate block's Engram/capture greps didn't match the engine log's real lines
+
+- 原文：`grep -c 'Engram: reused=True'` 与 `grep -oE 'CUDA graphs: .*114'` → 0/空。真实行（取证 docker logs）：`... [engram.py:791] Engram packed rows ... written_bytes=0 reused=True pack_s=...`（双旗同 LINE）与 `Copy drafts widen the CUDA-graph capture range from 114 to 140 rows.`。
+- 修法：engram 行改 `grep -c 'written_bytes=0 reused=True'` + `written_positive` 用「含 written_bytes= 的行中非 0 值计数」；capture 行改 `capture range from 114 to 140 rows` 形态并加 `PIN capture114 ok` 断言。
+- 为何等价：同一语义（reused 行计数、写放大 0、capture 尾行含 114），只是对齐引擎日志的真实字节。
+## D4 — Engram 8/8/0/0 形态的本窗真实值：每节点 2 行（rank0 的 layer1+14）
+
+- 现象：门钉 `reused_true=8` 打 2。取证：每节点 docker logs 只落 rank0 的 engram.py:791 行 ×2（layer1、layer14；mp 后端的 worker 进程行不进容器 stdout）；四节点各 2 = 聚合 8 行。
+- 硬规则真验：每节点 `written_positive=0`（written_bytes=0 reused=True 双旗）+ 每节点 /cache/spark-ds41f/engram-264-v1/ 无 07:15 后新文件（find -newermt 计 0）——.packed 未触碰成立。
+- 修法：门块改 per-node 断言 `ENG=2 && WR=0 → PIN engram ok`（四节点聚合 = 8/8/0/0 的本窗等价形态）。
